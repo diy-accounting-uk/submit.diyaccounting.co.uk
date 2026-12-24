@@ -18,42 +18,42 @@ taxAuthorityIdentifier = "HMRC"
 "diya-gl:basisOfAccounting" = "cash"
 "diya-gl:nino" = "EF112233B"
 
-[accounts.sales."4000"]
+[accounts.sales."4100"]
 accountMainDescription = "Rent received"
 "diya-gl:ukPropertyField" = "income.periodAmount"
 
-[accounts.sales."4001"]
+[accounts.sales."4101"]
 accountMainDescription = "Lease premium"
 "diya-gl:ukPropertyField" = "income.premiumsOfLeaseGrant"
 
-[accounts.sales."4003"]
+[accounts.sales."4103"]
 accountMainDescription = "Other property income"
 "diya-gl:ukPropertyField" = "income.otherIncome"
 
-[accounts.sales."4004"]
+[accounts.sales."4106"]
 accountMainDescription = "Private use"
 "diya-gl:ukPropertyField" = "adjustments.privateUseAdjustment"
 
-[accounts.sales."4005"]
+[accounts.sales."4107"]
 accountMainDescription = "Balancing charge"
 "diya-gl:ukPropertyField" = "adjustments.balancingCharge"
 
-[accounts.purchases."5400"]
+[accounts.purchases."6501"]
 accountMainDescription = "Repairs"
 "diya-gl:ukPropertyField" = "expenses.repairsAndMaintenance"
 
-[accounts.purchases."5002"]
+[accounts.purchases."6507"]
 accountMainDescription = "Sundries"
 "diya-gl:ukPropertyField" = "expenses.other"
 
-[accounts.purchases."5800"]
+[accounts.purchases."6504"]
 accountMainDescription = "Letting agent"
 "diya-gl:ukPropertyField" = "expenses.professionalFees"
 
-[accounts.purchases."5401"]
+[accounts.purchases."6510"]
 accountMainDescription = "New appliances"
 "diya-gl:ukPropertyField" = "allowances.costOfReplacingDomesticItems"
 
-[accounts.purchases."5900"]
+[accounts.purchases."6511"]
 accountMainDescription = "Boiler"
 "diya-gl:ukPropertyField" = "allowances.annualInvestmentAllowance"
