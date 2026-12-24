@@ -333,3 +333,27 @@ test.describe("The bundles an activity's note names", () => {
     );
   });
 });
+
+test.describe("With no token left", () => {
+  const holderOf = (bundleId) => ({ bundles: [{ bundleId, allocated: true, tokensGranted: 100 }], tokensRemaining: 0 });
+  const buttonNamed = (page, name) => page.locator("#dynamicActivities").getByRole("button", { name, exact: true });
+
+  test("a confirmation statement, which costs a fee and no token, still opens and shows its fee", async ({ page }) => {
+    await serveHomeForResident(page, "prod", { status: 200, body: holderOf("resident-ltd") });
+    await page.goto("http://localhost:3000/", { waitUntil: "networkidle" });
+    await expect(page.locator("#dynamicActivities").getByRole("button", { name: /File Micro-entity Accounts/ })).toBeDisabled();
+    const button = buttonNamed(page, "File Confirmation Statement (Companies House) (up to £61.35)");
+    await expect(button).toBeEnabled();
+    await button.click();
+    await page.waitForURL(/fileConfirmationStatement\.html/);
+  });
+
+  test("the VAT reads, which cost no token, stay open while the VAT return does not", async ({ page }) => {
+    await serveHomeForResident(page, "prod", { status: 200, body: holderOf("resident-vat") });
+    await page.goto("http://localhost:3000/", { waitUntil: "networkidle" });
+    await expect(page.locator("#dynamicActivities").getByRole("button", { name: /Submit VAT/ })).toBeDisabled();
+    for (const name of ["VAT Obligations (HMRC)", "VAT Liabilities (HMRC)", "VAT Payments (HMRC)", "View VAT Return (HMRC)"]) {
+      await expect(buttonNamed(page, name)).toBeEnabled();
+    }
+  });
+});

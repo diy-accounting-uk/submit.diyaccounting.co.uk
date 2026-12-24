@@ -334,7 +334,6 @@ async function renderDynamicActivities() {
 
         // Check if user has insufficient tokens for metered activities
         const insufficientTokens = isMetered && __hasTokenBundles && !hasUnlimitedAccess && tokenCost > 0 && __tokensRemaining < tokenCost;
-        const noTokensForMetered = isMetered && __hasTokenBundles && !hasUnlimitedAccess && tokenCost === 0 && __tokensRemaining === 0;
 
         if (insufficientTokens) {
           addActivity(
@@ -344,17 +343,6 @@ async function renderDynamicActivities() {
               disabled: true,
               label: `${insufficientText} \u2014 ${name}`,
               note: insufficientText,
-              noteClass: "activity-note activity-note--warn",
-            }),
-          );
-        } else if (noTokensForMetered) {
-          addActivity(
-            activity,
-            activityItem({
-              buttonClass: "btn",
-              disabled: true,
-              label: `${window.pageText("no-tokens", "No tokens")} \u2014 ${name}`,
-              note: window.pageText("no-tokens-available", "No tokens available"),
               noteClass: "activity-note activity-note--warn",
             }),
           );

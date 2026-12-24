@@ -272,14 +272,6 @@ cy = '''Methu llwytho’r gweithgareddau. Rhowch gynnig arall arni nes ymlaen.''
 hash = "0a27925b850c"
 cy = '''Dim digon o gredyd'''
 
-[strings."index.rt-no-tokens-available"]
-hash = "3a0a9447135c"
-cy = '''Dim credyd ar gael'''
-
-[strings."index.rt-no-tokens"]
-hash = "b8235d8cf82d"
-cy = '''Dim credyd'''
-
 [strings."index.rt-expired"]
 hash = "424a2551d356"
 cy = '''Wedi dod i ben'''
