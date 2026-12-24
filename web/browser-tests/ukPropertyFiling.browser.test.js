@@ -9,7 +9,7 @@
 import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
-import { fillFromLandlordBook } from "./ukPropertyBooks.js";
+import { fileFromCheckPage, fillFromLandlordBook } from "./ukPropertyBooks.js";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
@@ -146,6 +146,7 @@ test.describe("the UK property pages' writes to HMRC", () => {
     await fillFromLandlordBook(page, { figures: { "income.periodAmount": 1200 }, day: "2024-05-01" });
 
     await page.locator("#submitBtn").click();
+    await fileFromCheckPage(page);
 
     await expect(page.locator("#statusMessagesContainer")).toContainText("Sending the UK property update to HMRC...");
     await expectPanel(page, "HMRC has not got the UK property update.");
@@ -163,6 +164,7 @@ test.describe("the UK property pages' writes to HMRC", () => {
     await fillFromLandlordBook(page, { figures: { "income.periodAmount": 1300 }, day: "2024-05-01" });
 
     await page.locator("form#itsaUkPropertyPeriodAmendForm [type=submit]").click();
+    await fileFromCheckPage(page);
 
     await expect(page.locator("#statusMessagesContainer")).toContainText("Sending the amended UK property update to HMRC...");
     await expectPanel(page, "HMRC has not got the amended UK property update.");
@@ -179,6 +181,7 @@ test.describe("the UK property pages' writes to HMRC", () => {
     await expect(page.locator("#annualEditForm")).toBeVisible({ timeout: 10_000 });
 
     await page.locator("#saveBtn").click();
+    await fileFromCheckPage(page);
 
     await expect(page.locator("#statusMessagesContainer")).toContainText("Sending the UK property annual submission to HMRC...");
     await expectPanel(page, "HMRC has not got the UK property annual submission.");

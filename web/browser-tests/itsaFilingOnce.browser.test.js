@@ -87,6 +87,12 @@ async function fillIdentity(page, taxYear = "2025-26") {
 
 const UK_PROPERTY_BOOK = "a DIYA-GL book";
 
+// Two presses of the button that files, after the check page that the form's button opened.
+async function fileTwiceFromCheckPage(page) {
+  await page.locator("#itsaCheckConfirmation").check();
+  await page.locator("#itsaCheckFileBtn").dblclick();
+}
+
 // The UK property pages take their figures from a book, for the dates on the form; the others take a typed one.
 async function fillFigure(page, figure) {
   if (figure !== UK_PROPERTY_BOOK) return page.fill(figure, "1000");
@@ -117,6 +123,7 @@ test.describe("Income Tax filings sent once", () => {
       await fillIdentity(page);
       await fillFigure(page, figure);
       await page.locator("#submitBtn").dblclick();
+      if (figure === UK_PROPERTY_BOOK) await fileTwiceFromCheckPage(page);
       expect(await writesAfterSettling(page, writes), pagePath).toEqual([filing]);
     }
   });
@@ -148,6 +155,7 @@ test.describe("Income Tax filings sent once", () => {
       }
       await fillFigure(page, figure);
       await page.locator("#submitBtn").dblclick();
+      if (figure === UK_PROPERTY_BOOK) await fileTwiceFromCheckPage(page);
       const sent = await writesAfterSettling(page, writes);
       expect(sent, pagePath).toHaveLength(1);
       expect(sent[0], pagePath).toMatch(/^(PUT|POST) \/api\/v1\/hmrc\/itsa\//);

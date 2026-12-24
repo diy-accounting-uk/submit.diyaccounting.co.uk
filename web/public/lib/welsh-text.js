@@ -4716,6 +4716,9 @@ window.WELSH_TEXT = {
   "itsa.trading-name": "Enw masnachu",
   "itsa.turnover-ytd": "Trosiant (y flwyddyn hyd yma)",
   "itsa.uk-a-claim": "Hawliad: teipiwch ef yma.",
+  "itsa.uk-adjustment-change": "{label}, newid",
+  "itsa.uk-adjustment-hint": "Y newid i ffigur CThEF, o’ch cofnodion. Mae arwydd minws yn ei ostwng.",
+  "itsa.uk-adjustment-sum": "Ffigur CThEF {held}, newid {change}, ffigur newydd {sum}",
   "itsa.uk-basis-from-records": "Mae’ch cofnodion yn dal un cyfanswm ar gyfer yr holl dreuliau.",
   "itsa.uk-basis-limit": "Gallwch anfon un cyfanswm pan fydd eich incwm o eiddo am y flwyddyn o dan £90,000.",
   "itsa.uk-books-enter-dates": "Nodwch ddyddiadau dechrau a gorffen y cyfnod ac mae’r ffigurau’n llenwi o {file}.",
@@ -4727,6 +4730,8 @@ window.WELSH_TEXT = {
   "itsa.uk-books-total-over-limit":
     "Mae {file} yn dal un cyfanswm ar gyfer yr holl dreuliau, a’i incwm o eiddo am y flwyddyn yw {income}. Mae un cyfanswm ar gyfer incwm o eiddo o dan £90,000 y flwyddyn: nodwch bob traul yn y llyfr DIYA-GL.",
   "itsa.uk-brought-forward-hint": "Costau ariannol preswyl o flwyddyn gynharach nad oes rhyddhad wedi’u defnyddio eto.",
+  "itsa.uk-check-adjustments": "Addasiadau",
+  "itsa.uk-check-allowances": "Lwfansau",
   "itsa.uk-claims-link": "GOV.UK ar addasiadau a hawliadau (yn Saesneg)",
   "itsa.uk-current-total-applied":
     "Mae’ch cyfanswm presennol ar gyfer y flwyddyn hyd yma wedi’i lwytho gan CThEF. Llwythwch eich cofnodion i’w ddisodli.",
@@ -4740,6 +4745,9 @@ window.WELSH_TEXT = {
   "itsa.uk-failure-not-sent-period": "Nid yw CThEF wedi cael y diweddariad eiddo yn y DU.",
   "itsa.uk-failure-not-sent-trigger": "Nid yw CThEF wedi gwneud crynodeb diwedd blwyddyn eiddo yn y DU.",
   "itsa.uk-fhl": "Llety gwyliau wedi’i ddodrefnu yn y DU",
+  "itsa.uk-held-expense": "{label}, {property}: {amount}",
+  "itsa.uk-held-expenses":
+    "Wedi’u cadw ar gyfer diweddariad olaf y flwyddyn dreth, oherwydd bod eich cofnodion yn cyfrif treuliau gosodiad ar y cyd ar ddiwedd y flwyddyn:",
   "itsa.uk-more-expenses": "Rhagor o dreuliau wedi’u rhestru",
   "itsa.uk-more-income": "Rhagor o incwm eiddo",
   "itsa.uk-narrate-sending-adjustment": "Wrthi’n anfon yr addasiad eiddo yn y DU at CThEF...",
@@ -4758,6 +4766,8 @@ window.WELSH_TEXT = {
   "itsa.uk-records-income-hint": "Y rhent a gafwyd yn y cyfnod hwn, o’ch cofnodion.",
   "itsa.uk-records-income-hint-cumulative":
     "Y cyfanswm ar gyfer y flwyddyn dreth hyd yma, hyd at ddyddiad gorffen y cyfnod uchod, o’ch cofnodion.",
+  "itsa.uk-source-hmrc": "Ffigur CThEF ei hun",
+  "itsa.uk-source-none": "Dim cofnod yn y cyfnod hwn",
   "itsa.uk-total-hint": "Swm y treuliau yn eich cofnodion, heb y costau ariannol eiddo preswyl.",
   "itsa.use-this-period": "Defnyddio’r cyfnod hwn",
   "itsa.year-end-request-failed": "Methwyd â gofyn am y crynodeb diwedd blwyddyn: {reason}",

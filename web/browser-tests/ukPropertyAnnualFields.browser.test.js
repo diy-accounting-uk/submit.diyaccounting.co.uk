@@ -7,7 +7,7 @@
 
 import { test, expect } from "@playwright/test";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
-import { fillFromLandlordBook, openSignedInPage } from "./ukPropertyBooks.js";
+import { fileFromCheckPage, fillFromLandlordBook, openSignedInPage } from "./ukPropertyBooks.js";
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
 
@@ -44,6 +44,7 @@ test("the figures of the book show read-only, refuse typing and are the ones sen
   await page.screenshot({ path: "target/browser-test-results/uk-property-annual-filled.png", fullPage: true });
 
   await page.locator("#saveBtn").click();
+  await fileFromCheckPage(page);
   await expect.poll(() => sent.length).toBe(1);
   expect(sent[0].body.adjustments).toMatchObject({ balancingCharge: 40, privateUseAdjustment: 120 });
   expect(sent[0].body.allowances).toMatchObject({ annualInvestmentAllowance: 1800, costOfReplacingDomesticItems: 640 });
@@ -66,6 +67,7 @@ test("a claim for the property income allowance is typed, and leaves the private
   await fillFromLandlordBook(page, { figures: FIGURES, day: "2025-05-01" });
 
   await page.locator("#saveBtn").click();
+  await fileFromCheckPage(page);
   await expect.poll(() => sent.length).toBe(1);
   expect(sent[0].body.allowances).toEqual({ propertyIncomeAllowance: 1000 });
   expect(sent[0].body.adjustments.balancingCharge).toBe(40);

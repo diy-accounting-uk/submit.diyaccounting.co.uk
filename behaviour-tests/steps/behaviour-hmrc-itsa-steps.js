@@ -571,14 +571,23 @@ export async function fillInItsaUkPropertyPeriod(page, periodQuery = {}, screens
   });
 }
 
+// The form's button opens the check page; the person confirms the figures there and files.
+async function openAndFileUkPropertyCheckPage(page, openButton, description, screenshotPath) {
+  await loggedClick(page, openButton, description, { screenshotPath });
+  await expect(page.locator("#itsaCheckHeading")).toBeVisible();
+  await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-uk-property-check-page.png`, readerView: true });
+  await page.locator("#itsaCheckConfirmation").check();
+  await Promise.all([
+    page.waitForURL(/.*/, { timeout: 15000 }),
+    loggedClick(page, "#itsaCheckFileBtn", "Filing from the check page", { screenshotPath }),
+  ]);
+}
+
 export async function submitItsaUkPropertyPeriodForm(page, screenshotPath = defaultScreenshotPath) {
   await test.step("The user submits the UK property quarterly update form", async () => {
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-01-uk-property-period-submit.png`, readerView: true });
-    // Clicking submit may trigger HMRC OAuth redirect (if no valid token with sufficient scope).
-    await Promise.all([
-      page.waitForURL(/.*/, { timeout: 15000 }),
-      loggedClick(page, "#submitBtn", "Submitting UK property quarterly update form", { screenshotPath }),
-    ]);
+    // Filing may go to HMRC's sign-in, when no token with the scopes is held.
+    await openAndFileUkPropertyCheckPage(page, "#submitBtn", "Checking the UK property quarterly update", screenshotPath);
     await page.waitForLoadState("domcontentloaded");
     await page.waitForTimeout(500);
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-02-uk-property-period-submit.png`, readerView: true });
@@ -849,10 +858,7 @@ export async function fillInItsaUkPropertyAnnualEdits(page, annualEdits = {}, sc
 
 export async function submitItsaUkPropertyAnnualSaveForm(page, screenshotPath = defaultScreenshotPath) {
   await test.step("The user saves the UK Property Annual Submission", async () => {
-    await Promise.all([
-      page.waitForURL(/.*/, { timeout: 15000 }),
-      loggedClick(page, "#saveBtn", "Saving the UK Property Annual Submission", { screenshotPath }),
-    ]);
+    await openAndFileUkPropertyCheckPage(page, "#saveBtn", "Checking the UK Property Annual Submission", screenshotPath);
     await page.waitForLoadState("domcontentloaded");
     await page.waitForTimeout(500);
   });

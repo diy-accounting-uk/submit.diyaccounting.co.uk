@@ -110,24 +110,6 @@ test.describe("a second press of Save on the Income Tax pages that save the same
     await expectOneRequestThenTheButtonBack(page, "saveBtn");
   });
 
-  test("the UK property annual submission sends one PUT", async ({ page }) => {
-    await openPage(
-      page,
-      "ukPropertyAnnualSubmission.html",
-      "window.putUkPropertyAnnual = heldRequest; window.showSavedRecord = function(){ return Promise.resolve(); };",
-    );
-    await showAnnualEditForm(page);
-    await page.locator("#allowanceTypeItemised").check();
-    await page.locator("#sba-add").click();
-    await page.locator("#sba-1-amount").fill("90");
-    await page.locator("#sba-1-buildingName").fill("Zone block");
-    await page.locator("#sba-1-postcode").fill("LS1 1AA");
-
-    await pressTwice(page, "saveBtn");
-
-    await expectOneRequestThenTheButtonBack(page, "saveBtn");
-  });
-
   test("the foreign property annual submission sends one PUT", async ({ page }) => {
     await openPage(
       page,

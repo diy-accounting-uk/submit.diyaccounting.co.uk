@@ -73,6 +73,7 @@ function hideSearchCriteria() {
 }
 
 function showSearchCriteria() {
+  document.getElementById("periodAmendForm").style.display = "";
   const container = document.getElementById("searchCriteriaContainer");
   const toggleBtn = document.getElementById("toggleSearchCriteriaBtn");
   const cancelBtn = document.getElementById("cancelRequestBtn");
@@ -116,9 +117,26 @@ function initializePage() {
   window.addEventListener("developer-mode-changed", updateDeveloperSectionVisibility);
 }
 
+function putFormBack({ form }) {
+  if (!form) return;
+  window.ukPropertyRecords.restore(form);
+  updateSubmissionModelUI();
+}
+
+// A person who left HMRC's sign-in without signing in finds the form as it was, to check and send again.
+function putFormBackWithoutGrant() {
+  const pendingRequest = JSON.parse(sessionStorage.getItem("pendingUkPropertyPeriodAmendRequest") || "null");
+  if (!pendingRequest) return;
+  sessionStorage.removeItem("pendingUkPropertyPeriodAmendRequest");
+  putFormBack(pendingRequest);
+}
+
 function handleOAuthCallback() {
   const hmrcGrantId = window.hmrcScopeCheck.storedGrantId();
-  if (!hmrcGrantId) return;
+  if (!hmrcGrantId) {
+    putFormBackWithoutGrant();
+    return;
+  }
   if (sessionStorage.getItem("pendingUkPropertyLoadTotalRequest")) {
     continueLoadCurrentTotal();
   } else {
@@ -377,10 +395,12 @@ async function continuePeriodAmend() {
 
     if ((await window.EntitlementStatus?.activityBundleHeld()) === false) {
       sessionStorage.removeItem("pendingUkPropertyPeriodAmendRequest");
+      putFormBack(pendingRequest);
       window.EntitlementStatus.showPassNeeded("hmrc");
       return;
     }
 
+    putFormBack(pendingRequest);
     hideSearchCriteria();
     showLoading();
     hideStatus();
@@ -450,6 +470,25 @@ async function fileAmendment(event) {
     return;
   }
 
+  const { figureOf, openCheckPage } = await import("../../lib/uk-property-check.js");
+  const { periodStart, periodEnd } = window.ukPropertyPeriodFields.formPeriod();
+  const { nino, businessId, taxYear } = amendData;
+  openCheckPage(
+    {
+      kind: "amend",
+      form: document.getElementById("periodAmendForm"),
+      filed: filedWords(amendData),
+      filing: { nino, businessId, taxYear, periodStart, periodEnd },
+      yearSoFar: isYearSoFar(amendData),
+      sections: [{ figures: window.ukPropertyPeriodFields.sentFigures({ sendZeros: false }).map(figureOf) }],
+      onFile: () => sendAmendment(amendData, testScenario, runFraudPreventionHeaderValidation),
+    },
+    "submitBtn",
+  );
+}
+
+// Sends the figures the person checked, or goes to HMRC's sign-in with them and with the form as it stands.
+async function sendAmendment(amendData, testScenario, runFraudPreventionHeaderValidation) {
   const hmrcGrantId = window.hmrcScopeCheck.storedGrantId();
   const scopeSufficient = hmrcGrantId && window.hmrcScopeCheck ? await window.hmrcScopeCheck.isTokenSufficient() : !!hmrcGrantId;
 
@@ -462,7 +501,7 @@ async function fileAmendment(event) {
       showStatus(siteText("widget.hmrc-auth-starting", "Initiating HMRC authentication..."), "info");
 
       const state = generateRandomState();
-      const requestData = { amendData, testScenario, runFraudPreventionHeaderValidation };
+      const requestData = { amendData, testScenario, runFraudPreventionHeaderValidation, form: window.ukPropertyRecords.snapshot() };
 
       const hmrcAccount = await window.readHmrcAccount();
       const currentActivity = `${location.pathname}`;
@@ -484,9 +523,11 @@ async function fileAmendment(event) {
         window.__correlation?.prepareRedirect?.();
       } catch {}
       window.location.href = authResponseUrl;
+      return "leaving";
     } catch (error) {
       showStatus(siteText("widget.hmrc-auth-failed", "Authentication failed: {reason}", { reason: error.message }), "error");
       hideLoading();
+      return "not-filed";
     }
   } else {
     try {
@@ -500,6 +541,7 @@ async function fileAmendment(event) {
       await displayResult(result, amendData);
       hideStatus();
       window.dispatchEvent(new CustomEvent("bundle-changed"));
+      return "filed";
     } catch (error) {
       if (window.EntitlementStatus?.isBundleRefusal(error)) {
         hideStatus();
@@ -513,6 +555,7 @@ async function fileAmendment(event) {
       } else {
         hideStatus();
       }
+      return "not-filed";
     } finally {
       hideLoading();
     }
@@ -522,16 +565,22 @@ async function fileAmendment(event) {
 // One filing at a time: a second press while one is in flight does nothing, and the button is disabled until it settles.
 const handleFormSubmission = window.guardOnce(fileAmendment, "submitBtn");
 
+const isYearSoFar = (amendData) => !amendData.ukFhlProperty && !amendData.ukNonFhlProperty;
+
+function filedWords(amendData) {
+  return isYearSoFar(amendData)
+    ? siteText("itsa.result-filed-uk-property-year-so-far", "UK property figures for the tax year so far")
+    : siteText("itsa.result-filed-uk-property-amendment", "UK property period summary, amended");
+}
+
 // The result states what HMRC accepted: the business, the submission amended, the figures sent, HMRC's
 // references and the stored receipt. HMRC's cumulative model (2025-26 onwards) amends the year's running total.
 async function displayResult(result, amendData = {}) {
   const { renderItsaFilingResult, propertyFigures } = await import("../../lib/itsa-filing-result.js");
-  const cumulative = !amendData.ukFhlProperty && !amendData.ukNonFhlProperty;
+  const cumulative = isYearSoFar(amendData);
   renderItsaFilingResult(document.getElementById("periodAmendResults"), {
     heading: siteText("itsa.result-period-amended", "Period summary amended"),
-    filed: cumulative
-      ? siteText("itsa.result-filed-uk-property-year-so-far", "UK property figures for the tax year so far")
-      : siteText("itsa.result-filed-uk-property-amendment", "UK property period summary, amended"),
+    filed: filedWords(amendData),
     filing: amendData,
     result,
     figures: propertyFigures(

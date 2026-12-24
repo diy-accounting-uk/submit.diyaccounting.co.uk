@@ -253,6 +253,7 @@ async function continueAfterOAuth() {
     if ((pendingLoad || pendingSave) && (await window.EntitlementStatus?.activityBundleHeld()) === false) {
       sessionStorage.removeItem("pendingUkPropertyAnnualLoadRequest");
       sessionStorage.removeItem("pendingUkPropertyAnnualSaveRequest");
+      if (pendingSave) putFormBack(pendingSave);
       window.EntitlementStatus.showPassNeeded("hmrc");
       return;
     }
@@ -277,6 +278,7 @@ async function continueAfterOAuth() {
       hideStatus();
       sessionStorage.removeItem("pendingUkPropertyAnnualLoadRequest");
     } else if (pendingSave) {
+      putFormBack(pendingSave);
       showLoading();
       const saved = await saveWithStages(pendingSave.annualDetails, pendingSave.runFraudPreventionHeaderValidation, hmrcGrantId);
       await showSavedRecord("uk-property", pendingSave.annualDetails, saved);
@@ -305,9 +307,28 @@ async function continueAfterOAuth() {
   }
 }
 
+// The edit form as it was when the person went to HMRC's sign-in: the claims' rows, then every field.
+function putFormBack({ annualDetails, form }) {
+  if (!form) return;
+  ({ nino: loadedNino, businessId: loadedBusinessId, taxYear: loadedTaxYear } = annualDetails);
+  structuredBuildingAllowance.set(annualDetails.allowances.structuredBuildingAllowance);
+  enhancedStructuredBuildingAllowance.set(annualDetails.allowances.enhancedStructuredBuildingAllowance);
+  window.ukPropertyRecords.restore(form);
+  updateAllowanceFieldsEnabled();
+  document.getElementById("loadCriteriaForm").style.display = "none";
+  document.getElementById("annualEditForm").style.display = "block";
+}
+
 function handleOAuthCallback() {
   const hmrcGrantId = window.hmrcScopeCheck.storedGrantId();
-  if (hmrcGrantId) continueAfterOAuth();
+  if (hmrcGrantId) {
+    continueAfterOAuth();
+    return;
+  }
+  const pendingSave = JSON.parse(sessionStorage.getItem("pendingUkPropertyAnnualSaveRequest") || "null");
+  if (!pendingSave) return;
+  sessionStorage.removeItem("pendingUkPropertyAnnualSaveRequest");
+  putFormBack(pendingSave);
 }
 
 async function ensureAuthorizedThen(pendingKey, pendingValue, run) {
@@ -333,9 +354,9 @@ async function ensureAuthorizedThen(pendingKey, pendingValue, run) {
       window.__correlation?.prepareRedirect?.();
     } catch {}
     window.location.href = authResponseUrl;
-    return;
+    return "leaving";
   }
-  await run(hmrcGrantId);
+  return run(hmrcGrantId);
 }
 
 async function handleLoadFormSubmission(event) {
@@ -378,6 +399,53 @@ async function handleLoadFormSubmission(event) {
   );
 }
 
+// The claims for buildings and structures, a row of the check page for each.
+function buildingClaims(claims, rowsId, title) {
+  const amounts = Array.from(document.querySelectorAll(`#${rowsId} input[id$="-amount"]`)).filter(({ value }) => value.trim() !== "");
+  return (claims ?? []).map(({ amount, building }, index) => ({
+    label: `${title}: ${[building.name, building.number, building.postcode].filter(Boolean).join(", ")}`,
+    amount,
+    typed: "claim",
+    fieldId: amounts[index].id,
+  }));
+}
+
+function checkSections({ adjustments, allowances }, { figureOf, labelOf }) {
+  const figuresIn = (ids, figures) => ids.filter((id) => figures[id] !== undefined).map((id) => figureOf({ id, amount: figures[id] }));
+  const answer = (id, value) => ({
+    label: labelOf(id),
+    text: value ? siteText("widget.yes", "Yes") : siteText("widget.no", "No"),
+    typed: "other",
+    fieldId: id,
+  });
+  return [
+    {
+      title: siteText("itsa.uk-check-adjustments", "Adjustments"),
+      figures: [
+        ...figuresIn(RECORDS_ADJUSTMENT_IDS, adjustments),
+        answer("nonResidentLandlord", adjustments.nonResidentLandlord),
+        answer("rentARoomJointlyLet", adjustments.rentARoom.jointlyLet),
+      ],
+    },
+    {
+      title: siteText("itsa.uk-check-allowances", "Allowances"),
+      figures: [
+        ...figuresIn(["propertyIncomeAllowance", ...RECORDS_ALLOWANCE_IDS], allowances),
+        ...buildingClaims(
+          allowances.structuredBuildingAllowance,
+          "structuredBuildingAllowanceRows",
+          siteText("itsa.field-structures-and-buildings-allowance", "Structures and Buildings Allowance"),
+        ),
+        ...buildingClaims(
+          allowances.enhancedStructuredBuildingAllowance,
+          "enhancedStructuredBuildingAllowanceRows",
+          siteText("itsa.field-freeport-structures-and-buildings-allowance", "Freeport Structures and Buildings Allowance"),
+        ),
+      ],
+    },
+  ];
+}
+
 async function handleSaveClick() {
   if (window.formErrors.reportMoneyProblems()) return;
   const claimErrors = [...structuredBuildingAllowance.validate(), ...enhancedStructuredBuildingAllowance.validate()];
@@ -395,9 +463,29 @@ async function handleSaveClick() {
   const testScenario = document.getElementById("testScenario")?.value;
   const runFraudPreventionHeaderValidation = document.getElementById("runFraudPreventionHeaderValidation")?.checked || false;
 
-  await ensureAuthorizedThen(
+  if ((await window.EntitlementStatus?.activityBundleHeld()) === false) {
+    window.EntitlementStatus.showPassNeeded("hmrc");
+    return;
+  }
+  const check = await import("../../lib/uk-property-check.js");
+  check.openCheckPage(
+    {
+      kind: "annual",
+      form: document.getElementById("annualEditForm"),
+      filed: siteText("itsa.result-filed-uk-property-annual", "UK property annual submission"),
+      filing: { nino: loadedNino, businessId: loadedBusinessId, taxYear: loadedTaxYear },
+      sections: checkSections(annualDetails, check),
+      onFile: () => sendAnnualSubmission(annualDetails, testScenario, runFraudPreventionHeaderValidation),
+    },
+    "saveBtn",
+  );
+}
+
+// Sends what the person checked, or goes to HMRC's sign-in with it and with the form as it stands.
+function sendAnnualSubmission(annualDetails, testScenario, runFraudPreventionHeaderValidation) {
+  return ensureAuthorizedThen(
     "pendingUkPropertyAnnualSaveRequest",
-    { annualDetails, testScenario, runFraudPreventionHeaderValidation },
+    { annualDetails, testScenario, runFraudPreventionHeaderValidation, form: window.ukPropertyRecords.snapshot() },
     async (hmrcGrantId) => {
       try {
         showLoading();
@@ -405,6 +493,7 @@ async function handleSaveClick() {
         const saved = await saveWithStages(annualDetails, runFraudPreventionHeaderValidation, hmrcGrantId);
         await showSavedRecord("uk-property", annualDetails, saved);
         hideStatus();
+        return "filed";
       } catch (error) {
         if (window.EntitlementStatus?.isBundleRefusal(error)) window.EntitlementStatus.showPassNeeded("hmrc");
         else if (error.shownInPanel) hideStatus();
@@ -417,6 +506,7 @@ async function handleSaveClick() {
             "error",
           );
         }
+        return "not-filed";
       } finally {
         hideLoading();
       }

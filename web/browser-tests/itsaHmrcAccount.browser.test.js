@@ -11,6 +11,7 @@
 import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
+import { fileFromCheckPage } from "./ukPropertyBooks.js";
 
 const PUBLIC_ROOT = path.join(process.cwd(), "web/public");
 const LIVE_HOST = "api.service.hmrc.gov.uk";
@@ -163,6 +164,9 @@ async function openItsaPage(
   return seen;
 }
 
+// These forms open a check page, and the button there sends the request.
+const FILED_FROM_A_CHECK_PAGE = ["itsaUkPropertyPeriodForm", "itsaUkPropertyPeriodAmendForm"];
+
 // Sends the page's form, or presses its button, with no HMRC grant held, so the page starts the HMRC sign-in.
 async function startSignIn(page, formId, buttonId, request = PENDING_REQUEST) {
   await page.waitForFunction(() => window.formErrors && window.authUrlBuilder && window.hmrcScopeCheck);
@@ -199,6 +203,7 @@ test.describe("An Income Tax page holding a request uses the HMRC account the bu
     test(`a live account whose tab holds a synthetic account signs in to live HMRC from ${pageName}`, async ({ page }) => {
       const seen = await openItsaPage(page, pageName, { synthetic: false, storedAccount: "synthetic" });
       await startSignIn(page, form);
+      if (FILED_FROM_A_CHECK_PAGE.includes(form)) await fileFromCheckPage(page);
       await expect.poll(() => seen.signIns, { timeout: 10_000 }).toEqual([LIVE_HOST]);
       await expect(page.locator("#syntheticIndicator")).toBeHidden();
     });

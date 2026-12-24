@@ -192,7 +192,13 @@ test.describe("UK property adjustments from the journals of a DIYA-GL book", () 
     const sent = await openSignedInPage(page, "ukPropertyAdjustments.html", {
       answers: {
         [TRIGGER]: { calculationId: "717f3a7a-db8e-11e9-8a34-2a2ae2dbcce4" },
-        [SUMMARY]: { adjustableSummaryCalculation: { netProfit: 6000 } },
+        [SUMMARY]: {
+          adjustableSummaryCalculation: {
+            income: { totalRentsReceived: 5000 },
+            expenses: { repairsAndMaintenance: 250 },
+            netProfit: 6000,
+          },
+        },
         [ADJUST]: { correlationId: "corr-uk-1" },
       },
     });
@@ -230,11 +236,66 @@ test.describe("UK property adjustments from the journals of a DIYA-GL book", () 
     const panel = page.locator("#adjustmentResults .filing-result");
     await expect(panel.locator("h3")).toHaveText("Adjustment submitted");
     await expect(panel).toContainText("FiledUK property year-end summary, adjusted");
-    await expect(panel).toContainText("Total rents received£100.50");
-    await expect(panel).toContainText("Repairs and maintenance£25.00");
+    await expect(panel).toContainText("Total rents received, change£100.50");
+    await expect(panel).toContainText("Repairs and maintenance, change£25.00");
     await expect(panel).toContainText("HMRC referencecorr-uk-1");
     await expect(page.locator("#adjustmentResults")).not.toContainText("HMRC has accepted the adjustment");
   });
+
+  for (const { kind, field, side, id, change, sum } of [
+    {
+      kind: "a credit to income",
+      field: "income.periodAmount",
+      side: "C",
+      id: "adjustTotalRentsReceived",
+      change: 50,
+      sum: "£5,000.00, change +£50.00, new figure £5,050.00",
+    },
+    {
+      kind: "a debit to income",
+      field: "income.periodAmount",
+      side: "D",
+      id: "adjustTotalRentsReceived",
+      change: -50,
+      sum: "£5,000.00, change -£50.00, new figure £4,950.00",
+    },
+    {
+      kind: "a debit to an expense",
+      field: "expenses.repairsAndMaintenance",
+      side: "D",
+      id: "adjustRepairsAndMaintenance",
+      change: 50,
+      sum: "£250.00, change +£50.00, new figure £300.00",
+    },
+    {
+      kind: "a credit to an expense",
+      field: "expenses.repairsAndMaintenance",
+      side: "C",
+      id: "adjustRepairsAndMaintenance",
+      change: -50,
+      sum: "£250.00, change -£50.00, new figure £200.00",
+    },
+    {
+      kind: "a debit to an expense HMRC has no figure for",
+      field: "expenses.travelCosts",
+      side: "D",
+      id: "adjustTravelCosts",
+      change: 50,
+      sum: "£0.00, change +£50.00, new figure £50.00",
+    },
+  ]) {
+    test(`${kind} is the change of ${change}, shown with HMRC's figure and their sum, and sent as the change`, async ({ page }) => {
+      const sent = await openSummary(page);
+      await fillFromLandlordBook(page, { journals: [{ field, amount: 50, side }], day: "2025-04-05" });
+      await expect(page.locator(`#${id}`)).toHaveValue(String(change));
+      await expect(page.locator(`#${id}-sum`)).toHaveText(`HMRC's figure ${sum}`);
+
+      await page.locator("#submitAdjustmentBtn").click();
+      await expect.poll(() => sent.filter(({ path: apiPath }) => apiPath === ADJUST).length).toBe(1);
+      const { income, expenses } = sent.at(-1).body;
+      expect(Object.values({ ...income, ...expenses })).toEqual([change]);
+    });
+  }
 
   test("a book with no journal in the period fills nothing, and no adjustment is sent without a fill", async ({ page }) => {
     const sent = await openSummary(page);

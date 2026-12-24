@@ -24,6 +24,10 @@
 
   let page = null;
   let fill = null;
+  // The record each figure came from, by its field, and the expenses in the records that a later update takes.
+  let sources = {};
+  let held = [];
+  let bookHref;
   // Counts the fills shown, so a book link that arrives late lands only on its own fill.
   let shown = 0;
 
@@ -83,8 +87,25 @@
     return item;
   }
 
+  // held: [{ amount, label, property }], each an expense of a joint let that the person counts at the year end.
+  function heldExpenses() {
+    const box = element("div", { id: "recordsHeld" });
+    const list = element("ul", { class: "vat-records-links-list" });
+    held.forEach(({ amount, label, property }) => {
+      const values = { amount: window.formatGbp(amount), label, property };
+      list.append(element("li", {}, siteText("itsa.uk-held-expense", "{label}, {property}: {amount}", values)));
+    });
+    const text = siteText(
+      "itsa.uk-held-expenses",
+      "Kept for the last update of the tax year, because your records count the expenses of a joint let at the year end:",
+    );
+    box.append(element("p", {}, text), list);
+    return box;
+  }
+
   async function drawSource() {
     const thisFill = ++shown;
+    bookHref = undefined;
     page.source.replaceChildren();
     page.source.hidden = !fill;
     if (!fill) return;
@@ -98,8 +119,10 @@
     const links = element("ul", { class: "vat-records-links-list" });
     if (fill.route === "spreadsheet") links.append(spreadsheetLink());
     page.source.append(element("p", { id: "recordsSourceLine", class: "vat-source-line" }, vatFillSourceText(fill, dayText)), links);
+    if (held.length > 0) page.source.append(heldExpenses());
     const book = await bookLink(fill, { afterFiling: true });
     if (!book || thisFill !== shown) return;
+    if (!book.download) bookHref = book.href;
     const text = book.download ? book.text : siteText("vat.statement-change-book", "Change the figures in your DIYA-GL book");
     links.append(linkItem({ ...book, id: "recordsOpenBookLink", text }));
   }
@@ -108,8 +131,10 @@
     if (page.note.textContent !== message) page.note.textContent = message;
   }
 
-  function show(fillSource, message = "") {
+  function show(fillSource, { message = "", sources: from = {}, held: waiting = [] } = {}) {
     fill = fillSource;
+    sources = from;
+    held = waiting;
     drawFigures();
     say(message);
     // The error summary clears a line on its field's change event; a fill is the change for the choose button.
@@ -125,12 +150,23 @@
    * @param {HTMLElement} options.statement - where the source line and the links go
    * @param {() => {taxYear?: string, periodStart?: string, periodEnd?: string}} [options.period] - what the form names now
    * @param {() => void} [options.onEmptied] - called when a change of period empties the figures
+   * @param {() => object} [options.state] - what else the page needs to show its figures again
+   * @param {(state: object) => void} [options.restoreState]
    */
-  function mount({ figureIds, sectionIds = [], statement, period = () => ({}), onEmptied = () => {} }) {
+  function mount({
+    figureIds,
+    sectionIds = [],
+    statement,
+    period = () => ({}),
+    onEmptied = () => {},
+    state = () => ({}),
+    restoreState = () => {},
+  }) {
     const note = element("p", { id: "recordsNote", class: "vat-note", role: "status" });
     const source = element("div", { id: "recordsSource", class: "vat-source" });
     statement.replaceChildren(note, source);
-    page = { figureIds, sectionIds, period, onEmptied, note, source };
+    const form = statement.closest(".form-container") ?? statement.parentElement;
+    page = { figureIds, sectionIds, period, onEmptied, state, restoreState, note, source, form };
     figureIds.forEach((id) => {
       const input = document.getElementById(id);
       input.readOnly = true;
@@ -145,7 +181,40 @@
       document.getElementById(id).value = "";
     });
     page.onEmptied();
-    return show(null, message);
+    return show(null, { message });
+  }
+
+  const isChoice = (field) => field.type === "checkbox" || field.type === "radio";
+  const isKept = (field) => field.id && field.type !== "file" && field.type !== "button" && field.type !== "submit";
+
+  /** The form as it stands, to keep while the person signs in to HMRC. */
+  function snapshot() {
+    const fields = Array.from(page.form.querySelectorAll("input, select")).filter(isKept);
+    const values = fields.map((field) => [field.id, isChoice(field) ? field.checked : field.value]);
+    return { values, fill, sources, held, state: page.state() };
+  }
+
+  /** Puts back the form that snapshot() kept. */
+  function restore(kept) {
+    kept.values.forEach(([id, value]) => {
+      const field = document.getElementById(id);
+      if (!field) return;
+      if (isChoice(field)) field.checked = value;
+      else field.value = value;
+    });
+    page.restoreState(kept.state);
+    return show(kept.fill, kept);
+  }
+
+  function sourceOf(id) {
+    if (fill.route === HMRC_ROUTE) return siteText("itsa.uk-source-hmrc", "HMRC's own figure");
+    return sources[id] ?? siteText("itsa.uk-source-none", "No record in this period");
+  }
+
+  /** The book or the spreadsheet behind the figures, for the check page; nothing when they are HMRC's own. */
+  function recordsOfFill() {
+    if (!fill || fill.route === HMRC_ROUTE) return undefined;
+    return { name: fill.fileName, href: bookHref };
   }
 
   const isForForm = (filled, form) =>
@@ -193,7 +262,11 @@
   window.ukPropertyRecords = {
     HMRC_ROUTE,
     mount,
-    showFill: (fillSource) => show(fillSource),
+    showFill: (fillSource, details) => show(fillSource, details),
+    snapshot,
+    restore,
+    sourceOf,
+    recordsOfFill,
     empty: () => empty(""),
     redraw: drawFigures,
     emptyFiguresOfAnotherPeriod,

@@ -71,16 +71,42 @@ const ADJUSTMENT_FIELDS = [
 ];
 
 function mountAdjustmentFields() {
-  const hint = window.ukPropertyRecords.recordsHint();
+  const hint = siteText("itsa.uk-adjustment-hint", "The change to HMRC's figure, from your records. A minus sign takes it down.");
   const groups = ADJUSTMENT_FIELDS.map((field) => window.selfEmploymentExpenses.moneyGroup(field, hint));
   document.getElementById("adjustmentFields").replaceChildren(...groups);
   ADJUSTMENT_FIELDS.forEach(({ id, name }) => (document.getElementById(id).dataset.hmrcField = name));
   window.ukPropertyRecords.mount({
     figureIds: ADJUSTMENT_FIELDS.map(({ id }) => id),
+    onEmptied: showSums,
     statement: document.getElementById("recordsStatement"),
   });
 }
 mountAdjustmentFields();
+
+// HMRC's own figures of the year-end summary, which each adjustment changes.
+let summaryFigures = {};
+
+const changeText = (amount) => (amount < 0 ? `-${window.formatGbp(-amount)}` : `+${window.formatGbp(amount)}`);
+
+// Under each change: HMRC's figure, the change and what they come to.
+function showSums() {
+  ADJUSTMENT_FIELDS.forEach(({ id, name }) => {
+    document.getElementById(`${id}-sum`)?.remove();
+    const change = window.parseMoneyInput(document.getElementById(id).value);
+    if (change === null) return;
+    const [group, key] = name.split(".");
+    const held = Number(summaryFigures[group]?.[key] ?? 0);
+    const line = document.createElement("p");
+    line.id = `${id}-sum`;
+    line.className = "vat-pay-by";
+    line.textContent = siteText("itsa.uk-adjustment-sum", "HMRC's figure {held}, change {change}, new figure {sum}", {
+      held: window.formatGbp(held),
+      change: changeText(change),
+      sum: window.formatGbp(Math.round((held + change) * 100) / 100),
+    });
+    document.getElementById(id).closest(".form-group").append(line);
+  });
+}
 
 let triggeredPeriod = {};
 let triggeredNino = "";
@@ -157,13 +183,17 @@ async function displayResult(result, adjustDetails = {}) {
     result,
     figures: ADJUSTMENT_FIELDS.map(({ name, label }) => {
       const [group, key] = name.split(".");
-      return { label, amount: adjustDetails[group]?.[key] };
+      return {
+        label: siteText("itsa.uk-adjustment-change", "{label}, change", { label }),
+        amount: adjustDetails[group]?.[key],
+      };
     }).filter(({ amount }) => amount !== undefined),
     idReference: { label: siteText("itsa.result-calculation-id", "HMRC calculation ID"), value: adjustDetails.calculationId },
   });
 }
 
 function displaySummary(bsas) {
+  summaryFigures = bsas?.adjustableSummaryCalculation ?? {};
   HmrcFieldTable.mountFieldTable(
     document.getElementById("summaryDetails"),
     HmrcFieldTable.ukPropertySummaryRows(bsas?.adjustableSummaryCalculation),
@@ -482,5 +512,8 @@ document.addEventListener("DOMContentLoaded", function () {
 window.booksImport.mount(document.getElementById("booksImport"), {
   kind: "uk-property-adjustments",
   period: () => triggeredPeriod,
-  fill: (figures) => ADJUSTMENT_FIELDS.forEach(({ id, name }) => (document.getElementById(id).value = figures[name] ?? "")),
+  fill: (figures) => {
+    ADJUSTMENT_FIELDS.forEach(({ id, name }) => (document.getElementById(id).value = figures[name] ?? ""));
+    showSums();
+  },
 });

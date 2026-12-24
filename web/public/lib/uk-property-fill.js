@@ -34,11 +34,46 @@ const UK_PROPERTY_PERIOD_FIELDS = {
   "expenses.consolidatedExpenses": "consolidatedExpenses",
 };
 
-// The person types these two; a book that gives one fills it, and one that gives none leaves what was typed.
-const UK_PROPERTY_TYPED_FIELDS = {
-  "expenses.rentARoom.amountClaimed": "rentARoomAmountClaimed",
-  "expenses.residentialFinancialCostsCarriedForward": "residentialFinancialCostsCarriedForward",
-};
+// Last year's cost, which the person types and the derivation takes and answers back.
+const BROUGHT_FORWARD = { name: "expenses.residentialFinancialCostsCarriedForward", id: "residentialFinancialCostsCarriedForward" };
+
+const accountsOf = (book) => Object.values(book.accounts ?? {}).flatMap((chart) => Object.entries(chart));
+
+// A trade account with a property mark would count its lines twice; the words say what to do in the book.
+function refusalOf(error, { bundle, source }, card) {
+  const markRefusal = bundle.propertyMarkRefusal(error, source.book, "uk");
+  if (!markRefusal) return card.noAccounts(error);
+  return card.refusal(`${markRefusal} ${siteText("itsa.nothing-filled", "Nothing filled.")}`);
+}
+
+// The names of the accounts behind each field of the form, from the lines that a derivation counted.
+function sourcesOf(book, lines, fieldIds) {
+  const names = new Map(accountsOf(book).map(([id, account]) => [id, account.accountMainDescription]));
+  const sources = {};
+  lines.forEach(({ account, field }) => {
+    const id = fieldIds[field];
+    const name = names.get(String(account)) ?? String(account);
+    if (id && !sources[id]?.includes(name)) sources[id] = [...(sources[id] ?? []), name];
+  });
+  return Object.fromEntries(Object.entries(sources).map(([id, found]) => [id, found.join(", ")]));
+}
+
+// The expenses of joint lets that wait for the last update, added up for each property and field.
+function heldExpenses(book, lines) {
+  const names = new Map((book["diya-gl:properties"] ?? []).map(({ propertyRef, name }) => [propertyRef, name]));
+  const held = new Map();
+  lines.forEach(({ field, propertyRef, amount }) => {
+    const label = document.querySelector(`label[for="${UK_PROPERTY_PERIOD_FIELDS[field]}"]`);
+    const entry = held.get(`${propertyRef} ${field}`) ?? {
+      label: label.dataset.baseLabel ?? label.textContent.trim(),
+      property: names.get(propertyRef),
+      pence: 0,
+    };
+    entry.pence += Math.round(amount * 100);
+    held.set(`${propertyRef} ${field}`, entry);
+  });
+  return [...held.values()].map(({ pence, ...entry }) => ({ ...entry, amount: pence / 100 }));
+}
 
 // Each figure of a derivation under HMRC's dotted name, the ones HMRC nests included.
 function dottedFigures(figures, prefix = "") {
@@ -51,12 +86,6 @@ function dottedFigures(figures, prefix = "") {
 function taxYearAround(isoDate) {
   const startYear = Number(isoDate.slice(0, 4)) - (isoDate.slice(5) < "04-06" ? 1 : 0);
   return { periodStartDate: `${startYear}-04-06`, periodEndDate: `${startYear + 1}-04-05` };
-}
-
-function propertyIncomeOf({ income }) {
-  return dottedFigures(income)
-    .filter(([name, value]) => name !== "taxDeducted" && typeof value === "number")
-    .reduce((total, [, value]) => total + value, 0);
 }
 
 // Keeps the book for the link back to it, and answers the record of the fill.
@@ -72,9 +101,6 @@ function setUkPropertyFigures(figures, card) {
     card.setField(id, typeof figure === "number" ? card.figureText(figure) : "");
     if (typeof figure === "number") filled += 1;
   });
-  Object.entries(UK_PROPERTY_TYPED_FIELDS).forEach(([name, id]) => {
-    if (typeof figures.get(name) === "number" && card.setField(id, card.figureText(figures.get(name)))) filled += 1;
-  });
   // HMRC takes an update with no rent in it, and the update always states the rent.
   if (!card.fieldValue("periodAmount")) card.setField("periodAmount", "0");
   return filled;
@@ -88,22 +114,23 @@ export async function fillUkPropertyPeriod(loadedFile, card) {
       siteText("itsa.uk-books-enter-dates", "Enter the period start and end dates and the figures fill from {file}.", { file: fileName }),
     );
   }
-  const period = { periodStartDate: periodStart, periodEndDate: periodEnd };
+  const broughtForward = window.parseMoneyInput(card.fieldValue(BROUGHT_FORWARD.id));
+  const period = {
+    periodStartDate: periodStart,
+    periodEndDate: periodEnd,
+    ...(broughtForward !== null && { residentialFinancialCostsCarriedForward: broughtForward }),
+  };
   let derived;
-  let yearIncome;
   try {
     derived = await bundle.deriveUkPropertyPeriod(source.book, source.lines, period);
-    yearIncome = propertyIncomeOf(await bundle.deriveUkPropertyPeriod(source.book, source.lines, taxYearAround(periodEnd)));
   } catch (error) {
-    const markRefusal = bundle.propertyMarkRefusal(error, source.book, "uk");
-    if (markRefusal) throw card.refusal(`${markRefusal} ${siteText("itsa.nothing-filled", "Nothing filled.")}`);
-    throw card.noAccounts(error);
+    throw refusalOf(error, loadedFile, card);
   }
   const entries = [...dottedFigures(derived.income, "income."), ...dottedFigures(derived.expenses, "expenses.")];
   const figures = new Map(entries);
-  if (typeof figures.get("expenses.consolidatedExpenses") === "number" && window.ukPropertyPeriodFields.isOverTotalLimit(yearIncome)) {
+  if (typeof figures.get("expenses.consolidatedExpenses") === "number" && !derived.oneTotal.offered) {
     throw card.refusal(
-      `${siteText("itsa.uk-books-total-over-limit", "{file} holds one total for all expenses, and its property income for the year is {income}. One total is for property income under £90,000 a year: enter each expense in the DIYA-GL book.", { file: fileName, income: card.poundsText(yearIncome) })} ${siteText("widget.books-nothing-filled", "Nothing filled.")}`,
+      `${siteText("itsa.uk-books-total-over-limit", "{file} holds one total for all expenses, and its property income for the year is {income}. One total is for property income under £90,000 a year: enter each expense in the DIYA-GL book.", { file: fileName, income: card.poundsText(derived.oneTotal.incomeForYear) })} ${siteText("widget.books-nothing-filled", "Nothing filled.")}`,
     );
   }
   const fillSource = await recordOfBookFill(loadedFile, { periodStart, periodEnd });
@@ -111,9 +138,13 @@ export async function fillUkPropertyPeriod(loadedFile, card) {
   const now = hooks.period();
   if (now.periodStart !== periodStart || now.periodEnd !== periodEnd) throw card.refusal("");
   const filled = setUkPropertyFigures(figures, card);
-  window.ukPropertyPeriodFields.showFill(fillSource, { yearIncome });
+  window.ukPropertyPeriodFields.showFill(fillSource, {
+    offersTotal: derived.oneTotal.offered,
+    sources: sourcesOf(source.book, derived.lines, UK_PROPERTY_PERIOD_FIELDS),
+    held: heldExpenses(source.book, derived.heldToYearEnd),
+  });
   const lacking = entries
-    .filter(([name, value]) => !(name in UK_PROPERTY_PERIOD_FIELDS) && !(name in UK_PROPERTY_TYPED_FIELDS) && typeof value === "number")
+    .filter(([name, value]) => !(name in UK_PROPERTY_PERIOD_FIELDS) && name !== BROUGHT_FORWARD.name && typeof value === "number")
     .map(([name, value]) => `${name} ${card.poundsText(value)}`);
   const lackingText = lacking.length ? ` The form has no field for these figures from the book: ${card.namedList(lacking)}.` : "";
   const warningText = derived.warnings.map((warning) => ` ${card.upperFirst(card.withoutFinalStop(warning))}.`).join("");
@@ -148,13 +179,25 @@ export async function fillUkPropertyAnnual(loadedFile, card) {
   }
   const status = card.applyAnnualFigures(figures, fileName, hooks);
   const { periodStartDate, periodEndDate } = taxYearAround(`${taxYear.slice(0, 4)}-04-06`);
-  window.ukPropertyRecords.showFill(await recordOfBookFill(loadedFile, { periodStart: periodStartDate, periodEnd: periodEndDate }));
+  const fieldIds = Object.fromEntries(derived.lines.map(({ field }) => [field, field.split(".").at(-1)]));
+  window.ukPropertyRecords.showFill(await recordOfBookFill(loadedFile, { periodStart: periodStartDate, periodEnd: periodEndDate }), {
+    sources: sourcesOf(source.book, derived.lines, fieldIds),
+  });
   return status;
 }
 
 export async function fillUkPropertyAdjustments(loadedFile, card) {
-  const { source, fileName, hooks } = loadedFile;
+  const { bundle, source, fileName, hooks } = loadedFile;
   const period = hooks.period();
+  // The journals are read here, and the derivation refuses the books that it cannot read.
+  try {
+    await bundle.deriveUkPropertyPeriod(source.book, source.lines, {
+      periodStartDate: period.periodStart,
+      periodEndDate: period.periodEnd,
+    });
+  } catch (error) {
+    throw refusalOf(error, loadedFile, card);
+  }
   const { adjustments, notAdjustable } = adjustmentsFromJournals(source.book, source.lines, period);
   const values = { file: fileName, start: card.dayText(period.periodStart), end: card.dayText(period.periodEnd) };
   if (Object.keys(adjustments).length === 0) {

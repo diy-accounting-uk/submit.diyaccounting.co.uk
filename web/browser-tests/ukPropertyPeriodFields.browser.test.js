@@ -9,7 +9,7 @@ import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
-import { fillFromLandlordBook, landlordBook, loadBook, openSignedInPage } from "./ukPropertyBooks.js";
+import { fileFromCheckPage, fillFromLandlordBook, landlordBook, loadBook, openSignedInPage } from "./ukPropertyBooks.js";
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
 
@@ -24,6 +24,7 @@ const ITEMISED = {
   "income.premiumsOfLeaseGrant": 20,
   "income.reversePremiums": 30,
   "income.taxDeducted": 40,
+  "income.rentARoom.rentsReceived": 50,
   "expenses.repairsAndMaintenance": 60,
   "expenses.other": 70,
   "expenses.premisesRunningCosts": 80,
@@ -33,7 +34,14 @@ const ITEMISED = {
   "expenses.travelCosts": 120,
   "expenses.residentialFinancialCost": 130,
 };
-const INCOME_BODY = { periodAmount: 1000, otherIncome: 10.5, premiumsOfLeaseGrant: 20, reversePremiums: 30, taxDeducted: 40 };
+const INCOME_BODY = {
+  periodAmount: 1000,
+  otherIncome: 10.5,
+  premiumsOfLeaseGrant: 20,
+  reversePremiums: 30,
+  taxDeducted: 40,
+  rentARoom: { rentsReceived: 50 },
+};
 const ITEMISED_BODY = {
   repairsAndMaintenance: 60,
   other: 70,
@@ -56,6 +64,7 @@ async function fillIdentity(page, taxYear, dates = {}) {
 
 async function sentBody(page, sent) {
   await page.locator("#submitBtn").click();
+  await fileFromCheckPage(page);
   await expect.poll(() => sent.length).toBe(1);
   return sent[0].body;
 }
@@ -163,6 +172,55 @@ test.describe("UK property quarterly update fields", () => {
 
     await expect(page.locator("#booksImportStatus")).toContainText("One total is for property income under £90,000 a year");
     await expect(page.locator("#consolidatedExpenses")).toHaveValue("");
+  });
+
+  test("a book's own total goes beside the residential finance costs", async ({ page }) => {
+    const sent = await openPage(page, "ukPropertyPeriod.html");
+    await fillIdentity(page, "2025-26", QUARTER);
+    await page.locator("#residentialFinancialCostsCarriedForward").fill("150");
+    const figures = { "income.periodAmount": 1000, "expenses.consolidatedExpenses": 300, "expenses.residentialFinancialCost": 130 };
+    await fillFromLandlordBook(page, { figures, day: "2025-05-01" });
+    await expect(page.locator("#expenseBasisTotal")).toBeChecked();
+    await expect(page.locator("#expenseBasisItemised")).toBeDisabled();
+
+    expect((await sentBody(page, sent)).expenses).toEqual({
+      consolidatedExpenses: 300,
+      residentialFinancialCost: 130,
+      residentialFinancialCostsCarriedForward: 150,
+    });
+  });
+
+  test("the income of the whole tax year decides whether one total is offered", async ({ page }) => {
+    await openPage(page, "ukPropertyPeriod.html");
+    await fillIdentity(page, "2025-26", { fromDate: "2025-04-06", toDate: "2025-04-30" });
+    await fillFromLandlordBook(page, { figures: { "income.periodAmount": 90000 }, day: "2025-05-01" });
+    await expect(page.locator("#periodAmount")).toHaveValue("0");
+    await expect(page.locator("#expenseBasisTotal")).toBeDisabled();
+  });
+
+  test("names the expenses of a joint let that wait for the last update, and takes them in it", async ({ page }) => {
+    await openPage(page, "ukPropertyPeriod.html");
+    await fillIdentity(page, "2025-26", QUARTER);
+    const figures = { "income.periodAmount": 1000, "expenses.repairsAndMaintenance": 60 };
+    await fillFromLandlordBook(page, { figures, day: "2025-05-01", jointlyLet: "2 Mill Lane" });
+    await expect(page.locator("#recordsHeld")).toContainText("Kept for the last update of the tax year");
+    await expect(page.locator("#recordsHeld li")).toHaveText(["Repairs and maintenance (UK property box 25), 2 Mill Lane: £60.00"]);
+    await expect(page.locator("#repairsAndMaintenance")).toHaveValue("");
+    await shoot(page, "period-held");
+
+    await page.locator("#toDate").fill("2026-04-05");
+    await expect(page.locator("#repairsAndMaintenance")).toHaveValue("60");
+    await expect(page.locator("#recordsHeld")).toHaveCount(0);
+  });
+
+  test("a book with a property mark on a trade account fills nothing, and the status says what to do", async ({ page }) => {
+    await openPage(page, "ukPropertyPeriod.html");
+    await fillIdentity(page, "2025-26", QUARTER);
+    await loadBook(page, landlordBook({ figures: { "income.periodAmount": 5 }, day: "2025-05-01", tradeAccount: "4000" }));
+    await expect(page.locator("#booksImportStatus")).toContainText(
+      "Account 4000 of this DIYA-GL book is a trade account with a property mark",
+    );
+    await expect(page.locator("#periodAmount")).toHaveValue("");
   });
 
   test("sends the figures under the property type in a dated year", async ({ page }) => {

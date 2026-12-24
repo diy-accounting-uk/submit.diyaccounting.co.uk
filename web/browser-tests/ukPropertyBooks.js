@@ -9,6 +9,7 @@ import fs from "fs";
 import path from "path";
 import { expect } from "@playwright/test";
 import { loadDiyaGlData } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-loader.js";
+import { PROPERTY_CHARTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/property-accounts.js";
 import { writeBookJson } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
 
 const PUBLIC_ROOT = path.join(process.cwd(), "web/public");
@@ -28,21 +29,20 @@ const LANDLORD = path.join(process.cwd(), "mcp/test/fixtures/landlord-uk-propert
  * @param {Object<string, number>} [options.figures] - HMRC's dotted field to the amount posted on day
  * @param {Array<{field: string, amount: number, side: "D"|"C", day?: string, reference?: string}>} [options.journals]
  * @param {string} options.day - the posting date, YYYY-MM-DD
+ * @param {string} [options.jointlyLet] - the name of a property that every line is for, its expenses counted at the year end
+ * @param {string} [options.tradeAccount] - a sales account of the trade to mark for the rent as well
  * @returns {Buffer} the book as one JSON file
  */
-export function landlordBook({ figures = {}, journals = [], day }) {
+export function landlordBook({ figures = {}, journals = [], day, jointlyLet, tradeAccount }) {
   const { book } = loadDiyaGlData(LANDLORD);
-  // The format asks for an account in each chart; these two feed no property field.
+  // The format asks for an account in each chart, so each keeps one that feeds no property field.
   const accounts = {
-    sales: { 4000: { accountMainDescription: "Other sales" } },
-    purchases: { 5000: { accountMainDescription: "Other purchases" } },
+    sales: { 4000: { accountMainDescription: "Other sales" }, ...PROPERTY_CHARTS.uk.sales },
+    purchases: { 5000: { accountMainDescription: "Other purchases" }, ...PROPERTY_CHARTS.uk.purchases },
   };
   const idOf = (field) => {
     const chart = field.startsWith("income.") || field.startsWith("adjustments.") ? "sales" : "purchases";
-    const found = Object.entries(accounts[chart]).find(([, account]) => account["diya-gl:ukPropertyField"] === field);
-    if (found) return { chart, id: found[0] };
-    const id = String((chart === "sales" ? 4100 : 5100) + Object.keys(accounts[chart]).length);
-    accounts[chart][id] = { "accountMainDescription": field, "diya-gl:ukPropertyField": field };
+    const [id] = Object.entries(accounts[chart]).find(([, account]) => account["diya-gl:ukPropertyField"] === field);
     return { chart, id };
   };
   const posted = Object.entries(figures).map(([field, amount], index) => {
@@ -58,6 +58,7 @@ export function landlordBook({ figures = {}, journals = [], day }) {
       detailComment: "Fixture",
       taxCode: "OS",
       taxRate: 0,
+      ...(jointlyLet && { "diya-gl:propertyRef": "JOINT" }),
     };
   });
   const adjusted = journals.map((journal, index) => ({
@@ -71,7 +72,14 @@ export function landlordBook({ figures = {}, journals = [], day }) {
     documentReference: journal.reference ?? `JNL-${index + 1}`,
     detailComment: "Fixture journal",
   }));
-  return Buffer.from(writeBookJson({ ...book, accounts }, [...posted, ...adjusted]), "utf8");
+  if (tradeAccount) accounts.sales[tradeAccount]["diya-gl:ukPropertyField"] = "income.periodAmount";
+  const properties = jointlyLet && [
+    { propertyRef: "JOINT", name: jointlyLet, location: "uk", jointlyLet: true, expensesAtYearEnd: true, share: 0.5 },
+  ];
+  return Buffer.from(
+    writeBookJson({ ...book, accounts, ...(properties && { "diya-gl:properties": properties }) }, [...posted, ...adjusted]),
+    "utf8",
+  );
 }
 
 export async function loadBook(page, buffer, name = "landlord.json") {
@@ -84,29 +92,45 @@ export async function fillFromLandlordBook(page, options) {
   await expect(page.locator("#recordsSourceLine")).toContainText("landlord.json", { timeout: 20_000 });
 }
 
+/** Confirms and files from the check page that the form's button opened. */
+export async function fileFromCheckPage(page) {
+  await page.locator("#itsaCheckConfirmation").check();
+  await page.locator("#itsaCheckFileBtn").click();
+}
+
 /**
  * Opens a page of web/public/hmrc/itsa/ signed in with an HMRC grant.
- * @param {Object<string, object>} options.answers - the body each API path answers
+ * @param {Object<string, object|(() => {status: number, body: object})>} options.answers - the body each API
+ *   path answers, or a function that gives its status and body
+ * @param {boolean} [options.grant] - whether the tab holds an HMRC grant
  * @returns {Promise<Array<{method: string, path: string, body: object}>>} the writes to those paths, as they arrive
  */
-export async function openSignedInPage(page, fileName, { answers }) {
+export async function openSignedInPage(page, fileName, { answers, grant = true }) {
   const sent = [];
-  await page.addInitScript((scopes) => {
-    localStorage.setItem("consent.analytics", "declined");
-    localStorage.setItem("cognitoIdToken", "mock-id-token");
-    localStorage.setItem("userInfo", JSON.stringify({ sub: "user1", email: "landlord@test.diyaccounting.co.uk" }));
-    sessionStorage.setItem("hmrcGrantId", "11111111-2222-4333-8444-555555555555");
-    sessionStorage.setItem("hmrcTokenScope", scopes);
-    sessionStorage.setItem("hmrcAccount", "synthetic");
-  }, SCOPES);
+  await page.addInitScript(
+    ({ scopes, grant }) => {
+      localStorage.setItem("consent.analytics", "declined");
+      localStorage.setItem("cognitoIdToken", "mock-id-token");
+      localStorage.setItem("userInfo", JSON.stringify({ sub: "user1", email: "landlord@test.diyaccounting.co.uk" }));
+      if (grant) {
+        sessionStorage.setItem("hmrcGrantId", "11111111-2222-4333-8444-555555555555");
+        sessionStorage.setItem("hmrcTokenScope", scopes);
+      }
+      sessionStorage.setItem("hmrcAccount", "synthetic");
+    },
+    { scopes: SCOPES, grant },
+  );
   await page.route("**/*", async (route) => {
     const request = route.request();
     const url = new URL(request.url());
     if (url.hostname !== "localhost") return route.fulfill({ status: 200, contentType: "application/javascript", body: "" });
-    const json = (body) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
+    const json = (body, status = 200) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
     if (answers[url.pathname]) {
       if (request.method() !== "GET") sent.push({ method: request.method(), path: url.pathname, body: request.postDataJSON() });
-      return json(answers[url.pathname]);
+      const answer = answers[url.pathname];
+      if (typeof answer !== "function") return json(answer);
+      const { status, body } = answer();
+      return json(body, status);
     }
     if (url.pathname === "/api/v1/bundle") return json({ bundles: [{ bundleId: "resident-pro", allocated: true }], tokensRemaining: 10 });
     if (url.pathname.startsWith("/api/")) return json({});

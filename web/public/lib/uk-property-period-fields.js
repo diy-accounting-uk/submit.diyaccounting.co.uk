@@ -182,7 +182,17 @@
       drawExpenseBasis();
       window.ukPropertyRecords.redraw();
     });
-    window.ukPropertyRecords.mount({ figureIds: RECORD_IDS, sectionIds: SECTION_IDS, onEmptied: forgetRecords, ...records });
+    window.ukPropertyRecords.mount({
+      figureIds: RECORD_IDS,
+      sectionIds: SECTION_IDS,
+      onEmptied: forgetRecords,
+      state: () => ({ filled, personChoseTotal }),
+      restoreState: (kept) => {
+        ({ filled, personChoseTotal } = kept);
+        drawExpenseBasis();
+      },
+      ...records,
+    });
     drawExpenseBasis();
     expenseContainer.closest("form")?.addEventListener("reset", () =>
       setTimeout(() => {
@@ -193,12 +203,11 @@
   }
 
   let personChoseTotal = false;
-  // What the last fill said of the expenses: { givesTotal, yearIncome }, or null while the figures are empty.
+  // What the last fill said of the expenses: { givesTotal, offersTotal }, or null while the figures are empty.
   let filled = null;
 
   const amountIn = (id) => window.parseMoneyInput(document.getElementById(id).value) ?? 0;
   const sumOf = (ids) => Math.round(ids.reduce((sum, id) => sum + amountIn(id), 0) * 100) / 100;
-  const isOverTotalLimit = (yearIncome) => yearIncome >= TOTAL_EXPENSES_INCOME_LIMIT;
 
   function forgetRecords() {
     filled = null;
@@ -213,7 +222,7 @@
   // Shows the single expenses or the one total. The total is the records' own, or the sum of the
   // single expenses in them when the person chooses it.
   function drawExpenseBasis() {
-    const mayChooseTotal = !filled || !isOverTotalLimit(filled.yearIncome);
+    const mayChooseTotal = !filled || filled.offersTotal;
     const total = Boolean(filled?.givesTotal) || (personChoseTotal && mayChooseTotal);
     setExpenseBasis(total ? "total" : "itemised");
     document.getElementById(BASIS_ITEMISED).disabled = Boolean(filled?.givesTotal);
@@ -225,15 +234,17 @@
     document.getElementById(CONSOLIDATED_FIELD.id).value = total ? sumText : "";
   }
 
-  /** Shows the figures now in the fields as a fill. yearIncome is the property income of the tax year, where the records give it. */
-  function showFill(fillSource, { yearIncome } = {}) {
-    const incomeIds = [...INCOME_FIELDS, ...MORE_INCOME_FIELDS].map((field) => field.id).filter((id) => id !== "taxDeducted");
-    filled = {
-      givesTotal: isFilled(document.getElementById(CONSOLIDATED_FIELD.id).value),
-      yearIncome: Math.max(yearIncome ?? 0, sumOf(incomeIds)),
-    };
+  // HMRC's own figures come with no year's income, so the income they hold decides.
+  function offersTotalForHeldIncome() {
+    const receipts = [...INCOME_FIELDS, ...MORE_INCOME_FIELDS].map((field) => field.id).filter((id) => id !== "taxDeducted");
+    return sumOf(receipts) < TOTAL_EXPENSES_INCOME_LIMIT;
+  }
+
+  /** Shows the figures now in the fields as a fill. offersTotal says whether the records' year may send one total of expenses. */
+  function showFill(fillSource, { offersTotal = offersTotalForHeldIncome(), ...details } = {}) {
+    filled = { givesTotal: isFilled(document.getElementById(CONSOLIDATED_FIELD.id).value), offersTotal };
     drawExpenseBasis();
-    return window.ukPropertyRecords.showFill(fillSource);
+    return window.ukPropertyRecords.showFill(fillSource, details);
   }
 
   // The itemised fields are disabled while the total is chosen, so they are neither read nor
@@ -266,27 +277,27 @@
     }
   }
 
-  // Reads the figures from the page. Returns { income, expenses }. With sendZeros, the four
-  // fields the quarterly update has always sent go out as 0 when blank; without it (amend)
-  // only a filled field goes out.
-  function readFigures({ sendZeros }) {
-    const read = (field) => {
+  // The figures the page sends, each with its field. With sendZeros, the four fields the quarterly
+  // update has always sent go out as 0 when blank; without it (amend) only a filled field goes out.
+  function sentFigures({ sendZeros }) {
+    const amountOf = (field) => {
       const text = document.getElementById(field.id).value;
       if (isFilled(text)) return window.parseMoneyInput(text) ?? 0;
       return sendZeros && ALWAYS_SENT_IDS.includes(field.id) ? 0 : null;
     };
-    const income = {};
-    [...INCOME_FIELDS, ...MORE_INCOME_FIELDS].forEach((field) => {
-      const value = read(field);
-      if (value !== null) put(income, field, value);
-    });
-    const expenses = {};
     const expenseFields = expenseBasis() === "total" ? [CONSOLIDATED_FIELD] : ITEMISED_EXPENSE_FIELDS;
-    [...expenseFields, ...FINANCE_FIELDS].forEach((field) => {
-      const value = read(field);
-      if (value !== null) put(expenses, field, value);
-    });
-    return { income, expenses };
+    const inGroup = (group, fields) => fields.map((field) => ({ group, field, id: field.id, amount: amountOf(field) }));
+    return [
+      ...inGroup("income", [...INCOME_FIELDS, ...MORE_INCOME_FIELDS]),
+      ...inGroup("expenses", [...expenseFields, ...FINANCE_FIELDS]),
+    ].filter(({ amount }) => amount !== null);
+  }
+
+  // The same figures in HMRC's shape: { income, expenses }.
+  function readFigures(options) {
+    const figures = { income: {}, expenses: {} };
+    sentFigures(options).forEach(({ group, field, amount }) => put(figures[group], field, amount));
+    return figures;
   }
 
   // Sets the page from the ukProperty object that HMRC holds for the tax year.
@@ -364,7 +375,6 @@
     MONEY_IDS,
     CONSOLIDATED_FIELD,
     RECORD_IDS,
-    isOverTotalLimit,
     formPeriod,
     drawPeriod,
     sentDates,
@@ -373,6 +383,8 @@
     mount,
     showFill,
     readFigures,
+    sentFigures,
+    CONSOLIDATED_ID: CONSOLIDATED_FIELD.id,
     applyLoaded,
   };
 })();
