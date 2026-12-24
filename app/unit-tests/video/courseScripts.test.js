@@ -90,28 +90,24 @@ describe.each(COURSES)("$name", ({ name, unit }) => {
 });
 
 // Every other row on these sheets is settled, so a typed row with an empty amount received or paid shows in red.
-test.each(["course-r-618-3580", "course-y-618-3581"])(
-  "%s fills the amount received or paid that it clears, or says that the row is unpaid",
-  (name) => {
-    const { scenes } = JSON.parse(fs.readFileSync(`videos/${name}.json`, "utf8"));
-    let file;
-    let cleared = [];
-    for (const { steps, offCamera } of scenes) {
-      if (offCamera) {
-        file = steps.find((step) => step.action === "goto")?.url ?? file;
-        cleared = /(Sales|Purchases)/.test(file ?? "") ? steps.filter((step) => step.action === "sheetClear").flatMap(settledCells) : [];
-        continue;
-      }
-      for (const cell of cleared) {
-        const [, sheet, column, row] = /^(.+)!([A-Z])(\d+)$/.exec(cell);
-        const typed = steps.some((step) => step.action === "sheetType" && step.text?.endsWith(`!${cell}}}`));
-        const unpaid = `${sheet}!${String.fromCharCode(column.charCodeAt(0) + 1)}${row}`;
-        const pointed = steps.some((step) => step.action === "sheetPoint" && step.cell === unpaid && step.caption);
-        expect(typed || pointed, `${file} ${cell}`).toBe(true);
-      }
+test.each(COURSES)("$name fills the amount received or paid that it clears, or says that the row is unpaid", ({ name }) => {
+  const { scenes } = JSON.parse(fs.readFileSync(`videos/${name}.json`, "utf8"));
+  let file;
+  let cleared = [];
+  for (const { steps, offCamera } of scenes) {
+    if (offCamera) {
+      file = steps.find((step) => step.action === "goto")?.url ?? file;
+      cleared = /(Sales|Purchases)/.test(file ?? "") ? steps.filter((step) => step.action === "sheetClear").flatMap(settledCells) : [];
+      continue;
     }
-  },
-);
+    for (const cell of cleared) {
+      const row = new RegExp(`^(\\{\\{.*!)?${cell.replace(/[A-Z]\d+$/, "")}[A-Z]${/\d+$/.exec(cell)[0]}(\\}\\})?$`);
+      const typed = steps.some((step) => step.action === "sheetType" && step.text?.endsWith(`!${cell}}}`));
+      const saidUnpaid = steps.some((step) => row.test(step.cell ?? step.text ?? "") && /\bow(ed|es)\b|\bnot paid\b/.test(step.caption));
+      expect(typed || saidUnpaid, `${file} ${cell}`).toBe(true);
+    }
+  }
+});
 
 test("the journal lesson ends on a trial balance whose debits and credits are equal", () => {
   const script = JSON.parse(fs.readFileSync("videos/course-k-618-3584.json", "utf8"));

@@ -1122,7 +1122,7 @@
           "action": "sheetType",
           "text": "{{number:L5/Purchases.xlsx!Apr!F9}}",
           "then": "Enter",
-          "caption": "The insurance is {{pounds:L5/Purchases.xlsx!Apr!F9}}.",
+          "caption": "The insurance is {{pounds:L5/Purchases.xlsx!Apr!F9}}. The cost goes up, and so does what is owed.",
           "headline": "Insurance for {{pounds:L5/Purchases.xlsx!Apr!F9}}",
           "keyWord": "Insurance"
         }
