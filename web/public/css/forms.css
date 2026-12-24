@@ -663,6 +663,28 @@ details.form-fold > summary > h4.form-fold__title {
   background: var(--c-paper);
 }
 
+/* Why the boxes are empty, and a question, stand clear of the notice over them. */
+.vat-boxes--empty .vat-loaded__line:not(:empty) {
+  margin: var(--space-3) 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: 4px solid var(--c-warn);
+  background: var(--c-paper);
+}
+
+.vat-boxes .vat-question:not([hidden]) {
+  margin-top: var(--space-4);
+}
+
+/* Words for the businesses on two VAT schemes, closed on a plain return. */
+.form-section details.vat-schemes {
+  margin: 0 0 var(--space-4);
+}
+
+/* How to fill the boxes is for a form that is still to fill. */
+.vat-boxes--filled .vat-hmrc-notice {
+  display: none;
+}
+
 /* A question that the form asks before it fills, and the lines that no box holds. */
 .vat-question:not([hidden]),
 .vat-left-out:not([hidden]) {
@@ -688,8 +710,8 @@ details.form-fold > summary > h4.form-fold__title {
   margin: 0;
 }
 
-.vat-question > ul {
-  margin-bottom: var(--space-3);
+.vat-boxes .vat-question > ul {
+  margin-bottom: var(--space-4);
 }
 
 .vat-question-choice {
@@ -702,8 +724,9 @@ details.form-fold > summary > h4.form-fold__title {
   width: auto;
 }
 
-.vat-left-out h4 {
+.vat-boxes .vat-left-out h4 {
   margin: 0 0 var(--space-2);
+  color: inherit;
 }
 
 .vat-left-out ul,
@@ -898,6 +921,7 @@ details.form-fold > summary > h4.form-fold__title {
   width: 100%;
   margin: var(--space-1) 0 0;
   text-align: right;
+  text-wrap: balance;
   color: var(--c-info);
   font-weight: var(--weight-strong);
 }

@@ -39639,10 +39639,6 @@ cy = '''Mae’r cyfnod TAW hwn yn rhedeg hyd at {end}, ac mae’r llyfr DIYA-GL 
 hash = "f7a5635b523f"
 cy = '''Mae’r cyfnod TAW hwn yn dechrau ar {start}, ac mae’r llyfr DIYA-GL hwn yn dechrau ar {first}.'''
 
-[strings."vat.not-covered-nothing"]
-hash = "1e5ab51535ab"
-cy = '''Nid oes dim ynddo ar gyfer {days}.'''
-
 [strings."vat.not-covered-one-line"]
 hash = "9a2546c47cf6"
 cy = '''Dim ond 1 llinell sydd ynddo ar gyfer {days}.'''
@@ -39650,14 +39646,6 @@ cy = '''Dim ond 1 llinell sydd ynddo ar gyfer {days}.'''
 [strings."vat.not-covered-lines"]
 hash = "ab7c07f48044"
 cy = '''Dim ond {count} llinell sydd ynddo ar gyfer {days}.'''
-
-[strings."vat.not-covered-ask-else"]
-hash = "b36b7d77d5cd"
-cy = '''A werthodd neu a brynodd y busnes unrhyw beth arall ar y dyddiau hyn: {days}?'''
-
-[strings."vat.not-covered-ask"]
-hash = "908a7c9344a6"
-cy = '''A werthodd neu a brynodd y busnes unrhyw beth ar y dyddiau hyn: {days}?'''
 
 [strings."vat.not-covered-no"]
 hash = "48c84eb9ab34"
@@ -39670,14 +39658,6 @@ cy = '''Do, ac mae mewn llyfr DIYA-GL neu daenlen arall'''
 [strings."vat.not-covered-not-recorded"]
 hash = "ac26bc2cf3c2"
 cy = '''Do, ac nid yw wedi’i gofnodi eto'''
-
-[strings."vat.side-unclear-none"]
-hash = "3c38a7700701"
-cy = '''Nac oes. Llenwi’r blychau gyda’r cofnodion hyn fel gwerthiannau a phryniannau'''
-
-[strings."vat.side-unclear-refund"]
-hash = "85a39ab345d6"
-cy = '''Oes'''
 
 [strings."vat.side-unclear-ask"]
 hash = "5e3d89fb49e7"
@@ -39770,10 +39750,6 @@ cy = '''Ni allwch gyflwyno: atebwch y cwestiwn am eich cofnodion yn gyntaf.'''
 [strings."vat-submit.off-nil"]
 hash = "412ed5a4f207"
 cy = '''Ni allwch gyflwyno: dywedwch nad oedd gennych ddim i’w ddatgan ar gyfer y cyfnod hwn, neu llwythwch y cofnodion sy’n ei gynnwys.'''
-
-[strings."vat-submit.arrival-question"]
-hash = "3da71a71c20a"
-cy = '''Atebwch y cwestiwn am eich cofnodion yn y ffurflen isod. Yna bydd y blychau’n cael eu llenwi.'''
 
 [strings."receipt.other-file-sha256"]
 hash = "1b205d77b6d9"
@@ -40221,10 +40197,6 @@ cy = '''Tab Elw a Cholled eich llyfr gwaith DIY Accounting. Mae Submit yn darlle
 hash = "8c8866de6efd"
 cy = '''Gwnaed y llyfr DIYA-GL hwn gyda fersiwn mwy newydd o DIYA-GL nag y mae’r dudalen hon yn ei darllen. Ail-lwythwch y dudalen ac agorwch y llyfr eto. Os gwelwch y neges hon eto, ysgrifennwch at support@diyaccounting.co.uk'''
 
-[strings."vat.statement-link-refused"]
-hash = "f62e727adba9"
-cy = '''Roedd gan y ffurflen ffigurau o {file}. Ni lenwodd y ddolen ddim, felly mae’r blychau bellach yn wag: llwythwch eich cofnodion eto.'''
-
 [strings."vat-submit.number-check"]
 hash = "1a91d0aae8cd"
 cy = '''Daeth y ffigurau hyn o {source}, nad yw’n rhoi rhif cofrestru TAW. Gwiriwch mai {number} yw rhif y busnes hwnnw.'''
@@ -40248,3 +40220,59 @@ cy = '''Mae’r ffigurau hyn yn cynnwys 1 llinell o ffeil arall ar gyfer y dyddi
 [strings."vat.other-file-lines"]
 hash = "5c297f364baf"
 cy = '''Mae’r ffigurau hyn yn cynnwys {count} llinell o ffeil arall ar gyfer y dyddiau hyn: {days}.'''
+
+[strings."vat.not-covered-ask-else"]
+hash = "5d31e1a340e0"
+cy = '''A werthodd neu a brynodd y busnes unrhyw beth arall ar y dyddiau hynny?'''
+
+[strings."vat.not-covered-ask"]
+hash = "a9251566eaab"
+cy = '''A werthodd neu a brynodd y busnes unrhyw beth o {days}?'''
+
+[strings."vat.side-unclear-intro-one"]
+hash = "31ce7440ead2"
+cy = '''Mae’ch cofnodion yn cyfrif y cofnod hwn fel gwerthiant neu bryniant, ond mae wedi’i roi ar ochr ad-daliad.'''
+
+[strings."vat.side-unclear-ask-one"]
+hash = "ceead6218456"
+cy = '''A yw’r cofnod hwn yn ad-daliad?'''
+
+[strings."vat.side-unclear-none"]
+hash = "104718397afa"
+cy = '''Na. Llenwi’r blychau o’m cofnodion fel y maent'''
+
+[strings."vat.left-out-no-code"]
+hash = "f784753c6905"
+cy = '''nid oes ganddi god TAW. Ychwanegwch un, a bydd y Ffurflen yn ei chyfrif.'''
+
+[strings."vat.left-out-no-supply"]
+hash = "369feaa511f5"
+cy = '''mae ei chod treth yn dweud nad yw’n gyflenwad at ddibenion TAW.'''
+
+[strings."vat-submit.arrival-question"]
+hash = "fba6b13272b1"
+cy = '''Atebwch y cwestiwn am eich cofnodion yn y ffurflen isod. Gall y swm newid yn ôl eich ateb.'''
+
+[strings."vat.statement-link-refused"]
+hash = "4ba20f65106a"
+cy = '''Roedd y blychau’n dal y ffigurau o {file}. Maent yn wag nawr, am eich bod wedi agor dolen ar gyfer ffigurau eraill.'''
+
+[strings."vat.side-unclear-refund"]
+hash = "85a39ab345d6"
+cy = '''Oes'''
+
+[strings."vat.side-unclear-refund-one"]
+hash = "85a39ab345d6"
+cy = '''Ydy'''
+
+[strings."vat-submit.days-outside-your-records-year-1019a7"]
+hash = "1019a7ae6fd9"
+cy = '''<strong>Dyddiau y tu allan i flwyddyn eich cofnodion</strong>'''
+
+[strings."vat-submit.entries-you-checked-c491a9"]
+hash = "c491a9cf2f23"
+cy = '''<strong>Cofnodion y gwnaethoch eu gwirio</strong>'''
+
+[strings."vat-submit.on-the-vat-flat-rate-or-b87dce"]
+hash = "b87dceb54d76"
+cy = '''Ar Gynllun Cyfradd Unffurf neu Gynllun Cyfrifyddu Arian Parod TAW? Darllenwch hyn cyn i chi gyflwyno'''

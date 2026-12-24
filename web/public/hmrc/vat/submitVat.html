@@ -133,8 +133,11 @@
             </div>
             <p id="vatPeriodNote" class="vat-note" role="status"></p>
             <div id="vatQuestion" class="vat-question" role="region" aria-labelledby="vatQuestionIntro" hidden></div>
-            <p id="vatRatesNote" class="vat-note" role="status"></p>
-            <p id="vatPaymentDatesNote" class="vat-note" role="status"></p>
+            <details id="vatSchemes" class="vat-schemes" hidden>
+              <summary>On the VAT Flat Rate or Cash Accounting Scheme? Read this before you submit</summary>
+              <p id="vatRatesNote"></p>
+              <p id="vatPaymentDatesNote"></p>
+            </details>
             <div id="vatRoutes" class="vat-routes">
               <section class="vat-route-card vat-route-card--records" aria-label="Your DIY Accounting spreadsheet">
                 <div id="booksImport"></div>
@@ -496,9 +499,17 @@
             <span id="filedPeriod"></span>
           </div>
           <div id="filedFigures"></div>
-          <div class="receipt-item" id="filedFillSourceItem" style="display: none">
+          <div class="receipt-item receipt-item--words" id="filedFillSourceItem" style="display: none">
             <span><strong>Figures from</strong></span>
             <span id="filedFillSource"></span>
+          </div>
+          <div class="receipt-item receipt-item--words" id="filedDaysOutsideItem" style="display: none">
+            <span><strong>Days outside your records' year</strong></span>
+            <span id="filedDaysOutside"></span>
+          </div>
+          <div class="receipt-item receipt-item--words" id="filedNotRefundsItem" style="display: none">
+            <span><strong>Entries you checked</strong></span>
+            <span id="filedNotRefunds"></span>
           </div>
           <nav id="filedRecordsLinks" class="vat-records-links" aria-label="Your records for this return" hidden></nav>
         </div>

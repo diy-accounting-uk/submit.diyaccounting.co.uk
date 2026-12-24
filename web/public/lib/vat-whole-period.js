@@ -25,14 +25,6 @@ function element(tag, attributes = {}, text) {
   return node;
 }
 
-function daysText(ranges, dateText) {
-  return ranges
-    .map(({ from, to }) =>
-      from === to ? dateText(to) : siteText("widget.date-range", "{start} to {end}", { start: dateText(from), end: dateText(to) }),
-    )
-    .join("; ");
-}
-
 // Which end of the period is outside the year of the records, in one sentence for each.
 function yearSentences({ notCovered, period: { periodStart, periodEnd }, isSpreadsheet }, dateText) {
   return notCovered.map(({ from, to }) => {
@@ -49,11 +41,18 @@ function yearSentences({ notCovered, period: { periodStart, periodEnd }, isSprea
   });
 }
 
-function heldSentence(notCovered, days) {
-  const held = notCovered.reduce((total, { lines }) => total + lines, 0);
-  if (held === 0) return siteText("vat.not-covered-nothing", "It holds nothing for {days}.", { days });
-  if (held === 1) return siteText("vat.not-covered-one-line", "It holds only 1 line for {days}.", { days });
-  return siteText("vat.not-covered-lines", "It holds only {count} lines for {days}.", { count: held, days });
+// "1 to 30 April 2026": the days of one month name it once, and of one year the year.
+function shortRange({ from, to }, dateText) {
+  if (from === to) return dateText(to);
+  const day = from.slice(0, 7) === to.slice(0, 7) ? String(Number(from.slice(8))) : globalThis.longDate.dayText(from, { withYear: false });
+  const start = from.slice(0, 4) === to.slice(0, 4) ? day : dateText(from);
+  return siteText("widget.date-range", "{start} to {end}", { start, end: dateText(to) });
+}
+
+function heldSentence(count, days) {
+  return count === 1
+    ? siteText("vat.not-covered-one-line", "It holds only 1 line for {days}.", { days })
+    : siteText("vat.not-covered-lines", "It holds only {count} lines for {days}.", { count, days });
 }
 
 /** Removes the question, when a file, a period or a page change makes it another one's. */
@@ -75,12 +74,15 @@ export function clearQuestion(container) {
  *   gives back stands under the answers
  */
 export function askNotCovered(container, { notCovered, period, isSpreadsheet = false, dateText, problem }, answers) {
-  const days = daysText(notCovered, dateText);
-  const held = notCovered.some(({ lines }) => lines > 0);
-  const intro = [...yearSentences({ notCovered, period, isSpreadsheet }, dateText), heldSentence(notCovered, days)].join(" ");
-  const legend = held
-    ? siteText("vat.not-covered-ask-else", "Did the business sell or buy anything else on these days: {days}?", { days })
-    : siteText("vat.not-covered-ask", "Did the business sell or buy anything on these days: {days}?", { days });
+  const days = notCovered.map((range) => shortRange(range, dateText)).join("; ");
+  const held = notCovered.reduce((total, { lines }) => total + lines, 0);
+  const intro = [...yearSentences({ notCovered, period, isSpreadsheet }, dateText), ...(held > 0 ? [heldSentence(held, days)] : [])].join(
+    " ",
+  );
+  const legend =
+    held > 0
+      ? siteText("vat.not-covered-ask-else", "Did the business sell or buy anything else on those days?")
+      : siteText("vat.not-covered-ask", "Did the business sell or buy anything from {days}?", { days });
   const choices = [
     [
       "nothing",
@@ -105,15 +107,24 @@ export function askNotCovered(container, { notCovered, period, isSpreadsheet = f
  * @param {{none: () => void, refund: () => string}} answers - as askNotCovered's
  */
 export function askSideUnclear(container, { lines, count = lines.length, dateText }, answers) {
-  const intro = siteText(
-    "vat.side-unclear-intro",
-    "Your records count these entries as sales or purchases, but they are entered on the side of a refund.",
-  );
+  const isOne = count === 1;
+  const intro = isOne
+    ? siteText(
+        "vat.side-unclear-intro-one",
+        "Your records count this entry as a sale or a purchase, but it is entered on the side of a refund.",
+      )
+    : siteText(
+        "vat.side-unclear-intro",
+        "Your records count these entries as sales or purchases, but they are entered on the side of a refund.",
+      );
+  const legend = isOne
+    ? siteText("vat.side-unclear-ask-one", "Is this entry a refund?")
+    : siteText("vat.side-unclear-ask", "Is any of these entries a refund?");
   const choices = [
-    ["none", siteText("vat.side-unclear-none", "No. Fill the boxes with these entries as sales and purchases")],
-    ["refund", siteText("vat.side-unclear-refund", "Yes")],
+    ["none", siteText("vat.side-unclear-none", "No. Fill the boxes from my records as they are")],
+    ["refund", isOne ? siteText("vat.side-unclear-refund-one", "Yes") : siteText("vat.side-unclear-refund", "Yes")],
   ];
-  const legend = siteText("vat.side-unclear-ask", "Is any of these entries a refund?");
+  // The question says why each entry is here, so the list names the entries alone.
   const list = [linesList(lines, dateText), ...firstOf(lines, count)];
   ask(container, { intro: [element("p", { id: "vatQuestionIntro" }, intro), ...list], legend, choices }, answers);
 }
@@ -159,12 +170,22 @@ function refundText() {
   );
 }
 
-function linesList(lines, dateText) {
+// The library gives each reason in English, so the form says the two that it has in the reader's language.
+function leftOutReason(reason) {
+  if (reason.startsWith("it has no VAT code")) {
+    return siteText("vat.left-out-no-code", "it has no VAT code. Add one, and the return counts it.");
+  }
+  if (reason.startsWith("it is no supply for VAT"))
+    return siteText("vat.left-out-no-supply", "its tax code says that it is no supply for VAT.");
+  return reason;
+}
+
+function linesList(lines, dateText, reasonOf) {
   const money = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" });
   const list = element("ul");
   lines.forEach(({ date, counterparty, amount, reason }) => {
     const what = [dateText(date), counterparty, money.format(amount)].filter(Boolean).join(", ");
-    list.append(element("li", {}, reason ? `${what}: ${reason}` : what));
+    list.append(element("li", {}, reasonOf ? `${what}: ${reasonOf(reason)}` : what));
   });
   return list;
 }
@@ -191,7 +212,7 @@ export function showLeftOut(container, leftOut, { count = leftOut.length, dateTe
     count === 1
       ? siteText("vat.left-out-one", "1 line of your records is in no box")
       : siteText("vat.left-out-heading", "{count} lines of your records are in no box", { count });
-  container.replaceChildren(element("h4", {}, heading), linesList(leftOut, dateText), ...firstOf(leftOut, count));
+  container.replaceChildren(element("h4", {}, heading), linesList(leftOut, dateText, leftOutReason), ...firstOf(leftOut, count));
 }
 
 /**

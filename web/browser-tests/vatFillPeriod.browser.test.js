@@ -580,7 +580,7 @@ test.describe("the reason a file or a link filled nothing", () => {
     await page.goto("about:blank");
     await page.goto("http://localhost:3000/hmrc/vat/submitVat.html#books=!!!", { waitUntil: "load" });
     await expect(page.locator("#vatLoadedLine")).toHaveText(
-      "The form had figures from brickwork.zip. The link filled nothing, so the boxes are now empty: load your records again.",
+      "The boxes held the figures from brickwork.zip. They are empty now, because you opened a link for other figures.",
     );
     await expect(page.locator("#vatDueSales")).toHaveValue("");
     await expect(page.locator("#booksImportStatus")).toBeVisible();

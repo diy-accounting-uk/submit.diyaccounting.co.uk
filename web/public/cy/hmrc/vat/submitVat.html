@@ -181,8 +181,13 @@
             </div>
             <p id="vatPeriodNote" class="vat-note" role="status"></p>
             <div id="vatQuestion" class="vat-question" role="region" aria-labelledby="vatQuestionIntro" hidden></div>
-            <p id="vatRatesNote" class="vat-note" role="status"></p>
-            <p id="vatPaymentDatesNote" class="vat-note" role="status"></p>
+            <details id="vatSchemes" class="vat-schemes" hidden>
+              <summary data-i18n="vat-submit.on-the-vat-flat-rate-or-b87dce">
+                Ar Gynllun Cyfradd Unffurf neu Gynllun Cyfrifyddu Arian Parod TAW? Darllenwch hyn cyn i chi gyflwyno
+              </summary>
+              <p id="vatRatesNote"></p>
+              <p id="vatPaymentDatesNote"></p>
+            </details>
             <div id="vatRoutes" class="vat-routes">
               <section
                 class="vat-route-card vat-route-card--records"
@@ -591,9 +596,19 @@
             <span id="filedPeriod"></span>
           </div>
           <div id="filedFigures"></div>
-          <div class="receipt-item" id="filedFillSourceItem" style="display: none">
+          <div class="receipt-item receipt-item--words" id="filedFillSourceItem" style="display: none">
             <span data-i18n="vat-submit.figures-from-24b363"><strong>Ffigurau o</strong></span>
             <span id="filedFillSource"></span>
+          </div>
+          <div class="receipt-item receipt-item--words" id="filedDaysOutsideItem" style="display: none">
+            <span data-i18n="vat-submit.days-outside-your-records-year-1019a7"
+              ><strong>Dyddiau y tu allan i flwyddyn eich cofnodion</strong></span
+            >
+            <span id="filedDaysOutside"></span>
+          </div>
+          <div class="receipt-item receipt-item--words" id="filedNotRefundsItem" style="display: none">
+            <span data-i18n="vat-submit.entries-you-checked-c491a9"><strong>Cofnodion y gwnaethoch eu gwirio</strong></span>
+            <span id="filedNotRefunds"></span>
           </div>
           <nav
             id="filedRecordsLinks"

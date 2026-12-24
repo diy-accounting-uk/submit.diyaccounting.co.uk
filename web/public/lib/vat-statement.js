@@ -292,6 +292,10 @@ function showSchemeNotes(route, scheme) {
     const note = document.getElementById(id);
     if (note.textContent !== text) note.textContent = text;
   });
+  const schemes = document.getElementById("vatSchemes");
+  schemes.hidden = !Object.values(notes).some(Boolean);
+  // A business that its own records put on a scheme reads the scheme's words with no press.
+  schemes.open = scheme === "flat-rate";
 }
 
 /** Shows the boxes empty after a change of period, with the line that names the period they were filled for and the form's. */

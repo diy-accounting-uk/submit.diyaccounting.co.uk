@@ -183,6 +183,16 @@ describe("the review card page", () => {
       expect(window.document.querySelectorAll("button")).toHaveLength(0);
     });
 
+    it("puts the question over the boxes, and does not call the amount final", async () => {
+      const prepared = await prepareVatReturn(session, { periodEnd: "2026-04-30" });
+      const { window, deliver } = openCard();
+      deliver({ jsonrpc: "2.0", method: "ui/notifications/tool-result", params: { content: [], structuredContent: prepared } });
+      expect(text(window, ".net")).toMatch(/to pay to HMRC, before your answer$/);
+      const order = [...window.document.getElementById("card").children].map((node) => node.className || node.tagName);
+      expect(order.indexOf("note not-covered")).toBeLessThan(order.indexOf("TABLE"));
+      expect(window.document.querySelector(".schemes").hasAttribute("open")).toBe(false);
+    });
+
     it("says that the page asks, once the person has answered in the chat", async () => {
       const prepared = await prepareVatReturn(session, { periodEnd: "2026-05-31", nothingOnDaysNotCovered: true });
       const { window, deliver } = openCard();
@@ -225,7 +235,7 @@ describe("the review card page", () => {
       const structuredContent = { ...derived, sideUnclear };
       deliver({ jsonrpc: "2.0", method: "ui/notifications/tool-result", params: { content: [], structuredContent } });
       expect(text(window, ".side-unclear")).toBe(
-        "Is this entry a refund?15 June 2025, Acme Ltd, £240.00: it is no credit note.It counts as a sale or a purchase. Tell the assistant.",
+        "Is this entry a refund?15 June 2025, Acme Ltd, £240.00It counts as a sale or a purchase, but it is entered on the side of a refund. Tell the assistant.",
       );
     });
 

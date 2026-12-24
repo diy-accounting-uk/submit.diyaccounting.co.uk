@@ -75,6 +75,21 @@
         padding-left: 18px;
         font-size: 13px;
       }
+      .side-unclear p {
+        margin: 6px 0 0;
+        font-size: 13px;
+      }
+      .schemes {
+        margin: 12px 0;
+        font-size: 13px;
+      }
+      .schemes summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .schemes .note {
+        margin: 8px 0 0;
+      }
       .net {
         margin: 0 0 8px;
         font-weight: 600;
@@ -175,6 +190,7 @@
         var NOT_WHOLE = "These boxes are not the whole VAT period.";
         var TELL_THE_ASSISTANT = "Tell the assistant whether the business sold or bought anything on those days.";
         var PAGE_ASKS = "The page that opens asks you about those days before you file.";
+        var SCHEMES = "On the VAT Flat Rate or Cash Accounting Scheme? Read this before you file";
         var DOWNLOADED = "Your DIYA-GL book is downloaded.";
         var NOT_DOWNLOADED = "The DIYA-GL book did not download. Press the button again.";
 
@@ -285,27 +301,47 @@
           return note;
         }
 
-        function linesSection(name, lines, heading) {
+        // The words for two VAT schemes, closed for the many businesses that are on neither.
+        function schemesNote(result) {
+          var details = element("details", undefined, "schemes");
+          details.appendChild(element("summary", SCHEMES));
+          details.appendChild(element("p", result.ratesNote, "note")).id = "rates-note";
+          if (typeof result.paymentDatesNote === "string") {
+            details.appendChild(element("p", result.paymentDatesNote, "note")).id = "payment-dates-note";
+          }
+          details.addEventListener("toggle", reportSize);
+          return details;
+        }
+
+        // The heading over a list says why its lines are in it, so a line gives the rest of its reason or none.
+        function linesSection(name, lines, heading, hasReasons) {
           var section = element("section", undefined, name);
           section.appendChild(element("h2", heading));
           var list = document.createElement("ul");
           lines.forEach(function (line) {
             var what = [periodText(line.date, line.date).split(" to ")[1], line.counterparty].filter(Boolean).join(", ");
-            list.appendChild(element("li", what + ", " + money(line.amount, 2) + ": " + line.reason));
+            list.appendChild(
+              element(
+                "li",
+                what + ", " + money(line.amount, 2) + (hasReasons ? ": " + line.reason.replace(", so it is in no box", "") : ""),
+              ),
+            );
           });
           section.appendChild(list);
           return section;
         }
 
         function leftOutList(lines) {
-          return linesSection("left-out", lines, lines.length === 1 ? "1 line is in no box" : lines.length + " lines are in no box");
+          return linesSection("left-out", lines, lines.length === 1 ? "1 line is in no box" : lines.length + " lines are in no box", true);
         }
 
         // The entries on the side of a refund that are no credit note, which count as sales and purchases.
         function sideUnclearList(lines, hasLink) {
           var one = lines.length === 1;
           var section = linesSection("side-unclear", lines, one ? "Is this entry a refund?" : "Is any of these entries a refund?");
-          var counts = one ? "It counts as a sale or a purchase. " : "They count as sales or purchases. ";
+          var counts = one
+            ? "It counts as a sale or a purchase, but it is entered on the side of a refund. "
+            : "They count as sales or purchases, but they are entered on the side of a refund. ";
           section.appendChild(element("p", counts + (hasLink ? "The page that opens asks you before you file." : "Tell the assistant.")));
           return section;
         }
@@ -512,7 +548,14 @@
             card.appendChild(element("p", business + periodText(period.periodStart, period.periodEnd), "period"));
           }
           var net = netText(boxes);
-          if (net) card.appendChild(element("p", net, "net"));
+          links = linksOf(result, meta || {});
+          var hasLink = Boolean(links.filing || links.form);
+          var isUnclear = Boolean(result.sideUnclear && result.sideUnclear.length > 0);
+          var isPart = Boolean(result.notCovered && result.notCovered.length > 0);
+          // The person's answer can change the amount, so the question stands over the boxes until the answer is in.
+          if (net) card.appendChild(element("p", net + (!hasLink && (isUnclear || isPart) ? ", before your answer" : ""), "net"));
+          if (isPart) card.appendChild(notCoveredNote(result, hasLink));
+          if (isUnclear) card.appendChild(sideUnclearList(result.sideUnclear, hasLink));
           var table = document.createElement("table");
           var caption = element("caption", "The nine VAT boxes");
           caption.style.position = "absolute";
@@ -531,20 +574,10 @@
           });
           table.appendChild(body);
           card.appendChild(table);
-          links = linksOf(result, meta || {});
           if (result.leftOut && result.leftOut.length > 0) card.appendChild(leftOutList(result.leftOut));
-          if (result.sideUnclear && result.sideUnclear.length > 0) {
-            card.appendChild(sideUnclearList(result.sideUnclear, Boolean(links.filing || links.form)));
-          }
-          if (result.notCovered && result.notCovered.length > 0) {
-            card.appendChild(notCoveredNote(result, Boolean(links.filing || links.form)));
-          }
-          if (typeof result.ratesNote === "string") card.appendChild(element("p", result.ratesNote, "note")).id = "rates-note";
-          if (typeof result.paymentDatesNote === "string") {
-            card.appendChild(element("p", result.paymentDatesNote, "note")).id = "payment-dates-note";
-          }
+          if (typeof result.ratesNote === "string") card.appendChild(schemesNote(result));
           card.appendChild(element("p", "Nothing has been filed.", "note"));
-          if (links.filing || links.form) card.appendChild(actionsOf());
+          if (hasLink) card.appendChild(actionsOf());
           reportSize();
         }
 

@@ -883,7 +883,7 @@ let isLinkRefused = false;
 const linkReplacedText = (file) =>
   siteText(
     "vat.statement-link-refused",
-    "The form had figures from {file}. The link filled nothing, so the boxes are now empty: load your records again.",
+    "The boxes held the figures from {file}. They are empty now, because you opened a link for other figures.",
     { file },
   );
 
@@ -921,10 +921,16 @@ function formatReceiptDate(isoDate) {
 // Where the figures came from, as the return was sent: the same line the receipts page shows.
 async function showFillSource(fillSource) {
   (await vatStatement()).showFiledRecords(fillSource);
-  const { vatFillSourceText } = await import("../../lib/vat-return-record.js");
-  const text = vatFillSourceText(fillSource, formatReceiptDate);
-  document.getElementById("filedFillSource").textContent = text;
-  document.getElementById("filedFillSourceItem").style.display = text ? "" : "none";
+  const { vatDaysOutsideText, vatFillSourceText, vatNotRefundsText } = await import("../../lib/vat-return-record.js");
+  const rows = {
+    filedFillSource: vatFillSourceText(fillSource, formatReceiptDate),
+    filedDaysOutside: vatDaysOutsideText(fillSource, formatReceiptDate),
+    filedNotRefunds: vatNotRefundsText(fillSource),
+  };
+  Object.entries(rows).forEach(([id, text]) => {
+    document.getElementById(id).textContent = text;
+    document.getElementById(`${id}Item`).style.display = text ? "" : "none";
+  });
 }
 
 async function showFiledFigures(filed) {

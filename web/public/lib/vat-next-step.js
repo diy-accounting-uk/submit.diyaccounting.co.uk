@@ -98,7 +98,10 @@ export async function nextVatStep({ hmrcAnswer, isQuestionOpen, numberDiffersTex
   }
   if (isQuestionOpen) {
     return {
-      text: siteText("vat-submit.arrival-question", "Answer the question about your records in the form below. The boxes then fill."),
+      text: siteText(
+        "vat-submit.arrival-question",
+        "Answer the question about your records in the form below. The amount can change with your answer.",
+      ),
     };
   }
   if (state === "connected") {

@@ -354,6 +354,16 @@ caption {
   text-align: right;
 }
 
+/* A value that is a sentence reads from the left, under its label. */
+.receipt-item--words > :first-child {
+  flex-basis: 100%;
+}
+
+.receipt-item--words > :last-child {
+  margin-left: 0;
+  text-align: left;
+}
+
 /* The panel focuses its heading by script, so a screen reader reads the result; the heading is not a
    control, so it draws no ring. The panel's link keeps the site's focus style. */
 .filing-result h3[tabindex="-1"]:focus {

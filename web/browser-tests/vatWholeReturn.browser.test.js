@@ -139,8 +139,9 @@ test.describe("a period that the DIYA-GL book does not hold whole", () => {
     await enterPeriod(page, OVER_THE_YEAR_END);
     await load(page, oldYear());
     await expect(page.locator("#vatQuestionIntro")).toHaveText(
-      "This VAT period runs to 30 April 2026, and this DIYA-GL book ends on 31 March 2026. It holds nothing for 1 April 2026 to 30 April 2026.",
+      "This VAT period runs to 30 April 2026, and this DIYA-GL book ends on 31 March 2026.",
     );
+    await expect(page.locator("#vatQuestion legend")).toHaveText("Did the business sell or buy anything from 1 to 30 April 2026?");
     await expectAsked(page);
     await expect(page.locator("#booksImportStatus")).toHaveText(
       "Answer the question about old-year.zip and the boxes fill. Nothing filled yet.",
@@ -161,6 +162,10 @@ test.describe("a period that the DIYA-GL book does not hold whole", () => {
     );
     await submit(page);
     expect(sent[0]).toMatchObject({ ...OVER_THE_YEAR_END, vatDueSales: 200, fillSource: { nothingOn: APRIL } });
+    await expect(page.locator("#filedDaysOutside")).toHaveText(
+      "You said that the business sold and bought nothing on these days: 1 April 2026 to 30 April 2026.",
+    );
+    await expect(page.locator("#filedNotRefundsItem")).toBeHidden();
   });
 
   test("fills from both years' books, and names both", async ({ page }) => {
@@ -258,7 +263,7 @@ test.describe("an entry on the side of a refund", () => {
   test("is named and asked about, and the answer goes with the return", async ({ page }) => {
     const sent = await openVatForm(page, linkOf(figuresLink({ sideUnclear, sideUnclearCount: 1 })));
     await expectAsked(page);
-    await expect(page.locator("#vatQuestion li")).toHaveText("20 February 2026, Acme Ltd, £240.00: it is no credit note.");
+    await expect(page.locator("#vatQuestion li")).toHaveText("20 February 2026, Acme Ltd, £240.00");
     await page.locator("#vatBoxes").screenshot({ path: "target/browser-test-results/vat-whole-return/side.png" });
     await answer(page, "Yes");
     await expect(page.locator("#vatQuestionProblem")).toContainText("Enter each refund in your records as a credit note");
@@ -268,14 +273,16 @@ test.describe("an entry on the side of a refund", () => {
     await expect(page.locator("#vatNotRefundsLine")).toHaveText("You said that the 1 entry on the side of a refund is not a refund.");
     await submit(page);
     expect(sent[0].fillSource).toMatchObject({ notRefunds: 1 });
+    await expect(page.locator("#filedNotRefunds")).toHaveText("You said that the 1 entry on the side of a refund is not a refund.");
+    await expect(page.locator("#filedDaysOutsideItem")).toBeHidden();
   });
 
   test("is asked about after the days that the book does not hold", async ({ page }) => {
     const notCovered = [{ ...APRIL[0], lines: 0 }];
     await openVatForm(page, linkOf(figuresLink({ notCovered, sideUnclear, sideUnclearCount: 1 })));
-    await expect(page.locator("#vatQuestion legend")).toContainText("on these days");
+    await expect(page.locator("#vatQuestion legend")).toContainText("from 1 to 30 April 2026");
     await answer(page, /^No\./);
-    await expect(page.locator("#vatQuestion legend")).toHaveText("Is any of these entries a refund?");
+    await expect(page.locator("#vatQuestion legend")).toHaveText("Is this entry a refund?");
     await expectAsked(page);
     await answer(page, /^No\./);
     await expect(page.locator("#vatDueSales")).toHaveValue("200.00");
@@ -294,7 +301,9 @@ test.describe("lines of a DIYA-GL book that no box holds", () => {
     await load(page, fileOf("stands.zip", toml, [FEBRUARY, uncoded]));
     await expect(page.locator("#vatDueSales")).toHaveValue("200.00");
     await expect(page.locator("#vatLeftOut h4")).toHaveText("1 line of your records is in no box");
-    await expect(page.locator("#vatLeftOut li")).toContainText("11 February 2026, Acme Ltd, £100.00: it has no VAT code");
+    await expect(page.locator("#vatLeftOut li")).toContainText(
+      "11 February 2026, Acme Ltd, £100.00: it has no VAT code. Add one, and the return counts it.",
+    );
   });
 });
 
@@ -309,7 +318,7 @@ test.describe("a link to the VAT form", () => {
     await answer(page, /^No\./);
     await expect(page.locator("#vatDueSales")).toHaveValue("200.00");
     await expect(page.locator("#vatLeftOut")).toHaveText(
-      "1 line of your records is in no box6 February 2026, Stand Ltd, £100.00: it has no VAT code.",
+      "1 line of your records is in no box6 February 2026, Stand Ltd, £100.00: it has no VAT code. Add one, and the return counts it.",
     );
     await page.reload({ waitUntil: "load" });
     await expect(page.locator("#vatDueSales")).toHaveValue("200.00");
@@ -344,6 +353,7 @@ test.describe("the VAT schemes beside the boxes", () => {
     await load(page, { name: "flat.zip", mimeType: "application/zip", buffer });
     await expect(page.locator("#vatDueSales")).toHaveValue("120.00");
     await expect(page.locator("#vatRatesNote")).toContainText("These boxes follow the VAT Flat Rate Scheme");
+    await expect(page.locator("#vatRatesNote")).toBeVisible();
     await expect(page.locator("#vatRatesNote")).not.toContainText("do not send");
   });
 
@@ -352,6 +362,10 @@ test.describe("the VAT schemes beside the boxes", () => {
     await enterPeriod(page, INSIDE_THE_YEAR);
     await load(page, oldYear());
     await expect(page.locator("#vatDueSales")).toHaveValue("200.00");
+    await expect(page.locator("#vatNoTypingNote")).toBeHidden();
+    await expect(page.locator("#vatPaymentDatesNote")).toBeHidden();
+    await page.getByText("On the VAT Flat Rate or Cash Accounting Scheme?").click();
+    await expect(page.locator("#vatPaymentDatesNote")).toBeVisible();
     await expect(page.locator("#vatRatesNote")).toContainText("If your business is on the VAT Flat Rate Scheme, do not send them");
     await expect(page.locator("#vatPaymentDatesNote")).toContainText(
       "On the VAT Cash Accounting Scheme, that must be the day it was paid.",
@@ -384,7 +398,7 @@ test.describe("a link that arrives over a return that the form kept", () => {
       await open(page, address);
       await expect(page.locator("#handoffArrival")).toContainText("filled nothing");
       await expect(page.locator("#vatLoadedLine")).toHaveText(
-        "The form had figures from old-year.zip. The link filled nothing, so the boxes are now empty: load your records again.",
+        "The boxes held the figures from old-year.zip. They are empty now, because you opened a link for other figures.",
       );
       await expect(page.locator("#vatDueSales")).toHaveValue("");
       expect(await page.evaluate(() => window.booksImport.vatFillSource().route)).toBe("typed");
