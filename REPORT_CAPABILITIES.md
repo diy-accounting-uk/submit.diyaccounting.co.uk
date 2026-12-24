@@ -2411,11 +2411,11 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### BILL-17 Upload a diya-gl book
 
 - **Use when:** a ledger package must be validated and stored as a versioned diya-gl book.
-- **Does:** The diyaGlPut.js ingestHandler validates a ledger package's product id and provenance fields. It uses zipMembers.js's isDiyaGlPackage to check the upload is a well-formed zip carrying the expected members. It checks the caller's retention entitlement, then writes the book and metadata to S3 with versioning. A body carrying diya-gl's versions file in versionsFile (from `diya-gl history import` of a git repository or a .diya-gl-history/ folder) starts a new book from it: each version is checked as a valid book and saved in order as versions 1 to n with its time, author and message; app/functions/diyaGl/diyaGlDownloadGet.js's diya-gl-history format writes the file back out.
+- **Does:** The diyaGlPut.js ingestHandler validates a ledger package's product id and provenance fields. It uses zipMembers.js's isDiyaGlPackage to check the upload is a well-formed zip carrying the expected members. It checks the caller's retention entitlement, then writes the book and metadata to S3 with versioning. A body carrying diya-gl's versions file in versionsFile (from `diya-gl history import` of a git repository or a .diya-gl-history/ folder) starts a new book from it: each version is checked as a valid book and saved in order as versions 1 to n with its time, author and message; app/functions/diyaGl/diyaGlDownloadGet.js's diya-gl-history format writes the file back out. A body with "automatic": true is a save that the page made by itself: it takes the place of the newest version when that one is automatic too and from the same clock hour (UTC).
 - **Run:** `PUT /api/v1/diya-gl/books/:bookId`
 - **Entry:** `app/functions/diyaGl/diyaGlPut.js:ingestHandler`; `app/lib/zipMembers.js:isDiyaGlPackage`
 - **Files:** app/functions/diyaGl/diyaGlPut.js, app/unit-tests/functions/diyaGlPut.test.js, app/lib/bookHistory.js, app/unit-tests/functions/diyaGlHistory.test.js, app/lib/zipMembers.js, app/unit-tests/lib/zipMembers.test.js, app/lib/diyaGlCors.js, app/unit-tests/functions/diyaGlCorsHeaders.test.js
-- **Keywords:** diya-gl, ledger book, upload book, zip package, isDiyaGlPackage, versioning, retention, versions file, portable history, git, .diya-gl-history
+- **Keywords:** diya-gl, ledger book, upload book, zip package, isDiyaGlPackage, versioning, automatic save, autosave, retention, versions file, portable history, git, .diya-gl-history
 - **Related:** BILL-18, BILL-22, BILL-23, SS-27
 
 #### BILL-18 Delete a diya-gl book
@@ -7780,7 +7780,8 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - auto-merge skill: [SS-51](#ss-51-merge-every-pr-that-is-ready)
 - auto-remediate: [OPS-79](#ops-79-track-an-alarm-familys-daily-remedy-budget)
 - auto-tagging: [DATA-32](#data-32-sync-the-google-ads-account)
-- autosave: [SS-27](#ss-27-save-and-load-books-locally-and-via-submits-cloud-store)
+- automatic save: [BILL-17](#bill-17-upload-a-diya-gl-book)
+- autosave: [BILL-17](#bill-17-upload-a-diya-gl-book), [SS-27](#ss-27-save-and-load-books-locally-and-via-submits-cloud-store)
 - availability sli: [DATA-31](#data-31-sql-views-dora-and-operations)
 - aws budgets: [DATA-16](#data-16-alert-on-cost-budget-and-anomaly-thresholds)
 - aws cli: [DEV-73](#dev-73-pick-the-aws-credentials-and-profile-for-a-local-aws-call)
