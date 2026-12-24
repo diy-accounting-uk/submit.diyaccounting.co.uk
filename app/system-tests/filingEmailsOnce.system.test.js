@@ -448,6 +448,55 @@ describe("System: a waiting Companies House filing that a later one replaced", (
     expect(kindsFor("REP011")).toEqual(["filing-waiting"]);
   });
 
+  async function rejectOnSchedule(userSub, submissionNumber, { kind = "accounts" } = {}) {
+    const persistedRequest = await modules.requests.getAsyncRequest(userSub, submissionNumber, tableName);
+    const status = {
+      submissionNumber,
+      statusCode: "REJECT",
+      rejections: [{ rejectCode: "3", description: "These accounts are already filed", instanceNumber: "1" }],
+    };
+    await modules.filingStatus.recordSubmissionStatus({ userSub, submissionNumber, persistedRequest, status, kind, onSchedule: true });
+  }
+
+  test("a filing rejected after its replacement was accepted gets no refusal email, and is not looked at again", async () => {
+    await file("replacer-10", "REP101");
+    await file("replacer-10", "REP102");
+    await accept("replacer-10", "REP102");
+    await rejectOnSchedule("replacer-10", "REP101");
+    await run(0);
+    expect(kindsFor("REP101")).toEqual([]);
+    const { emailOutcomes } = await run(0);
+    expect(emailOutcomes.map(({ submissionNumber }) => submissionNumber)).not.toContain("REP101");
+  });
+
+  test("a rejected filing whose later filing is not accepted gets its refusal email", async () => {
+    await file("replacer-11", "REP111");
+    await file("replacer-11", "REP112");
+    await rejectOnSchedule("replacer-11", "REP111");
+    await run(0);
+    expect(kindsFor("REP111")).toEqual(["filing-refused"]);
+  });
+
+  test("the rejection of a second filing is told, though the first was accepted after the second was sent", async () => {
+    await file("replacer-12", "REP121");
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    await file("replacer-12", "REP122");
+    await accept("replacer-12", "REP121");
+    await rejectOnSchedule("replacer-12", "REP122");
+    await run(0);
+    expect(kindsFor("REP122")).toEqual(["filing-refused"]);
+  });
+
+  test("a rejected form with no period gets its refusal email, though a later one was accepted", async () => {
+    const officer = { kind: "officer-change", data: { companyNumber: "01234567" } };
+    await file("replacer-13", "REP131", officer);
+    await file("replacer-13", "REP132", officer);
+    await accept("replacer-13", "REP132", { kind: "officer-change" });
+    await rejectOnSchedule("replacer-13", "REP131", { kind: "officer-change" });
+    await run(0);
+    expect(kindsFor("REP131")).toEqual(["filing-refused"]);
+  });
+
   test("a later filing that is not accepted yet replaces nothing", async () => {
     await file("replacer-3", "REP021");
     await file("replacer-3", "REP022");

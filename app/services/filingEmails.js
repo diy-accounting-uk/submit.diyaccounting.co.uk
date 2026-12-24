@@ -10,6 +10,7 @@
 import { createLogger } from "../lib/logger.js";
 import { requestCustomerEmail } from "../lib/customerEmailRequest.js";
 import { getAsyncRequest } from "../data/dynamoDbAsyncRequestRepository.js";
+import { hasLaterAcceptedFiling } from "../data/dynamoDbReceiptRepository.js";
 import { FILING_EMAIL_MARKS, claimFilingEmail, releaseFilingEmail } from "../data/dynamoDbFilingEmailRepository.js";
 
 const logger = createLogger({ source: "app/services/filingEmails.js" });
@@ -79,6 +80,17 @@ export function withoutOutcomeEmail(data) {
   return answer;
 }
 
+/**
+ * Whether the person filed the same form for the same company and period again, and that one was accepted: no email about the
+ * earlier filing goes, whether it waits, was refused or got no answer. A form with no period cannot tell: two changes of
+ * officer can both be meant. Nor can a Company Tax Return: its receipt id starts with the time HMRC accepted it, so a return
+ * accepted after this one was sent can be the one sent before it, and the person must hear that this one was refused.
+ */
+async function wasReplaced(userSub, { regulator, filingKind, companyNumber, periodEnd, amended, sentAt }) {
+  if (regulator !== "companies-house" || !companyNumber || !periodEnd) return false;
+  return hasLaterAcceptedFiling(userSub, { kind: filingKind, companyNumber, periodEnd, amended: amended === true, sentAt });
+}
+
 async function askOnce({ userSub, requestId, tableName, kind, synthetic, data, now, whilePending }) {
   if (!(await claimFilingEmail(userSub, requestId, kind, tableName, { now, whilePending }))) return false;
   const answer = await requestCustomerEmail({ kind, userSub, synthetic, data });
@@ -94,11 +106,12 @@ async function askOnce({ userSub, requestId, tableName, kind, synthetic, data, n
  * Ask for the email of a filing that still waits, once. The mark is taken only while the filing waits.
  * @param {{userSub: string, requestId: string, request: object, tableName: string, kind: string, synthetic: boolean, data: object, now: Date}} input -
  *   request is the filing's async request as it was read
- * @returns {Promise<boolean>} whether this run asked for it
+ * @returns {Promise<"asked"|"waiting"|"replaced">} replaced when a later filing was accepted in its place
  */
 export async function askForWaitEmail({ request, kind, ...input }) {
-  if (request.status !== "pending" || request[FILING_EMAIL_MARKS[kind]]) return false;
-  return askOnce({ ...input, kind, whilePending: true });
+  if (request.status !== "pending" || request[FILING_EMAIL_MARKS[kind]]) return "waiting";
+  if (await wasReplaced(input.userSub, input.data)) return "replaced";
+  return (await askOnce({ ...input, kind, whilePending: true })) ? "asked" : "waiting";
 }
 
 /**
@@ -112,6 +125,7 @@ export async function askForOutcomeEmail({ userSub, requestId, tableName, now })
   if (!email || request[FILING_EMAIL_MARKS[email.kind]]) return true;
   if (email.holdUntil && now.toISOString() < email.holdUntil) return false;
   const { kind, synthetic, data } = email;
+  if (await wasReplaced(userSub, data)) return true;
   return askOnce({ userSub, requestId, tableName, kind, synthetic, data, now });
 }
 
