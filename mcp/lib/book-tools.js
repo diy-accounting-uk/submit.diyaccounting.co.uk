@@ -497,7 +497,7 @@ export async function putCloudZip(
 export async function diyaGlZipOf(book, lines) {
   const { results } = await bookChecksFor(book, lines);
   const bookchecks = JSON.parse(bookChecksJson(results));
-  return Buffer.from(await writeDiyaGlZip({ book, lines, report: await reportOfBook(book, lines), bookchecks }));
+  return Buffer.from(await writeDiyaGlZip({ book, lines, report: reportOfBook(book, lines), bookchecks }));
 }
 
 /**
@@ -595,7 +595,7 @@ export async function saveBook(session, { path, format, cloud, bookId, clientId,
   } else if (chosen === "diya-gl-zip") {
     const { results } = await bookChecksFor(book, lines);
     const bookchecks = JSON.parse(bookChecksJson(results));
-    bytes = Buffer.from(await writeDiyaGlZip({ book, lines, report: await reportOfBook(book, lines), bookchecks }));
+    bytes = Buffer.from(await writeDiyaGlZip({ book, lines, report: reportOfBook(book, lines), bookchecks }));
   } else if (chosen === "zip") {
     if (declaresFlatRateScheme(book)) throw new Error(flatRatePackageRefusal());
     bytes = Buffer.from((await savePackageZip(book, lines)).zip);

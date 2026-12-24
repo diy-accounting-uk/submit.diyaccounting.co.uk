@@ -21,7 +21,7 @@ import { productOf } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workb
 import { PRODUCTS, productModule } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
 import { BANK_STATEMENT_PRESETS, importStatement, xlsxStatementRows } from "@diy-accounting-uk/diya-gl/dist/app/lib/statement-import.js";
 
-import { bookWithRates, reportOfBook, withoutAddedRates } from "../../app/services/bookReport.js";
+import { reportOfBook } from "../../app/services/bookReport.js";
 import { declaresFlatRateScheme, withFlatRateScheme } from "../../app/services/vatFlatRate.js";
 import { listBookMetadata, loadedBookSummary, newCloudBookId, putCloudZip, readCloudVersion, saveBook } from "./book-tools.js";
 import { publicBaseUrl } from "./handoff-tools.js";
@@ -124,9 +124,8 @@ function versionList(metadata) {
 // version under the tool's name, and answers the summary, the version and the figures that moved.
 async function applyEdits(session, tool, edits) {
   const { bookId, clientId } = requireCloudBook(session);
-  const rated = await bookWithRates(session.book);
-  const edited = DIYA_GL_TOOLS.edit_lines.handler({ book: null, lines: null }, { edits, book: rated, lines: session.lines });
-  const candidate = candidateSession(session, withoutAddedRates(edited.book, rated, session.book), edited.lines);
+  const edited = DIYA_GL_TOOLS.edit_lines.handler({ book: null, lines: null }, { edits, book: session.book, lines: session.lines });
+  const candidate = candidateSession(session, edited.book, edited.lines);
   const saved = await saveCandidate(candidate, { bookId, clientId, change: { tool, editCount: edits.length } });
   adopt(session, candidate);
   return { ...(await summaryOf(session, saved.version)), previousVersion: saved.version - 1, movedFigures: edited.movedFigures };
@@ -630,10 +629,7 @@ async function newBook(session, { product, businessName, yearEnd, vatRegistered,
 
 async function rollForward(session) {
   const { bookId: priorBookId, clientId } = requireCloudBook(session);
-  const rolled = await DIYA_GL_TOOLS.roll_forward.handler(
-    { book: null, lines: null },
-    { book: await bookWithRates(session.book), lines: session.lines },
-  );
+  const rolled = await DIYA_GL_TOOLS.roll_forward.handler({ book: null, lines: null }, { book: session.book, lines: session.lines });
   // The library's next year has the tax tables of its own year and drops what the book says of the VAT scheme.
   const book = declaresFlatRateScheme(session.book) ? withFlatRateScheme(rolled.book) : rolled.book;
   return {
@@ -678,7 +674,7 @@ async function undoBookChange(session, { toVersion } = {}) {
     throw saveRefusal(error);
   }
 
-  const moved = movedFigures(await reportOfBook(session.book, session.lines), await reportOfBook(book, lines));
+  const moved = movedFigures(reportOfBook(session.book, session.lines), reportOfBook(book, lines));
   const candidate = candidateSession(session, book, lines);
   candidate.cloud = { bookId, clientId: clientId ?? null, etag: written.latestETag };
   adopt(session, candidate);

@@ -723,7 +723,7 @@ describe("the hosted write tools", () => {
     expect(restored.lines).toHaveLength(original);
   });
 
-  it.each(["bst", "taxi"])("a new %s book that states no tax rates is saved, changed and taken back", async (product) => {
+  it.each(["bst", "se", "taxi"])("a new %s book that states no tax rates is saved, changed and taken back", async (product) => {
     const book = buildNewBook({ product, businessName: "Harbour Bakery", yearEnd: "2027-04-05" });
     const [account] = Object.keys(book.accounts.sales);
     const sale = (entryNumber, amount) => ({
@@ -750,7 +750,7 @@ describe("the hosted write tools", () => {
     for (const { book: kept } of [changed, saved]) expect(kept).not.toHaveProperty("tax");
 
     for (const [name, params] of [["report"], ["chart"], ["pack", { name: "accountant" }]])
-      await expect((BOOK_READ_TOOLS[name] ?? HOSTED_OVERRIDES[name]).handler(session, params ?? {}), name).resolves.toBeTruthy();
+      expect(await (BOOK_READ_TOOLS[name] ?? HOSTED_OVERRIDES[name]).handler(session, params ?? {}), name).toBeTruthy();
     expect(session.book).not.toHaveProperty("tax");
     const rolled = await HOSTED_WRITE_OVERRIDES.roll_forward.handler(session);
     expect(rolled.priorBookId).toBe(bookId);

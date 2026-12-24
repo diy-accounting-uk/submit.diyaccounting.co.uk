@@ -12,17 +12,19 @@ const LANDLORD_DIRECTORY = path.join(process.cwd(), "mcp/test/fixtures/landlord-
 const bundleUrl = pathToFileURL(path.join(process.cwd(), "web/public/lib/books-bundle.js")).href;
 
 describe("books-bundle.js", () => {
-  it("is built from the diya-gl version package.json pins", () => {
+  it("is built from the diya-gl version installed", () => {
     const bundleText = fs.readFileSync(path.join(process.cwd(), "web/public/lib/books-bundle.js"), "utf8");
     const stamped = bundleText.match(/engineVersion:"([^"+]+)/)?.[1];
-    const pinned = JSON.parse(fs.readFileSync(path.join(process.cwd(), "package.json"), "utf8")).dependencies["@diy-accounting-uk/diya-gl"];
-    expect(stamped, "run npm run bundle:books after a diya-gl pin change").toBe(pinned);
+    const installed = JSON.parse(
+      fs.readFileSync(path.join(process.cwd(), "node_modules/@diy-accounting-uk/diya-gl/package.json"), "utf8"),
+    ).version;
+    expect(stamped, "run npm run bundle:books after a diya-gl pin change").toBe(installed);
   });
 
-  it("reports on a new book that states no tax rates", async () => {
+  it.each(["bst", "se", "taxi"])("reports on a new %s book that states no tax rates", async (product) => {
     const bundle = await import(bundleUrl);
-    const book = buildNewBook({ product: "bst", businessName: "Harbour Bakery", yearEnd: "2027-04-05" });
-    expect((await bundle.reportOfBook(book, [], "bst")).values.length).toBeGreaterThan(0);
+    const book = buildNewBook({ product, businessName: "Harbour Bakery", yearEnd: "2027-04-05" });
+    expect(bundle.reportOfBook(book, [], product).values.length).toBeGreaterThan(0);
   });
 
   it("exposes the book reader, the register book builder, the book writers and the report builder, the five filing derivations, the CT600 figures and long period model, the two accounts derivations, the workbook cell reader and the finder of the VAT Flat Rate Scheme", async () => {
