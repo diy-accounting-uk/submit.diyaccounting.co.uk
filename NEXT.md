@@ -70,8 +70,6 @@ The diya-gl.co.uk tasks (the DGU tasks of `PLAN_PRODUCT_USABILITY.md`) follow th
 
 ## Machine-ask
 
-- [ ] **ACW10. Resident Pro is offered at the save.** The brief is ACW10 in `PLAN_PRODUCT_ACCOUNTING_WORKSPACE.md`. On prod since 2026-12-24 12:51Z (PR #1008). Left: Stripe's description of Resident Pro. The preview shows one change in test and in live mode, and no price: `node infra/stripe/stripe-sync.js --environment ci --mode test --apply --products-only` with `AWS_PROFILE=diya-submit-ci`, then `--environment prod --mode live --apply --products-only` with `AWS_PROFILE=diya-submit-prod`. **Ask**: the operator's go for the write to Stripe, asked on 2026-12-24. **Source**: `PLAN_PRODUCT_ACCOUNTING_WORKSPACE.md` ACW10. **Owner**: Claude Code. **Model**: Opus. **Size**: ~10 files. **Repository**: submit. **Wave set**: thistle W3 offer.
-
 ## Human-driven
 
 - [ ] **CPG1. Read LinkedIn's page stats a week after the pinned post.** Waiting: 2026-12-27. On https://www.linkedin.com/company/3095113/admin/dashboard/ read "Who's visited your Page" (Premium insight), "Search appearances", "New followers" and "Post impressions", and the workbooks post's own impressions, reactions and link clicks (the post went up 2026-12-20 21:50Z with `utm_campaign=pinned-workbooks` in its first comment). Paste the counts to a session; it writes them into `../private.diyaccounting.co.uk/strategy/marketing/PLAN_COMPANY_PAGES_LINKEDIN_FACEBOOK.md` with the GA4 sessions for `utm_source=linkedin` from `v_campaign_channels_daily`. The figures decide CPG2. **Source**: operator, 2026-12-20. **Owner**: the operator reads; Claude Code records. **Model**: operator. **Size**: 1 private file. **Repository**: private.
