@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { test, expect } from "@playwright/test";
 import { loadDiyaGlData, parseDiyaGlData } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-loader.js";
 import { writeBookJson } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
+import { buildNewBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-new-book.js";
 import { takeScreenshot, timestamp } from "../helpers/behaviour-helpers.js";
 
 const fixturesDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../mcp/test/fixtures");
@@ -61,6 +62,65 @@ export function writeLandlordBookFile(startYear, outputDirectory) {
   const bookFile = path.join(outputDirectory, `landlord-uk-property-${startYear}.json`);
   const moved = lines.map((line) => ({ ...line, postingDate: inYear(line.postingDate) }));
   fs.writeFileSync(bookFile, writeBookJson({ ...book, documentInfo }, moved), "utf8");
+  return bookFile;
+}
+
+// The account of a landlord's book that holds each foreign property figure.
+const FOREIGN_ACCOUNTS = {
+  rentAmount: "4150",
+  premisesRunningCosts: "6550",
+  repairsAndMaintenance: "6551",
+  residentialFinancialCost: "6553",
+  consolidatedExpenses: "6558",
+  costOfReplacingDomesticItems: "6560",
+};
+
+/**
+ * Write a landlord's book of properties abroad for a tax year, and return the file's path.
+ * entries: [{ countryCode, name?, hmrcPropertyId?, figures: { [figure]: amount }, changes: { [figure]: amount } }] - one
+ * property each. A figure posts in the first quarter; a change is a year-end journal that adds the amount to its figure.
+ */
+export function writeForeignLandlordBookFile({ taxYear, entries, name = "foreign-landlord" }, outputDirectory) {
+  const startYear = Number(taxYear.slice(0, 4));
+  const book = buildNewBook({ product: "bst", businessName: "Marlow Lettings", yearEnd: `${startYear + 1}-04-05`, property: ["foreign"] });
+  book["diya-gl:properties"] = entries.map((entry, index) => ({
+    propertyRef: `P${index + 1}`,
+    name: entry.name ?? `Flat ${index + 1}`,
+    location: "foreign",
+    countryCode: entry.countryCode,
+    ...(entry.hmrcPropertyId ? { hmrcPropertyId: entry.hmrcPropertyId } : {}),
+  }));
+  const lineOf = (index, figure, amount, more) => ({
+    "entryNumber": `${more.sourceJournalID}-${index + 1}-${figure}`,
+    "accountMainID": FOREIGN_ACCOUNTS[figure],
+    amount,
+    "documentReference": `${index + 1}-${figure}`,
+    "detailComment": figure,
+    "diya-gl:propertyRef": `P${index + 1}`,
+    ...more,
+  });
+  const lines = entries.flatMap(({ figures = {}, changes = {} }, index) => [
+    ...Object.entries(figures).map(([figure, amount]) =>
+      lineOf(index, figure, amount, {
+        sourceJournalID: figure === "rentAmount" ? "sales" : "purchases",
+        postingDate: `${startYear}-05-01`,
+        documentType: "invoice",
+        taxCode: "OS",
+        taxRate: 0,
+      }),
+    ),
+    ...Object.entries(changes).map(([figure, amount]) =>
+      lineOf(index, figure, amount, {
+        sourceJournalID: "journal",
+        postingDate: `${startYear + 1}-04-05`,
+        documentType: "journal",
+        debitCreditCode: figure === "rentAmount" ? "C" : "D",
+      }),
+    ),
+  ]);
+  fs.mkdirSync(outputDirectory, { recursive: true });
+  const bookFile = path.join(outputDirectory, `${name}-${startYear}.json`);
+  fs.writeFileSync(bookFile, writeBookJson(book, lines), "utf8");
   return bookFile;
 }
 

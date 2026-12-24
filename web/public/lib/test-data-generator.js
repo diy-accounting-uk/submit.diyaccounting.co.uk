@@ -376,8 +376,7 @@ function populateUkPropertyPeriodForm() {
 
 /**
  * Populate the ITSA foreign property period form with test data
- * Used in foreignPropertyPeriod.html - NINO, a placeholder business ID, a 2025-26 quarter and one
- * country with a rental income. The country entry is added when the list is empty.
+ * Used in foreignPropertyPeriod.html - NINO, a placeholder business ID and a 2025-26 quarter
  */
 function populateForeignPropertyPeriodForm() {
   const ninoInput = document.getElementById("nino");
@@ -394,12 +393,6 @@ function populateForeignPropertyPeriodForm() {
   }
   if (fromDateInput) fromDateInput.value = "2025-04-06";
   if (toDateInput) toDateInput.value = "2025-07-05";
-
-  if (!document.getElementById("fp-1-country")) document.getElementById("fp-add")?.click();
-  const countryInput = document.getElementById("fp-1-country");
-  const rentAmountInput = document.getElementById("fp-1-rentAmount");
-  if (countryInput) countryInput.value = "FRA";
-  if (rentAmountInput) rentAmountInput.value = "1000.00";
 
   console.log("[Test Data] Populated ITSA foreign property period form with test data");
 }

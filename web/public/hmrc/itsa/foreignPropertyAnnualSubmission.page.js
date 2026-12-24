@@ -44,7 +44,7 @@ const ADJUSTMENT_FIELDS = [
 const PROPERTY_INCOME_ALLOWANCE_FIELD = {
   id: "propertyIncomeAllowance",
   label: siteText("itsa.field-property-income-allowance", "Property income allowance"),
-  hint: `${A_CLAIM} ${MONEY_HINT}. ${siteText("itsa-fp-annual.pia-hint", "At most £1,000 for the tax year, across all your properties in the UK and abroad.")}`,
+  hint: `${A_CLAIM} ${MONEY_HINT}. ${siteText("itsa-fp-annual.pia-hint", "At most £1,000 for the tax year, across all your properties in the UK and abroad. It takes the place of every expense and every other allowance of those properties, the UK ones included.")}`,
 };
 
 const ENTRY_ALLOWANCE_FIELDS = [
@@ -675,8 +675,37 @@ function propertyIncomeAllowanceProblems() {
   ];
 }
 
+// The property income allowance is for all of a person's properties or for none: with it, no property has another
+// allowance or an expense. HMRC checks one entry at a time and takes the mix.
+function mixedAllowanceProblems() {
+  const sections = [
+    ...(loadedDated ? [{ prefix: FHL_PREFIX, name: FHL_NAME, fhl: true }] : []),
+    ...entries
+      .entries()
+      .filter(({ key }) => key)
+      .map(({ prefix, key }) => ({ prefix, name: entryName(prefix, key), fhl: false })),
+  ].map((section) => ({ ...section, ...readSection(section.prefix, { fhl: section.fhl, dated: loadedDated }) }));
+  const claiming = sections.filter(({ allowances }) => allowances.propertyIncomeAllowance !== undefined);
+  const others = sections.filter(
+    (section) =>
+      !claiming.includes(section) && (Object.keys(section.allowances).length > 0 || section.adjustments.privateUseAdjustment !== undefined),
+  );
+  if (claiming.length === 0 || others.length === 0) return [];
+  const named = (list) => list.map(({ name }) => name).join("; ");
+  return [
+    {
+      input: byId(claiming[0].prefix, "allowanceTypePropertyIncome"),
+      message: siteText(
+        "itsa-fp-annual.pia-mixed",
+        "The property income allowance is for all your properties or for none. You claim it for {claimed}, and another allowance or a private use adjustment for {others}. To keep it, choose Neither for {others} and clear the private use adjustment. To drop it, choose Neither or Itemised allowances for {claimed}.",
+        { claimed: named(claiming), others: named(others) },
+      ),
+    },
+  ];
+}
+
 function saveProblems() {
-  const problems = [...entries.validate(), ...propertyIncomeAllowanceProblems()];
+  const problems = [...entries.validate(), ...propertyIncomeAllowanceProblems(), ...mixedAllowanceProblems()];
   const itemised = entries.entries().filter(({ prefix }) => allowanceType(prefix) === "itemised");
   itemised.forEach(({ prefix }) => problems.push(...(claimRows.get(prefix)?.validate() || [])));
   // The itemised allowances hold a figure of the records, and a save takes the place of what HMRC holds.
@@ -787,10 +816,6 @@ async function openCheckPage() {
     form: document.getElementById("annualEditForm"),
     filed: siteText("itsa.result-filed-foreign-property-annual", "Foreign property annual submission"),
     filing: { ...loaded, businessName: fromRecords.businessName },
-    note: siteText(
-      "itsa.check-annual-not-tax-return",
-      "This is one part of your tax return. You still make the tax return itself, after the tax year ends.",
-    ),
     records: fromRecords.records,
     sections: checkSections(annualDetails, names),
     onFile: () =>

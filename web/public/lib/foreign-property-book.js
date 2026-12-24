@@ -112,15 +112,33 @@ function requireCovered(book, { periodStart, periodEnd }, fileName) {
 }
 
 const NO_PROPERTY = /^foreign property entries name no property: (.+?)\. Add the property/;
+const UK_PROPERTY = /^foreign property entries name a UK property: (.+?)\. Post them/;
+const NOT_LISTED = /^foreign property entries name a property that the book does not list: (.+?)\. Add it/;
 const NO_HMRC_ID = /^property "(.+?)" \((.+?)\) has no HMRC property ID/;
-const BELOW_NIL = /^(\S+) (\S+) comes to -£/;
 const MIXED_EXPENSES = /holds one total of expenses/;
+const DAYS_OF_BOOK_YEAR = /^the book's year runs from (\S+) to (\S+), so this update also takes (.+)$/;
 
 function noPropertyText(entryNumbers) {
   return siteText(
     "itsa.fp-books-no-property",
     "These entries name no property: {entries}. In your DIYA-GL book, choose the property on each entry, then load the book again.",
     { entries: entryNumbers },
+  );
+}
+
+function ukPropertyText(entries) {
+  return siteText(
+    "itsa.fp-books-uk-property",
+    "These entries are on a foreign property account and name a property in the UK: {entries}. In your DIYA-GL book, move each one to a UK property account or choose the foreign property that it belongs to, then load the book again.",
+    { entries },
+  );
+}
+
+function notListedText(entries) {
+  return siteText(
+    "itsa.fp-books-not-listed",
+    "These entries name a property that is not in your DIYA-GL book's list of properties: {entries}. Add the property to the list or choose one that is there, then load the book again.",
+    { entries },
   );
 }
 
@@ -132,46 +150,60 @@ function noHmrcIdText(name) {
   );
 }
 
-// The library names an entry by its country, or by HMRC's ID of its property.
-function belowNilText(book, key, figure) {
-  const { countryCode, hmrcPropertyId, name } = foreignProperties(book).find((property) =>
-    [property.countryCode, property.hmrcPropertyId].includes(key),
-  );
-  const entry = key === hmrcPropertyId ? `${name} (${countryName(countryCode)})` : countryName(countryCode);
+// The country or the property of each ID that HMRC has for it.
+function placesOf(book, taxYear) {
+  const { properties, keyOf, nameOf } = keysOf(book, taxYear);
+  return Object.fromEntries([...properties.values()].filter(keyOf).map((property) => [keyOf(property), nameOf(property)]));
+}
+
+// A sentence with the form's labels, the countries or properties, and each entry's reference and day.
+const inFormWords = (sentence, { book, lines, form, labelOf }) =>
+  globalThis.recordsFillRules.inFormWords(sentence, { lines, labelOf, places: placesOf(book, form.taxYear) });
+
+// What the library says beside its figures, in the reader's language.
+function warningText(warning) {
+  const [, start, end, entries] = DAYS_OF_BOOK_YEAR.exec(warning) ?? [];
+  if (!entries) return warning;
   return siteText(
-    "itsa.fp-books-below-nil",
-    "{figure} for {entry} comes to less than nil in your records, and HMRC takes no figure below nil there. Check the credit notes and refunds on that account.",
-    { figure, entry },
+    "itsa.fp-books-days-of-year",
+    "Your DIYA-GL book's year runs from {start} to {end}, so the figures also take these entries: {entries}.",
+    { start: dayText(start), end: dayText(end), entries: entries.replace(/\d{4}-\d{2}-\d{2}/g, dayText) },
   );
 }
 
-// The library refuses in English, so the page says each refusal in the reader's language.
-function refusalOf(error, { bundle, book, fileName }, labelOf) {
-  const markRefusal = bundle.propertyMarkRefusal(error, book, "foreign");
-  if (markRefusal) return new BookRefused(markRefusal);
-  const noProperty = NO_PROPERTY.exec(error.message);
-  if (noProperty) return new BookRefused(noPropertyText(noProperty[1]));
-  const noId = NO_HMRC_ID.exec(error.message);
-  if (noId) return new BookRefused(noHmrcIdText(noId[2]));
-  const belowNil = BELOW_NIL.exec(error.message);
-  if (belowNil) return new BookRefused(belowNilText(book, belowNil[1], labelOf(belowNil[2])));
-  if (MIXED_EXPENSES.test(error.message)) {
-    return new BookRefused(
-      siteText(
-        "itsa.fp-books-mixed-expenses",
-        "{file} holds one total of expenses beside single expenses, and HMRC takes one kind for every property. Enter each expense on its own account in your DIYA-GL book.",
-        { file: fileName },
-      ),
-    );
+// The words for the person where the library names a field of the DIYA-GL format, and its own sentence for the rest.
+function refusalText({ message }, { bundle, book }) {
+  const markRefusal = bundle.propertyMarkRefusal({ message }, book, "foreign");
+  if (markRefusal) return markRefusal;
+  for (const [pattern, text] of [
+    [NO_PROPERTY, noPropertyText],
+    [UK_PROPERTY, ukPropertyText],
+    [NOT_LISTED, notListedText],
+  ]) {
+    const [, entries] = pattern.exec(message) ?? [];
+    if (entries) return text(entries);
   }
-  return error;
+  const [, , property] = NO_HMRC_ID.exec(message) ?? [];
+  return property ? noHmrcIdText(property) : `${message.replace(/\.$/, "")}.`;
 }
 
-async function derive(name, { bundle, book, lines, fileName }, parameters, labelOf) {
+async function derive(name, source, parameters) {
   try {
-    return await bundle[name](book, lines, parameters);
+    return await source.bundle[name](source.book, source.lines, parameters);
   } catch (error) {
-    throw refusalOf(error, { bundle, book, fileName }, labelOf);
+    if (MIXED_EXPENSES.test(error.message)) throw error;
+    throw new BookRefused(inFormWords(refusalText(error, source), source));
+  }
+}
+
+// A period of the book. HMRC takes single expenses or one total, for every property, so a book that holds both gives one total.
+async function derivePeriod(source, period) {
+  const name = "deriveForeignPropertyPeriod";
+  try {
+    return { derived: await derive(name, source, period), mixed: false };
+  } catch (error) {
+    if (!MIXED_EXPENSES.test(error.message)) throw error;
+    return { derived: await derive(name, source, { ...period, oneTotalOfExpenses: true }), mixed: true };
   }
 }
 
@@ -239,7 +271,8 @@ function requireWholeYearSoFar(book, lines, { taxYear, periodStart }, fileName) 
     .map((line) => isoDay(line.postingDate))
     .filter((day) => day >= yearStart && day < periodStart)
     .sort()[0];
-  if (!earlier) return;
+  // From 6 April the library takes the first days of April when they are in the book's year.
+  if (!earlier || periodStart <= `${startYearOf(taxYear)}-04-06`) return;
   throw new BookRefused(
     siteText(
       "itsa.fp-books-not-year-so-far",
@@ -272,10 +305,10 @@ export async function foreignPeriodOfBook({ bundle, book, lines, fileName }, for
   requireForeignAccounts(book, fileName, form);
   requireCovered(book, form, fileName);
   const posted = lines.filter(isPosted);
-  const source = { bundle, book, lines: posted, fileName };
+  const source = { bundle, book, lines: posted, form, labelOf };
   const period = { periodStartDate: form.periodStart, periodEndDate: form.periodEnd };
   if (form.yearSoFar) requireWholeYearSoFar(book, posted, form, fileName);
-  const derived = await derive("deriveForeignPropertyPeriod", source, period, labelOf);
+  const { derived, mixed } = await derivePeriod(source, period);
   if (derived.taxYear !== form.taxYear) {
     throw new BookRefused(
       siteText("itsa.fp-books-other-tax-year", "The period {start} to {end} is in the tax year {found}, and the form is for {year}.", {
@@ -291,9 +324,19 @@ export async function foreignPeriodOfBook({ bundle, book, lines, fileName }, for
   const holdsTotal = entries.some(givesTotal);
   let totalEntries = null;
   if (!holdsTotal && entries.some(givesSingle)) {
-    totalEntries = entriesOf(await derive("deriveForeignPropertyPeriod", source, { ...period, oneTotalOfExpenses: true }, labelOf), source);
+    totalEntries = entriesOf(await derive("deriveForeignPropertyPeriod", source, { ...period, oneTotalOfExpenses: true }), source);
   }
-  return { entries, totalEntries, givesTotal: holdsTotal, notes: [leftOutText(book, lines, form), ...derived.warnings].filter(Boolean) };
+  const mixedText = siteText(
+    "itsa.fp-books-mixed-expenses",
+    "{file} holds one total of expenses beside single expenses, and HMRC takes one kind for every property. So the form gives one total for all of them.",
+    { file: fileName },
+  );
+  const notes = [
+    mixed ? mixedText : "",
+    inFormWords(leftOutText(book, lines, daysOf(book, form)), { ...source, lines }),
+    ...derived.warnings.map(warningText),
+  ];
+  return { entries, totalEntries, givesTotal: holdsTotal, notes: notes.filter(Boolean) };
 }
 
 /** The year's allowances that the book holds, by country or property. A book with none gives no entry. */
@@ -301,10 +344,15 @@ export async function foreignAnnualOfBook({ bundle, book, lines, fileName }, { t
   const year = taxYearDates(taxYear);
   requireForeignAccounts(book, fileName, year);
   requireCovered(book, year, fileName);
-  const source = { bundle, book, lines: lines.filter(isPosted), fileName };
-  const derived = await derive("deriveForeignPropertyAnnual", source, { taxYear }, labelOf);
+  const source = { bundle, book, lines: lines.filter(isPosted), form: { taxYear }, labelOf };
+  const derived = await derive("deriveForeignPropertyAnnual", source, { taxYear });
   const entries = entriesOf(derived, source);
-  return { entries, notes: [leftOutText(book, lines, year), ...derived.warnings].filter(Boolean) };
+  return {
+    entries,
+    notes: [inFormWords(leftOutText(book, lines, daysOf(book, year)), { ...source, lines }), ...derived.warnings.map(warningText)].filter(
+      Boolean,
+    ),
+  };
 }
 
 const isYearEndJournal = (line) =>
@@ -328,6 +376,17 @@ function penceAdded(field, line) {
   return line.debitCreditCode === addingSide ? pence : -pence;
 }
 
+// HMRC takes a year to 31 March as the tax year, so the first days of April go with the year that the book puts them in.
+function daysOf(book, { periodStart, periodEnd }) {
+  const bookStart = isoDay(book.documentInfo?.periodCoveredStart);
+  const bookEnd = isoDay(book.documentInfo?.periodCoveredEnd);
+  const year = (day) => day.slice(0, 4);
+  return {
+    periodStart: periodStart.endsWith("-04-06") && bookStart === `${year(periodStart)}-04-01` ? bookStart : periodStart,
+    periodEnd: periodEnd.endsWith("-03-31") && bookEnd === `${year(periodEnd)}-04-05` ? bookEnd : periodEnd,
+  };
+}
+
 /**
  * The year-end adjustments of HMRC's summary: for each figure, the change that the year's journals make to it. The
  * period's figures take no journal line, so none counts twice.
@@ -341,12 +400,20 @@ export function foreignAdjustmentsOfBook({ bundle, book, lines, fileName }, { ta
   const accounts = foreignAccounts(book);
   const { properties, keyOf, nameOf } = keysOf(book, taxYear);
   const takesResidentialCost = startYearOf(taxYear) < FIRST_PROPERTY_YEAR;
+  const days = daysOf(book, { periodStart, periodEnd });
   const inYear = lines.filter((line) => {
     const day = isoDay(line.postingDate);
-    return isYearEndJournal(line) && accounts.has(String(line.accountMainID)) && day >= periodStart && day <= periodEnd;
+    return isYearEndJournal(line) && accounts.has(String(line.accountMainID)) && day >= days.periodStart && day <= days.periodEnd;
   });
-  const nameless = inYear.filter((line) => !properties.has(line[PROPERTY_REF]));
-  if (nameless.length > 0) throw new BookRefused(noPropertyText(nameless.map((line) => line.entryNumber).join(", ")));
+  const source = { book, lines, form: { taxYear }, labelOf };
+  const refuseEntries = (wrong, text) => {
+    const entryNumbers = inYear.filter(wrong).map((line) => line.entryNumber);
+    if (entryNumbers.length > 0) throw new BookRefused(inFormWords(text(entryNumbers.join(", ")), source));
+  };
+  const listed = new Set((book[PROPERTIES] ?? []).map((property) => property.propertyRef));
+  refuseEntries((line) => !line[PROPERTY_REF], noPropertyText);
+  refuseEntries((line) => !listed.has(line[PROPERTY_REF]), notListedText);
+  refuseEntries((line) => !properties.has(line[PROPERTY_REF]), ukPropertyText);
 
   const totals = new Map();
   const notTaken = new Set();
@@ -399,13 +466,8 @@ export function foreignAdjustmentsOfBook({ bundle, book, lines, fileName }, { ta
       ),
     );
   }
-  const notes = [
-    leftOutText(
-      book,
-      lines.filter((line) => line.sourceJournalID === "journal"),
-      { periodStart, periodEnd },
-    ),
-  ];
+  const journals = lines.filter((line) => line.sourceJournalID === "journal");
+  const notes = [inFormWords(leftOutText(book, journals, days), source)];
   if (notTaken.size > 0) {
     notes.push(
       siteText("itsa.fp-books-not-adjustable", "HMRC's summary takes no adjustment to these figures, which have journals too: {figures}.", {

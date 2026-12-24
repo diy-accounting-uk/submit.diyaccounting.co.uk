@@ -3872,7 +3872,10 @@ window.WELSH_TEXT = {
   "itsa-fp-annual.no-properties-link": "y dudalen manylion eiddo tramor yn gyntaf",
   "itsa-fp-annual.no-submission": "Nid oes gan CThEF gyflwyniad blynyddol eto ar gyfer y flwyddyn dreth hon.",
   "itsa-fp-annual.nothing-to-save": "Nid oes addasiad na lwfans i’w anfon. Llwythwch eich cofnodion, neu teipiwch hawliad.",
-  "itsa-fp-annual.pia-hint": "£1,000 ar y mwyaf ar gyfer y flwyddyn dreth, ar draws eich holl eiddo yn y DU a thramor.",
+  "itsa-fp-annual.pia-hint":
+    "£1,000 ar y mwyaf ar gyfer y flwyddyn dreth, ar draws eich holl eiddo yn y DU a thramor. Mae’n cymryd lle pob traul a phob lwfans arall ar yr eiddo hynny, gan gynnwys y rhai yn y DU.",
+  "itsa-fp-annual.pia-mixed":
+    "Mae’r lwfans incwm eiddo ar gyfer eich holl eiddo neu ddim un ohonynt. Rydych yn ei hawlio ar gyfer {claimed}, ac yn hawlio lwfans arall neu addasiad defnydd preifat ar gyfer {others}. I’w gadw, dewiswch ‘Dim un’ ar gyfer {others} a chliriwch yr addasiad defnydd preifat. I’w ollwng, dewiswch ‘Dim un’ neu ‘Lwfansau wedi’u rhestru’ ar gyfer {claimed}.",
   "itsa-fp-annual.pia-over-limit":
     "Mae’r lwfans incwm o eiddo yn £1,000 ar y mwyaf ar gyfer y flwyddyn dreth ar draws eich holl eiddo, ac rydych wedi nodi {total}",
   "itsa-fp-annual.private-use-hint": "Ni ellir ei nodi gyda’r lwfans incwm o eiddo; mae CThEF yn gwrthod y cyfuniad.",
@@ -4277,8 +4280,6 @@ window.WELSH_TEXT = {
   "itsa.calculation-failed": "Methwyd â chyfrifo.",
   "itsa.calculation-id": "ID y cyfrifiad",
   "itsa.calculation-ready": "Mae’r cyfrifiad yn barod.",
-  "itsa.check-annual-not-tax-return":
-    "Mae hwn yn un rhan o’ch ffurflen dreth. Rydych yn dal i wneud y ffurflen dreth ei hun, ar ôl i’r flwyddyn dreth ddod i ben.",
   "itsa.check-back": "Yn ôl i’r ffurflen",
   "itsa.check-business": "Busnes",
   "itsa.check-column-amount": "Swm",
@@ -4548,14 +4549,14 @@ window.WELSH_TEXT = {
   "itsa.fp-amend-period-loaded": "Mae’r cyfnod sydd gan CThEF wedi’i lwytho. Llwythwch eich cofnodion wedi’u cywiro i gymryd ei le.",
   "itsa.fp-basis-hint": "Mae’r dewis ar gyfer pob gwlad ac eiddo.",
   "itsa.fp-books-annual-none": "Nid oes gan {file} gost amnewid eitemau domestig ar gyfer {year}, felly nid oes un yn mynd i CThEF.",
-  "itsa.fp-books-below-nil":
-    "Mae {figure} ar gyfer {entry} yn dod i lai na dim yn eich cofnodion, ac nid yw CThEF yn cymryd ffigur o dan ddim yno. Gwiriwch y nodiadau credyd a’r ad-daliadau ar y cyfrif hwnnw.",
+  "itsa.fp-books-days-of-year":
+    "Mae blwyddyn eich llyfr DIYA-GL yn rhedeg o {start} i {end}, felly mae’r ffigurau hefyd yn cymryd y cofnodion hyn: {entries}.",
   "itsa.fp-books-enter-dates": "Dewiswch y flwyddyn dreth a nodwch ddyddiadau’r cyfnod, a bydd y ffigurau’n llenwi o {file}.",
   "itsa.fp-books-filled-annual": "Llenwyd {figures} o {file} ar gyfer {year}. Gwiriwch nhw, yna cadwch.",
   "itsa.fp-books-journal-side":
     "Nid yw dyddlyfr {entry} yn dweud debyd na chredyd. Cywirwch ef yn eich llyfr DIYA-GL, yna llwythwch y llyfr eto.",
   "itsa.fp-books-mixed-expenses":
-    "Mae {file} yn dal un cyfanswm o dreuliau ochr yn ochr â threuliau unigol, ac mae CThEF yn cymryd un math ar gyfer pob eiddo. Rhowch bob traul ar ei gyfrif ei hun yn eich llyfr DIYA-GL.",
+    "Mae {file} yn dal un cyfanswm o dreuliau ochr yn ochr â threuliau unigol, ac mae CThEF yn cymryd un math ar gyfer pob eiddo. Felly mae’r ffurflen yn rhoi un cyfanswm ar gyfer pob un ohonynt.",
   "itsa.fp-books-nil-source": "Dim cofnod yn eich cofnodion",
   "itsa.fp-books-no-hmrc-id":
     "Nid oes ID eiddo CThEF gan {property}, ac o 2026-27 ymlaen mae CThEF yn cymryd ffigurau pob eiddo o dan ei ID. Mae’r dudalen manylion eiddo tramor yn rhoi’r ID: rhowch ef ar yr eiddo yn eich llyfr DIYA-GL, yna llwythwch y llyfr eto.",
@@ -4566,12 +4567,16 @@ window.WELSH_TEXT = {
   "itsa.fp-books-not-adjustable": "Nid yw crynodeb CThEF yn cymryd addasiad i’r ffigurau hyn, sydd â dyddlyfrau hefyd: {figures}.",
   "itsa.fp-books-not-in-summary":
     "Mae gan {file} ddyddlyfr ar gyfer {entry}, ac nid oes gan grynodeb CThEF ffigurau ar ei gyfer. Cyflwynwch ei ffigurau chwarterol yn gyntaf, yna gofynnwch am y crynodeb eto.",
+  "itsa.fp-books-not-listed":
+    "Mae’r cofnodion hyn yn enwi eiddo nad yw yn rhestr eiddo eich llyfr DIYA-GL: {entries}. Ychwanegwch yr eiddo at y rhestr neu dewiswch un sydd yno, yna llwythwch y llyfr eto.",
   "itsa.fp-books-not-posted": "Mae’r cofnodion hyn wedi’u cynnig neu eu canslo, felly nid ydynt yn y ffigurau: {entries}.",
   "itsa.fp-books-not-year-so-far":
     "Ar gyfer y flwyddyn dreth hon mae CThEF yn cymryd y cyfanswm am y flwyddyn hyd yma, ac mae gan {file} gofnod eiddo tramor ar {day}, cyn i’r cyfnod ddechrau. Dechreuwch y cyfnod ar 6 Ebrill {year}.",
   "itsa.fp-books-other-tax-year": "Mae’r cyfnod {start} hyd at {end} ym mlwyddyn dreth {found}, ac mae’r ffurflen ar gyfer {year}.",
   "itsa.fp-books-other-year":
     "Llyfr DIYA-GL ar gyfer {bookstart} hyd at {bookend} yw {file}, ac mae’r ffurflen ar gyfer {start} hyd at {end}. Dewiswch lyfr y flwyddyn honno.",
+  "itsa.fp-books-uk-property":
+    "Mae’r cofnodion hyn ar gyfrif eiddo tramor ac yn enwi eiddo yn y DU: {entries}. Yn eich llyfr DIYA-GL, symudwch bob un i gyfrif eiddo yn y DU neu dewiswch yr eiddo tramor y mae’n perthyn iddo, yna llwythwch y llyfr eto.",
   "itsa.fp-choose-country": "Dewiswch y wlad neu’r diriogaeth",
   "itsa.fp-country": "Gwlad neu diriogaeth",
   "itsa.fp-country-n": "Gwlad {n}",

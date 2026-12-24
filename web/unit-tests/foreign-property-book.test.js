@@ -25,11 +25,13 @@ const bundle = {
   PROPERTY_ACCOUNT_WELSH_NAMES,
 };
 
-// The shared rules are a plain script of the page.
+// The shared rules and the dates are plain scripts of the page.
 beforeAll(() => {
   vi.stubGlobal("window", globalThis);
-  // eslint-disable-next-line no-new-func
-  new Function(fs.readFileSync(path.join(process.cwd(), "web/public/lib/records-fill-rules.js"), "utf8"))();
+  for (const script of ["long-date.js", "records-fill-rules.js"]) {
+    // eslint-disable-next-line no-new-func
+    new Function(fs.readFileSync(path.join(process.cwd(), "web/public/lib", script), "utf8"))();
+  }
 });
 afterAll(() => vi.unstubAllGlobals());
 
@@ -89,7 +91,9 @@ describe("a period's figures of a DIYA-GL book", () => {
       line("6551", 60, "NICE", { entryNumber: "P-9", postingStatus: "cancelled" }),
     ]);
     expect(amountsOf(entries[0])).toEqual({ [RENT]: 1000 });
-    expect(notes).toEqual(["These entries are proposed or cancelled, so they are not in the figures: S-9, P-9."]);
+    expect(notes).toEqual([
+      "These entries are proposed or cancelled, so they are not in the figures: S-9 of 1 May 2025, P-9 of 1 May 2025.",
+    ]);
   });
 
   it("offers one total of the expenses, with the accounts that it adds", async () => {
@@ -134,8 +138,32 @@ describe("a period's figures of a DIYA-GL book", () => {
     expect(amountsOf(totalEntries[0])[TOTAL]).toBe(80);
   });
 
-  it("refuses a book that holds one total for one country and single expenses for another", async () => {
-    await expect(period([line("6558", 80, "NICE"), line("6551", 20, "MALAGA")])).rejects.toThrow("one kind for every property");
+  it("gives one total for every country when the book holds a total for one and single expenses for another", async () => {
+    const { entries, totalEntries, givesTotal, notes } = await period([line("6558", 80, "NICE"), line("6551", 20, "MALAGA")]);
+    expect(entries.map(amountsOf)).toEqual([{ [TOTAL]: 80 }, { [TOTAL]: 20 }]);
+    expect(entries.map(({ figures }) => figures[TOTAL].source)[1]).toContain("Malaga villa");
+    expect(totalEntries).toBeNull();
+    expect(givesTotal).toBe(true);
+    expect(notes[0]).toContain("So the form gives one total for all of them.");
+  });
+
+  it("offers one total whatever the year's income is", async () => {
+    const { totalEntries } = await period([line("4150", 120000, "NICE"), line("6551", 80, "NICE")]);
+    expect(amountsOf(totalEntries[0])).toEqual({ [RENT]: 120000, [TOTAL]: 80 });
+  });
+
+  it("takes the first days of April with a book of the year to 31 March, and says so", async () => {
+    const lines = [line("4150", 500, "NICE", { postingDate: "2025-04-02", entryNumber: "S-1" }), line("4150", 700, "NICE")];
+    const { entries, notes } = await period(lines, QUARTER, book("2026-03-31"));
+    expect(amountsOf(entries[0])).toEqual({ [RENT]: 1200 });
+    expect(notes).toEqual([
+      "Your DIYA-GL book's year runs from 1 April 2025 to 31 March 2026, so the figures also take these entries: S-1 (2 April 2025).",
+    ]);
+  });
+
+  it("leaves the first days of April out of a book of the tax year", async () => {
+    const { entries } = await period([line("4150", 500, "NICE", { postingDate: "2025-04-02" }), line("4150", 700, "NICE")]);
+    expect(amountsOf(entries[0])).toEqual({ [RENT]: 700 });
   });
 
   it("takes one total that the book holds", async () => {
@@ -145,8 +173,25 @@ describe("a period's figures of a DIYA-GL book", () => {
     expect(amountsOf(entries[0])).toEqual({ [RENT]: 700, [TOTAL]: 80 });
   });
 
+  it("refuses an entry that names a UK property or one that the book does not list, in a period and in the journals", async () => {
+    const of = book();
+    of["diya-gl:properties"].push({ propertyRef: "MILL", name: "2 Mill Lane", location: "uk" });
+    const held = new Map([["FRA", { name: "France", holdsTotal: false }]]);
+    const year = { taxYear: "2025-26", periodStart: "2025-04-06", periodEnd: "2026-04-05", held };
+    for (const [ref, words] of [
+      ["MILL", "name a property in the UK: S-1"],
+      ["GONE", "is not in your DIYA-GL book's list of properties: S-1"],
+    ]) {
+      await expect(period([line("4150", 700, ref, { entryNumber: "S-1" })], QUARTER, of)).rejects.toThrow(words);
+      const journals = [journal("4150", 7, "C", ref, { entryNumber: "S-1" })];
+      expect(() => foreignAdjustmentsOfBook({ bundle, book: of, lines: journals, fileName: "marlow.json" }, year, labelOf)).toThrow(words);
+    }
+  });
+
   it("refuses an entry with no property, and names it", async () => {
-    await expect(period([line("4150", 700, undefined, { entryNumber: "S-1" })])).rejects.toThrow("These entries name no property: S-1.");
+    await expect(period([line("4150", 700, undefined, { entryNumber: "S-1" })])).rejects.toThrow(
+      "These entries name no property: S-1 of 1 May 2025.",
+    );
   });
 
   it("keys the figures by HMRC's property ID from 2026-27, and names a property that has none", async () => {
@@ -191,17 +236,23 @@ describe("a period's figures of a DIYA-GL book", () => {
     expect(amountsOf(entries[0])).toEqual({ [RENT]: 700 });
   });
 
-  it("refuses rents that come to less than nil", async () => {
-    await expect(period([line("4150", -5, "NICE")])).rejects.toThrow(`${RENT} for FRA comes to less than nil in your records`);
+  it.each(["4150", "6553"])("refuses a figure of account %s below nil, by its label, its country and its entries", async (account) => {
+    const label = (field) => (field === RENT ? "Rental income" : "Residential property finance costs");
+    const refused = foreignPeriodOfBook(
+      { bundle, book: book(), lines: [line(account, -5, "NICE", { entryNumber: "S-9" })], fileName: "marlow.json" },
+      QUARTER,
+      label,
+    );
+    await expect(refused).rejects.toThrow(
+      `${account === "4150" ? "Rental income" : "Residential property finance costs"}, FRA comes to -£5.00 (S-9 of 1 May 2025). HMRC takes no amount under nil there.`,
+    );
   });
 
-  it("refuses them by the property's name where HMRC takes each property", async () => {
-    const of = book("2027-04-05", { NICE: "8e8b8450-dc1b-4360" });
+  it("names the property of a figure below nil from 2026-27, and not HMRC's ID", async () => {
+    const lines = [line("4150", -5, "NICE", { postingDate: "2026-05-01" })];
     const form = { taxYear: "2026-27", periodStart: "2026-04-06", periodEnd: "2026-07-05", yearSoFar: true };
-    const rent = line("4150", -5, "NICE", { postingDate: "2026-05-01" });
-    await expect(foreignPeriodOfBook({ bundle, book: of, lines: [rent], fileName: "marlow.json" }, form, labelOf)).rejects.toThrow(
-      `${RENT} for Rue Verdi, Nice (FRA) comes to less than nil in your records`,
-    );
+    const refused = period(lines, form, book("2027-04-05", { NICE: "8e8b8450-dc1c-4360-8109-7067337b42cb" }));
+    await expect(refused).rejects.toThrow(`${RENT}, Rue Verdi, Nice (FRA) comes to -£5.00`);
   });
 });
 
@@ -215,7 +266,7 @@ describe("the year's allowances of a DIYA-GL book", () => {
   });
 
   it("refuses an allowance below nil", async () => {
-    await expect(annual([line("6560", -100, "NICE")])).rejects.toThrow("comes to less than nil");
+    await expect(annual([line("6560", -100, "NICE")])).rejects.toThrow("allowances.costOfReplacingDomesticItems, FRA comes to -£100.00");
   });
 });
 
@@ -242,6 +293,15 @@ describe("the year-end adjustments of a DIYA-GL book", () => {
   it("adjusts the one total where HMRC holds one, and leaves the residential finance costs beside it", () => {
     const { entries } = adjustments([journal("6551", 25, "D", "MALAGA"), journal("6553", 9, "D", "MALAGA")]);
     expect(amountsOf(entries[0])).toEqual({ [TOTAL]: 25, "expenses.residentialFinancialCost": 9 });
+  });
+
+  it("takes a journal of the first days of April with the year that the book puts it in", () => {
+    const early = [journal("6551", 25, "D", "NICE", { postingDate: "2025-04-02" })];
+    expect(amountsOf(adjustments(early, { of: book("2026-03-31") }).entries[0])).toEqual({ [REPAIRS]: 25 });
+    expect(() => adjustments(early)).toThrow("has no journal dated");
+    const late = [journal("6551", 25, "D", "NICE")];
+    const toMarch = { periodStart: "2025-04-01", periodEnd: "2026-03-31" };
+    expect(amountsOf(adjustments(late, toMarch).entries[0])).toEqual({ [REPAIRS]: 25 });
   });
 
   it("takes the VAT off a journal line", () => {

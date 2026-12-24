@@ -40,7 +40,7 @@
     if (properties.length === 0) return siteText("itsa.fill-business", "The book is for {business}.", { business });
     return siteText("itsa.fill-business-properties", "The book is for {business}, with {properties}.", {
       business,
-      properties: properties.join(", "),
+      properties: properties.join("; "),
     });
   }
 

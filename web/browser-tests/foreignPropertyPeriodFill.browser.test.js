@@ -80,7 +80,7 @@ test.describe("foreign property quarterly update from a DIYA-GL book", () => {
     await fillFromForeignBook(page, { lines: LINES });
     await expect(status(page)).toContainText("Filled 5 figures from marlow.json for the period 6 April 2025 to 5 July 2025.");
     await expect(page.locator("#recordsBusiness")).toHaveText(
-      "The book is for Marlow Lettings, with Rue Verdi, Nice, Lyon apartment, Malaga villa.",
+      "The book is for Marlow Lettings, with Rue Verdi, Nice; Lyon apartment; Malaga villa.",
     );
     await expect(page.locator("#fp-1 legend")).toHaveText("France");
 
@@ -225,7 +225,9 @@ test.describe("foreign property quarterly update from a DIYA-GL book", () => {
       lines: [posting("4150", 1000, "NICE"), posting("4150", 400, "NICE", { entryNumber: "S-9", postingStatus: "proposed" })],
     });
     await expect(page.locator("#fp-1-rentAmount")).toHaveValue("1000");
-    await expect(status(page)).toContainText("These entries are proposed or cancelled, so they are not in the figures: S-9.");
+    await expect(status(page)).toContainText(
+      "These entries are proposed or cancelled, so they are not in the figures: S-9 (R-2 of 1 May 2025).",
+    );
   });
 
   test("shows the total that HMRC holds and never files it, and keeps its claims for the records that replace it", async ({ page }) => {
@@ -300,7 +302,7 @@ test.describe("foreign property quarterly update from a DIYA-GL book", () => {
     await fillIdentity(page);
     await fillFromForeignBook(page, { lines: LINES });
     await loadBook(page, foreignBook({ lines: [posting("4150", 5, undefined, { entryNumber: "S-1" })] }), "second.json");
-    await expect(status(page)).toContainText("These entries name no property: S-1.");
+    await expect(status(page)).toContainText("These entries name no property: S-1 (R-1 of 1 May 2025).");
     await expect(page.locator("#fp-1")).toHaveCount(0);
     await expectNothingFiles(page, calls);
   });

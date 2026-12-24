@@ -312,6 +312,8 @@ test("Click through: Load and save a Foreign Property Annual Submission with HMR
     page,
     {
       countryCode: firstCountry,
+      taxYear,
+      costOfReplacingDomesticItems: 210,
       balancingCharge: 250,
       allowanceType: "itemised",
       annualInvestmentAllowance: 500,
@@ -328,7 +330,7 @@ test("Click through: Load and save a Foreign Property Annual Submission with HMR
   );
   await fillInItsaForeignPropertyAnnualEdits(
     page,
-    { countryCode: secondCountry, allowanceType: "propertyIncome", propertyIncomeAllowance: 1000 },
+    { countryCode: secondCountry, allowanceType: "itemised", annualInvestmentAllowance: 1000 },
     screenshotPath,
   );
   await submitItsaForeignPropertyAnnualSaveForm(page, screenshotPath);
@@ -358,8 +360,7 @@ test("Click through: Load and save a Foreign Property Annual Submission with HMR
   await verifyItsaForeignPropertyYearEndSummary(page, screenshotPath);
   await fillInItsaForeignPropertyAdjustment(
     page,
-    0,
-    { totalRentsReceived: adjustedRent, premisesRunningCosts: adjustedRunningCosts },
+    { taxYear, changes: { rentAmount: adjustedRent, premisesRunningCosts: adjustedRunningCosts } },
     screenshotPath,
   );
   await submitItsaForeignPropertyAdjustment(page, screenshotPath);
@@ -483,9 +484,10 @@ test("Click through: Load and save a Foreign Property Annual Submission with HMR
     );
     expect(sentEntries[firstCountry].adjustments.balancingCharge).toBe(250);
     expect(sentEntries[firstCountry].allowances.annualInvestmentAllowance).toBe(500);
+    expect(sentEntries[firstCountry].allowances.costOfReplacingDomesticItems).toBe(210);
     expect(sentEntries[firstCountry].allowances.structuredBuildingAllowance).toHaveLength(1);
     expect(sentEntries[firstCountry].allowances.structuredBuildingAllowance[0].building.postcode).toBe("TF3 4GH");
-    expect(sentEntries[secondCountry].allowances).toEqual({ propertyIncomeAllowance: 1000 });
+    expect(sentEntries[secondCountry].allowances).toEqual({ annualInvestmentAllowance: 1000 });
 
     const bsasPath = `/individuals/self-assessment/adjustable-summary/${testNino}`;
     const triggerRequests = assertHmrcApiRequestExists(

@@ -97,8 +97,8 @@ test.describe("foreign property annual submission: countries", () => {
     await page.locator("#fa-1-sba-1-buildingNumber").fill("12");
     await page.locator("#fa-1-sba-1-postcode").fill("TF3 4GH");
     await addCountry(page, "fa-2", "ESP");
-    await page.locator("#fa-2-allowanceTypePropertyIncome").check();
-    await page.locator("#fa-2-propertyIncomeAllowance").fill("1000");
+    await page.locator("#fa-2-allowanceTypeItemised").check();
+    await page.locator("#fa-2-otherCapitalAllowance").fill("1000");
     await fillFromForeignBook(page, { lines: [posting("6560", 41.25, "NICE")] });
     await expect(page.locator("#fa-1-costOfReplacingDomesticItems")).toHaveValue("41.25");
     await shoot(page, "annual-countries");
@@ -121,7 +121,7 @@ test.describe("foreign property annual submission: countries", () => {
             structuredBuildingAllowance: [SBA_CLAIM],
           },
         },
-        { countryCode: "ESP", adjustments: {}, allowances: { propertyIncomeAllowance: 1000 } },
+        { countryCode: "ESP", adjustments: {}, allowances: { otherCapitalAllowance: 1000 } },
       ],
     });
     await expect(page.locator("#annualSubmissionResults")).toBeVisible();
@@ -167,6 +167,42 @@ test.describe("foreign property annual submission: countries", () => {
     await savedDetails(page, calls);
   });
 
+  test("refuses the property income allowance for one country beside another allowance or a private use adjustment for another", async ({
+    page,
+  }) => {
+    const calls = await openPage(page);
+    await loadSubmission(page, "2025-26");
+    await addCountry(page, "fa-1", "FRA");
+    await page.locator("#fa-1-allowanceTypePropertyIncome").check();
+    await page.locator("#fa-1-propertyIncomeAllowance").fill("600");
+    await expect(page.locator("#fa-1-propertyIncomeAllowance-money-hint")).toContainText(
+      "It takes the place of every expense and every other allowance of those properties, the UK ones included.",
+    );
+    await addCountry(page, "fa-2", "ESP");
+    await page.locator("#fa-2-privateUseAdjustment").fill("40");
+    const refusal = page.locator(".error-summary a");
+    const expectRefused = async () => {
+      await page.locator("#saveBtn").click();
+      await expect(refusal).toHaveText(
+        "The property income allowance is for all your properties or for none. You claim it for France, and another allowance or a private use adjustment for Spain. To keep it, choose Neither for Spain and clear the private use adjustment. To drop it, choose Neither or Itemised allowances for France.",
+      );
+      await expect(page.locator("#itsaCheckHeading")).toHaveCount(0);
+      expect(writesOf(calls)).toEqual([]);
+    };
+    await expectRefused();
+    await page.locator("#fa-2-privateUseAdjustment").fill("");
+    await fillFromForeignBook(page, { lines: [posting("6560", 41.25, "MALAGA")] });
+    await expectRefused();
+    await shoot(page, "annual-allowance-mixed");
+    await refusal.click();
+    await expect(page.locator("#fa-1-allowanceTypePropertyIncome")).toBeFocused();
+
+    await page.locator("#fa-2-allowanceTypeNone").check();
+    await save(page);
+    const { foreignProperty } = await savedDetails(page, calls);
+    expect(foreignProperty).toEqual([{ countryCode: "FRA", adjustments: {}, allowances: { propertyIncomeAllowance: 600 } }]);
+  });
+
   test("ends a country's fields with their SA106 boxes in brackets, and links HMRC's SA106 notes", async ({ page }) => {
     await openPage(page);
     await loadSubmission(page, "2025-26");
@@ -207,7 +243,7 @@ test.describe("foreign property annual submission: countries", () => {
     await expect(page.locator("#fa-1-allowanceTypeItemised")).toBeChecked();
     await page.locator("#fa-1-annualInvestmentAllowance").fill("500");
     await page.locator("#saveBtn").click();
-    await expect(page.locator("#checkPage")).toContainText("You still make the tax return itself");
+    await expect(page.locator("#checkPage")).toContainText("The tax return itself is still to make, after the tax year ends.");
     const row = (name) => page.locator("#checkPage tr", { hasText: name });
     await expect(row("Balancing charge")).toContainText("Not from your records");
     await expect(row("Annual investment allowance")).toContainText("A claim");

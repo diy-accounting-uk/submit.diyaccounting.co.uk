@@ -279,8 +279,8 @@ export function showItsaCheckPage(container, check) {
           ),
         ]
       : []),
-    filingDetails(check),
     ...(check.note ? [create("p", {}, check.note)] : []),
+    filingDetails(check),
     ...(check.records ? [recordsLine(check.records)] : []),
     ...check.sections.flatMap(figuresTable),
     sendStep(words, fileButton, backButton),

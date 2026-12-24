@@ -14,6 +14,7 @@ import { readBookSource, writeBookJson } from "@diy-accounting-uk/diya-gl/dist/a
 import { PRODUCTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
 import JSZip from "jszip";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
+import { foreignBook, posting } from "./foreignPropertyBooks.js";
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
 
@@ -79,6 +80,21 @@ const KINDS = [
     page: "/hmrc/itsa/annualSubmission.html",
     handoff: handoffOf("itsa-annual", { taxYear: "2025-26" }, { allowances: { annualInvestmentAllowance: 1500 }, adjustments: {} }),
     summary: "Income Tax annual figures for the 2025\u201126 tax year.",
+    signedOut: "Sign in to check and file it.",
+    signedIn: "Check it in the form below, then file it.",
+  },
+  {
+    name: "foreign property quarterly update",
+    page: "/hmrc/itsa/foreignPropertyPeriod.html",
+    handoff: {
+      kind: "foreign-property",
+      sourceFileName: "marlow.json",
+      packageVersion: "1.0.0",
+      period: { taxYear: "2025-26", periodStart: "2025-04-06", periodEnd: "2025-07-05" },
+      product: "bst",
+      bookDeflated: deflateRawSync(foreignBook({ lines: [posting("4150", 1000, "NICE")] })).toString("base64url"),
+    },
+    summary: "Foreign property quarterly update for 6 April to 5 July 2025.",
     signedOut: "Sign in to check and file it.",
     signedIn: "Check it in the form below, then file it.",
   },

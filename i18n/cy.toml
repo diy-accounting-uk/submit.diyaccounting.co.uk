@@ -9948,8 +9948,8 @@ hash = "0efc28d500d4"
 cy = '''Ni ellir ei nodi gyda’r lwfans incwm o eiddo; mae CThEF yn gwrthod y cyfuniad.'''
 
 [strings."itsa-fp-annual.pia-hint"]
-hash = "f6a426a991c4"
-cy = '''£1,000 ar y mwyaf ar gyfer y flwyddyn dreth, ar draws eich holl eiddo yn y DU a thramor.'''
+hash = "57ce0fba1e4e"
+cy = '''£1,000 ar y mwyaf ar gyfer y flwyddyn dreth, ar draws eich holl eiddo yn y DU a thramor. Mae’n cymryd lle pob traul a phob lwfans arall ar yr eiddo hynny, gan gynnwys y rhai yn y DU.'''
 
 [strings."itsa.allowances-which"]
 hash = "c1b6863c0879"
@@ -39060,12 +39060,8 @@ hash = "70bb69c2e49a"
 cy = '''Nid oes ID eiddo CThEF gan {property}, ac o 2026-27 ymlaen mae CThEF yn cymryd ffigurau pob eiddo o dan ei ID. Mae’r dudalen manylion eiddo tramor yn rhoi’r ID: rhowch ef ar yr eiddo yn eich llyfr DIYA-GL, yna llwythwch y llyfr eto.'''
 
 [strings."itsa.fp-books-mixed-expenses"]
-hash = "2aad40ebcc72"
-cy = '''Mae {file} yn dal un cyfanswm o dreuliau ochr yn ochr â threuliau unigol, ac mae CThEF yn cymryd un math ar gyfer pob eiddo. Rhowch bob traul ar ei gyfrif ei hun yn eich llyfr DIYA-GL.'''
-
-[strings."itsa.fp-books-below-nil"]
-hash = "9d7bbbe2aa6a"
-cy = '''Mae {figure} ar gyfer {entry} yn dod i lai na dim yn eich cofnodion, ac nid yw CThEF yn cymryd ffigur o dan ddim yno. Gwiriwch y nodiadau credyd a’r ad-daliadau ar y cyfrif hwnnw.'''
+hash = "44db2b4bb81e"
+cy = '''Mae {file} yn dal un cyfanswm o dreuliau ochr yn ochr â threuliau unigol, ac mae CThEF yn cymryd un math ar gyfer pob eiddo. Felly mae’r ffurflen yn rhoi un cyfanswm ar gyfer pob un ohonynt.'''
 
 [strings."itsa.fp-books-not-posted"]
 hash = "4883692eed55"
@@ -39691,10 +39687,6 @@ cy = '''Mae 1 llinell o’ch cofnodion heb fod mewn unrhyw flwch'''
 hash = "a549136cea6a"
 cy = '''Mae {count} llinell o’ch cofnodion heb fod mewn unrhyw flwch'''
 
-[strings."itsa.check-annual-not-tax-return"]
-hash = "1d57bd978936"
-cy = '''Mae hwn yn un rhan o’ch ffurflen dreth. Rydych yn dal i wneud y ffurflen dreth ei hun, ar ôl i’r flwyddyn dreth ddod i ben.'''
-
 [strings."vat.statement-replaced"]
 hash = "d56246eb1ea2"
 cy = '''Roedd y blychau’n dal y ffigurau o {file}. Ni lenwodd {refused} ddim, felly mae’r blychau nawr yn wag: llwythwch eich cofnodion eto.'''
@@ -39742,6 +39734,22 @@ cy = '''blwch {box} yw {book} yn y llyfr ac roedd yn {link} yn y ddolen'''
 [strings."vat.statement-link-differs"]
 hash = "5ebd37d7a466"
 cy = '''Nid ffigurau’r llyfr DIYA-GL a ddaeth gyda’r ddolen oedd ffigurau’r ddolen, felly mae’r blychau’n dal rhai’r llyfr: {boxes}.'''
+
+[strings."itsa-fp-annual.pia-mixed"]
+hash = "6b6bacb51d8f"
+cy = '''Mae’r lwfans incwm eiddo ar gyfer eich holl eiddo neu ddim un ohonynt. Rydych yn ei hawlio ar gyfer {claimed}, ac yn hawlio lwfans arall neu addasiad defnydd preifat ar gyfer {others}. I’w gadw, dewiswch ‘Dim un’ ar gyfer {others} a chliriwch yr addasiad defnydd preifat. I’w ollwng, dewiswch ‘Dim un’ neu ‘Lwfansau wedi’u rhestru’ ar gyfer {claimed}.'''
+
+[strings."itsa.fp-books-days-of-year"]
+hash = "629a5fb4e502"
+cy = '''Mae blwyddyn eich llyfr DIYA-GL yn rhedeg o {start} i {end}, felly mae’r ffigurau hefyd yn cymryd y cofnodion hyn: {entries}.'''
+
+[strings."itsa.fp-books-uk-property"]
+hash = "6564c1d345c8"
+cy = '''Mae’r cofnodion hyn ar gyfrif eiddo tramor ac yn enwi eiddo yn y DU: {entries}. Yn eich llyfr DIYA-GL, symudwch bob un i gyfrif eiddo yn y DU neu dewiswch yr eiddo tramor y mae’n perthyn iddo, yna llwythwch y llyfr eto.'''
+
+[strings."itsa.fp-books-not-listed"]
+hash = "a75610b47dd7"
+cy = '''Mae’r cofnodion hyn yn enwi eiddo nad yw yn rhestr eiddo eich llyfr DIYA-GL: {entries}. Ychwanegwch yr eiddo at y rhestr neu dewiswch un sydd yno, yna llwythwch y llyfr eto.'''
 
 [strings."vat-submit.off-question"]
 hash = "d1936cceeb99"
