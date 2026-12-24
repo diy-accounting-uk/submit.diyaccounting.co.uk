@@ -320,6 +320,7 @@ async function renderDynamicActivities() {
         const isMetered = activity.metered === true;
         const tokenLabel = isMetered && tokenCost > 0 ? window.tokenCostLabel(tokenCost, language) : "";
         const name = window.activityName(activity, language);
+        const feeLabel = window.filingFeeLabel(activity, language);
         const insufficientText = window.pageText("insufficient", "Insufficient tokens");
 
         // An unlimited-grant bundle (the resident-tax-agent practice licence) covering this
@@ -353,7 +354,10 @@ async function renderDynamicActivities() {
             }),
           );
         } else {
-          addActivity(activity, activityItem({ buttonClass: "btn activity-secondary", href: path, label: `${name}${tokenLabel}` }));
+          addActivity(
+            activity,
+            activityItem({ buttonClass: "btn activity-secondary", href: path, label: `${name}${tokenLabel}${feeLabel}` }),
+          );
         }
       } else if (hasExpiredAccess) {
         // User had access but it expired - show disabled button
@@ -380,7 +384,7 @@ async function renderDynamicActivities() {
             activityItem({
               buttonClass: "btn activity-secondary",
               href: "bundles.html",
-              label: window.activityName(activity, language),
+              label: `${window.activityName(activity, language)}${window.filingFeeLabel(activity, language)}`,
               note: `${window.pageText("requires", "Requires")}: ${requiredBundleNames}`,
               noteClass: "activity-note",
             }),
@@ -393,7 +397,7 @@ async function renderDynamicActivities() {
             activityItem({
               buttonClass: "btn activity-secondary",
               href: window.signInHref("/auth/login.html", `/${path}`),
-              label: window.activityName(activity, language),
+              label: `${window.activityName(activity, language)}${window.filingFeeLabel(activity, language)}`,
             }),
           );
         }

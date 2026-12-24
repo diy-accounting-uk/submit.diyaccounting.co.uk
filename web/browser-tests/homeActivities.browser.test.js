@@ -215,3 +215,51 @@ test.describe("Home page when the account's bundles cannot be read", () => {
     await expect(page.locator("#dynamicActivities .activity-message--error")).toContainText("Nid oedd modd darllen eich bwndeli");
   });
 });
+
+test.describe("The fee on the confirmation statement's button", () => {
+  const LTD_BUNDLES = {
+    bundles: [{ bundleId: "resident-ltd", allocated: true, subscriptionStatus: "active", tokensGranted: 100 }],
+    tokensRemaining: 100,
+  };
+  const STATES = [
+    { state: "a person who can file", bundles: LTD_BUNDLES, note: {} },
+    {
+      state: "a signed-in person without the bundle",
+      bundles: { bundles: [], tokensRemaining: 0 },
+      note: { en: /^Requires: /, cy: /^Angen: / },
+    },
+    { state: "a signed-out visitor", signedOut: true, note: {} },
+  ];
+  const LANGUAGES = [
+    { language: "en", address: "/", label: "File Confirmation Statement (Companies House) (up to £61.35)" },
+    { language: "cy", address: "/cy/index.html", label: "Ffeilio datganiad cadarnhau (Tŷ'r Cwmnïau) (hyd at £61.35)" },
+  ];
+
+  for (const { state, bundles, signedOut, note } of STATES) {
+    for (const { language, address, label } of LANGUAGES) {
+      for (const width of [1440, 390, 320]) {
+        test(`${state} reads the fee at ${width} wide, in ${language === "cy" ? "Welsh" : "English"}`, async ({ page }) => {
+          await page.setViewportSize({ width, height: 900 });
+          await serveHomeForResident(page, "prod", { status: 200, body: bundles });
+          if (signedOut) await page.addInitScript(() => localStorage.removeItem("cognitoIdToken"));
+          await page.goto(`http://localhost:3000${address}`, { waitUntil: "networkidle" });
+
+          const item = page.locator("#dynamicActivities .activity-item", { has: page.getByRole("button", { name: label, exact: true }) });
+          const button = item.getByRole("button");
+          await expect(button).toBeVisible();
+          await expect(button).toBeEnabled();
+          await expect(item.locator(".activity-note")).toHaveText(note[language] ? [note[language]] : []);
+          const box = await button.evaluate((element) => ({
+            isWhole: element.scrollWidth <= element.clientWidth && element.scrollHeight <= element.clientHeight,
+            pageWidth: document.documentElement.scrollWidth,
+          }));
+          expect(box).toEqual({ isWhole: true, pageWidth: width });
+          if (SCREENSHOT_DIR) {
+            const name = `fee-${language}-${width}-${state.replaceAll(" ", "-")}.png`;
+            await item.screenshot({ path: path.join(SCREENSHOT_DIR, name) });
+          }
+        });
+      }
+    }
+  }
+});

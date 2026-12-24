@@ -14,10 +14,8 @@ window.siteText =
 // this page's own variables - never in localStorage or sessionStorage - and are sent again on
 // submit, the same rule the micro-entity accounts page follows for its own authentication code.
 
-// Matches the activity id file-confirmation-statement carries in submit.catalogue.toml, and
-// its [[activities.prices]] amount - keep both in step with that row if the price changes.
+// Matches the activity id file-confirmation-statement carries in submit.catalogue.toml.
 const CONFIRMATION_STATEMENT_ACTIVITY_ID = "file-confirmation-statement";
-const CONFIRMATION_STATEMENT_FEE_DISPLAY = "£61.35";
 // Non-secret: the company number a checkout redirect is resumed for and the statement date its fee
 // was paid for, as JSON. The company authentication code and every director's personal code are
 // never written here - see the note above - so a return from checkout re-collects them through the
@@ -38,6 +36,13 @@ const filingFailure = import("../lib/filing-failure.js");
 // Whether a filing fee may be paid now, and the words for a fee refused or given back.
 const feeGate = import("../lib/filing-fee-gate.js");
 const accountsFilingFailure = import("../lib/accounts-filing-failure.js");
+
+// The fee of one filing, from the activity's price row in the catalogue.
+async function confirmationStatementFee() {
+  const { fetchCatalogText, parseCatalogueText, filingFeeText } = await import("../lib/services/catalog-service.js");
+  const catalogue = parseCatalogueText(await fetchCatalogText());
+  return filingFeeText(catalogue.activities.find((activity) => activity.id === CONFIRMATION_STATEMENT_ACTIVITY_ID));
+}
 
 // The two headers the status poll (a GET) carries the own presenter in.
 function ownPresenterHeaders() {
@@ -922,19 +927,18 @@ async function handleReviewFormSubmit(event) {
     // is the actual gate, re-checked fresh at submit time.
     const feeDue = filingData?.paymentPeriodPaid !== true;
     const submitFee = feeDue && !ownPresenter;
+    const fee = submitFee ? await confirmationStatementFee() : "";
     const previewFeeMessage = document.getElementById("previewFeeMessage");
     previewFeeMessage.style.display = feeDue ? "block" : "none";
     previewFeeMessage.textContent = submitFee
-      ? window.siteText("ch.cs.fee-charged", "{fee} will be charged before this is submitted to Companies House.", {
-          fee: CONFIRMATION_STATEMENT_FEE_DISPLAY,
-        })
+      ? window.siteText("ch.cs.fee-charged", "{fee} will be charged before this is submitted to Companies House.", { fee })
       : feeMessageText(!feeDue);
     document.getElementById("submitFilingBtn").textContent = submitFee
       ? window.siteText("ch.cs.pay-and-submit", "Pay and submit")
       : window.siteText("ch.cs.submit", "Submit to Companies House");
     document.getElementById("submitFilingBtn").style.display = "";
     delete previewFeeMessage.dataset.fee;
-    if (submitFee) await offerFeeIfAllowed(payload);
+    if (submitFee) await offerFeeIfAllowed(payload, fee);
 
     showView("previewView");
   } catch (error) {
@@ -951,7 +955,7 @@ async function handleReviewFormSubmit(event) {
 
 // The pay button is offered only when the gate allows the fee now. Otherwise the reason stands in its
 // place, with a sign-in link after a 401 or a Try again button after a failed check.
-async function offerFeeIfAllowed(payload) {
+async function offerFeeIfAllowed(payload, fee) {
   const previewFeeMessage = document.getElementById("previewFeeMessage");
   const submitButton = document.getElementById("submitFilingBtn");
   submitButton.style.display = "none";
@@ -964,15 +968,13 @@ async function offerFeeIfAllowed(payload) {
     previewFeeMessage.textContent = window.siteText(
       "ch.cs.fee-charged",
       "{fee} will be charged before this is submitted to Companies House.",
-      {
-        fee: CONFIRMATION_STATEMENT_FEE_DISPLAY,
-      },
+      { fee },
     );
     delete previewFeeMessage.dataset.fee;
     submitButton.style.display = "";
     return;
   }
-  previewFeeMessage.replaceChildren(...feeNotOfferedNodes(allowed, () => offerFeeIfAllowed(payload)));
+  previewFeeMessage.replaceChildren(...feeNotOfferedNodes(allowed, () => offerFeeIfAllowed(payload, fee)));
   previewFeeMessage.dataset.fee = "refused";
 }
 

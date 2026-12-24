@@ -18,6 +18,8 @@ import {
   areaName,
   bundlePassSummary,
   featureStatusSummary,
+  filingFeeLabel,
+  filingFeeText,
   STATUS_FEATURES,
 } from "../public/lib/services/catalog-service.js";
 
@@ -365,5 +367,32 @@ describe("bundlePassSummary", () => {
     const catalogue = parseToml(readFileSync("web/public/submit.catalogue.toml", "utf-8"));
     const missing = catalogue.bundles.filter((entry) => entry.passSummary && !entry.passSummaryCy).map((entry) => entry.id);
     expect(missing).toEqual([]);
+  });
+});
+
+describe("the fee beside an activity's name", () => {
+  const catalogue = parseToml(readFileSync("web/public/submit.catalogue.toml", "utf-8"));
+  const activity = (id) => catalogue.activities.find((entry) => entry.id === id);
+
+  it("is the catalogue's price for one filing, in English and Welsh", () => {
+    const filing = activity("file-confirmation-statement");
+    const pounds = `£${(filing.prices[0].amount / 100).toFixed(2)}`;
+    expect(filingFeeText(filing)).toBe(pounds);
+    expect(filingFeeLabel(filing, "en")).toBe(` (up to ${pounds})`);
+    expect(filingFeeLabel(filing, "cy")).toBe(` (hyd at ${pounds})`);
+  });
+
+  it("follows the row when the price changes", () => {
+    expect(filingFeeLabel({ prices: [{ interval: "submission", amount: 7000, currency: "gbp" }] })).toBe(" (up to £70.00)");
+  });
+
+  it("is the dearest service of an activity with two prices", () => {
+    const dearest = Math.max(...activity("change-company-name").prices.map((price) => price.amount));
+    expect(filingFeeText(activity("change-company-name"))).toBe(`£${(dearest / 100).toFixed(2)}`);
+  });
+
+  it("is empty for an activity that charges no fee", () => {
+    expect(filingFeeText(activity("submit-vat"))).toBe("");
+    expect(filingFeeLabel(activity("submit-vat"), "cy")).toBe("");
   });
 });

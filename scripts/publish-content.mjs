@@ -25,6 +25,7 @@ import {
   activityName,
   activityPagePath,
   areaName,
+  filingFeeLabel,
   isActivityShown,
   tokenCostLabel,
 } from "../web/public/lib/services/catalog-service.js";
@@ -216,7 +217,7 @@ export function homeActivities(catalog, environmentName, language) {
       return [
         {
           area: activityArea(activity),
-          name: `${activityName(activity, language)}${tokenLabel}`,
+          name: `${activityName(activity, language)}${tokenLabel}${filingFeeLabel(activity, language)}`,
           href: activity.display === "always" ? page : `auth/login.html?next=${encodeURIComponent(`/${page}`)}`,
         },
       ];

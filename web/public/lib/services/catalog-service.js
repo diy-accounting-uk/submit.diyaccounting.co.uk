@@ -231,6 +231,22 @@ export function tokenCostLabel(tokenCost, language) {
   return ` (${tokenCost} token${tokenCost !== 1 ? "s" : ""})`;
 }
 
+/** The most an activity's `[[activities.prices]]` rows charge for one filing, e.g. "£61.35"; "" when it charges no fee. */
+export function filingFeeText(activity) {
+  const amounts = (activity?.prices ?? []).filter((price) => price.interval === "submission").map((price) => price.amount);
+  return amounts.length > 0 ? `£${(Math.max(...amounts) / 100).toFixed(2)}` : "";
+}
+
+/**
+ * The fee shown beside a button, e.g. " (up to £61.35)"; "" when the activity charges none. "Up to", because
+ * Submit takes no fee under a person's own presenter or in a payment period that is already paid.
+ */
+export function filingFeeLabel(activity, language) {
+  const fee = filingFeeText(activity);
+  if (!fee) return "";
+  return language === "cy" ? ` (hyd at ${fee})` : ` (up to ${fee})`;
+}
+
 /**
  * The features the home status box names, in display order. `activity` is the catalogue
  * activity id that decides whether the feature is listed and with which status.
@@ -320,6 +336,7 @@ if (typeof window !== "undefined") {
   window.activityName = activityName;
   window.bundlePassSummary = bundlePassSummary;
   window.tokenCostLabel = tokenCostLabel;
+  window.filingFeeLabel = filingFeeLabel;
   window.fetchCurrentEnvironmentName = fetchCurrentEnvironmentName;
   window.featureStatusSummary = featureStatusSummary;
 }
