@@ -2197,6 +2197,15 @@ window.WELSH_TEXT = {
   "ch.filing.status-warning":
     "Peidiwch â’i ffeilio eto tra mae’n aros: byddai ffeilio newydd ar gyfer y cwmni a’r cyfnod hwn yn mynd i Dŷ’r Cwmnïau ochr yn ochr â chyflwyniad {number}.",
   "ch.filing.status-you-asked": "Gofynnoch i Dŷ’r Cwmnïau ar ",
+  "ch.filing.subtitle-ch-accepted": "Derbyniodd Tŷ’r Cwmnïau y ffeilio hwn",
+  "ch.filing.subtitle-ch-not-received": "Ni chafodd Tŷ’r Cwmnïau y ffeilio hwn",
+  "ch.filing.subtitle-ch-rejected": "Pam y gwrthododd Tŷ’r Cwmnïau y ffeilio hwn",
+  "ch.filing.subtitle-copy": "Y cyfrifon neu’r Ffurflen Dreth y Cwmni fel y gwnaethoch eu ffeilio",
+  "ch.filing.subtitle-ct-accepted": "Derbyniodd CThEF y Ffurflen hon",
+  "ch.filing.subtitle-ct-amendment-rejected": "Pam y gwrthododd CThEF y diwygiad hwn, a beth i’w wneud nesaf",
+  "ch.filing.subtitle-ct-no-answer": "Ni roddodd CThEF ateb terfynol am y Ffurflen hon",
+  "ch.filing.subtitle-ct-rejected": "Pam y gwrthododd CThEF y Ffurflen hon, a beth i’w wneud nesaf",
+  "ch.filing.subtitle-waiting": "Ble mae’r ffeilio hwn nawr",
   "ch.first-accounts.first":
     "Dyma gyfrifon cyntaf y cwmni: mae’r cyfnod yn dechrau ar y diwrnod y cafodd ei gorffori, {date}, felly nid oes blwyddyn flaenorol.",
   "ch.first-accounts.prior-year-shown":

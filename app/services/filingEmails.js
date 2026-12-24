@@ -10,7 +10,7 @@
 import { createLogger } from "../lib/logger.js";
 import { requestCustomerEmail } from "../lib/customerEmailRequest.js";
 import { getAsyncRequest } from "../data/dynamoDbAsyncRequestRepository.js";
-import { hasLaterAcceptedFiling } from "../data/dynamoDbReceiptRepository.js";
+import { hasAcceptedCompanyTaxReturn, hasLaterAcceptedFiling } from "../data/dynamoDbReceiptRepository.js";
 import { FILING_EMAIL_MARKS, claimFilingEmail, releaseFilingEmail } from "../data/dynamoDbFilingEmailRepository.js";
 
 const logger = createLogger({ source: "app/services/filingEmails.js" });
@@ -91,6 +91,16 @@ async function wasReplaced(userSub, { regulator, filingKind, companyNumber, peri
   return hasLaterAcceptedFiling(userSub, { kind: filingKind, companyNumber, periodEnd, amended: amended === true, sentAt });
 }
 
+// A refused Company Tax Return's email never asks for the return again when HMRC has accepted one for the company and period,
+// sent before or after it. An amendment has such a return always, and its own words.
+async function acceptedForThePeriodField({ userSub, request, kind, data }) {
+  const boxes = request.data.filed?.boxes;
+  if (kind !== "filing-refused" || data.regulator !== "hmrc" || data.amended) return {};
+  if (!data.companyNumber || !boxes?.[30] || !boxes?.[35]) return {};
+  const taxReturn = { companyNumber: data.companyNumber, periodStart: boxes[30], periodEnd: boxes[35], clientId: data.clientId };
+  return (await hasAcceptedCompanyTaxReturn(userSub, taxReturn)) ? { acceptedForThePeriod: true } : {};
+}
+
 async function askOnce({ userSub, requestId, tableName, kind, synthetic, data, now, whilePending }) {
   if (!(await claimFilingEmail(userSub, requestId, kind, tableName, { now, whilePending }))) return false;
   const answer = await requestCustomerEmail({ kind, userSub, synthetic, data });
@@ -126,7 +136,8 @@ export async function askForOutcomeEmail({ userSub, requestId, tableName, now })
   if (email.holdUntil && now.toISOString() < email.holdUntil) return false;
   const { kind, synthetic, data } = email;
   if (await wasReplaced(userSub, data)) return true;
-  return askOnce({ userSub, requestId, tableName, kind, synthetic, data, now });
+  const accepted = await acceptedForThePeriodField({ userSub, request, kind, data });
+  return askOnce({ userSub, requestId, tableName, kind, synthetic, data: { ...data, ...accepted }, now });
 }
 
 /**

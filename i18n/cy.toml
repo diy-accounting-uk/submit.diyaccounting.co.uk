@@ -11066,10 +11066,6 @@ cy = '''Eich ffeilio - DIY Accounting Submit'''
 hash = "40a891991051"
 cy = '''Eich copi o ffeilio'''
 
-[strings."ch-filings.the-accounts-or-company-tax-return-8bc7ec"]
-hash = "8bc7ec2f4ed5"
-cy = '''Y cyfrifon neu’r Ffurflen Dreth y Cwmni fel y gwnaethoch eu ffeilio'''
-
 [strings."ch-filings.print-or-save-as-pdf-24d7db"]
 hash = "24d7db5d4830"
 cy = '''Argraffu neu gadw fel PDF'''
@@ -39114,3 +39110,45 @@ cy = '''O’ch llyfr DIYA-GL.'''
 [strings."help.if-you-opened-the-link-inside-6e6bf7"]
 hash = "6e6bf7f89fc9"
 cy = '''Os agoroch y ddolen y tu mewn i ap Claude neu ChatGPT ac nad yw’r dudalen fewngofnodi yn agor yno, ewch yn ôl i’r Ffurflen TAW, pwyswch “Copy the link”, ac agorwch hi yn Safari, Chrome neu borwr arall.'''
+
+# == The line under the heading of a filing's page ==
+
+[strings."ch-filings.your-copy-of-a-filing-or-440ac7"]
+hash = "440ac7329e27"
+cy = '''Eich copi o ffeilio, neu ble mae’r ffeilio nawr'''
+
+[strings."ch.filing.subtitle-copy"]
+hash = "8bc7ec2f4ed5"
+cy = '''Y cyfrifon neu’r Ffurflen Dreth y Cwmni fel y gwnaethoch eu ffeilio'''
+
+[strings."ch.filing.subtitle-waiting"]
+hash = "43b261c6eb25"
+cy = '''Ble mae’r ffeilio hwn nawr'''
+
+[strings."ch.filing.subtitle-ch-accepted"]
+hash = "8666b9fbf60b"
+cy = '''Derbyniodd Tŷ’r Cwmnïau y ffeilio hwn'''
+
+[strings."ch.filing.subtitle-ch-rejected"]
+hash = "cf0b217f0aad"
+cy = '''Pam y gwrthododd Tŷ’r Cwmnïau y ffeilio hwn'''
+
+[strings."ch.filing.subtitle-ch-not-received"]
+hash = "54b8890f3710"
+cy = '''Ni chafodd Tŷ’r Cwmnïau y ffeilio hwn'''
+
+[strings."ch.filing.subtitle-ct-accepted"]
+hash = "527f15be51f0"
+cy = '''Derbyniodd CThEF y Ffurflen hon'''
+
+[strings."ch.filing.subtitle-ct-rejected"]
+hash = "c18bd3c4fdd9"
+cy = '''Pam y gwrthododd CThEF y Ffurflen hon, a beth i’w wneud nesaf'''
+
+[strings."ch.filing.subtitle-ct-no-answer"]
+hash = "4df2b27d439f"
+cy = '''Ni roddodd CThEF ateb terfynol am y Ffurflen hon'''
+
+[strings."ch.filing.subtitle-ct-amendment-rejected"]
+hash = "8cc0800ce429"
+cy = '''Pam y gwrthododd CThEF y diwygiad hwn, a beth i’w wneud nesaf'''

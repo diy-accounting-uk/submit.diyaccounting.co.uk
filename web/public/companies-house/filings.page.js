@@ -20,6 +20,17 @@ function showNotice(text) {
   notice.style.display = "block";
 }
 
+// The line under the page's heading says what the page shows of the filing, so it never calls a refused one filed.
+function showSubtitle(text) {
+  document.querySelector("header .subtitle").textContent = text;
+}
+
+function rejectedSubtitle(rejections) {
+  return window.companiesHouseRejections.notReceived(rejections)
+    ? window.siteText("ch.filing.subtitle-ch-not-received", "Companies House did not receive this filing")
+    : window.siteText("ch.filing.subtitle-ch-rejected", "Why Companies House rejected this filing");
+}
+
 function fitFrameToDocument(frame) {
   const fit = () => {
     const height = frame.contentDocument?.documentElement?.scrollHeight;
@@ -101,6 +112,7 @@ async function showFiling(receiptName) {
     return;
   }
   const amendHref = await amendHrefOf(receipt, receiptName);
+  showSubtitle(window.siteText("ch.filing.subtitle-copy", "The accounts or Company Tax Return as you filed them"));
   await mountFilingCopy(element("filingContent"), receipt, receiptName, amendHref);
   showAmendLink(amendHref);
   element("filingActions").style.display = "flex";
@@ -174,6 +186,7 @@ function showDecision(result, submissionNumber) {
   element("filingStatusReasons")?.remove();
   if (result.statusCode === "ACCEPT") {
     check.hidden = true;
+    showSubtitle(window.siteText("ch.filing.subtitle-ch-accepted", "Companies House accepted this filing"));
     answer.replaceChildren(
       window.siteText("ch.filing.status-accepted", "Companies House accepted the filing. Its receipt is in your receipts: "),
       create("a", { href: "../hmrc/receipt/receipts.html" }, window.siteText("ch.filing.status-receipts", "your receipts")),
@@ -184,6 +197,7 @@ function showDecision(result, submissionNumber) {
   }
   if (result.statusCode === "REJECT") {
     check.hidden = true;
+    showSubtitle(rejectedSubtitle(result.rejections));
     answer.textContent = window.siteText("ch.filing.status-rejected", "Companies House rejected submission {number}:", {
       number: submissionNumber,
     });
@@ -306,6 +320,7 @@ async function showFilingStatus(submissionNumber, kind, clientId) {
     ),
     create("button", { type: "button", id: "checkNowBtn", class: "btn" }, window.siteText("ch.filing.status-check-now", "Check now")),
   );
+  showSubtitle(window.siteText("ch.filing.subtitle-waiting", "Where this filing is now"));
   if (pending) {
     element("filingStatusAnswer").textContent = pendingAnswer(filing.submissionNumber);
     element("checkNowBtn").addEventListener("click", () => checkNow(filing.kind ?? kind, filing.submissionNumber));
@@ -443,6 +458,7 @@ async function showCtDecision(result, filing, listed) {
   const check = element("checkNowBtn");
   if (result.statusCode === "ACCEPT") {
     check.hidden = true;
+    showSubtitle(window.siteText("ch.filing.subtitle-ct-accepted", "HMRC accepted this return"));
     answer.replaceChildren(
       window.siteText("ch.filing.ct-status-accepted", "HMRC accepted the return. Open "),
       create(
@@ -458,12 +474,18 @@ async function showCtDecision(result, filing, listed) {
   }
   if (result.statusCode === "REJECT") {
     check.hidden = true;
+    showSubtitle(
+      filing.amended
+        ? window.siteText("ch.filing.subtitle-ct-amendment-rejected", "Why HMRC rejected this amendment, and what to do next")
+        : window.siteText("ch.filing.subtitle-ct-rejected", "Why HMRC rejected this return, and what to do next"),
+    );
     element("filingStatusWarning").hidden = true;
     await showCtRefusal(result, filing, listed);
     return;
   }
   if (result.statusCode === "NO_ANSWER") {
     check.hidden = true;
+    showSubtitle(window.siteText("ch.filing.subtitle-ct-no-answer", "HMRC gave no final answer about this return"));
     answer.textContent = window.siteText(
       "ch.filing.ct-status-no-answer",
       "HMRC gave no final answer to the return with correlation ID {id} in the 30 days after it was sent, so Submit has stopped asking. Before you file it again, ask HMRC's Online Services Helpdesk whether it has the return.",
@@ -595,6 +617,7 @@ async function showCtReturnStatus(correlationId, clientId) {
     ),
     create("button", { type: "button", id: "checkNowBtn", class: "btn" }, window.siteText("ch.filing.status-check-now", "Check now")),
   );
+  showSubtitle(window.siteText("ch.filing.subtitle-waiting", "Where this filing is now"));
   element("checkNowBtn").addEventListener("click", () => checkCtNow(filing, filing.clientId ?? clientId, listed));
   if (filing.status === "no-answer") await showCtDecision({ statusCode: "NO_ANSWER" }, filing, listed);
   if (filing.status === "rejected") await showCtDecision({ ...filing, statusCode: "REJECT" }, filing, listed);

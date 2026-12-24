@@ -207,6 +207,51 @@ export async function hasLaterAcceptedFiling(userSub, { kind, companyNumber, per
 }
 
 /**
+ * Whether a filer holds the receipt of a Company Tax Return that HMRC accepted for one company and period, filed for the
+ * same client or for none. No document filed with a receipt is read.
+ * @param {string} userSub
+ * @param {{companyNumber: string, periodStart: string, periodEnd: string, clientId?: string}} taxReturn
+ * @returns {Promise<boolean>}
+ */
+export async function hasAcceptedCompanyTaxReturn(userSub, { companyNumber, periodStart, periodEnd, clientId }) {
+  const tableName = getResourceName("RECEIPTS_DYNAMODB_TABLE_NAME");
+  const isTheReturn = ({ receipt, clientId: receiptClientId }) => {
+    const boxes = receipt?.filed?.boxes;
+    const receiptCompany = receipt?.formRequest?.company?.companyNumber ?? boxes?.["2"];
+    return (
+      receipt?.receiptKind === "ct-return" &&
+      (receiptClientId ?? null) === (clientId ?? null) &&
+      Boolean(receiptCompany) &&
+      paddedCompanyNumber(receiptCompany) === paddedCompanyNumber(companyNumber) &&
+      boxes?.["30"] === periodStart &&
+      boxes?.["35"] === periodEnd
+    );
+  };
+  for (const { hashedSub } of subHashCandidates(userSub)) {
+    let startKey;
+    do {
+      const exclusiveStartKey = startKey;
+      const response = await executeDynamoDbCommand(
+        (module) =>
+          new module.QueryCommand({
+            TableName: tableName,
+            KeyConditionExpression: "hashedSub = :hashedSub",
+            ExpressionAttributeValues: { ":hashedSub": hashedSub },
+            ProjectionExpression:
+              "clientId, #receipt.receiptKind, #receipt.formRequest.company.companyNumber, #receipt.filed.boxes.#company, #receipt.filed.boxes.#periodStart, #receipt.filed.boxes.#periodEnd",
+            // CT600 boxes 2, 30 and 35: the company's number, and the start and end of the period.
+            ExpressionAttributeNames: { "#receipt": "receipt", "#company": "2", "#periodStart": "30", "#periodEnd": "35" },
+            ExclusiveStartKey: exclusiveStartKey,
+          }),
+      );
+      if ((response.Items ?? []).some(isTheReturn)) return true;
+      startKey = response.LastEvaluatedKey;
+    } while (startKey);
+  }
+  return false;
+}
+
+/**
  * Record on a stored receipt that one follow-up step of it has run, unless that step is already
  * recorded.
  * @param {string} hashedSub - the hash the receipt is stored under

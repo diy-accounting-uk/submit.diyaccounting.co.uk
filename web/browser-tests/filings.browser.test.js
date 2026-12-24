@@ -134,6 +134,7 @@ test.describe("Filings page - customer copy", () => {
 
     const copy = page.locator("#filingContent .customer-copy");
     await expect(copy.locator(".customer-copy-title")).toHaveText("Your copy of the accounts filed at Companies House");
+    await expect(page.locator("header .subtitle")).toHaveText("The accounts or Company Tax Return as you filed them");
     await expect(copy.locator(".customer-copy-submission")).toContainText("00001A");
     await expect(copy.locator(".customer-copy-status")).toHaveText("Accepted by Companies House");
     await expect(copy.locator(".customer-copy-submission")).toContainText("24 October 2026");
@@ -485,6 +486,7 @@ test.describe("Filings page - a filing Companies House has not decided", () => {
     await openStatus(page);
     const panel = page.locator("#filingStatus");
     await expect(panel).toBeVisible();
+    await expect(page.locator("header .subtitle")).toHaveText("Where this filing is now");
     await expect(page.locator("#filingStatusHeading")).toHaveText("Annual accounts");
     await expect(page.locator("#filingStatusAnswer")).toHaveText("Companies House has the filing and has not decided yet.");
     await expect(page.locator("#filingStatusCompany")).toHaveText("00000001");
@@ -531,6 +533,7 @@ test.describe("Filings page - a filing Companies House has not decided", () => {
     await openStatus(page, { statusAnswers: [{ submissionNumber: "00001A", statusCode: "ACCEPT", rejections: [] }] });
     await page.getByRole("button", { name: "Check now" }).click();
     await expect(page.locator("#filingStatusAnswer")).toContainText("Companies House accepted the filing.");
+    await expect(page.locator("header .subtitle")).toHaveText("Companies House accepted this filing");
     await expect(page.locator("#filingStatusAnswer").getByRole("link", { name: "your receipts" })).toHaveAttribute(
       "href",
       "../hmrc/receipt/receipts.html",
@@ -575,11 +578,18 @@ test.describe("Filings page - a filing Companies House has not decided", () => {
     expect(await page.evaluate(() => window.requestedUrls)).toContain("/api/v1/companies-house/forms/psc-cessation/00002B");
   });
 
+  test("a filing Companies House never received is not called rejected or filed in the line under the heading", async ({ page }) => {
+    const rejections = [{ rejectCode: "NOT-RECEIVED", description: "Companies House did not receive this filing." }];
+    await openStatus(page, { filingsInProgress: [{ ...PENDING, status: "rejected", rejections }] });
+    await expect(page.locator("header .subtitle")).toHaveText("Companies House did not receive this filing");
+  });
+
   test("a rejected filing opens with its reasons and no Check now", async ({ page }) => {
     await openStatus(page, {
       filingsInProgress: [{ ...PENDING, status: "rejected", rejections: [{ rejectCode: "1", description: "No shareholders named" }] }],
     });
     await expect(page.locator("#filingStatusReasons")).toContainText("No shareholders named");
+    await expect(page.locator("header .subtitle")).toHaveText("Why Companies House rejected this filing");
     await expect(page.getByRole("button", { name: "Check now" })).toBeHidden();
   });
 
@@ -648,6 +658,7 @@ test.describe("Filings page - a Company Tax Return HMRC has not answered", () =>
 
   test("says where the return is, when Submit last asked HMRC, and warns against filing it again", async ({ page }) => {
     await openCtStatus(page);
+    await expect(page.locator("header .subtitle")).toHaveText("Where this filing is now");
     const panel = page.locator("#filingStatus");
     await expect(panel).toBeVisible();
     await expect(page.locator("#filingStatusHeading")).toHaveText("Company Tax Return");
@@ -685,6 +696,7 @@ test.describe("Filings page - a Company Tax Return HMRC has not answered", () =>
     });
     await page.getByRole("button", { name: "Check now" }).click();
     await expect(page.locator("#filingStatusAnswer")).toContainText("HMRC accepted the return.");
+    await expect(page.locator("header .subtitle")).toHaveText("HMRC accepted this return");
     await expect(page.locator("#filingStatusReceiptLink")).toHaveAttribute(
       "href",
       `filings.html?receipt=${encodeURIComponent("2026-11-25T10:06:00.000Z-46DCD4CC.json")}`,
@@ -735,6 +747,7 @@ test.describe("Filings page - a Company Tax Return HMRC has not answered", () =>
   test("a return stored as no answer from HMRC opens with that answer and no Check now", async ({ page }) => {
     await openCtStatus(page, { companyTaxReturnsInProgress: [{ ...CT_PENDING, status: "no-answer" }] });
     await expect(page.locator("#filingStatusAnswer")).toContainText("HMRC gave no final answer to the return");
+    await expect(page.locator("header .subtitle")).toHaveText("HMRC gave no final answer about this return");
     await expect(page.locator("#filingStatusSent")).toHaveText("Wednesday, 25 November 2026 at 10:00");
     await expect(page.getByRole("button", { name: "Check now" })).toBeHidden();
     await expect(page.locator("#filingStatusHow")).toBeHidden();
@@ -772,6 +785,7 @@ test.describe("Filings page - a Company Tax Return HMRC has not answered", () =>
       ]);
       await expect(next(page)).toHaveText("The return is not filed. Correct it and send it again. Correct the return");
       await expect(page.locator("#filingStatusCorrectLink")).toHaveAttribute("href", "fileCompanyTaxReturn.html");
+      await expect(page.locator("header .subtitle")).toHaveText("Why HMRC rejected this return, and what to do next");
       await expect(page.locator("#filingStatusAnswered")).toHaveText("Wednesday, 25 November 2026 at 10:06");
       await expect(page.locator("#filingStatusHow")).toHaveText(
         "HMRC's reasons stay on this page and in your receipts until 25 December 2026.",
@@ -787,6 +801,7 @@ test.describe("Filings page - a Company Tax Return HMRC has not answered", () =>
       page,
     }) => {
       await openCtStatus(page, { companyTaxReturnsInProgress: [CT_REFUSED], receipts: [ACCEPTED] });
+      await expect(page.locator("header .subtitle")).toHaveText("Why HMRC rejected this return, and what to do next");
       await expect(next(page)).toContainText(
         "HMRC has accepted a Company Tax Return for this company and period, so do not send this one again.",
       );
@@ -806,6 +821,7 @@ test.describe("Filings page - a Company Tax Return HMRC has not answered", () =>
     test("a refused return already sent again says to wait for HMRC's answer to the new one", async ({ page }) => {
       const sentAgain = { ...CT_PENDING, correlationId: "AAA3" };
       await openCtStatus(page, { companyTaxReturnsInProgress: [sentAgain, CT_REFUSED] });
+      await expect(page.locator("header .subtitle")).toHaveText("Why HMRC rejected this return, and what to do next");
       await expect(next(page)).toContainText("HMRC has not answered it yet. Wait for that answer before you send one again.");
       await expect(page.locator("#filingStatusWaitingLink")).toHaveAttribute("href", "filings.html?filing=AAA3&kind=ct600");
       await expect(page.locator("#filingStatusCorrectLink")).toHaveCount(0);
@@ -848,6 +864,7 @@ test.describe("Filings page - a Company Tax Return HMRC has not answered", () =>
 
     test("a refused amendment says the accepted return still stands and links no new return", async ({ page }) => {
       await openCtStatus(page, { companyTaxReturnsInProgress: [{ ...CT_REFUSED, amended: true }] });
+      await expect(page.locator("header .subtitle")).toHaveText("Why HMRC rejected this amendment, and what to do next");
       await expect(next(page)).toContainText("The amendment is not filed, and the return that HMRC accepted before still stands.");
       await expect(page.locator("#filingStatusCorrectLink")).toHaveCount(0);
     });
