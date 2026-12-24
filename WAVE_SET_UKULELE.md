@@ -13,11 +13,13 @@
 
 The operator's yes to "Shall I add CSF1, CTB1 and BMN10 to ukulele's plan and label them on the board, leaving the set held until you start it?" (2026-12-24).
 
+The operator's yes to "Shall I add this to ukulele as a new task, with refusal reasons kept for 30 days and the privacy page updated to say so?" (2026-12-24; CT55).
+
 The operator's answer on property income (2026-12-23): "Yes, add the four (Recommended)". PRA1, PRA2, PRA3 and PRA6 of `../private.diyaccounting.co.uk/strategy/PLAN_PRODUCT_DIYA_GL_PROPERTY_ACCOUNTS.md` are in the set, with that plan's recommended decisions.
 
 ## Status
 
-defined 2026-12-24, from the part that left `thistle`; anvil's review and the refine of 2026-12-24 covered its first 18 tasks. CSF1, CTB1 and BMN10 joined on 2026-12-24 (operator), refined the same day. The whole set was refined again on 2026-12-24, after thistle, against submit 80f3e9ce5 and spreadsheets 77cfba73b. Held until the operator starts it. Its order is after `thistle`, whose files it changes further.
+defined 2026-12-24, from the part that left `thistle`; anvil's review and the refine of 2026-12-24 covered its first 18 tasks. CSF1, CTB1, BMN10 and CT55 joined on 2026-12-24 (operator), refined the same day. The whole set was refined again on 2026-12-24, after thistle, against submit 80f3e9ce5 and spreadsheets 77cfba73b. Held until the operator starts it. Its order is after `thistle`, whose files it changes further.
 
 ## The goal
 
@@ -27,15 +29,15 @@ Estimate: about 20 to 22 hours from the start to Submit on prod. The basis is so
 
 ## The set
 
-21 tasks. The briefs are in `PLAN_PRODUCT_SE_NO_MANUAL_KEYING.md` (NMK), `PLAN_PRODUCT_JOURNAL_CODES.md` (JNL3, JNL4), `PLAN_GROWTH_ASSISTANT_JOURNEYS.md` (AFJ) and the private property accounts plan (PRA); NMK26, CSF1, CTB1 and BMN10 have theirs on `NEXT.md`.
+22 tasks. The briefs are in `PLAN_PRODUCT_SE_NO_MANUAL_KEYING.md` (NMK), `PLAN_PRODUCT_JOURNAL_CODES.md` (JNL3, JNL4), `PLAN_GROWTH_ASSISTANT_JOURNEYS.md` (AFJ) and the private property accounts plan (PRA); NMK26, CSF1, CTB1, CT55 and BMN10 have theirs on `NEXT.md`.
 
 | Where | Whole tasks | Parts of tasks |
 |---|---|---|
 | spreadsheets, one pull request | PRA1, PRA2, PRA3, JNL3, BMN10 (5) | NMK10, NMK13, AFJ2 |
-| submit, one pull request | JNL4, PRA6, NMK10, NMK11, NMK12, NMK13, NMK15, NMK21, NMK26, AFJ2, CSF1, CTB1 (12) | none |
+| submit, one pull request | JNL4, PRA6, NMK10, NMK11, NMK12, NMK13, NMK15, NMK21, NMK26, AFJ2, CSF1, CTB1, CT55 (13) | none |
 | After the deploy | NMK14, AFJ3, AFJ4, AFJ5 (4) | none |
 
-CSF1, CTB1 and BMN10 run beside the chain that sets the time. BMN10 starts when BMN9 has the last of the 27 video ids; when BMN9 is still open at the start, BMN10 leaves the set and holds nothing.
+CSF1, CTB1, CT55 and BMN10 run beside the chain that sets the time. BMN10 starts when BMN9 has the last of the 27 video ids; when BMN9 is still open at the start, BMN10 leaves the set and holds nothing.
 
 Not in the set: PRA4, PRA5, PRA7 and PRA8 (held in their plan). Without PRA4 the package leaves property lines out and does not name them; without PRA5 a landlord starts from the quick entry. JNL1, JNL2 and JNL5 to JNL15 are the later journal set.
 
@@ -61,7 +63,6 @@ Not in the set: PRA4, PRA5, PRA7 and PRA8 (held in their plan). Without PRA4 the
 - AFJ2 carries a person through sign-in and the purchase with `web/public/lib/next-form.js`, as thistle's ACW10 leaves it.
 - NMK11 also takes the form hints that NMK14 names, so that NMK14 changes video files alone.
 - **The Class 2 rate.** `extractTaxDataFromBook` (`app/lib/diya-gl-loader.js:1243`) takes each rate that a book does not state from the book's year, and throws for Class 2 (line 1252). A new sole trader's or taxi driver's book states none, so `buildFileReportDocument` fails in diya-gl's own command line and MCP server. Batch `library` corrects it, with a test on a new book of each product. Submit works round it in `app/services/bookReport.js` (`bookWithRates`, `withoutAddedRates`): JNL4 removes both, and their use in `mcp/lib/hosted-write-tools.js`, `book-read-tools.js` and `hosted-tools.js`, when the release holds the correction.
-- **Not in the set:** Submit keeps HMRC's reasons for a refused Company Tax Return for 1 hour, and `filings.html` then says "no longer waiting". To keep and show them for 30 days, as for a return with no answer, changes the privacy page too. No task holds it.
 - **BMN10's index is generated.** `app/bin/build-course-pages.js` writes the course pages and `bookkeeping.index.json`, and `courseSidecar` (`app/lib/course-pages.js:330`) writes `videos: []` for each lesson. The ids go into a source file that it reads, never into the index by hand. A spreadsheets worker cannot read Submit: its brief carries the 27 ids.
 
 ## Waves
@@ -112,8 +113,9 @@ State: pending.
 |---|---|---|---|
 | journey | AFJ2's Submit half: the connector, then the form | Opus | the Submit half of "AFJ2's file list" in `PLAN_GROWTH_ASSISTANT_JOURNEYS.md` |
 | buttons | CSF1, then CTB1 | Sonnet | `index.page.js`, `lib/services/catalog-service.js`, `submit.catalogue.toml`, `scripts/publish-content.mjs`, `companies-house/fileConfirmationStatement.page.js`, the steps of the Company Tax Return suite, the five scene scripts and `videos/publish.json`, `guide.html` |
+| refusals | CT55 | Sonnet | `app/services/hmrcCtSubmissionStatus.js`, `app/data/dynamoDbCompaniesHouseFilingStateRepository.js`, `companies-house/filings.page.js`, `hmrc/receipt/receipts.page.js`, `privacy.html` |
 
-Both batches change the text that `mcp/lib/help-index.json` is built from: the integrator builds it again (`npm run build:mcp-help-index`).
+The batches `journey` and `buttons` change the text that `mcp/lib/help-index.json` is built from: the integrator builds it again (`npm run build:mcp-help-index`).
 
 State: pending.
 
@@ -137,7 +139,7 @@ State: pending.
 
 | Batch | Tasks in order | Model | Files the batch owns |
 |---|---|---|---|
-| look | the guide and site screenshots of the changed pages; `visual-review` of the home page's buttons, the VAT form's arrival, the Income Tax forms and the check page, English and Welsh; `ui-ux-pro-max` | Sonnet | the pictures, the fixes that the review finds |
+| look | the guide and site screenshots of the changed pages; `visual-review` of the home page's buttons, a refused Company Tax Return, the VAT form's arrival, the Income Tax forms and the check page, English and Welsh; `ui-ux-pro-max` | Sonnet | the pictures, the fixes that the review finds |
 
 State: pending.
 
