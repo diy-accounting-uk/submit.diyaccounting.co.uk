@@ -220,3 +220,57 @@
     font-family: var(--font-text);
   }
 }
+
+/* A review whose figures name the record they came from. */
+.review-table--sourced caption {
+  text-align: left;
+  font-weight: var(--weight-strong);
+  padding: var(--space-2) 0;
+}
+
+.review-table--sourced th[scope="row"] {
+  font-weight: var(--weight-text);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.review-table--sourced thead .review-table__source {
+  width: 36%;
+}
+
+.review-table--sourced thead .amount {
+  width: 9rem;
+}
+
+.review-table--sourced td.review-table__source {
+  color: var(--c-ink-muted);
+}
+
+/* A figure the person typed: no record holds it. */
+.typed-tag {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--c-warn);
+  border-radius: var(--radius-control);
+  color: var(--c-warn);
+  font-size: var(--step--1);
+  font-weight: var(--weight-strong);
+}
+
+@media (max-width: 600px) {
+  .review-table--sourced caption {
+    display: block;
+  }
+
+  .review-table--sourced th[scope="row"] {
+    flex: 1 1 100%;
+    padding: 0;
+    border: 0;
+    font-weight: var(--weight-strong);
+  }
+
+  .review-table--sourced td.review-table__source {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}

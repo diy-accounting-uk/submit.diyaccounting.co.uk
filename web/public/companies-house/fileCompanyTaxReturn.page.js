@@ -74,6 +74,7 @@ import "../lib/guard-once.js";
 import { applyComparativesRule, companyFromProfile } from "../lib/first-accounts.js";
 import { hasRegisterEntry, labelWithReference, noteOf, sourceDisclosure } from "../lib/field-detail.js";
 import { ct600RecordHtml } from "../lib/filing-record.js";
+import { changeLink, fieldToChange, focusField } from "../lib/review-change.js";
 import { addSectionVideos } from "../lib/section-video.js";
 import { isKnownNotFiled } from "../lib/filing-failure.js";
 import { companyTaxFailure } from "../lib/company-tax-failure.js";
@@ -986,10 +987,6 @@ function updateFolds() {
     if (count > Number(details.dataset.count ?? 0)) details.open = true;
     details.dataset.count = String(count);
   }
-}
-
-function openFoldsAround(node) {
-  for (let fold = node?.closest("details"); fold; fold = fold.parentElement?.closest("details")) fold.open = true;
 }
 
 // --- Loans to participators: rows the customer adds and removes -------------------------------
@@ -2167,10 +2164,7 @@ function showTouchedErrors() {
 
 function focusTarget(target) {
   const field = CT600_FORM_FIELDS.find((candidate) => candidate.id === target);
-  const node = element(field?.focus ?? target);
-  openFoldsAround(node);
-  node?.focus();
-  node?.scrollIntoView?.({ block: "center" });
+  focusField(element(field?.focus ?? target));
 }
 
 function summaryItems(problems) {
@@ -2595,16 +2589,8 @@ async function handleCompanySubmit(event) {
   }
 }
 
-function changeLink(fieldId, label) {
-  const link = create("a", { "href": `#${fieldId}`, "class": "review-change", "data-field": fieldId }, siteText("ch.ct.change", "Change"));
-  link.append(visuallyHidden(` ${label}`));
-  return link;
-}
-
 function companyChangeLink() {
-  const link = create("a", { "href": "#company", "class": "review-change", "data-field": "company" }, siteText("ch.ct.change", "Change"));
-  link.append(visuallyHidden(siteText("ch.ct.change-company", " company")));
-  return link;
+  return changeLink("company", siteText("ch.ct.change-company", " company").trim());
 }
 
 // The answers under the accounts' statements are the notes to those accounts, so they carry a caption as the statements do.
@@ -3018,10 +3004,8 @@ function focusReviewRow(fieldId) {
 
 // A Change link opens the form with every answer kept and puts focus on the answer it names.
 function handleChangeClick(event) {
-  const link = event.target.closest?.("a.review-change");
-  if (!link) return;
-  event.preventDefault();
-  const fieldId = link.dataset.field;
+  const fieldId = fieldToChange(event);
+  if (!fieldId) return;
   if (fieldId === "company") {
     changeCompany();
     return;

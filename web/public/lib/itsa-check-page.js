@@ -1,0 +1,262 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
+// Copyright (C) 2006-2026 DIY Accounting Limited
+
+// web/public/lib/itsa-check-page.js
+// The check page between an Income Tax form and HMRC: what is being filed and for which period, each
+// figure under HMRC's words with the record it came from, a typed claim marked as one, and the
+// declaration beside the button that files. The form stays on the page, hidden, so the way back
+// finds every figure as it was.
+
+import "./form-errors.js";
+import { labelWithReference } from "./field-detail.js";
+import { amountText, detailsList, resultRows } from "./filing-result-panel.js";
+import { changeLink, fieldToChange, focusField } from "./review-change.js";
+
+// page-chrome.js gives the text in the reader's language; without it the English stands.
+const siteText = (id, english) => (globalThis.siteText ? globalThis.siteText(id, english) : english);
+
+const DECLARATION_ID = "itsaCheckDeclaration";
+const HEADING_ID = "itsaCheckHeading";
+const SEND_HEADING_ID = "itsaCheckSendHeading";
+
+const WORDS = {
+  quarterly: () => ({
+    heading: siteText("itsa.check-heading-quarterly", "Check your quarterly update"),
+    file: siteText("itsa.check-file-quarterly", "File quarterly update"),
+  }),
+  amend: () => ({
+    heading: siteText("itsa.check-heading-amend", "Check your amendment"),
+    file: siteText("itsa.check-file-amend", "File amendment"),
+  }),
+  annual: () => ({
+    heading: siteText("itsa.check-heading-annual", "Check your annual submission"),
+    file: siteText("itsa.check-file-annual", "File annual submission"),
+  }),
+};
+
+const TYPED_TAGS = {
+  claim: () => siteText("itsa.check-tag-claim", "A claim"),
+  other: () => siteText("itsa.check-tag-other", "Not from your records"),
+};
+
+const FILE_ANSWERS = ["filed", "leaving", "not-filed"];
+
+function create(tag, properties = {}, ...children) {
+  const node = document.createElement(tag);
+  Object.assign(node, properties);
+  node.append(...children);
+  return node;
+}
+
+function valueOf(figure) {
+  return figure.text ?? amountText(figure.amount);
+}
+
+function sourceCell(figure) {
+  const cell = create("td", { className: "review-table__source" });
+  if (figure.source) {
+    cell.append(figure.source);
+    return cell;
+  }
+  const tag = TYPED_TAGS[figure.typed];
+  if (!tag) throw new Error(`The figure "${figure.label}" names neither its record nor how it was typed`);
+  cell.append(create("span", { className: "typed-tag" }, tag()));
+  if (figure.fieldId) cell.append(" ", changeLink(figure.fieldId, figure.label));
+  return cell;
+}
+
+function figureRow(figure) {
+  return create(
+    "tr",
+    {},
+    create("th", { scope: "row" }, labelWithReference(figure)),
+    sourceCell(figure),
+    create("td", { className: "amount" }, valueOf(figure)),
+  );
+}
+
+function totalRow({ label, amount }) {
+  return create(
+    "tr",
+    {},
+    create("th", { scope: "row" }, label),
+    create("td", { className: "review-table__source" }, siteText("itsa.check-worked-out", "Worked out from the figures above")),
+    create("td", { className: "amount amount--total" }, amountText(amount)),
+  );
+}
+
+// A figure that the form left blank is not sent, so it has no row.
+function figuresTable({ title, figures, totals = [] }) {
+  const sent = figures.filter((figure) => valueOf(figure) !== "");
+  if (sent.length === 0) return [];
+  return [
+    create(
+      "table",
+      { className: "results-table review-table review-table--sourced" },
+      create("caption", {}, title ?? siteText("itsa.check-figures-title", "The figures for HMRC")),
+      create(
+        "thead",
+        {},
+        create(
+          "tr",
+          {},
+          create("th", { scope: "col" }, siteText("itsa.check-column-figure", "Figure")),
+          create("th", { scope: "col", className: "review-table__source" }, siteText("itsa.check-column-source", "Where it came from")),
+          create("th", { scope: "col", className: "amount" }, siteText("itsa.check-column-amount", "Amount")),
+        ),
+      ),
+      create("tbody", {}, ...sent.map(figureRow), ...totals.map(totalRow)),
+    ),
+  ];
+}
+
+function filingDetails({ filed, filing }) {
+  const { rows } = resultRows({
+    period: { start: filing.periodStart, end: filing.periodEnd },
+    taxYear: filing.taxYear,
+    business: [
+      { label: siteText("itsa.check-business", "Business"), value: filing.businessName },
+      { label: siteText("itsa.result-nino", "National Insurance number"), value: filing.nino },
+      { label: siteText("itsa.result-business-id", "Business ID"), value: filing.businessId },
+    ],
+  });
+  return detailsList(document, [{ label: siteText("itsa.check-filing", "Filing"), value: filed }, ...rows]);
+}
+
+function recordsLine(records) {
+  const name = records.href ? create("a", { href: records.href }, records.name) : records.name;
+  return create(
+    "div",
+    { className: "vat-source" },
+    create("p", { className: "vat-source-line" }, siteText("itsa.check-records", "Filled from your records:"), " ", name),
+  );
+}
+
+function sendStep(fileButton, backButton) {
+  const declaration = create("input", { type: "checkbox", id: DECLARATION_ID, name: DECLARATION_ID, required: true });
+  const step = create(
+    "section",
+    { className: "send-step" },
+    create("h3", { id: SEND_HEADING_ID }, siteText("itsa.check-declaration", "Declaration")),
+    create(
+      "div",
+      { className: "choice" },
+      declaration,
+      create(
+        "label",
+        { htmlFor: DECLARATION_ID },
+        siteText(
+          "itsa.check-declaration-text",
+          "I declare that the information above is correct and complete to the best of my knowledge.",
+        ),
+      ),
+    ),
+    create("div", { className: "button-group" }, fileButton, backButton),
+  );
+  step.setAttribute("aria-labelledby", SEND_HEADING_ID);
+  return step;
+}
+
+/**
+ * Shows the check page in place of the form and moves focus to its heading.
+ *
+ * @param {HTMLElement} container - an empty element beside the form; the check page is drawn in it
+ * @param {object} check
+ * @param {"quarterly"|"amend"|"annual"} check.kind
+ * @param {HTMLElement} check.form - the form's outer element, hidden while the check page shows
+ * @param {string} check.filed - what is being filed, in the words the result page uses for `filed`
+ * @param {{businessName?: string, nino?: string, businessId?: string, taxYear?: string, periodStart?: string,
+ *   periodEnd?: string}} check.filing - dates as YYYY-MM-DD
+ * @param {boolean} [check.yearSoFar] - each figure is the total for the tax year so far
+ * @param {{name: string, href?: string}} [check.records] - the file or DIYA-GL book that filled the form
+ * @param {{title?: string, figures: {label: string, reference?: string, amount?: number|string, text?: string,
+ *   source?: string, typed?: "claim"|"other", fieldId?: string}[], totals?: {label: string, amount: number}[]}[]} check.sections -
+ *   one for each property or country, or one alone. Each figure names the record it came from (source),
+ *   or says it was typed: a claim, or another figure that no record holds. A typed figure with a
+ *   fieldId has a Change link to that field.
+ * @param {() => Promise<"filed"|"leaving"|"not-filed">} check.onFile - sends the filing. "filed": HMRC
+ *   has it, and the page shows its result. "leaving": the browser is on its way to HMRC's sign-in, so
+ *   nothing more can be pressed. "not-filed": the check page stays, and File can be pressed again.
+ */
+export function showItsaCheckPage(container, check) {
+  const words = WORDS[check.kind]();
+  const { form } = check;
+  const formDisplay = form.style.display;
+  const openedFrom = document.activeElement;
+  // "open" takes a press, "sending" waits for onFile, and "closed" takes no press again.
+  let state = "open";
+
+  function backToForm(field) {
+    if (state !== "open") return;
+    state = "closed";
+    container.style.display = "none";
+    container.replaceChildren();
+    form.style.display = formDisplay;
+    focusField(field ?? (form.contains(openedFrom) ? openedFrom : form.querySelector("button, input, select")));
+  }
+
+  const fileButton = create("button", { type: "button", id: "itsaCheckFileBtn", className: "btn" }, words.file);
+  const backButton = create(
+    "button",
+    { type: "button", id: "itsaCheckBackBtn", className: "secondary-button" },
+    siteText("itsa.check-back", "Back to the form"),
+  );
+
+  function setState(next) {
+    state = next;
+    fileButton.disabled = next !== "open";
+    backButton.disabled = next !== "open";
+  }
+
+  async function file() {
+    if (state !== "open") return;
+    const declared = window.formErrors.requireChecked({
+      [DECLARATION_ID]: siteText("itsa.check-declaration-missing", "Tick the declaration before you file"),
+    });
+    if (!declared) return;
+    setState("sending");
+    let answer;
+    try {
+      answer = await check.onFile();
+      if (!FILE_ANSWERS.includes(answer)) throw new Error(`onFile answered "${answer}"`);
+    } catch (error) {
+      setState("open");
+      throw error;
+    }
+    setState(answer === "not-filed" ? "open" : "closed");
+    if (answer === "filed") {
+      container.style.display = "none";
+      container.replaceChildren();
+    }
+  }
+
+  const heading = create("h2", { id: HEADING_ID, tabIndex: -1 }, words.heading);
+  container.replaceChildren(
+    heading,
+    create("p", {}, siteText("itsa.check-not-sent", "HMRC has nothing yet. It gets the figures below when you file.")),
+    ...(check.yearSoFar
+      ? [
+          create(
+            "p",
+            {},
+            siteText("itsa.check-year-so-far", "Each figure is the total for the tax year so far, up to the end of the period."),
+          ),
+        ]
+      : []),
+    filingDetails(check),
+    ...(check.records ? [recordsLine(check.records)] : []),
+    ...check.sections.flatMap(figuresTable),
+    sendStep(fileButton, backButton),
+  );
+  fileButton.addEventListener("click", file);
+  backButton.addEventListener("click", () => backToForm());
+  container.onclick = (event) => {
+    const fieldId = fieldToChange(event);
+    if (fieldId) backToForm(document.getElementById(fieldId));
+  };
+
+  form.style.display = "none";
+  container.style.display = "block";
+  heading.focus();
+  heading.scrollIntoView?.({ block: "start" });
+}

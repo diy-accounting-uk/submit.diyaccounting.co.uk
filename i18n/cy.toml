@@ -38922,3 +38922,91 @@ cy = '''Atebodd CThEF'''
 [strings."receipts.ct-rejected-tag"]
 hash = "99836f2db4ce"
 cy = '''Gwrthodwyd gan CThEF'''
+
+[strings."itsa.check-heading-quarterly"]
+hash = "f412bdabe98a"
+cy = '''Gwiriwch eich diweddariad chwarterol'''
+
+[strings."itsa.check-file-quarterly"]
+hash = "18118f62ed82"
+cy = '''Cyflwyno’r diweddariad chwarterol'''
+
+[strings."itsa.check-heading-amend"]
+hash = "2c8cb0280766"
+cy = '''Gwiriwch eich diwygiad'''
+
+[strings."itsa.check-file-amend"]
+hash = "551cace09c0c"
+cy = '''Cyflwyno’r diwygiad'''
+
+[strings."itsa.check-heading-annual"]
+hash = "a5dbf1882ec2"
+cy = '''Gwiriwch eich cyflwyniad blynyddol'''
+
+[strings."itsa.check-file-annual"]
+hash = "f42e92ad65cd"
+cy = '''Cyflwyno’r cyflwyniad blynyddol'''
+
+[strings."itsa.check-tag-claim"]
+hash = "c1abc82404ad"
+cy = '''Hawliad'''
+
+[strings."itsa.check-tag-other"]
+hash = "3896c7632b6c"
+cy = '''Nid o’ch cofnodion'''
+
+[strings."itsa.check-worked-out"]
+hash = "f90c36f72ea2"
+cy = '''Wedi’i gyfrifo o’r ffigurau uchod'''
+
+[strings."itsa.check-figures-title"]
+hash = "25b0f9d19445"
+cy = '''Y ffigurau ar gyfer CThEF'''
+
+[strings."itsa.check-column-figure"]
+hash = "1f5be66894e5"
+cy = '''Ffigur'''
+
+[strings."itsa.check-column-source"]
+hash = "8246c8b3652e"
+cy = '''O ble y daeth'''
+
+[strings."itsa.check-column-amount"]
+hash = "49e96d7cdf58"
+cy = '''Swm'''
+
+[strings."itsa.check-business"]
+hash = "76f68a75f01e"
+cy = '''Busnes'''
+
+[strings."itsa.check-filing"]
+hash = "5903914fb56a"
+cy = '''Yn cyflwyno'''
+
+[strings."itsa.check-records"]
+hash = "8687ecd39915"
+cy = '''Wedi’i lenwi o’ch cofnodion:'''
+
+[strings."itsa.check-declaration"]
+hash = "7609342dc466"
+cy = '''Datganiad'''
+
+[strings."itsa.check-declaration-text"]
+hash = "16842a272451"
+cy = '''Rwy’n datgan bod yr wybodaeth uchod yn gywir ac yn gyflawn hyd eithaf fy ngwybodaeth.'''
+
+[strings."itsa.check-declaration-missing"]
+hash = "b9f076150cc8"
+cy = '''Ticiwch y datganiad cyn i chi gyflwyno'''
+
+[strings."itsa.check-back"]
+hash = "8d61a1d04fd6"
+cy = '''Yn ôl i’r ffurflen'''
+
+[strings."itsa.check-not-sent"]
+hash = "d0d61d719c62"
+cy = '''Nid yw CThEF wedi cael dim eto. Bydd yn cael y ffigurau isod pan fyddwch yn cyflwyno.'''
+
+[strings."itsa.check-year-so-far"]
+hash = "20114d1455c1"
+cy = '''Cyfanswm y flwyddyn dreth hyd yn hyn, hyd at ddiwedd y cyfnod, yw pob ffigur.'''

@@ -120,6 +120,14 @@ export function resultRows({ filed, period, taxYear, business = [], figures = []
   return { rows, figureRows };
 }
 
+/** The rows of resultRows as one list: each label, with its value beside it. */
+export function detailsList(document, rows) {
+  const details = document.createElement("div");
+  details.className = "receipt-details";
+  rows.forEach((entry) => details.append(row(document, entry.label, entry.value, { figure: entry.figure })));
+  return details;
+}
+
 /**
  * Draws the accepted filing into the page's result container, shows it and moves focus to its heading.
  * @param {HTMLElement} container - the page's result container; its buttons (File another) stay below the panel
@@ -143,11 +151,7 @@ export function renderFilingResult(container, result) {
 
   const { rows, figureRows } = resultRows(result);
   for (const group of [rows, figureRows]) {
-    if (group.length === 0) continue;
-    const details = document.createElement("div");
-    details.className = "receipt-details";
-    group.forEach((entry) => details.append(row(document, entry.label, entry.value, { figure: entry.figure })));
-    panel.append(details);
+    if (group.length > 0) panel.append(detailsList(document, group));
   }
 
   if (result.receiptMissing) {

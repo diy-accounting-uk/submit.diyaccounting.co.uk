@@ -799,6 +799,7 @@ details.form-fold > summary > h4.form-fold__title {
 .vat-source-line {
   margin: 0 0 var(--space-2);
   font-weight: var(--weight-strong);
+  overflow-wrap: anywhere;
 }
 
 .vat-records-links-list {
