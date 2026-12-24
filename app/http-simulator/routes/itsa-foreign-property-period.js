@@ -175,6 +175,26 @@ export function findEntryListError(nino, taxYear, entries, listPath) {
 }
 
 /**
+ * Check that the entries of a cumulative update use one kind of expenses: one total each, or
+ * itemised expenses each. An entry with neither goes beside both.
+ * @param {Array<object>} entries - a list that findEntryListError accepts
+ * @returns {null|{status: number, body: object}} the error, or null when the kinds agree
+ */
+export function findMixedExpensesError(entries) {
+  const hasTotal = entries.some(({ expenses }) => expenses?.consolidatedExpenses !== undefined);
+  const hasItemised = entries.some(({ expenses }) => ITEMISED_EXPENSE_FIELDS.some((field) => expenses?.[field] !== undefined));
+  if (!hasTotal || !hasItemised) return null;
+  return {
+    status: 400,
+    body: {
+      code: "RULE_BOTH_EXPENSES_SUPPLIED",
+      message:
+        "Only one of either expenses or consolidatedExpenses can be supplied. A single expense type must be used for all foreign properties",
+    },
+  };
+}
+
+/**
  * Check the body of a dated period create or amend: the FHL in the EEA section and the
  * country entries. The dated model needs foreignTaxCreditRelief in every country entry, and
  * on create it needs rentIncome.rentAmount as well.

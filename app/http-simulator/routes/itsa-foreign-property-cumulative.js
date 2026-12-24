@@ -10,7 +10,7 @@ import {
   getForeignPropertyCumulativeGetForScenario,
   getForeignPropertyCumulativePutErrorForScenario,
 } from "../scenarios/itsa-foreign-property-cumulative.js";
-import { findEntryListError, usesCumulativeModel, validatePathParams } from "./itsa-foreign-property-period.js";
+import { findEntryListError, findMixedExpensesError, usesCumulativeModel, validatePathParams } from "./itsa-foreign-property-period.js";
 import { getForeignPropertiesForNino } from "../state/store.js";
 
 const TAX_YEAR_NOT_SUPPORTED = {
@@ -56,7 +56,8 @@ export function apiEndpoint(app) {
     if (!validatePathParams(req, res)) return;
     if (!usesCumulativeModel(taxYear)) return res.status(400).json(TAX_YEAR_NOT_SUPPORTED);
 
-    const listError = findEntryListError(nino, taxYear, req.body?.foreignProperty, "/foreignProperty");
+    const listError =
+      findEntryListError(nino, taxYear, req.body?.foreignProperty, "/foreignProperty") ?? findMixedExpensesError(req.body.foreignProperty);
     if (listError) return res.status(listError.status).json(listError.body);
 
     const scenarioError = getForeignPropertyCumulativePutErrorForScenario(govTestScenario);

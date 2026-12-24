@@ -90,6 +90,7 @@ vi.mock("@aws-sdk/client-eventbridge", () => ({
 import {
   ingestHandler as hmrcItsaBsasForeignPropertyAdjustPostHandler,
   buildBsasForeignPropertyAdjustRequestBody,
+  findBsasForeignPropertyAdjustBodyErrors,
 } from "@app/functions/hmrc/hmrcItsaBsasForeignPropertyAdjustPost.js";
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
@@ -115,6 +116,24 @@ describe("buildBsasForeignPropertyAdjustRequestBody", () => {
   test("wraps properties in propertyLevelDetail for 2026-27", () => {
     const body = buildBsasForeignPropertyAdjustRequestBody("2026-27", { foreignProperty: [{ propertyId: "8e8b8450dc1c", ...entry }] });
     expect(body).toEqual({ foreignProperty: { propertyLevelDetail: [{ propertyId: "8e8b8450dc1c", ...entry }] } });
+  });
+
+  test("sends an adjustment of the residential finance costs up to 2025-26, and refuses it from 2026-27", () => {
+    const expenses = { residentialFinancialCost: 5 };
+    expect(buildBsasForeignPropertyAdjustRequestBody("2025-26", { foreignProperty: [{ countryCode: "FRA", expenses }] })).toEqual({
+      foreignProperty: { countryLevelDetail: [{ countryCode: "FRA", expenses }] },
+    });
+    for (const taxYear of ["2026-27", "2027-28"]) {
+      for (const beside of [{}, { costOfServices: 1 }, { consolidatedExpenses: 1 }]) {
+        const foreignProperty = [
+          { propertyId: "P1", ...entry },
+          { propertyId: "P2", expenses: { ...expenses, ...beside } },
+        ];
+        expect(findBsasForeignPropertyAdjustBodyErrors(taxYear, { foreignProperty })).toEqual([
+          "HMRC takes no adjustment of residentialFinancialCost from tax year 2026-27",
+        ]);
+      }
+    }
   });
 
   test("refuses a countryCode entry in 2026-27", () => {

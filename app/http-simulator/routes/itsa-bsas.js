@@ -108,6 +108,27 @@ const FOREIGN_FHL_END_YEAR = 2025;
 /** The first tax year whose foreign property adjustments are one object, not a list of countries. */
 const FOREIGN_LEVEL_DETAIL_START_YEAR = 2024;
 
+/** The first tax year whose summaries take no adjustment of the residential finance costs. */
+const NO_RESIDENTIAL_COST_START_YEAR = 2026;
+
+/**
+ * Check that no section adjusts the residential finance costs in a tax year that does not take it.
+ * @param {string} taxYear - the tax year of the summary
+ * @param {Array<object|undefined>} sections - the UK property section, or the foreign property entries
+ * @returns {null|{status: number, body: object}} the error, or null when the year takes the field or no section has it
+ */
+function findResidentialCostError(taxYear, sections) {
+  if (taxYearStartYear(taxYear) < NO_RESIDENTIAL_COST_START_YEAR) return null;
+  if (!sections.some((section) => section?.expenses?.residentialFinancialCost !== undefined)) return null;
+  return {
+    status: 400,
+    body: {
+      code: "RULE_RESIDENTIAL_FINANCIAL_COST_NOT_ALLOWED",
+      message: "The residentialFinancialCost field is not applicable for this tax year",
+    },
+  };
+}
+
 const emptyBodyError = (paths) => ({
   status: 400,
   body: {
@@ -146,7 +167,7 @@ function findForeignPropertyAdjustBodyError(nino, taxYear, body) {
     };
   }
   if (list !== undefined && !(zeroAdjustments && Array.isArray(list) && list.length === 0)) {
-    return findEntryListError(nino, taxYear, list, listPath);
+    return findEntryListError(nino, taxYear, list, listPath) ?? findResidentialCostError(taxYear, list);
   }
   return null;
 }
@@ -326,6 +347,9 @@ export function apiEndpoint(app) {
         message: "An empty or non-matching body was submitted",
       });
     }
+
+    const residentialCostError = findResidentialCostError(taxYear, [ukProperty]);
+    if (residentialCostError) return res.status(residentialCostError.status).json(residentialCostError.body);
 
     const scenarioError = getBsasUkPropertyAdjustErrorForScenario(govTestScenario);
     if (scenarioError) {

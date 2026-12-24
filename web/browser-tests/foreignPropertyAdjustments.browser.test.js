@@ -109,9 +109,9 @@ window.adjustBsasForeignProperty = function(details){
 };
 `;
 
-async function openPage(page, { summary, obligations = [], synthetic = false }) {
-  const fileName = "foreignPropertyAdjustments.html";
-  const url = `http://localhost:3000/hmrc/itsa/${fileName}`;
+async function openPage(page, { summary, obligations = [], synthetic = false, welsh = false }) {
+  const pagePath = `${welsh ? "cy/" : ""}hmrc/itsa/foreignPropertyAdjustments.html`;
+  const url = `http://localhost:3000/${pagePath}`;
   await page.addInitScript(
     ({ synthetic }) => {
       sessionStorage.setItem("hmrcGrantId", "token");
@@ -137,8 +137,12 @@ async function openPage(page, { summary, obligations = [], synthetic = false }) 
   await serveMoneyInput(page);
   await serveFormErrors(page);
   await serveSiteStyles(page);
+  for (const file of welsh ? ["lib/welsh-text.js", "widgets/page-chrome.js"] : []) {
+    const body = fs.readFileSync(path.join(process.cwd(), "web/public", file), "utf-8");
+    await page.route(`**/${file}`, (route) => route.fulfill({ status: 200, contentType: "application/javascript", body }));
+  }
   const html = fs
-    .readFileSync(path.join(process.cwd(), "web/public/hmrc/itsa", fileName), "utf-8")
+    .readFileSync(path.join(process.cwd(), "web/public", pagePath), "utf-8")
     .replace("<head>", `<head><base href="${new URL(".", url)}">`)
     .replace(
       "<body>",
@@ -310,6 +314,20 @@ test.describe("foreign property year-end adjustments", () => {
     await expect.poll(async () => (await sentCalls(page, "adjust")).length).toBe(1);
     const [{ details }] = await sentCalls(page, "adjust");
     expect(details.foreignProperty).toEqual([{ countryCode: "FRA", expenses: { residentialFinancialCost: 10, consolidatedExpenses: 20 } }]);
+  });
+
+  test("offers no adjustment of the residential finance costs from 2026-27, in English and in Welsh", async ({ page }) => {
+    for (const welsh of [false, true]) {
+      await openPage(page, { summary: PROPERTY_SUMMARY, welsh });
+      await trigger(page, "2026-27");
+      await page.locator("#adjust-1-expenses").evaluate((node) => (node.open = true));
+      await expect(page.locator("#adjust-1-travelCosts")).toBeVisible();
+      await expect(page.locator("#adjust-1-expenses summary")).toHaveText(welsh ? "Treuliau" : "Expenses");
+      await expect(page.locator("#adjust-1-consolidatedExpenses")).toBeVisible();
+      await expect(page.locator("#adjust-1-residentialFinancialCost")).toHaveCount(0);
+      await expect(page.locator("#adjust-1-expenses")).not.toContainText(/Residential|preswyl/);
+      await shoot(page, `adjust-property-${welsh ? "cy" : "en"}`);
+    }
   });
 
   test("adjusts each property from 2026-27 under its property id", async ({ page }) => {

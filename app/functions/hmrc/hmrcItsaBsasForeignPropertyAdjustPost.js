@@ -53,12 +53,15 @@ const CALCULATION_ID_PATTERN = /^(\d{8}|[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}
 
 const FOREIGN_LEVEL_DETAIL_START_YEAR = 2024;
 
+// The first tax year whose summary HMRC takes no adjustment of the residential finance costs for.
+const NO_RESIDENTIAL_COST_START_YEAR = 2026;
+
 /**
  * Build the Business Source Adjustable Summary v7.0 "Submit Foreign Property Accounting
  * Adjustments" request body. The shape follows the tax year: a list of countries up to 2023-24,
  * foreignProperty.countryLevelDetail for 2024-25 and 2025-26, and foreignProperty.propertyLevelDetail
  * from 2026-27. zeroAdjustments is the alternative to the list from 2024-25. foreignFhlEea sits
- * beside foreignProperty up to 2024-25. A body with both figures and zeroAdjustments, with
+ * beside foreignProperty up to 2024-25. residentialFinancialCost is refused from 2026-27. A body with both figures and zeroAdjustments, with
  * neither, or with a key the tax year does not take, is refused here rather than sent.
  * @param {string} taxYear - A valid tax year in YYYY-YY form
  * @param {Object} adjustDetails - foreignProperty (list of entries), foreignFhlEea, zeroAdjustments
@@ -76,6 +79,15 @@ export function buildBsasForeignPropertyAdjustRequestBody(taxYear, { foreignProp
     throw new ForeignPropertyValidationError(
       "RULE_INCORRECT_OR_EMPTY_BODY_SUBMITTED",
       "foreignFhlEea is only available up to tax year 2024-25",
+    );
+  }
+  if (
+    Number(taxYear.slice(0, 4)) >= NO_RESIDENTIAL_COST_START_YEAR &&
+    entries.some(({ expenses }) => expenses?.residentialFinancialCost !== undefined)
+  ) {
+    throw new ForeignPropertyValidationError(
+      "RULE_RESIDENTIAL_FINANCIAL_COST_NOT_ALLOWED",
+      "HMRC takes no adjustment of residentialFinancialCost from tax year 2026-27",
     );
   }
   if (hasZeroAdjustments && hasAdjustments) {

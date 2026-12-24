@@ -56,7 +56,7 @@ const CONSOLIDATED_FIELD = { id: "consolidatedExpenses", label: siteText("itsa-f
 const FHL_PREFIX = "adjust-fhl";
 const FHL_NAME = siteText("itsa.fhl-eea", "Furnished holiday lettings in the EEA");
 const FHL_INCOME_FIELDS = [INCOME_FIELDS[0]];
-const FHL_ITEMISED_EXPENSE_FIELDS = ITEMISED_EXPENSE_FIELDS.filter((field) => field.id !== "residentialFinancialCost");
+const NON_RESIDENTIAL_EXPENSE_FIELDS = ITEMISED_EXPENSE_FIELDS.filter((field) => field.id !== "residentialFinancialCost");
 
 let triggered = { nino: "", taxYear: "", calculationId: "" };
 let adjustableEntries = [];
@@ -174,7 +174,7 @@ function mountAdjustmentFields() {
             className: "hint",
             textContent: expensesHint(),
           }),
-          ...ITEMISED_EXPENSE_FIELDS.map((field) => moneyGroup(prefix, field)),
+          ...entryItemisedFields(triggered.taxYear).map((field) => moneyGroup(prefix, field)),
           moneyGroup(prefix, CONSOLIDATED_FIELD),
         ]),
       ]);
@@ -183,13 +183,21 @@ function mountAdjustmentFields() {
 }
 
 // From 2026-27, when HMRC keys the entries by property, it takes no adjustment of the residential finance costs.
+function takesResidentialCosts(taxYear) {
+  return entryKeyName(taxYear) === "countryCode";
+}
+
+function entryItemisedFields(taxYear) {
+  return takesResidentialCosts(taxYear) ? ITEMISED_EXPENSE_FIELDS : NON_RESIDENTIAL_EXPENSE_FIELDS;
+}
+
 function expensesHint() {
-  return entryKeyName(triggered.taxYear) === "propertyId"
-    ? siteText("itsa.itemised-or-total", "Enter the itemised expenses or one total, not both.")
-    : siteText(
+  return takesResidentialCosts(triggered.taxYear)
+    ? siteText(
         "itsa-fp-adjustments.itemised-or-total",
         "Enter the itemised expenses or one total, not both. Residential property finance costs can go with either.",
-      );
+      )
+    : siteText("itsa.itemised-or-total", "Enter the itemised expenses or one total, not both.");
 }
 
 function hasFhlSection(taxYear) {
@@ -217,7 +225,7 @@ function mountFhlFields(taxYear) {
           className: "hint",
           textContent: siteText("itsa.itemised-or-total", "Enter the itemised expenses or one total, not both."),
         }),
-        ...FHL_ITEMISED_EXPENSE_FIELDS.map((field) => moneyGroup(FHL_PREFIX, field)),
+        ...NON_RESIDENTIAL_EXPENSE_FIELDS.map((field) => moneyGroup(FHL_PREFIX, field)),
         moneyGroup(FHL_PREFIX, CONSOLIDATED_FIELD),
       ]),
     ]),
@@ -523,7 +531,7 @@ async function requestYearEndSummary(event) {
 const handleTriggerFormSubmission = window.guardOnce(requestYearEndSummary, "triggerBtn");
 
 // One entry's figures as { income, expenses }, leaving out a field that is blank.
-function readEntryFigures(prefix, incomeFields = INCOME_FIELDS, itemisedExpenseFields = ITEMISED_EXPENSE_FIELDS) {
+function readEntryFigures(prefix, incomeFields, itemisedExpenseFields) {
   const read = (field) => {
     const text = document.getElementById(`${prefix}-${field.id}`).value;
     return String(text).trim() === "" ? undefined : window.parseMoneyInput(text);
@@ -534,7 +542,7 @@ function readEntryFigures(prefix, incomeFields = INCOME_FIELDS, itemisedExpenseF
 }
 
 // HMRC takes an adjustment of the residential finance costs beside one of the total.
-const hasItemisedExpenses = (expenses) => FHL_ITEMISED_EXPENSE_FIELDS.some((field) => expenses[field.id] !== undefined);
+const hasItemisedExpenses = (expenses) => NON_RESIDENTIAL_EXPENSE_FIELDS.some((field) => expenses[field.id] !== undefined);
 
 // The problems that stop an adjustment: an entry with one total and itemised expenses together.
 function adjustmentProblems(figuresByEntry, fhlFigures) {
@@ -582,9 +590,11 @@ async function fileAdjustment(zeroAdjustments) {
   const adjustDetails = { nino: triggered.nino, calculationId: triggered.calculationId, taxYear: triggered.taxYear, zeroAdjustments };
   if (!zeroAdjustments) {
     if (window.formErrors.reportMoneyProblems()) return;
-    const figuresByEntry = adjustableEntries.map((_, index) => readEntryFigures(`adjust-${index + 1}`));
+    const figuresByEntry = adjustableEntries.map((_, index) =>
+      readEntryFigures(`adjust-${index + 1}`, INCOME_FIELDS, entryItemisedFields(triggered.taxYear)),
+    );
     const fhlFigures = hasFhlSection(triggered.taxYear)
-      ? readEntryFigures(FHL_PREFIX, FHL_INCOME_FIELDS, FHL_ITEMISED_EXPENSE_FIELDS)
+      ? readEntryFigures(FHL_PREFIX, FHL_INCOME_FIELDS, NON_RESIDENTIAL_EXPENSE_FIELDS)
       : null;
     const problems = adjustmentProblems(figuresByEntry, fhlFigures);
     if (problems.length > 0) {

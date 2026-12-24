@@ -365,7 +365,7 @@ describe("http-simulator/routes/itsa-foreign-property", () => {
       const response = await request(app)
         .put(cumulativeUrl("2025-26"))
         .send({
-          foreignProperty: [entry2025("FRA", { expenses: { other: 5 } }), entry2025("ESP", { expenses: { consolidatedExpenses: 5 } })],
+          foreignProperty: [entry2025("FRA", { expenses: { other: 5 } }), entry2025("ESP", { expenses: { travelCosts: 5 } })],
         });
       expect(response.status).toBe(204);
     });
@@ -415,10 +415,32 @@ describe("http-simulator/routes/itsa-foreign-property", () => {
         { foreignProperty: [entry2025("FRA", { expenses: { consolidatedExpenses: 1, travelCosts: 1 } })] },
         "RULE_BOTH_EXPENSES_SUPPLIED",
       ],
+      [
+        "a total for one country and itemised expenses for another",
+        {
+          foreignProperty: [
+            entry2025("FRA", { expenses: { consolidatedExpenses: 1 } }),
+            entry2025("ESP", { expenses: { travelCosts: 1 } }),
+          ],
+        },
+        "RULE_BOTH_EXPENSES_SUPPLIED",
+      ],
     ])("PUT refuses %s", async (_name, body, code) => {
       const response = await request(app).put(cumulativeUrl("2025-26")).send(body);
       expect(response.status).toBe(400);
       expect(response.body.code).toBe(code);
+    });
+
+    test("PUT takes a total for one country beside residential finance costs alone for another", async () => {
+      const response = await request(app)
+        .put(cumulativeUrl("2025-26"))
+        .send({
+          foreignProperty: [
+            entry2025("FRA", { expenses: { consolidatedExpenses: 1 } }),
+            entry2025("ESP", { expenses: { residentialFinancialCost: 1 } }),
+          ],
+        });
+      expect(response.status).toBe(204);
     });
 
     test("PUT takes residential finance costs beside one total of the expenses", async () => {
