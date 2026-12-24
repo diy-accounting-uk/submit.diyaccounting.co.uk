@@ -360,14 +360,12 @@ function populateUkPropertyPeriodForm() {
   const taxYearInput = document.getElementById("taxYear");
   const fromDateInput = document.getElementById("fromDate");
   const toDateInput = document.getElementById("toDate");
-  const periodAmountInput = document.getElementById("periodAmount");
 
   if (ninoInput) ninoInput.value = generateTestNino();
   if (businessIdInput) businessIdInput.value = "XAIS12345678910";
   if (taxYearInput) taxYearInput.value = "2024-25";
   if (fromDateInput) fromDateInput.value = "2024-04-06";
   if (toDateInput) toDateInput.value = "2024-07-05";
-  if (periodAmountInput) periodAmountInput.value = "1000.00";
 
   console.log("[Test Data] Populated ITSA UK property period form with test data");
 }

@@ -300,7 +300,7 @@ test("Click through: Load and save a UK Property Annual Submission with HMRC", a
   // The annual submission this page loads is canned and already carries a private use adjustment,
   // and HMRC rejects a property income allowance alongside one. Itemised is the branch that is
   // valid against the data the sandbox actually returns.
-  await fillInItsaUkPropertyAnnualEdits(page, { balancingCharge: 250, allowanceType: "itemised" }, screenshotPath);
+  await fillInItsaUkPropertyAnnualEdits(page, { taxYear, allowanceType: "itemised" }, screenshotPath);
   await submitItsaUkPropertyAnnualSaveForm(page, screenshotPath);
   await verifyItsaUkPropertyAnnualSaveResults(page, screenshotPath);
 

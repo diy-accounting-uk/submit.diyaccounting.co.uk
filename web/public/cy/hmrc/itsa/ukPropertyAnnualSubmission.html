@@ -135,13 +135,14 @@
         <div id="booksImport"></div>
 
         <h2 data-i18n="itsa-uk-annual.adjustments-d4c74a">Addasiadau</h2>
-        <p data-i18n="itsa-uk-annual.enter-only-the-figures-that-apply-75e6ae" class="hint">
-          Nodwch y ffigurau sy’n berthnasol yn unig. Gadewch faes ar 0 i’w adael allan o’r hyn a anfonir i CThEF.
+        <p data-i18n="itsa-uk-annual.the-figures-fill-from-your-records-866347" class="hint">
+          Mae’r ffigurau’n llenwi o’ch cofnodion. I newid un, newidiwch ef yn eich llyfr DIYA-GL a llwythwch y llyfr eto. Mae ffigur nad yw
+          yn eich cofnodion yn cael ei adael allan o’r hyn a anfonir i CThEF.
         </p>
         <div class="form-group">
           <label data-i18n="itsa-uk-annual.balancing-charge-7e5038" for="balancingCharge">Tâl mantoli</label>
-          <p data-i18n="itsa-uk-annual.for-example-600-or-193-54-59a197" id="balancingCharge-money-hint" class="hint">
-            Er enghraifft, £600 neu £193.54
+          <p data-i18n="itsa-uk-annual.pounds-and-pence-from-your-records-9e2fda" id="balancingCharge-money-hint" class="hint">
+            Punnoedd a cheiniogau, o’ch cofnodion.
           </p>
           <div class="input-prefix input-prefix--amount">
             <span class="prefix">£</span>
@@ -149,7 +150,9 @@
               type="text"
               id="balancingCharge"
               name="balancingCharge"
-              value="0"
+              value=""
+              readonly
+              autocomplete="off"
               aria-describedby="balancingCharge-money-hint"
               inputmode="decimal"
               data-money="pounds-and-pence"
@@ -160,11 +163,12 @@
           <label data-i18n="itsa-uk-annual.private-use-adjustment-ec69cc" for="privateUseAdjustment"
             >Addasiad ar gyfer defnydd preifat</label
           >
-          <p data-i18n="itsa-uk-annual.cannot-be-entered-alongside-the-property-5a2cd2" id="privateUseAdjustment-hint" class="hint">
-            Ni ellir ei nodi ochr yn ochr â’r lwfans incwm o eiddo isod - mae CThEF yn gwrthod y cyfuniad.
+          <p data-i18n="itsa-uk-annual.hmrc-refuses-this-beside-the-property-2063a3" id="privateUseAdjustment-hint" class="hint">
+            Mae CThEF yn gwrthod hwn ochr yn ochr â’r lwfans incwm o eiddo isod, felly mae’n cael ei adael allan pan fyddwch yn hawlio’r
+            lwfans hwnnw.
           </p>
-          <p data-i18n="itsa-uk-annual.for-example-600-or-193-54-59a197" id="privateUseAdjustment-money-hint" class="hint">
-            Er enghraifft, £600 neu £193.54
+          <p data-i18n="itsa-uk-annual.pounds-and-pence-from-your-records-9e2fda" id="privateUseAdjustment-money-hint" class="hint">
+            Punnoedd a cheiniogau, o’ch cofnodion.
           </p>
           <div class="input-prefix input-prefix--amount">
             <span class="prefix">£</span>
@@ -172,7 +176,9 @@
               type="text"
               id="privateUseAdjustment"
               name="privateUseAdjustment"
-              value="0"
+              value=""
+              readonly
+              autocomplete="off"
               aria-describedby="privateUseAdjustment-hint privateUseAdjustment-money-hint"
               inputmode="decimal"
               data-money="pounds-and-pence"
@@ -186,11 +192,11 @@
             >Taliadau mantoli ar gyfer lwfans adnewyddu safleoedd busnes</label
           >
           <p
-            data-i18n="itsa-uk-annual.for-example-600-or-193-54-59a197"
+            data-i18n="itsa-uk-annual.pounds-and-pence-from-your-records-9e2fda"
             id="businessPremisesRenovationAllowanceBalancingCharges-money-hint"
             class="hint"
           >
-            Er enghraifft, £600 neu £193.54
+            Punnoedd a cheiniogau, o’ch cofnodion.
           </p>
           <div class="input-prefix input-prefix--amount">
             <span class="prefix">£</span>
@@ -198,22 +204,33 @@
               type="text"
               id="businessPremisesRenovationAllowanceBalancingCharges"
               name="businessPremisesRenovationAllowanceBalancingCharges"
-              value="0"
+              value=""
+              readonly
+              autocomplete="off"
               aria-describedby="businessPremisesRenovationAllowanceBalancingCharges-money-hint"
               inputmode="decimal"
               data-money="pounds-and-pence"
             />
           </div>
         </div>
+        <p data-i18n="itsa-uk-annual.a-claim-or-a-fact-about-142d45" id="ukPropertyClaims-hint" class="hint">
+          Hawliad neu ffaith amdanoch chi: atebwch yma.
+          <a
+            href="https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/adjust-your-self-employment-and-property-income"
+            target="_blank"
+            rel="noopener"
+            >GOV.UK ar addasiadau a hawliadau (yn Saesneg)</a
+          >
+        </p>
         <div class="choice">
-          <input type="checkbox" id="nonResidentLandlord" name="nonResidentLandlord" /><label
+          <input type="checkbox" id="nonResidentLandlord" name="nonResidentLandlord" aria-describedby="ukPropertyClaims-hint" /><label
             data-i18n="itsa-uk-annual.non-resident-landlord-f5674b"
             for="nonResidentLandlord"
             >Landlord dibreswyl</label
           >
         </div>
         <div class="choice">
-          <input type="checkbox" id="rentARoomJointlyLet" name="rentARoomJointlyLet" /><label
+          <input type="checkbox" id="rentARoomJointlyLet" name="rentARoomJointlyLet" aria-describedby="ukPropertyClaims-hint" /><label
             data-i18n="itsa-uk-annual.rent-a-room-jointly-let-201663"
             for="rentARoomJointlyLet"
             >Rhentu ystafell: wedi’i gosod ar y cyd</label
@@ -252,8 +269,8 @@
         <div id="propertyIncomeAllowanceFields">
           <div class="form-group">
             <label data-i18n="itsa-uk-annual.property-income-allowance-ef2a03" for="propertyIncomeAllowance">Lwfans incwm o eiddo</label>
-            <p data-i18n="itsa-uk-annual.for-example-600-or-193-54-59a197" id="propertyIncomeAllowance-money-hint" class="hint">
-              Er enghraifft, £600 neu £193.54
+            <p data-i18n="itsa-uk-annual.a-claim-type-it-here-for-aa7554" id="propertyIncomeAllowance-money-hint" class="hint">
+              Hawliad: teipiwch ef yma. Er enghraifft, £600 neu £193.54
             </p>
             <div class="input-prefix input-prefix--amount">
               <span class="prefix">£</span>
@@ -276,8 +293,8 @@
             <label data-i18n="itsa-uk-annual.annual-investment-allowance-146011" for="annualInvestmentAllowance"
               >Lwfans Buddsoddi Blynyddol</label
             >
-            <p data-i18n="itsa-uk-annual.for-example-600-or-193-54-59a197" id="annualInvestmentAllowance-money-hint" class="hint">
-              Er enghraifft, £600 neu £193.54
+            <p data-i18n="itsa-uk-annual.pounds-and-pence-from-your-records-9e2fda" id="annualInvestmentAllowance-money-hint" class="hint">
+              Punnoedd a cheiniogau, o’ch cofnodion.
             </p>
             <div class="input-prefix input-prefix--amount">
               <span class="prefix">£</span>
@@ -285,7 +302,9 @@
                 type="text"
                 id="annualInvestmentAllowance"
                 name="annualInvestmentAllowance"
-                value="0"
+                value=""
+                readonly
+                autocomplete="off"
                 disabled
                 aria-describedby="annualInvestmentAllowance-money-hint"
                 inputmode="decimal"
@@ -297,8 +316,12 @@
             <label data-i18n="itsa-uk-annual.business-premises-renovation-allowance-9d65ac" for="businessPremisesRenovationAllowance"
               >Lwfans adnewyddu safleoedd busnes</label
             >
-            <p data-i18n="itsa-uk-annual.for-example-600-or-193-54-59a197" id="businessPremisesRenovationAllowance-money-hint" class="hint">
-              Er enghraifft, £600 neu £193.54
+            <p
+              data-i18n="itsa-uk-annual.pounds-and-pence-from-your-records-9e2fda"
+              id="businessPremisesRenovationAllowance-money-hint"
+              class="hint"
+            >
+              Punnoedd a cheiniogau, o’ch cofnodion.
             </p>
             <div class="input-prefix input-prefix--amount">
               <span class="prefix">£</span>
@@ -306,7 +329,9 @@
                 type="text"
                 id="businessPremisesRenovationAllowance"
                 name="businessPremisesRenovationAllowance"
-                value="0"
+                value=""
+                readonly
+                autocomplete="off"
                 disabled
                 aria-describedby="businessPremisesRenovationAllowance-money-hint"
                 inputmode="decimal"
@@ -316,8 +341,8 @@
           </div>
           <div class="form-group">
             <label data-i18n="itsa-uk-annual.other-capital-allowance-92d215" for="otherCapitalAllowance">Lwfans cyfalaf arall</label>
-            <p data-i18n="itsa-uk-annual.for-example-600-or-193-54-59a197" id="otherCapitalAllowance-money-hint" class="hint">
-              Er enghraifft, £600 neu £193.54
+            <p data-i18n="itsa-uk-annual.pounds-and-pence-from-your-records-9e2fda" id="otherCapitalAllowance-money-hint" class="hint">
+              Punnoedd a cheiniogau, o’ch cofnodion.
             </p>
             <div class="input-prefix input-prefix--amount">
               <span class="prefix">£</span>
@@ -325,7 +350,9 @@
                 type="text"
                 id="otherCapitalAllowance"
                 name="otherCapitalAllowance"
-                value="0"
+                value=""
+                readonly
+                autocomplete="off"
                 disabled
                 aria-describedby="otherCapitalAllowance-money-hint"
                 inputmode="decimal"
@@ -337,8 +364,12 @@
             <label data-i18n="itsa-uk-annual.cost-of-replacing-domestic-items-c03387" for="costOfReplacingDomesticItems"
               >Cost amnewid eitemau domestig</label
             >
-            <p data-i18n="itsa-uk-annual.for-example-600-or-193-54-59a197" id="costOfReplacingDomesticItems-money-hint" class="hint">
-              Er enghraifft, £600 neu £193.54
+            <p
+              data-i18n="itsa-uk-annual.pounds-and-pence-from-your-records-9e2fda"
+              id="costOfReplacingDomesticItems-money-hint"
+              class="hint"
+            >
+              Punnoedd a cheiniogau, o’ch cofnodion.
             </p>
             <div class="input-prefix input-prefix--amount">
               <span class="prefix">£</span>
@@ -346,7 +377,9 @@
                 type="text"
                 id="costOfReplacingDomesticItems"
                 name="costOfReplacingDomesticItems"
-                value="0"
+                value=""
+                readonly
+                autocomplete="off"
                 disabled
                 aria-describedby="costOfReplacingDomesticItems-money-hint"
                 inputmode="decimal"
@@ -358,8 +391,8 @@
             <label data-i18n="itsa-uk-annual.zero-emissions-car-allowance-25a1a8" for="zeroEmissionsCarAllowance"
               >Lwfans ar gyfer car di-allyriadau</label
             >
-            <p data-i18n="itsa-uk-annual.for-example-600-or-193-54-59a197" id="zeroEmissionsCarAllowance-money-hint" class="hint">
-              Er enghraifft, £600 neu £193.54
+            <p data-i18n="itsa-uk-annual.pounds-and-pence-from-your-records-9e2fda" id="zeroEmissionsCarAllowance-money-hint" class="hint">
+              Punnoedd a cheiniogau, o’ch cofnodion.
             </p>
             <div class="input-prefix input-prefix--amount">
               <span class="prefix">£</span>
@@ -367,7 +400,9 @@
                 type="text"
                 id="zeroEmissionsCarAllowance"
                 name="zeroEmissionsCarAllowance"
-                value="0"
+                value=""
+                readonly
+                autocomplete="off"
                 disabled
                 aria-describedby="zeroEmissionsCarAllowance-money-hint"
                 inputmode="decimal"
@@ -375,9 +410,14 @@
               />
             </div>
           </div>
+          <p data-i18n="itsa-uk-annual.a-claim-for-a-building-or-344e10" class="hint">
+            Hawliad ar gyfer adeilad neu strwythur: teipiwch ef yma.
+          </p>
           <div id="structuredBuildingAllowanceRows"></div>
           <div id="enhancedStructuredBuildingAllowanceRows"></div>
         </div>
+
+        <div id="recordsStatement"></div>
 
         <div id="submissionCost" class="submission-cost"></div>
         <button data-i18n="itsa-uk-annual.save-annual-submission-426ccf" type="button" id="saveBtn" class="btn">
@@ -435,6 +475,7 @@
     <script src="../../../lib/money-input.js"></script>
     <script src="../../../lib/self-employment-expenses.js"></script>
     <script src="../../../lib/structured-building-allowance-rows.js"></script>
+    <script src="../../../lib/uk-property-records.js"></script>
     <script src="../../../lib/form-errors.js"></script>
     <script src="../../../lib/hmrc-scope-check.js"></script>
     <script type="module" src="../../../lib/services/hmrc-service.js"></script>

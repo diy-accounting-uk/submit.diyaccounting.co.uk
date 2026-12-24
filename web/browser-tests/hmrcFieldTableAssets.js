@@ -143,8 +143,18 @@ export function serveSelfEmploymentExpenses(page) {
   return serveFile(page, "**/lib/self-employment-expenses.js", "lib/self-employment-expenses.js", "application/javascript");
 }
 
-// The real UK property period field module, for the quarterly update and amend pages.
-export function serveUkPropertyPeriodFields(page) {
+// The scripts that build the UK property figures that fill from records.
+export async function serveUkPropertyRecordsFields(page) {
+  for (const name of ["lib/self-employment-expenses.js", "lib/uk-property-records.js", "lib/long-date.js", "widgets/books-import.js"]) {
+    await serveFile(page, `**/${name}`, name, "application/javascript");
+  }
+}
+
+// The real UK property period field module, for the quarterly update and amend pages, with the
+// records statement it stands on.
+export async function serveUkPropertyPeriodFields(page) {
+  await serveFile(page, "**/lib/uk-property-records.js", "lib/uk-property-records.js", "application/javascript");
+  await serveFile(page, "**/lib/long-date.js", "lib/long-date.js", "application/javascript");
   return serveFile(page, "**/lib/uk-property-period-fields.js", "lib/uk-property-period-fields.js", "application/javascript");
 }
 

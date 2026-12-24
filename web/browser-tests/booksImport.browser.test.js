@@ -699,7 +699,7 @@ test.describe("books import on the UK property annual submission page", () => {
       "Imported 2 figures from landlord.diya-gl.zip for 2025-26. Some fields were not on this form.",
     );
     await expect(page.locator("#allowanceTypePropertyIncome")).toBeChecked();
-    await expect(page.locator("#annualInvestmentAllowance")).toHaveValue("0");
+    await expect(page.locator("#annualInvestmentAllowance")).toHaveValue("");
   });
 
   test("a company book is refused and nothing fills", async ({ page }) => {
@@ -708,7 +708,7 @@ test.describe("books import on the UK property annual submission page", () => {
     await chooseFile(page, "company.diya-gl.zip", await zippedBook("brickwork-pro-ltd-vat"));
 
     await expect(page.locator("#booksImportStatus")).toContainText("Nothing imported.");
-    await expect(page.locator("#balancingCharge")).toHaveValue("0");
+    await expect(page.locator("#balancingCharge")).toHaveValue("");
   });
 });
 

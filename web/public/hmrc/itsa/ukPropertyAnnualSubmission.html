@@ -113,17 +113,22 @@
         <div id="booksImport"></div>
 
         <h2>Adjustments</h2>
-        <p class="hint">Enter only the figures that apply. Leave a field at 0 to leave it out of what's sent to HMRC.</p>
+        <p class="hint">
+          The figures fill from your records. To change one, change it in your DIYA-GL book and load the book again. A figure that your
+          records do not hold is left out of what's sent to HMRC.
+        </p>
         <div class="form-group">
           <label for="balancingCharge">Balancing charge</label>
-          <p id="balancingCharge-money-hint" class="hint">For example, £600 or £193.54</p>
+          <p id="balancingCharge-money-hint" class="hint">Pounds and pence, from your records.</p>
           <div class="input-prefix input-prefix--amount">
             <span class="prefix">£</span>
             <input
               type="text"
               id="balancingCharge"
               name="balancingCharge"
-              value="0"
+              value=""
+              readonly
+              autocomplete="off"
               aria-describedby="balancingCharge-money-hint"
               inputmode="decimal"
               data-money="pounds-and-pence"
@@ -133,16 +138,18 @@
         <div class="form-group">
           <label for="privateUseAdjustment">Private use adjustment</label>
           <p id="privateUseAdjustment-hint" class="hint">
-            Cannot be entered alongside the property income allowance below - HMRC rejects the combination.
+            HMRC refuses this beside the property income allowance below, so it is left out when you claim that allowance.
           </p>
-          <p id="privateUseAdjustment-money-hint" class="hint">For example, £600 or £193.54</p>
+          <p id="privateUseAdjustment-money-hint" class="hint">Pounds and pence, from your records.</p>
           <div class="input-prefix input-prefix--amount">
             <span class="prefix">£</span>
             <input
               type="text"
               id="privateUseAdjustment"
               name="privateUseAdjustment"
-              value="0"
+              value=""
+              readonly
+              autocomplete="off"
               aria-describedby="privateUseAdjustment-hint privateUseAdjustment-money-hint"
               inputmode="decimal"
               data-money="pounds-and-pence"
@@ -151,27 +158,40 @@
         </div>
         <div class="form-group">
           <label for="businessPremisesRenovationAllowanceBalancingCharges">Business premises renovation allowance balancing charges</label>
-          <p id="businessPremisesRenovationAllowanceBalancingCharges-money-hint" class="hint">For example, £600 or £193.54</p>
+          <p id="businessPremisesRenovationAllowanceBalancingCharges-money-hint" class="hint">Pounds and pence, from your records.</p>
           <div class="input-prefix input-prefix--amount">
             <span class="prefix">£</span>
             <input
               type="text"
               id="businessPremisesRenovationAllowanceBalancingCharges"
               name="businessPremisesRenovationAllowanceBalancingCharges"
-              value="0"
+              value=""
+              readonly
+              autocomplete="off"
               aria-describedby="businessPremisesRenovationAllowanceBalancingCharges-money-hint"
               inputmode="decimal"
               data-money="pounds-and-pence"
             />
           </div>
         </div>
+        <p id="ukPropertyClaims-hint" class="hint">
+          A claim or a fact about you: answer it here.
+          <a
+            href="https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/adjust-your-self-employment-and-property-income"
+            target="_blank"
+            rel="noopener"
+            >GOV.UK on adjustments and claims</a
+          >
+        </p>
         <div class="choice">
-          <input type="checkbox" id="nonResidentLandlord" name="nonResidentLandlord" /><label for="nonResidentLandlord"
+          <input type="checkbox" id="nonResidentLandlord" name="nonResidentLandlord" aria-describedby="ukPropertyClaims-hint" /><label
+            for="nonResidentLandlord"
             >Non-resident landlord</label
           >
         </div>
         <div class="choice">
-          <input type="checkbox" id="rentARoomJointlyLet" name="rentARoomJointlyLet" /><label for="rentARoomJointlyLet"
+          <input type="checkbox" id="rentARoomJointlyLet" name="rentARoomJointlyLet" aria-describedby="ukPropertyClaims-hint" /><label
+            for="rentARoomJointlyLet"
             >Rent a room: jointly let</label
           >
         </div>
@@ -203,7 +223,7 @@
         <div id="propertyIncomeAllowanceFields">
           <div class="form-group">
             <label for="propertyIncomeAllowance">Property income allowance</label>
-            <p id="propertyIncomeAllowance-money-hint" class="hint">For example, £600 or £193.54</p>
+            <p id="propertyIncomeAllowance-money-hint" class="hint">A claim: type it here. For example, £600 or £193.54</p>
             <div class="input-prefix input-prefix--amount">
               <span class="prefix">£</span>
               <input
@@ -223,14 +243,16 @@
         <div id="itemisedAllowanceFields">
           <div class="form-group">
             <label for="annualInvestmentAllowance">Annual investment allowance</label>
-            <p id="annualInvestmentAllowance-money-hint" class="hint">For example, £600 or £193.54</p>
+            <p id="annualInvestmentAllowance-money-hint" class="hint">Pounds and pence, from your records.</p>
             <div class="input-prefix input-prefix--amount">
               <span class="prefix">£</span>
               <input
                 type="text"
                 id="annualInvestmentAllowance"
                 name="annualInvestmentAllowance"
-                value="0"
+                value=""
+                readonly
+                autocomplete="off"
                 disabled
                 aria-describedby="annualInvestmentAllowance-money-hint"
                 inputmode="decimal"
@@ -240,14 +262,16 @@
           </div>
           <div class="form-group">
             <label for="businessPremisesRenovationAllowance">Business premises renovation allowance</label>
-            <p id="businessPremisesRenovationAllowance-money-hint" class="hint">For example, £600 or £193.54</p>
+            <p id="businessPremisesRenovationAllowance-money-hint" class="hint">Pounds and pence, from your records.</p>
             <div class="input-prefix input-prefix--amount">
               <span class="prefix">£</span>
               <input
                 type="text"
                 id="businessPremisesRenovationAllowance"
                 name="businessPremisesRenovationAllowance"
-                value="0"
+                value=""
+                readonly
+                autocomplete="off"
                 disabled
                 aria-describedby="businessPremisesRenovationAllowance-money-hint"
                 inputmode="decimal"
@@ -257,14 +281,16 @@
           </div>
           <div class="form-group">
             <label for="otherCapitalAllowance">Other capital allowance</label>
-            <p id="otherCapitalAllowance-money-hint" class="hint">For example, £600 or £193.54</p>
+            <p id="otherCapitalAllowance-money-hint" class="hint">Pounds and pence, from your records.</p>
             <div class="input-prefix input-prefix--amount">
               <span class="prefix">£</span>
               <input
                 type="text"
                 id="otherCapitalAllowance"
                 name="otherCapitalAllowance"
-                value="0"
+                value=""
+                readonly
+                autocomplete="off"
                 disabled
                 aria-describedby="otherCapitalAllowance-money-hint"
                 inputmode="decimal"
@@ -274,14 +300,16 @@
           </div>
           <div class="form-group">
             <label for="costOfReplacingDomesticItems">Cost of replacing domestic items</label>
-            <p id="costOfReplacingDomesticItems-money-hint" class="hint">For example, £600 or £193.54</p>
+            <p id="costOfReplacingDomesticItems-money-hint" class="hint">Pounds and pence, from your records.</p>
             <div class="input-prefix input-prefix--amount">
               <span class="prefix">£</span>
               <input
                 type="text"
                 id="costOfReplacingDomesticItems"
                 name="costOfReplacingDomesticItems"
-                value="0"
+                value=""
+                readonly
+                autocomplete="off"
                 disabled
                 aria-describedby="costOfReplacingDomesticItems-money-hint"
                 inputmode="decimal"
@@ -291,14 +319,16 @@
           </div>
           <div class="form-group">
             <label for="zeroEmissionsCarAllowance">Zero emissions car allowance</label>
-            <p id="zeroEmissionsCarAllowance-money-hint" class="hint">For example, £600 or £193.54</p>
+            <p id="zeroEmissionsCarAllowance-money-hint" class="hint">Pounds and pence, from your records.</p>
             <div class="input-prefix input-prefix--amount">
               <span class="prefix">£</span>
               <input
                 type="text"
                 id="zeroEmissionsCarAllowance"
                 name="zeroEmissionsCarAllowance"
-                value="0"
+                value=""
+                readonly
+                autocomplete="off"
                 disabled
                 aria-describedby="zeroEmissionsCarAllowance-money-hint"
                 inputmode="decimal"
@@ -306,9 +336,12 @@
               />
             </div>
           </div>
+          <p class="hint">A claim for a building or a structure: type it here.</p>
           <div id="structuredBuildingAllowanceRows"></div>
           <div id="enhancedStructuredBuildingAllowanceRows"></div>
         </div>
+
+        <div id="recordsStatement"></div>
 
         <div id="submissionCost" class="submission-cost"></div>
         <button type="button" id="saveBtn" class="btn">Save annual submission</button>
@@ -336,6 +369,7 @@
     <script src="../../lib/money-input.js"></script>
     <script src="../../lib/self-employment-expenses.js"></script>
     <script src="../../lib/structured-building-allowance-rows.js"></script>
+    <script src="../../lib/uk-property-records.js"></script>
     <script src="../../lib/form-errors.js"></script>
     <script src="../../lib/hmrc-scope-check.js"></script>
     <script type="module" src="../../lib/services/hmrc-service.js"></script>

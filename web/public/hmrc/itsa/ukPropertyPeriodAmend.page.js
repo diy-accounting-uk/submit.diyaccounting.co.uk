@@ -12,10 +12,12 @@ window.CarriedIdentifiers.bind("nino", document.getElementById("nino"));
 window.CarriedIdentifiers.bind("businessId", document.getElementById("businessId"));
 window.CarriedIdentifiers.bind("taxYear", document.getElementById("taxYear"));
 window.CarriedIdentifiers.bind("submissionId", document.getElementById("submissionId"));
+window.CarriedIdentifiers.prefill("ukPropertyPeriodStart", document.getElementById("fromDate"));
+window.CarriedIdentifiers.prefill("ukPropertyPeriodEnd", document.getElementById("toDate"));
 window.ukPropertyPeriodFields.mount({
   incomeContainer: document.getElementById("incomeFields"),
   expenseContainer: document.getElementById("expenseFields"),
-  periodAmountRequired: false,
+  records: { statement: document.getElementById("recordsStatement"), period: window.ukPropertyPeriodFields.formPeriod },
 });
 
 // In a cumulative year (2025-26 onwards) there is no submissionId to address - the PUT
@@ -36,6 +38,7 @@ function updateSubmissionModelUI() {
     window.itsaSubmissionModel.isValidTaxYear(taxYearValue) &&
     window.itsaSubmissionModel.resolveItsaSubmissionModel(taxYearValue) === "cumulative";
 
+  window.ukPropertyPeriodFields.drawPeriod(isCumulative);
   submissionIdGroup.style.display = isCumulative ? "none" : "block";
   submissionIdInput.required = !isCumulative;
   propertyTypeGroup.style.display = isCumulative ? "none" : "block";
@@ -49,8 +52,11 @@ function updateSubmissionModelUI() {
     label.textContent = isCumulative ? siteText("itsa.year-to-date-label", "{label} (year to date)", { label: baseText }) : baseText;
   });
   periodAmountHint.textContent = isCumulative
-    ? siteText("itsa-uk-amend.income-hint-cumulative", "The corrected total rent and other income for the tax year so far.")
-    : siteText("itsa-uk-amend.income-hint", "The corrected rent and other income received for this period.");
+    ? siteText(
+        "itsa.uk-records-income-hint-cumulative",
+        "The total for the tax year so far, up to the period end date above, from your records.",
+      )
+    : siteText("itsa.uk-records-income-hint", "The rent received in this period, from your records.");
 
   loadCurrentTotalGroup.style.display = isCumulative ? "block" : "none";
 }
@@ -120,8 +126,8 @@ function handleOAuthCallback() {
   }
 }
 
-// Fetches the cumulative model's single running total for the tax year, the starting
-// point a customer edits to reach the new total, rather than a blank amend form.
+// Fetches the cumulative model's single running total for the tax year, which HMRC holds until the
+// person's records replace it.
 //
 // This retrieve is not stateful in the sandbox - its documented default (no
 // Gov-Test-Scenario header) is "no data found", the same trap the BSAS retrieve carries
@@ -166,12 +172,9 @@ async function fetchCurrentTotal(nino, businessId, taxYear, hmrcGrantId) {
 
 function applyCurrentTotal(periodSummary) {
   const property = periodSummary?.ukProperty || {};
-  window.ukPropertyPeriodFields.applyLoaded(property);
+  window.ukPropertyPeriodFields.applyLoaded(property, document.getElementById("taxYear").value.trim());
   showStatus(
-    siteText(
-      "itsa-se-amend.current-total-applied",
-      "Loaded the current year-to-date total from HMRC. Edit the figures below to the new total.",
-    ),
+    siteText("itsa.uk-current-total-applied", "Loaded your current year-to-date total from HMRC. Load your records to replace it."),
     "info",
   );
 }
@@ -309,6 +312,7 @@ function readAmendData(source) {
   // onwards) carries one flat income/expenses pair rather than the dated model's
   // ukFhlProperty/ukNonFhlProperty split by the customer's chosen property type.
   if (isCumulative) {
+    Object.assign(amendData, window.ukPropertyPeriodFields.sentDates());
     amendData.income = income;
     amendData.expenses = expenses;
   } else {
@@ -433,14 +437,13 @@ async function fileAmendment(event) {
   const testScenario = formData.get("testScenario");
   const runFraudPreventionHeaderValidation = document.getElementById("runFraudPreventionHeaderValidation")?.checked || false;
 
-  if (!window.formErrors.requireFields(["nino", "businessId", "taxYear"])) return;
-
   const isCumulative =
     window.itsaSubmissionModel &&
     window.itsaSubmissionModel.isValidTaxYear(amendData.taxYear) &&
     window.itsaSubmissionModel.resolveItsaSubmissionModel(amendData.taxYear) === "cumulative";
 
-  if (!isCumulative && !window.formErrors.requireFields(["submissionId"])) return;
+  const identityIds = ["nino", "businessId", "taxYear", ...(isCumulative ? [] : ["submissionId"])];
+  if (!window.ukPropertyPeriodFields.requireFilled(identityIds)) return;
 
   if ((await window.EntitlementStatus?.activityBundleHeld()) === false) {
     window.EntitlementStatus.showPassNeeded("hmrc");
@@ -560,7 +563,7 @@ document.getElementById("nino").addEventListener("input", function (e) {
   e.target.value = e.target.value.toUpperCase();
 });
 
-document.getElementById("taxYear").addEventListener("input", updateSubmissionModelUI);
+window.ukPropertyPeriodFields.watchPeriod(updateSubmissionModelUI);
 
 document.getElementById("loadCurrentTotalBtn")?.addEventListener("click", handleLoadCurrentTotal);
 
@@ -570,4 +573,9 @@ document.addEventListener("DOMContentLoaded", function () {
   initializePage();
   updateSubmissionModelUI();
   handleOAuthCallback();
+});
+
+window.booksImport.mount(document.getElementById("booksImport"), {
+  kind: "uk-property-period",
+  period: window.ukPropertyPeriodFields.formPeriod,
 });

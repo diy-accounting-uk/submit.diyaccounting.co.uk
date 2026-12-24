@@ -25,7 +25,6 @@ const PAGES = [
   "hmrc/itsa/ukPropertyPeriod.html",
   "hmrc/itsa/ukPropertyPeriodAmend.html",
   "hmrc/itsa/adjustments.html",
-  "hmrc/itsa/ukPropertyAdjustments.html",
   "companies-house/fileMicroEntityAccounts.html",
   "companies-house/fileSmallCompanyAccounts.html",
   "companies-house/fileConfirmationStatement.html",
@@ -54,7 +53,7 @@ async function openPage(page, relativePath) {
       window.ukPropertyPeriodFields.mount({
         incomeContainer: document.getElementById("incomeFields"),
         expenseContainer: document.getElementById("expenseFields"),
-        periodAmountRequired: false,
+        records: { statement: document.getElementById("recordsStatement") },
       }),
     );
   }
@@ -62,12 +61,15 @@ async function openPage(page, relativePath) {
 
 for (const relativePath of PAGES) {
   test.describe(`Money inputs - ${relativePath}`, () => {
-    test("every pounds box is a text box with a £ prefix and a linked example hint", async ({ page }) => {
+    test("every pounds box is a text box with a £ prefix and a hint: an example, or that the figure comes from records", async ({
+      page,
+    }) => {
       await openPage(page, relativePath);
       const report = await page.evaluate(() =>
         Array.from(document.querySelectorAll("input[data-money]")).map((input) => ({
           id: input.id,
           type: input.type,
+          readOnly: input.readOnly,
           inputMode: input.inputMode,
           prefix: input.parentElement.querySelector(".prefix")?.textContent,
           hintText: input
@@ -78,6 +80,7 @@ for (const relativePath of PAGES) {
         })),
       );
       expect(report.length).toBeGreaterThan(1);
+      const isUkProperty = relativePath.includes("ukProperty");
       for (const box of report) {
         expect(box.type, box.id).toBe("text");
         expect(box.inputMode, box.id).toBe("decimal");
@@ -85,7 +88,7 @@ for (const relativePath of PAGES) {
           expect(box.hintText, box.id).toContain("For example, 600 or 1,200.50");
         } else {
           expect(box.prefix, box.id).toBe("£");
-          expect(box.hintText, box.id).toContain("For example, £600 or £");
+          expect(box.hintText, box.id).toContain(box.readOnly && isUkProperty ? "your records" : "For example, £600 or £");
         }
       }
     });

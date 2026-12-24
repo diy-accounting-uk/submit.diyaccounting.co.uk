@@ -12,6 +12,77 @@ window.CarriedIdentifiers.bind("nino", document.getElementById("nino"));
 window.CarriedIdentifiers.bind("businessId", document.getElementById("businessId"));
 window.CarriedIdentifiers.bind("taxYear", document.getElementById("taxYear"));
 
+// Each figure of the year-end summary that HMRC lets the person adjust, by HMRC's dotted name. A journal
+// in the person's records fills it (lib/uk-property-journals.js).
+const ADJUSTMENT_FIELDS = [
+  {
+    id: "adjustTotalRentsReceived",
+    name: "income.totalRentsReceived",
+    label: siteText("itsa.field-total-rents-received", "Total rents received"),
+  },
+  {
+    id: "adjustPremiumsOfLeaseGrant",
+    name: "income.premiumsOfLeaseGrant",
+    label: siteText("itsa.field-premiums-for-the-grant-of-a", "Premiums for the grant of a lease"),
+  },
+  { id: "adjustReversePremiums", name: "income.reversePremiums", label: siteText("itsa.field-reverse-premiums", "Reverse premiums") },
+  {
+    id: "adjustOtherPropertyIncome",
+    name: "income.otherPropertyIncome",
+    label: siteText("itsa.field-other-property-income", "Other property income"),
+  },
+  {
+    id: "adjustConsolidatedExpenses",
+    name: "expenses.consolidatedExpenses",
+    label: siteText("itsa.field-total-expenses", "Total expenses"),
+  },
+  {
+    id: "adjustPremisesRunningCosts",
+    name: "expenses.premisesRunningCosts",
+    label: siteText("itsa.field-rent-rates-insurance-and-ground-rents", "Rent, rates, insurance and ground rents"),
+  },
+  {
+    id: "adjustRepairsAndMaintenance",
+    name: "expenses.repairsAndMaintenance",
+    label: siteText("itsa.field-repairs-and-maintenance", "Repairs and maintenance"),
+  },
+  {
+    id: "adjustFinancialCosts",
+    name: "expenses.financialCosts",
+    label: siteText("itsa.field-loan-interest-and-other-financial-costs", "Loan interest and other financial costs"),
+  },
+  {
+    id: "adjustProfessionalFees",
+    name: "expenses.professionalFees",
+    label: siteText("itsa.field-legal-management-and-other-professional-fees", "Legal, management and other professional fees"),
+  },
+  {
+    id: "adjustCostOfServices",
+    name: "expenses.costOfServices",
+    label: siteText("itsa.field-costs-of-services-provided-including-wages", "Costs of services provided, including wages"),
+  },
+  {
+    id: "adjustResidentialFinancialCost",
+    name: "expenses.residentialFinancialCost",
+    label: siteText("itsa.field-residential-property-finance-costs", "Residential property finance costs"),
+  },
+  { id: "adjustOtherExpenses", name: "expenses.other", label: siteText("itsa.field-other-property-expenses", "Other property expenses") },
+  { id: "adjustTravelCosts", name: "expenses.travelCosts", label: siteText("itsa.field-travel-costs", "Travel costs") },
+];
+
+function mountAdjustmentFields() {
+  const hint = window.ukPropertyRecords.recordsHint();
+  const groups = ADJUSTMENT_FIELDS.map((field) => window.selfEmploymentExpenses.moneyGroup(field, hint));
+  document.getElementById("adjustmentFields").replaceChildren(...groups);
+  ADJUSTMENT_FIELDS.forEach(({ id, name }) => (document.getElementById(id).dataset.hmrcField = name));
+  window.ukPropertyRecords.mount({
+    figureIds: ADJUSTMENT_FIELDS.map(({ id }) => id),
+    statement: document.getElementById("recordsStatement"),
+  });
+}
+mountAdjustmentFields();
+
+let triggeredPeriod = {};
 let triggeredNino = "";
 let triggeredTaxYear = "";
 let triggeredCalculationId = "";
@@ -84,10 +155,10 @@ async function displayResult(result, adjustDetails = {}) {
       : siteText("itsa.result-filed-uk-property-adjustment", "UK property year-end summary, adjusted"),
     filing: adjustDetails,
     result,
-    figures: [
-      { label: siteText("itsa.result-total-rents", "Total rents received"), amount: adjustDetails.income?.totalRentsReceived },
-      { label: siteText("itsa.result-repairs", "Repairs and maintenance"), amount: adjustDetails.expenses?.repairsAndMaintenance },
-    ],
+    figures: ADJUSTMENT_FIELDS.map(({ name, label }) => {
+      const [group, key] = name.split(".");
+      return { label, amount: adjustDetails[group]?.[key] };
+    }).filter(({ amount }) => amount !== undefined),
     idReference: { label: siteText("itsa.result-calculation-id", "HMRC calculation ID"), value: adjustDetails.calculationId },
   });
 }
@@ -162,6 +233,9 @@ async function runTriggerAndRetrieve(triggerDetails, testScenario, runFraudPreve
     triggerSummary(triggerDetails, testScenario, runFraudPreventionHeaderValidation, hmrcGrantId),
   );
   triggeredNino = triggerDetails.nino;
+  triggeredPeriod = { periodStart: triggerDetails.accountingPeriodStartDate, periodEnd: triggerDetails.accountingPeriodEndDate };
+  // The figures of an earlier summary are not this one's.
+  window.ukPropertyRecords.empty();
   triggeredTaxYear = document.getElementById("taxYear").value.trim();
   triggeredCalculationId = triggerResult.calculationId;
 
@@ -315,6 +389,9 @@ function handleOAuthCallback() {
 async function fileAdjustment(zeroAdjustments) {
   if (!zeroAdjustments) {
     if (window.formErrors.reportMoneyProblems()) return;
+    const problems = window.ukPropertyRecords.problems();
+    window.formErrors.showFormErrors(problems);
+    if (problems.length > 0) return;
   }
   const testScenario = document.getElementById("testScenario")?.value;
   const runFraudPreventionHeaderValidation = document.getElementById("runFraudPreventionHeaderValidation")?.checked || false;
@@ -326,10 +403,12 @@ async function fileAdjustment(zeroAdjustments) {
     zeroAdjustments,
   };
   if (!zeroAdjustments) {
-    const totalRentsReceived = window.parseMoneyInput(document.getElementById("adjustTotalRentsReceived").value);
-    const repairsAndMaintenance = window.parseMoneyInput(document.getElementById("adjustRepairsAndMaintenance").value);
-    if (totalRentsReceived !== null) adjustDetails.income = { totalRentsReceived };
-    if (repairsAndMaintenance !== null) adjustDetails.expenses = { repairsAndMaintenance };
+    ADJUSTMENT_FIELDS.forEach(({ id, name }) => {
+      const amount = window.parseMoneyInput(document.getElementById(id).value);
+      if (amount === null) return;
+      const [group, key] = name.split(".");
+      adjustDetails[group] = { ...adjustDetails[group], [key]: amount };
+    });
   }
 
   if ((await window.EntitlementStatus?.activityBundleHeld()) === false) {
@@ -398,4 +477,10 @@ document.getElementById("nino").addEventListener("input", function (e) {
 document.addEventListener("DOMContentLoaded", function () {
   initializePage();
   handleOAuthCallback();
+});
+
+window.booksImport.mount(document.getElementById("booksImport"), {
+  kind: "uk-property-adjustments",
+  period: () => triggeredPeriod,
+  fill: (figures) => ADJUSTMENT_FIELDS.forEach(({ id, name }) => (document.getElementById(id).value = figures[name] ?? "")),
 });

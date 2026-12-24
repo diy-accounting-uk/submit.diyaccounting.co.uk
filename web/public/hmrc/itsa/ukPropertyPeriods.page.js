@@ -328,8 +328,10 @@ async function handleFormSubmission(event) {
 }
 
 // Remembers the chosen period so the view and amend pages open with its Submission ID filled in.
-function usePeriod(submissionId) {
+function usePeriod({ submissionId, fromDate, toDate }) {
   window.CarriedIdentifiers.remember("submissionId", submissionId);
+  window.CarriedIdentifiers.remember("ukPropertyPeriodStart", fromDate);
+  window.CarriedIdentifiers.remember("ukPropertyPeriodEnd", toDate);
   document.getElementById("periodNextSteps").hidden = false;
   showStatus(
     siteText("itsa.period-chosen", "Period {id} is chosen. View it or amend it with the links below the list.", { id: submissionId }),
@@ -365,7 +367,7 @@ function displayPeriods(periods) {
       period.submissionId,
       period.fromDate,
       period.toDate,
-      { label: siteText("itsa.use-this-period", "Use this period"), onClick: () => usePeriod(period.submissionId) },
+      { label: siteText("itsa.use-this-period", "Use this period"), onClick: () => usePeriod(period) },
     ]),
   );
 }

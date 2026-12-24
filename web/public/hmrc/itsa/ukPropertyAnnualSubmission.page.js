@@ -69,6 +69,21 @@ const enhancedStructuredBuildingAllowance = window.structuredBuildingAllowanceRo
   },
 );
 
+// The figures of the annual submission that fill from records. The property income allowance, the
+// building claims and the two facts about the landlord are typed.
+const RECORDS_ADJUSTMENT_IDS = ["balancingCharge", "privateUseAdjustment", "businessPremisesRenovationAllowanceBalancingCharges"];
+const RECORDS_ALLOWANCE_IDS = [
+  "annualInvestmentAllowance",
+  "businessPremisesRenovationAllowance",
+  "otherCapitalAllowance",
+  "costOfReplacingDomesticItems",
+  "zeroEmissionsCarAllowance",
+];
+window.ukPropertyRecords.mount({
+  figureIds: [...RECORDS_ADJUSTMENT_IDS, ...RECORDS_ALLOWANCE_IDS],
+  statement: document.getElementById("recordsStatement"),
+});
+
 function initializePage() {
   window.showHmrcStatusForService(
     siteText(
@@ -113,10 +128,13 @@ function numberOrUndefined(value) {
   return num === 0 ? undefined : num;
 }
 
+// HMRC refuses a private use adjustment beside the property income allowance, and the records' figure takes no
+// typing, so a claim for that allowance leaves the adjustment out.
 function readAdjustments() {
+  const claimsIncomeAllowance = document.getElementById("allowanceTypePropertyIncome").checked;
   return {
     balancingCharge: numberOrUndefined(document.getElementById("balancingCharge").value),
-    privateUseAdjustment: numberOrUndefined(document.getElementById("privateUseAdjustment").value),
+    privateUseAdjustment: claimsIncomeAllowance ? undefined : numberOrUndefined(document.getElementById("privateUseAdjustment").value),
     businessPremisesRenovationAllowanceBalancingCharges: numberOrUndefined(
       document.getElementById("businessPremisesRenovationAllowanceBalancingCharges").value,
     ),
@@ -156,7 +174,7 @@ function populateEditForm(annualSubmission) {
   const adjustments = ukProperty.adjustments || {};
   const allowances = ukProperty.allowances || {};
 
-  ["balancingCharge", "privateUseAdjustment", "businessPremisesRenovationAllowanceBalancingCharges"].forEach((key) => {
+  RECORDS_ADJUSTMENT_IDS.forEach((key) => {
     const field = document.getElementById(key);
     if (field && adjustments[key] !== undefined) field.value = adjustments[key];
   });
@@ -180,6 +198,8 @@ function populateEditForm(annualSubmission) {
     document.getElementById("allowanceTypeNone").checked = true;
   }
   updateAllowanceFieldsEnabled();
+  const hmrcHoldsFigures = [...RECORDS_ADJUSTMENT_IDS, ...RECORDS_ALLOWANCE_IDS].some((id) => document.getElementById(id).value !== "");
+  window.ukPropertyRecords.showFill(hmrcHoldsFigures ? { route: window.ukPropertyRecords.HMRC_ROUTE } : null);
 }
 
 async function loadAnnualSubmission(nino, businessId, taxYear, testScenario, runFraudPreventionHeaderValidation, hmrcGrantId) {
@@ -424,45 +444,36 @@ document.addEventListener("DOMContentLoaded", function () {
   handleOAuthCallback();
 });
 
-const BOOK_ADJUSTMENT_IDS = ["balancingCharge", "privateUseAdjustment", "businessPremisesRenovationAllowanceBalancingCharges"];
-
 function setBookFigure(id, value) {
   const field = document.getElementById(id);
-  field.value = String(value);
+  field.value = typeof value === "number" ? String(value) : "";
   field.dispatchEvent(new Event("input", { bubbles: true }));
   field.dispatchEvent(new Event("change", { bubbles: true }));
+}
+
+// Puts the records' figures in place of the ones the form holds, so a figure that the records no
+// longer have goes. Answers the names that the form has no field for.
+function replaceFigures(group, ids, figures) {
+  ids.forEach((id) => setBookFigure(id, figures[id]));
+  return Object.keys(figures)
+    .filter((key) => !ids.includes(key) || typeof figures[key] !== "number")
+    .map((key) => `${group}.${key}`);
 }
 
 // Fills the adjustments and the itemised allowances. The property income allowance election, the
 // non-resident landlord box and the rent a room box stay as the customer set them; itemised
 // allowances from the book do not fill while the customer has chosen the property income allowance.
-function fillFromBooks(figures) {
-  const unmapped = [];
-  let imported = 0;
-  Object.entries(figures.adjustments).forEach(([key, value]) => {
-    if (typeof value === "number" && BOOK_ADJUSTMENT_IDS.includes(key)) {
-      setBookFigure(key, value);
-      imported += 1;
-    } else {
-      unmapped.push(`adjustments.${key}`);
-    }
-  });
-  const choseIncomeAllowance = document.getElementById("allowanceTypePropertyIncome").checked;
-  if (choseIncomeAllowance) {
-    Object.keys(figures.allowances).forEach((key) => unmapped.push(`allowances.${key}`));
-    return { imported, unmapped };
+function fillFromBooks({ adjustments, allowances }) {
+  const names = [...Object.keys(adjustments), ...Object.keys(allowances)];
+  const unmapped = replaceFigures("adjustments", RECORDS_ADJUSTMENT_IDS, adjustments);
+  if (document.getElementById("allowanceTypePropertyIncome").checked) {
+    unmapped.push(...Object.keys(allowances).map((key) => `allowances.${key}`));
+  } else {
+    if (Object.keys(allowances).length > 0) document.getElementById("allowanceTypeItemised").checked = true;
+    updateAllowanceFieldsEnabled();
+    unmapped.push(...replaceFigures("allowances", RECORDS_ALLOWANCE_IDS, allowances));
   }
-  Object.entries(figures.allowances).forEach(([key, value]) => {
-    if (typeof value === "number" && document.getElementById(key)) {
-      document.getElementById("allowanceTypeItemised").checked = true;
-      updateAllowanceFieldsEnabled();
-      setBookFigure(key, value);
-      imported += 1;
-    } else {
-      unmapped.push(`allowances.${key}`);
-    }
-  });
-  return { imported, unmapped };
+  return { imported: names.length - unmapped.length, unmapped };
 }
 
 window.booksImport.mount(document.getElementById("booksImport"), {

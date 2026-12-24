@@ -1,0 +1,55 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
+// Copyright (C) 2006-2026 DIY Accounting Limited
+
+// web/unit-tests/uk-property-journals.test.js
+
+import { describe, expect, test } from "vitest";
+import { adjustmentsFromJournals } from "../public/lib/uk-property-journals.js";
+
+const FIELD = "diya-gl:ukPropertyField";
+const BOOK = {
+  accounts: {
+    sales: { 4000: { [FIELD]: "income.periodAmount" }, 4001: { [FIELD]: "income.taxDeducted" }, 4002: {} },
+    purchases: { 5000: { [FIELD]: "expenses.repairsAndMaintenance" } },
+  },
+};
+const PERIOD = { periodStart: "2025-04-06", periodEnd: "2026-04-05" };
+const line = (accountMainID, amount, debitCreditCode, extra = {}) => ({
+  sourceJournalID: "journal",
+  postingDate: "2026-04-05",
+  accountMainID,
+  amount,
+  debitCreditCode,
+  documentReference: "JNL-1",
+  ...extra,
+});
+const adjust = (lines) => adjustmentsFromJournals(BOOK, lines, PERIOD);
+
+describe("the year-end adjustments from a book's journals", () => {
+  test("a credit raises income and a debit raises an expense, under HMRC's names", () => {
+    const lines = [line("4000", 10.1, "C"), line("4000", 0.2, "C"), line("4000", 3, "D"), line("5000", 8, "D"), line("5000", 9.5, "C")];
+    expect(adjust(lines).adjustments).toEqual({ "income.totalRentsReceived": 7.3, "expenses.repairsAndMaintenance": -1.5 });
+  });
+
+  test("the first and the last day count, and the days beside them do not", () => {
+    const days = ["2025-04-05", "2025-04-06", "2026-04-05", "2026-04-06"];
+    const lines = days.map((postingDate, index) => line("4000", 10 ** index, "C", { postingDate }));
+    expect(adjust(lines).adjustments).toEqual({ "income.totalRentsReceived": 110 });
+  });
+
+  test("leaves out opening balances, proposed lines, other journals, unmarked accounts and sums of nil", () => {
+    const lines = [
+      line("4000", 1, "C", { documentReference: "OB-1" }),
+      line("4000", 1, "C", { postingStatus: "proposed" }),
+      line("4000", 1, "C", { sourceJournalID: "sales" }),
+      line("4002", 1, "C"),
+      line("5000", 1, "C"),
+      line("5000", 1, "D"),
+    ];
+    expect(adjust(lines)).toEqual({ adjustments: {}, notAdjustable: [] });
+  });
+
+  test("names a field with a journal that HMRC's summary does not take", () => {
+    expect(adjust([line("4001", 1, "D")])).toEqual({ adjustments: {}, notAdjustable: ["income.taxDeducted"] });
+  });
+});

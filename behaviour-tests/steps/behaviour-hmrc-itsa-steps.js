@@ -23,6 +23,7 @@ import {
   isSyntheticMode,
   takeScreenshot,
 } from "../helpers/behaviour-helpers.js";
+import { dropBookOnForm, writeLandlordBookFile } from "./behaviour-books-import-steps.js";
 import { waitForFailurePanel, waitForScenarioError, waitForSuccessOrError } from "../helpers/waitForSuccessOrError.js";
 
 const defaultScreenshotPath = "target/behaviour-test-results/screenshots/behaviour-hmrc-itsa-steps";
@@ -508,17 +509,8 @@ export async function initItsaUkPropertyPeriod(page, screenshotPath = defaultScr
 
 export async function fillInItsaUkPropertyPeriod(page, periodQuery = {}, screenshotPath = defaultScreenshotPath) {
   await test.step("The user fills in the UK property quarterly update form", async () => {
-    const {
-      hmrcNino,
-      businessId,
-      taxYear,
-      propertyType,
-      fromDate,
-      toDate,
-      periodAmount,
-      testScenario,
-      runFraudPreventionHeaderValidation,
-    } = periodQuery || {};
+    const { hmrcNino, businessId, taxYear, propertyType, fromDate, toDate, testScenario, runFraudPreventionHeaderValidation } =
+      periodQuery || {};
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-01-uk-property-period-fill-in.png`, readerView: true });
 
     const testDataLink = page.locator("#testDataLink.visible");
@@ -538,9 +530,10 @@ export async function fillInItsaUkPropertyPeriod(page, periodQuery = {}, screens
       if (propertyType) await loggedSelectOption(page, "#propertyType", propertyType, "the property type", { screenshotPath });
       if (fromDate) await loggedFill(page, "#fromDate", fromDate, "Entering period start date", { screenshotPath });
       if (toDate) await loggedFill(page, "#toDate", toDate, "Entering period end date", { screenshotPath });
-      if (periodAmount !== undefined)
-        await loggedFill(page, "#periodAmount", String(periodAmount), "Entering rental income", { screenshotPath });
     }
+    const periodStart = await page.locator("#fromDate").inputValue();
+    const bookFile = writeLandlordBookFile(Number(periodStart.slice(0, 4)), "target/behaviour-test-results/books");
+    await dropBookOnForm(page, bookFile, "Filled 6 figures", screenshotPath);
 
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-04-uk-property-period-fill-in.png`, readerView: true });
     await page.waitForTimeout(50);
@@ -829,10 +822,11 @@ export async function verifyItsaUkPropertyAnnualLoadResults(page, screenshotPath
 }
 
 export async function fillInItsaUkPropertyAnnualEdits(page, annualEdits = {}, screenshotPath = defaultScreenshotPath) {
-  await test.step("The user enters property adjustments and allowances", async () => {
-    const { balancingCharge, allowanceType, propertyIncomeAllowance } = annualEdits || {};
-    if (balancingCharge !== undefined) {
-      await loggedFill(page, "#balancingCharge", String(balancingCharge), "Entering balancing charge", { screenshotPath });
+  await test.step("The user fills property adjustments and allowances from a book, and types their claims", async () => {
+    const { taxYear, allowanceType, propertyIncomeAllowance } = annualEdits || {};
+    if (taxYear) {
+      const bookFile = writeLandlordBookFile(Number(taxYear.slice(0, 4)), "target/behaviour-test-results/books");
+      await dropBookOnForm(page, bookFile, "Imported 4 figures", screenshotPath);
     }
     // The page offers three, and they are not interchangeable: the property income allowance is an
     // alternative to claiming real costs, so HMRC rejects it alongside a private use adjustment.

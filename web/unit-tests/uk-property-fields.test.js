@@ -34,7 +34,7 @@ describe("the UK property fields' SA105 boxes", () => {
   });
 
   test("every registered field is a field of one of the four pages, or of the period fields they mount", () => {
-    const sources = ["ukPropertyAnnualSubmission.html", "ukPropertyAdjustments.html"]
+    const sources = ["ukPropertyAnnualSubmission.html", "ukPropertyAdjustments.page.js"]
       .map((file) => readFileSync(join(ITSA, file), "utf8"))
       .concat(readFileSync(join(process.cwd(), "web/public/lib/uk-property-period-fields.js"), "utf8"))
       .join("\n");

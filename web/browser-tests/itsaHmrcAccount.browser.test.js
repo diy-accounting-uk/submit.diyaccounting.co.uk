@@ -176,6 +176,8 @@ async function startSignIn(page, formId, buttonId, request = PENDING_REQUEST) {
         if (field.tagName === "SELECT" && ![...field.options].some((option) => option.value === value)) field.add(new Option(value, value));
         field.value = value;
       }
+      // The UK property pages send only figures that were filled for them.
+      window.ukPropertyPeriodFields?.applyLoaded({ income: { periodAmount: 100 } }, request.taxYear);
       if (buttonId) document.getElementById(buttonId).click();
       else form.requestSubmit();
     },

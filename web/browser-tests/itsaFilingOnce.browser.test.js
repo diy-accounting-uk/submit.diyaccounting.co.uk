@@ -6,6 +6,7 @@
 // A filing on an Income Tax (MTD) page goes to HMRC once however many times its button is pressed
 // while the first press is being sent.
 
+import { fillFromLandlordBook } from "./ukPropertyBooks.js";
 import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
@@ -84,6 +85,16 @@ async function fillIdentity(page, taxYear = "2025-26") {
   await page.selectOption("#taxYear", taxYear);
 }
 
+const UK_PROPERTY_BOOK = "a DIYA-GL book";
+
+// The UK property pages take their figures from a book, for the dates on the form; the others take a typed one.
+async function fillFigure(page, figure) {
+  if (figure !== UK_PROPERTY_BOOK) return page.fill(figure, "1000");
+  await page.fill("#fromDate", "2025-04-06");
+  await page.fill("#toDate", "2025-07-05");
+  return fillFromLandlordBook(page, { figures: { "income.periodAmount": 1000 }, day: "2025-05-01" });
+}
+
 // The writes that have reached the API once the first filing has had time to be repeated.
 async function writesAfterSettling(page, writes) {
   await expect.poll(() => writes.length).toBeGreaterThan(0);
@@ -99,12 +110,12 @@ test.describe("Income Tax filings sent once", () => {
   test("a double press on the quarterly update pages sends one filing each", async ({ page }) => {
     const pages = [
       ["/hmrc/itsa/selfEmploymentPeriod.html", "#turnover", "POST /api/v1/hmrc/itsa/self-employment/period"],
-      ["/hmrc/itsa/ukPropertyPeriod.html", "#periodAmount", "POST /api/v1/hmrc/itsa/uk-property/period"],
+      ["/hmrc/itsa/ukPropertyPeriod.html", UK_PROPERTY_BOOK, "POST /api/v1/hmrc/itsa/uk-property/period"],
     ];
     for (const [pagePath, figure, filing] of pages) {
       const writes = await openPage(page, pagePath, { session: grantSession() });
       await fillIdentity(page);
-      await page.fill(figure, "1000");
+      await fillFigure(page, figure);
       await page.locator("#submitBtn").dblclick();
       expect(await writesAfterSettling(page, writes), pagePath).toEqual([filing]);
     }
@@ -125,7 +136,7 @@ test.describe("Income Tax filings sent once", () => {
   test("a double press on the amend pages sends one filing each", async ({ page }) => {
     const pages = [
       ["/hmrc/itsa/selfEmploymentPeriodAmend.html", "#turnover"],
-      ["/hmrc/itsa/ukPropertyPeriodAmend.html", "#periodAmount"],
+      ["/hmrc/itsa/ukPropertyPeriodAmend.html", UK_PROPERTY_BOOK],
       ["/hmrc/itsa/foreignPropertyPeriodAmend.html", "#fp-1-rentAmount"],
     ];
     for (const [pagePath, figure] of pages) {
@@ -135,7 +146,7 @@ test.describe("Income Tax filings sent once", () => {
         await page.locator("#fp-add").click();
         await page.selectOption("#fp-1-country", "FRA");
       }
-      await page.fill(figure, "1000");
+      await fillFigure(page, figure);
       await page.locator("#submitBtn").dblclick();
       const sent = await writesAfterSettling(page, writes);
       expect(sent, pagePath).toHaveLength(1);

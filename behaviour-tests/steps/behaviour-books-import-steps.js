@@ -26,6 +26,25 @@ export function writeFixtureBookFile(fixtureName, outputDirectory) {
 }
 
 /**
+ * Write the landlord fixture as a book of the tax year that starts in startYear, and return the
+ * file's path. The fixture's own year starts in 2025; every date moves by whole years.
+ */
+export function writeLandlordBookFile(startYear, outputDirectory) {
+  const { book, lines } = loadDiyaGlData(path.join(fixturesDirectory, "landlord-uk-property"));
+  const inYear = (isoDate) => `${Number(isoDate.slice(0, 4)) - 2025 + startYear}${isoDate.slice(4)}`;
+  const documentInfo = {
+    ...book.documentInfo,
+    periodCoveredStart: `${startYear}-04-06`,
+    periodCoveredEnd: `${startYear + 1}-04-05`,
+  };
+  fs.mkdirSync(outputDirectory, { recursive: true });
+  const bookFile = path.join(outputDirectory, `landlord-uk-property-${startYear}.json`);
+  const moved = lines.map((line) => ({ ...line, postingDate: inYear(line.postingDate) }));
+  fs.writeFileSync(bookFile, writeBookJson({ ...book, documentInfo }, moved), "utf8");
+  return bookFile;
+}
+
+/**
  * Hand a book file to the form's "Fill from your records" control, as a dropped file does, and
  * wait for the control to report the fill.
  */

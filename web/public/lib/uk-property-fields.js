@@ -49,7 +49,18 @@ export const UK_PROPERTY_FIELD_REGISTER = {
   costOfReplacingDomesticItems: box(36),
   // The year-end adjustments.
   adjustTotalRentsReceived: box(20),
+  adjustOtherPropertyIncome: box(20),
+  adjustPremiumsOfLeaseGrant: box(22),
+  adjustReversePremiums: box(23),
+  adjustConsolidatedExpenses: { reference: "SA105 boxes 24 to 29", termSource: SA105_NOTES },
+  adjustPremisesRunningCosts: box(24),
   adjustRepairsAndMaintenance: box(25),
+  adjustFinancialCosts: box(26),
+  adjustProfessionalFees: box(27),
+  adjustCostOfServices: box(28),
+  adjustOtherExpenses: box(29),
+  adjustTravelCosts: box(29),
+  adjustResidentialFinancialCost: box(44),
 };
 
 /**

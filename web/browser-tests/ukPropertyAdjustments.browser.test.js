@@ -8,6 +8,7 @@ import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
 import { setTimeout as delay } from "timers/promises";
+import { fillFromLandlordBook, landlordBook, loadBook, openSignedInPage } from "./ukPropertyBooks.js";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
 import {
   serveMoneyInput,
@@ -18,6 +19,7 @@ import {
   screenshotPath,
   expectCleanFigures,
   serveItsaPageScripts,
+  serveUkPropertyRecordsFields,
 } from "./hmrcFieldTableAssets.js";
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
@@ -57,6 +59,7 @@ window.getGovClientHeaders = window.getGovClientHeaders || function(){ return Pr
       }
     });
     await serveItsaPageScripts(page);
+    await serveUkPropertyRecordsFields(page);
     await serveHmrcFieldTableAssets(page);
     await serveMoneyInput(page);
     await serveFormErrors(page);
@@ -171,26 +174,58 @@ window.getGovClientHeaders = window.getGovClientHeaders || function(){ return Pr
 
     await page.locator("#summaryContainer").screenshot({ path: screenshotPath("ukPropertyAdjustments") });
   });
+});
 
-  test("submitting an adjustment sends repairs and maintenance under expenses and no field outside HMRC's request", async ({ page }) => {
-    await loadPage(page);
-    const sentAdjustDetails = await page.evaluate(async () => {
-      sessionStorage.setItem("hmrcAccount", "synthetic");
-      window.ensureAuthorizedThen = async (pendingKey, pendingValue, run) => run("token");
-      let sent;
-      window.adjustBsasUkProperty = async (adjustDetails) => {
-        sent = adjustDetails;
-        return { correlationId: "corr-uk-1" };
-      };
-      document.getElementById("summaryContainer").style.display = "block";
-      document.getElementById("adjustTotalRentsReceived").value = "100.5";
-      document.getElementById("adjustRepairsAndMaintenance").value = "25";
-      await window.fileAdjustment(false);
-      return sent;
+test.describe("UK property adjustments from the journals of a DIYA-GL book", () => {
+  const TRIGGER = "/api/v1/hmrc/itsa/bsas/trigger";
+  const SUMMARY = "/api/v1/hmrc/itsa/bsas/uk-property";
+  const ADJUST = "/api/v1/hmrc/itsa/bsas/uk-property/adjust";
+  const JOURNALS = [
+    { field: "income.periodAmount", amount: 100.5, side: "C" },
+    { field: "expenses.repairsAndMaintenance", amount: 25, side: "D" },
+    { field: "expenses.professionalFees", amount: 40, side: "C" },
+    { field: "expenses.travelCosts", amount: 7, side: "D", day: "2025-04-06" },
+    { field: "expenses.other", amount: 9, side: "D", reference: "OB-1" },
+  ];
+
+  async function openSummary(page) {
+    const sent = await openSignedInPage(page, "ukPropertyAdjustments.html", {
+      answers: {
+        [TRIGGER]: { calculationId: "717f3a7a-db8e-11e9-8a34-2a2ae2dbcce4" },
+        [SUMMARY]: { adjustableSummaryCalculation: { netProfit: 6000 } },
+        [ADJUST]: { correlationId: "corr-uk-1" },
+      },
     });
+    await page.locator("#nino").fill("QQ123456C");
+    await page.locator("#businessId").fill("XPIS12345678901");
+    await page.locator("#taxYear").selectOption("2024-25");
+    await page.locator("#accountingPeriodStartDate").fill("2024-04-06");
+    await page.locator("#accountingPeriodEndDate").fill("2025-04-05");
+    await page.locator("#triggerBtn").click();
+    await expect(page.locator("#summaryContainer")).toBeVisible({ timeout: 20_000 });
+    return sent;
+  }
 
-    expect(sentAdjustDetails.income).toEqual({ totalRentsReceived: 100.5 });
-    expect(sentAdjustDetails.expenses).toEqual({ repairsAndMaintenance: 25 });
+  test("sends the period's journals under HMRC's names, a credit to an expense as a reduction", async ({ page }) => {
+    const sent = await openSummary(page);
+    // The year's own postings are in the quarterly figures, so they make no adjustment.
+    await fillFromLandlordBook(page, { figures: { "income.periodAmount": 5000 }, journals: JOURNALS, day: "2025-04-05" });
+
+    await expect(page.locator("#adjustTotalRentsReceived")).toHaveValue("100.50");
+    await expect(page.locator("#adjustProfessionalFees")).toHaveValue("-40");
+    await expect(page.locator("#adjustTravelCosts")).toHaveValue("");
+    await expect(page.locator("#adjustTravelCosts")).toBeHidden();
+    await expect(page.locator("#adjustTotalRentsReceived")).not.toBeEditable();
+    await page.locator("#adjustTotalRentsReceived").focus();
+    await page.keyboard.type("9");
+    await expect(page.locator("#adjustTotalRentsReceived")).toHaveValue("100.50");
+    await page.locator("#summaryContainer").screenshot({ path: screenshotPath("ukPropertyAdjustments-from-journals") });
+
+    await page.locator("#submitAdjustmentBtn").click();
+    const adjustments = () => sent.filter(({ path: apiPath }) => apiPath === ADJUST);
+    await expect.poll(() => adjustments().length).toBe(1);
+    expect(adjustments()[0].body.income).toEqual({ totalRentsReceived: 100.5 });
+    expect(adjustments()[0].body.expenses).toEqual({ repairsAndMaintenance: 25, professionalFees: -40 });
 
     const panel = page.locator("#adjustmentResults .filing-result");
     await expect(panel.locator("h3")).toHaveText("Adjustment submitted");
@@ -199,5 +234,22 @@ window.getGovClientHeaders = window.getGovClientHeaders || function(){ return Pr
     await expect(panel).toContainText("Repairs and maintenance£25.00");
     await expect(panel).toContainText("HMRC referencecorr-uk-1");
     await expect(page.locator("#adjustmentResults")).not.toContainText("HMRC has accepted the adjustment");
+  });
+
+  test("a book with no journal in the period fills nothing, and no adjustment is sent without a fill", async ({ page }) => {
+    const sent = await openSummary(page);
+    await loadBook(page, landlordBook({ figures: { "income.periodAmount": 5000 }, day: "2025-04-05" }));
+    await expect(page.locator("#booksImportStatus")).toContainText("has no journal dated");
+
+    await page.locator("#submitAdjustmentBtn").click();
+    await expect(page.locator(".error-summary")).toContainText("choose your DIYA-GL book");
+    expect(sent.filter(({ path: apiPath }) => apiPath === ADJUST)).toEqual([]);
+  });
+
+  test("Nothing to adjust needs no fill", async ({ page }) => {
+    const sent = await openSummary(page);
+    await page.locator("#zeroAdjustmentsBtn").click();
+    await expect.poll(() => sent.filter(({ path: apiPath }) => apiPath === ADJUST).length).toBe(1);
+    expect(sent.at(-1).body.zeroAdjustments).toBe(true);
   });
 });

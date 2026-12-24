@@ -4,8 +4,10 @@
 // web/public/lib/uk-property-period-fields.js
 // The income and expense fields of a UK property period summary, shared by the quarterly update
 // and the amend page. The names are HMRC's Property Business (MTD) 6.0 names. HMRC takes either
-// the itemised expenses or one consolidatedExpenses figure, never both. Needs
-// self-employment-expenses.js (the money field renderer) and money-input.js.
+// the single expenses or one consolidatedExpenses figure, never both; the residential finance costs
+// go beside either. Each figure fills from the person's records (uk-property-records.js), apart from
+// the rent a room claim and the finance costs brought forward from an earlier year, which are typed.
+// Needs self-employment-expenses.js (the money field renderer), uk-property-records.js and money-input.js.
 
 (function () {
   "use strict";
@@ -71,11 +73,6 @@
     },
     { id: "travelCosts", key: "travelCosts", label: siteText("itsa.field-travel-costs", "Travel costs") },
     {
-      id: "residentialFinancialCost",
-      key: "residentialFinancialCost",
-      label: siteText("itsa.field-residential-property-finance-costs", "Residential property finance costs"),
-    },
-    {
       id: "rentARoomAmountClaimed",
       key: "amountClaimed",
       rentARoom: true,
@@ -88,16 +85,29 @@
     key: "consolidatedExpenses",
     label: siteText("itsa.field-total-expenses", "Total expenses"),
   };
+  const RESIDENTIAL_FINANCE_FIELD = {
+    id: "residentialFinancialCost",
+    key: "residentialFinancialCost",
+    label: siteText("itsa.field-residential-property-finance-costs", "Residential property finance costs"),
+  };
   const CARRIED_FORWARD_FIELD = {
     id: "residentialFinancialCostsCarriedForward",
     key: "residentialFinancialCostsCarriedForward",
     label: siteText("itsa.field-residential-finance-carried-forward", "Residential finance costs carried forward"),
   };
 
+  const CLAIM_ID = "rentARoomAmountClaimed";
+  const TYPED_IDS = [CLAIM_ID, CARRIED_FORWARD_FIELD.id];
+  // HMRC's service guide offers the one total to a landlord whose property income for the year is under this.
+  const TOTAL_EXPENSES_INCOME_LIMIT = 90000;
+
   const ALWAYS_SENT_IDS = ["periodAmount", "otherIncome", "repairsAndMaintenance", "otherExpenses"];
   const ITEMISED_IDS = ITEMISED_EXPENSE_FIELDS.map((field) => field.id);
-  const MONEY_FIELDS = [...INCOME_FIELDS, ...MORE_INCOME_FIELDS, ...ITEMISED_EXPENSE_FIELDS, CONSOLIDATED_FIELD, CARRIED_FORWARD_FIELD];
+  const FINANCE_FIELDS = [RESIDENTIAL_FINANCE_FIELD, CARRIED_FORWARD_FIELD];
+  const MONEY_FIELDS = [...INCOME_FIELDS, ...MORE_INCOME_FIELDS, ...ITEMISED_EXPENSE_FIELDS, CONSOLIDATED_FIELD, ...FINANCE_FIELDS];
   const MONEY_IDS = MONEY_FIELDS.map((field) => field.id);
+  const RECORD_IDS = MONEY_IDS.filter((id) => !TYPED_IDS.includes(id));
+  const SECTION_IDS = ["moreIncome", "moreExpenses"];
   const BASIS_ITEMISED = "expenseBasisItemised";
   const BASIS_TOTAL = "expenseBasisTotal";
 
@@ -108,8 +118,8 @@
     return node;
   }
 
-  function group(field, hint, required) {
-    return window.selfEmploymentExpenses.moneyGroup({ ...field, required: required && field.id === "periodAmount" }, hint);
+  function group(field, hint = window.ukPropertyRecords.recordsHint()) {
+    return window.selfEmploymentExpenses.moneyGroup(field, hint);
   }
 
   function section(id, title, children, open) {
@@ -123,14 +133,15 @@
     return el("div", { className: "choice" }, [input, el("label", { htmlFor: id, textContent: text })]);
   }
 
-  // Replaces the containers' content with the income fields and the expense fields.
-  function mount({ incomeContainer, expenseContainer, periodAmountRequired }) {
+  // Replaces the containers' content with the income fields and the expense fields. records holds what
+  // uk-property-records.js needs from the page: where the source line goes and the period the form names.
+  function mount({ incomeContainer, expenseContainer, records }) {
     incomeContainer.replaceChildren(
-      ...INCOME_FIELDS.map((field) => group(field, EXAMPLE_HINT, periodAmountRequired)),
+      ...INCOME_FIELDS.map((field) => group(field)),
       section(
         "moreIncome",
         siteText("itsa.uk-more-income", "More property income"),
-        MORE_INCOME_FIELDS.map((field) => group(field, EXAMPLE_HINT)),
+        MORE_INCOME_FIELDS.map((field) => group(field)),
         false,
       ),
     );
@@ -138,31 +149,91 @@
       el("legend", { textContent: siteText("itsa.expense-basis", "How do you report expenses?") }),
       choice(BASIS_ITEMISED, "itemised", siteText("itsa.expense-basis-itemised", "Itemise the expenses"), true),
       choice(BASIS_TOTAL, "total", siteText("itsa.expense-basis-total", "One total for all expenses"), false),
+      el("p", { className: "hint", id: "expenseBasis-hint" }),
     ]);
     const itemised = el("div", { id: "itemisedExpensesBlock" }, [
-      ...ITEMISED_EXPENSE_FIELDS.slice(0, 2).map((field) => group(field, EXAMPLE_HINT)),
+      ...ITEMISED_EXPENSE_FIELDS.slice(0, 2).map((field) => group(field)),
       section(
         "moreExpenses",
         siteText("itsa.uk-more-expenses", "More itemised expenses"),
-        ITEMISED_EXPENSE_FIELDS.slice(2).map((field) => group(field, EXAMPLE_HINT)),
+        ITEMISED_EXPENSE_FIELDS.slice(2).map((field) => group(field, field.id === CLAIM_ID ? EXAMPLE_HINT : undefined)),
         false,
       ),
     ]);
     const total = el("div", { id: "totalExpensesBlock", hidden: true }, [
-      group(CONSOLIDATED_FIELD, `${EXAMPLE_HINT}. ${siteText("itsa.total-replaces-itemised", "Replaces every itemised expense.")}`),
+      group(
+        CONSOLIDATED_FIELD,
+        siteText("itsa.uk-total-hint", "The sum of the expenses in your records, without the residential property finance costs."),
+      ),
     ]);
     expenseContainer.replaceChildren(
       basis,
       itemised,
       total,
+      group(RESIDENTIAL_FINANCE_FIELD),
       group(
         CARRIED_FORWARD_FIELD,
-        `${EXAMPLE_HINT}. ${siteText("itsa.carried-forward-hint", "Residential finance costs not yet relieved, carried to the next year.")}`,
+        `${siteText("itsa.uk-not-from-records", "Not from your records: type it here.")} ${siteText("itsa.uk-brought-forward-hint", "Residential finance costs of an earlier year that no relief has used yet.")} ${EXAMPLE_HINT}`,
       ),
     );
-    basis.addEventListener("change", () => setExpenseBasis(document.getElementById(BASIS_TOTAL).checked ? "total" : "itemised"));
-    setExpenseBasis("itemised");
-    expenseContainer.closest("form")?.addEventListener("reset", () => setTimeout(() => setExpenseBasis("itemised"), 0));
+    window.ukPropertyRecords.markClaim(CLAIM_ID);
+    basis.addEventListener("change", () => {
+      personChoseTotal = document.getElementById(BASIS_TOTAL).checked;
+      drawExpenseBasis();
+      window.ukPropertyRecords.redraw();
+    });
+    window.ukPropertyRecords.mount({ figureIds: RECORD_IDS, sectionIds: SECTION_IDS, onEmptied: forgetRecords, ...records });
+    drawExpenseBasis();
+    expenseContainer.closest("form")?.addEventListener("reset", () =>
+      setTimeout(() => {
+        personChoseTotal = false;
+        window.ukPropertyRecords.empty();
+      }, 0),
+    );
+  }
+
+  let personChoseTotal = false;
+  // What the last fill said of the expenses: { givesTotal, yearIncome }, or null while the figures are empty.
+  let filled = null;
+
+  const amountIn = (id) => window.parseMoneyInput(document.getElementById(id).value) ?? 0;
+  const sumOf = (ids) => Math.round(ids.reduce((sum, id) => sum + amountIn(id), 0) * 100) / 100;
+  const isOverTotalLimit = (yearIncome) => yearIncome >= TOTAL_EXPENSES_INCOME_LIMIT;
+
+  function forgetRecords() {
+    filled = null;
+    drawExpenseBasis();
+  }
+
+  function basisHint() {
+    if (filled?.givesTotal) return siteText("itsa.uk-basis-from-records", "Your records hold one total for all expenses.");
+    return siteText("itsa.uk-basis-limit", "You can send one total when your property income for the year is under £90,000.");
+  }
+
+  // Shows the single expenses or the one total. The total is the records' own, or the sum of the
+  // single expenses in them when the person chooses it.
+  function drawExpenseBasis() {
+    const mayChooseTotal = !filled || !isOverTotalLimit(filled.yearIncome);
+    const total = Boolean(filled?.givesTotal) || (personChoseTotal && mayChooseTotal);
+    setExpenseBasis(total ? "total" : "itemised");
+    document.getElementById(BASIS_ITEMISED).disabled = Boolean(filled?.givesTotal);
+    document.getElementById(BASIS_TOTAL).disabled = !mayChooseTotal && !filled?.givesTotal;
+    document.getElementById("expenseBasis-hint").textContent = basisHint();
+    if (!filled || filled.givesTotal) return;
+    const sum = sumOf(ITEMISED_IDS.filter((id) => id !== CLAIM_ID));
+    const sumText = Number.isInteger(sum) ? String(sum) : sum.toFixed(2);
+    document.getElementById(CONSOLIDATED_FIELD.id).value = total ? sumText : "";
+  }
+
+  /** Shows the figures now in the fields as a fill. yearIncome is the property income of the tax year, where the records give it. */
+  function showFill(fillSource, { yearIncome } = {}) {
+    const incomeIds = [...INCOME_FIELDS, ...MORE_INCOME_FIELDS].map((field) => field.id).filter((id) => id !== "taxDeducted");
+    filled = {
+      givesTotal: isFilled(document.getElementById(CONSOLIDATED_FIELD.id).value),
+      yearIncome: Math.max(yearIncome ?? 0, sumOf(incomeIds)),
+    };
+    drawExpenseBasis();
+    return window.ukPropertyRecords.showFill(fillSource);
   }
 
   // The itemised fields are disabled while the total is chosen, so they are neither read nor
@@ -185,16 +256,6 @@
 
   function isFilled(text) {
     return String(text ?? "").trim() !== "";
-  }
-
-  // Opens each section that holds a figure, so a figure set by a load or an import is not hidden.
-  function revealFilledSections() {
-    ["moreIncome", "moreExpenses"].forEach((id) => {
-      const details = document.getElementById(id);
-      if (Array.from(details.querySelectorAll("input")).some((input) => isFilled(input.value) && input.value.trim() !== "0")) {
-        details.open = true;
-      }
-    });
   }
 
   function put(target, field, value) {
@@ -221,40 +282,97 @@
     });
     const expenses = {};
     const expenseFields = expenseBasis() === "total" ? [CONSOLIDATED_FIELD] : ITEMISED_EXPENSE_FIELDS;
-    [...expenseFields, CARRIED_FORWARD_FIELD].forEach((field) => {
+    [...expenseFields, ...FINANCE_FIELDS].forEach((field) => {
       const value = read(field);
       if (value !== null) put(expenses, field, value);
     });
     return { income, expenses };
   }
 
-  // Sets the page from a loaded ukProperty (or ukFhlProperty, ukNonFhlProperty) object.
-  function applyLoaded(property) {
+  // Sets the page from the ukProperty object that HMRC holds for the tax year.
+  function applyLoaded(property, taxYear) {
     const values = { income: property?.income || {}, expenses: property?.expenses || {} };
     const source = (field, group) => (field.rentARoom ? values[group].rentARoom?.[field.key] : values[group][field.key]);
     [
       [INCOME_FIELDS, "income"],
       [MORE_INCOME_FIELDS, "income"],
       [ITEMISED_EXPENSE_FIELDS, "expenses"],
-      [[CONSOLIDATED_FIELD, CARRIED_FORWARD_FIELD], "expenses"],
+      [[CONSOLIDATED_FIELD, ...FINANCE_FIELDS], "expenses"],
     ].forEach(([fields, groupName]) => {
       fields.forEach((field) => {
         const value = source(field, groupName);
-        if (value !== undefined) document.getElementById(field.id).value = value;
+        document.getElementById(field.id).value = value ?? "";
       });
     });
-    setExpenseBasis(values.expenses.consolidatedExpenses !== undefined ? "total" : "itemised");
-    revealFilledSections();
+    showFill({ route: window.ukPropertyRecords.HMRC_ROUTE, taxYear });
+  }
+
+  /** The period the form names: its two dates, or the whole tax year for a business that reports annually. */
+  function formPeriod() {
+    const taxYear = document.getElementById("taxYear").value.trim();
+    if (document.getElementById("reportsAnnually").checked) {
+      const startYear = Number(taxYear.slice(0, 4));
+      return { taxYear, periodStart: `${startYear}-04-06`, periodEnd: `${startYear + 1}-04-05` };
+    }
+    return { taxYear, periodStart: document.getElementById("fromDate").value, periodEnd: document.getElementById("toDate").value };
+  }
+
+  // Only the running total of a cumulative year goes to HMRC with no dates, from a business that reports annually.
+  function drawPeriod(isCumulative) {
+    const annually = document.getElementById("reportsAnnually");
+    document.getElementById("reportsAnnuallyGroup").hidden = !isCumulative;
+    if (!isCumulative) annually.checked = false;
+    ["fromDate", "toDate"].forEach((id) => {
+      const input = document.getElementById(id);
+      input.disabled = annually.checked;
+      input.required = !annually.checked;
+    });
+  }
+
+  /** The dates HMRC is sent: none for a business that reports annually. */
+  function sentDates() {
+    if (document.getElementById("reportsAnnually").checked) return {};
+    return {
+      fromDate: document.getElementById("fromDate").value || undefined,
+      toDate: document.getElementById("toDate").value || undefined,
+    };
+  }
+
+  /** Runs the page's own redraw on each change of the period, then empties figures that are for another one. */
+  function watchPeriod(redraw) {
+    ["taxYear", "fromDate", "toDate", "reportsAnnually"].forEach((id) => {
+      ["input", "change"].forEach((type) =>
+        document.getElementById(id).addEventListener(type, () => {
+          redraw();
+          window.ukPropertyRecords.emptyFiguresOfAnotherPeriod();
+        }),
+      );
+    });
+  }
+
+  /** Whether the form names its business, its period and figures from records; it says what is missing. */
+  function requireFilled(ids) {
+    const dates = document.getElementById("reportsAnnually").checked ? [] : ["fromDate", "toDate"];
+    if (!window.formErrors.requireFields([...ids, ...dates])) return false;
+    const problems = window.ukPropertyRecords.problems();
+    if (problems.length > 0) window.formErrors.showFormErrors(problems);
+    return problems.length === 0;
   }
 
   window.ukPropertyPeriodFields = {
     MONEY_FIELDS,
     MONEY_IDS,
     CONSOLIDATED_FIELD,
+    RECORD_IDS,
+    isOverTotalLimit,
+    formPeriod,
+    drawPeriod,
+    sentDates,
+    watchPeriod,
+    requireFilled,
     mount,
-    setExpenseBasis,
+    showFill,
     readFigures,
     applyLoaded,
-    revealFilledSections,
   };
 })();

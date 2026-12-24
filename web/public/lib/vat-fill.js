@@ -49,7 +49,7 @@ async function keep(record) {
 }
 
 // Keeps a book the card read under its saved id, or a new one, and answers the id it is kept under.
-async function keepReadBook(bundle, source, savedBookId) {
+export async function keepReadBook(bundle, source, savedBookId) {
   if (!BOOK_PRODUCTS.includes(source.product)) return savedBookId;
   return keep({
     bookId: savedBookId ?? newBookId(),
@@ -186,6 +186,20 @@ function spreadsheetProductOf({ flatRate, kind, book }) {
   return SPREADSHEET_SOURCE_KINDS.has(kind) ? book.entityInformation?.["diya-gl:product"] : undefined;
 }
 
+/** Where a fill from a book came from: the route, the file, its SHA-256, the engine version, the period and the book kept. */
+export function bookFillSource({ bundle, source, fileName, fileSha256 }, { periodStart, periodEnd }, bookId) {
+  return withoutEmptyFields({
+    route: SPREADSHEET_SOURCE_KINDS.has(source.kind) ? "spreadsheet" : "diya-gl-book",
+    fileName,
+    fileSha256,
+    diyaGlVersion: bundle.stampBook(source.book).documentInfo?.["diya-gl:engineVersion"],
+    periodStart,
+    periodEnd,
+    bookId,
+    product: BOOK_PRODUCTS.includes(source.product) ? source.product : undefined,
+  });
+}
+
 /**
  * Fills the boxes from a book the card read, for the period end on the form.
  * @returns {Promise<{message: string, fillSource: object, product?: string}>} product: the book's DIYA-GL product name
@@ -224,16 +238,7 @@ export async function fillVat({ bundle, source, fileName, fileSha256, bookId }, 
   if (vatNumberField && !vatNumberField.value.trim() && /^\d{9}$/.test(derived.vatRegistrationNumber || "")) {
     page.setField("vatNumber", derived.vatRegistrationNumber);
   }
-  const fillSource = withoutEmptyFields({
-    route: SPREADSHEET_SOURCE_KINDS.has(source.kind) ? "spreadsheet" : "diya-gl-book",
-    fileName,
-    fileSha256,
-    diyaGlVersion: bundle.stampBook(source.book).documentInfo?.["diya-gl:engineVersion"],
-    periodStart: derived.periodStart,
-    periodEnd: derived.periodEnd,
-    bookId: keptBookId,
-    product: BOOK_PRODUCTS.includes(source.product) ? source.product : undefined,
-  });
+  const fillSource = bookFillSource({ bundle, source, fileName, fileSha256 }, derived, keptBookId);
   const product = source.book.entityInformation?.["diya-gl:product"];
   return { message: filledMessage(fileName, derived.periodStart, derived.periodEnd), fillSource, product };
 }

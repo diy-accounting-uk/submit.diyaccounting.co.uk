@@ -9,6 +9,7 @@
 import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
+import { fillFromLandlordBook } from "./ukPropertyBooks.js";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
@@ -142,7 +143,7 @@ test.describe("the UK property pages' writes to HMRC", () => {
     await fillIdentifiers(page);
     await page.locator("#fromDate").fill("2024-04-06");
     await page.locator("#toDate").fill("2024-07-05");
-    await page.locator("#periodAmount").fill("1200");
+    await fillFromLandlordBook(page, { figures: { "income.periodAmount": 1200 }, day: "2024-05-01" });
 
     await page.locator("#submitBtn").click();
 
@@ -157,7 +158,9 @@ test.describe("the UK property pages' writes to HMRC", () => {
     await page.goto(`${SITE}/hmrc/itsa/ukPropertyPeriodAmend.html`, { waitUntil: "domcontentloaded" });
     await fillIdentifiers(page);
     await page.locator("#submissionId").fill("4557ecb5-fd32-48cc-81f5-e6acd1099f3c");
-    await page.locator("#periodAmount").fill("1300");
+    await page.locator("#fromDate").fill("2024-04-06");
+    await page.locator("#toDate").fill("2024-07-05");
+    await fillFromLandlordBook(page, { figures: { "income.periodAmount": 1300 }, day: "2024-05-01" });
 
     await page.locator("form#itsaUkPropertyPeriodAmendForm [type=submit]").click();
 

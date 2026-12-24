@@ -12,7 +12,11 @@
 //   kind "itsa-quarterly" fills the period summary fields for the period end on the form
 //   kind "itsa-annual"    fills allowances and adjustments through the page's own hooks:
 //                         { taxYear: () => string, fill: (figures) => { imported, unmapped } }
-//   kind "uk-property-period"  fills the rental income and expense fields for the period dates on the form
+//   kind "uk-property-period"  fills the rental income and expense fields for the period of the page's hook
+//                         { period: () => { periodStart, periodEnd } }
+//   kind "uk-property-adjustments"  gives the page's fill the year-end adjustments that the journals of the
+//                         accounting period hold (lib/uk-property-journals.js), as text by HMRC's dotted name:
+//                         { period: () => { periodStart, periodEnd }, fill: (figures) => void }
 //   kind "itsa-cis"       gives the page's fill each contractor's CIS deductions for the page's tax year,
 //                         by tax month, from the book's sales lines (lib/cis-from-book.js):
 //                         { taxYear: () => string, fill: (contractors) => void }
@@ -314,88 +318,22 @@
     return `${filledText}${lackingText}`;
   }
 
-  const UK_PROPERTY_PERIOD_FIELDS = {
-    "income.periodAmount": "periodAmount",
-    "income.otherIncome": "otherIncome",
-    "income.premiumsOfLeaseGrant": "premiumsOfLeaseGrant",
-    "income.reversePremiums": "reversePremiums",
-    "income.taxDeducted": "taxDeducted",
-    "expenses.premisesRunningCosts": "premisesRunningCosts",
-    "expenses.repairsAndMaintenance": "repairsAndMaintenance",
-    "expenses.financialCosts": "financialCosts",
-    "expenses.professionalFees": "professionalFees",
-    "expenses.costOfServices": "costOfServices",
-    "expenses.other": "otherExpenses",
-    "expenses.residentialFinancialCost": "residentialFinancialCost",
-    "expenses.travelCosts": "travelCosts",
-    "expenses.consolidatedExpenses": "consolidatedExpenses",
+  // What the UK property fills use of the card (lib/uk-property-fill.js).
+  const UK_PROPERTY_CARD = {
+    fieldValue,
+    setField,
+    figureText,
+    figureCount,
+    dayText,
+    poundsText,
+    namedList,
+    upperFirst,
+    withoutFinalStop,
+    noAccounts,
+    applyAnnualFigures,
+    refusal: (text) => new Refusal(text),
   };
-
-  function derivedFigureEntries(derived) {
-    return Object.entries({ income: derived.income, expenses: derived.expenses }).flatMap(([group, figures]) =>
-      Object.entries(figures || {}).map(([name, value]) => [`${group}.${name}`, value]),
-    );
-  }
-
-  async function fillUkPropertyPeriod({ bundle, source, fileName }) {
-    const periodStartDate = fieldValue("fromDate");
-    const periodEndDate = fieldValue("toDate");
-    if (!periodStartDate || !periodEndDate) {
-      throw new Refusal(`Enter the period start and end dates and the figures fill from ${fileName}.`);
-    }
-    let derived;
-    try {
-      derived = await bundle.deriveUkPropertyPeriod(source.book, source.lines, { periodStartDate, periodEndDate });
-    } catch (error) {
-      throw new Refusal(`${withoutFinalStop(error.message)}. Nothing filled.`);
-    }
-    const entries = derivedFigureEntries(derived);
-    const figures = new Map(entries);
-    let filled = 0;
-    Object.entries(UK_PROPERTY_PERIOD_FIELDS).forEach(([name, id]) => {
-      const figure = figures.get(name);
-      if (typeof figure === "number") {
-        setField(id, figureText(figure));
-        filled += 1;
-      } else {
-        setField(id, "");
-      }
-    });
-    window.ukPropertyPeriodFields.setExpenseBasis(typeof figures.get("expenses.consolidatedExpenses") === "number" ? "total" : "itemised");
-    window.ukPropertyPeriodFields.revealFilledSections();
-    const lacking = entries
-      .filter(([name, value]) => !(name in UK_PROPERTY_PERIOD_FIELDS) && typeof value === "number")
-      .map(([name, value]) => `${name} ${poundsText(value)}`);
-    const lackingText = lacking.length ? ` The form has no field for these figures from the book: ${namedList(lacking)}.` : "";
-    const warningText = derived.warnings.map((warning) => ` ${upperFirst(withoutFinalStop(warning))}.`).join("");
-    const filledText = siteText(
-      "itsa.books-filled-period",
-      "Filled {figures} from {file} for the period {start} to {end}. Check them, then submit.",
-      {
-        figures: figureCount(filled),
-        file: fileName,
-        start: dayText(periodStartDate),
-        end: dayText(periodEndDate),
-      },
-    );
-    return `${filledText}${lackingText}${warningText}`;
-  }
-
-  async function fillUkPropertyAnnual({ bundle, source, fileName, hooks }) {
-    const taxYear = hooks.taxYear();
-    if (!taxYear) throw new Refusal(`Load the annual submission for a tax year and the figures fill from ${fileName}.`);
-    let derived;
-    try {
-      derived = await bundle.deriveUkPropertyAnnual(source.book, source.lines, { taxYear });
-    } catch (error) {
-      throw new Refusal(`${withoutFinalStop(error.message)}. Nothing imported.`);
-    }
-    const figures = { taxYear: derived.taxYear, allowances: derived.allowances, adjustments: derived.adjustments };
-    if (Object.keys(figures.allowances).length === 0 && Object.keys(figures.adjustments).length === 0) {
-      throw new Refusal(`${fileName} carries no allowances and no adjustments for ${derived.taxYear}. Nothing imported.`);
-    }
-    return applyAnnualFigures(figures, fileName, hooks);
-  }
+  const ukPropertyFill = (name) => async (loadedFile) => (await import("../lib/uk-property-fill.js"))[name](loadedFile, UK_PROPERTY_CARD);
 
   // The derived-figures file is derive_itsa_annual_submission's answer: { taxYear, allowances,
   // adjustments, omitted, warnings }. Only allowances and adjustments reach the form.
@@ -1233,8 +1171,9 @@
     "vat": { fill: fillVat, applyHandoff: applyVatHandoff, watched: ["periodStart", "periodEnd"] },
     "itsa-quarterly": { fill: fillItsaQuarterly, applyHandoff: applyQuarterlyHandoff, watched: ["taxYear", "periodEndDate"] },
     "itsa-annual": { fill: fillItsaAnnual, applyHandoff: applyAnnualHandoff, watched: [] },
-    "uk-property-period": { fill: fillUkPropertyPeriod, watched: ["fromDate", "toDate"] },
-    "uk-property-annual": { fill: fillUkPropertyAnnual, watched: [] },
+    "uk-property-period": { fill: ukPropertyFill("fillUkPropertyPeriod"), watched: ["fromDate", "toDate", "taxYear", "reportsAnnually"] },
+    "uk-property-annual": { fill: ukPropertyFill("fillUkPropertyAnnual"), watched: [] },
+    "uk-property-adjustments": { fill: ukPropertyFill("fillUkPropertyAdjustments"), watched: [] },
     "itsa-cis": { fill: fillItsaCis, watched: [] },
     "ct600": {
       fill: fillCt600,
