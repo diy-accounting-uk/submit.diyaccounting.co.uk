@@ -86,7 +86,7 @@ State: landed 2026-12-24 (7c25c7af9). Its browser gate passed in four shards, an
 |---|---|---|---|
 | buttons | ACW3, then ACW11's app part | Opus | `public/submit-handoff.js`, `cloud-config.js`, `shell.js`, `cloud.js`, `frame.js`, `diya-gl.css`, `public/products/*.js` |
 
-State: ACW3 landed (956a4992e); ACW11's app part building (dynamo).
+State: landed 2026-12-24 (956a4992e, a061407b9, da27413b0). Before the push: mistral's smaller points of the look wave land, `origin/main` (39382e005) is merged in, and the whole gate runs on that head, split across kelp (gates, unit, calc, infra) and everest, husky, linden and dynamo (browser, one shard of four each).
 
 **W3 (look wave)**
 
