@@ -194,7 +194,7 @@ operator's approval to enable it for live users on prod.
   update or the annual submission, checks the figures and the lines behind them on diya-gl.co.uk, and
   files in Submit. The words and the code path are in "The assistant's Income Tax link (AFJ6), its
   design". **Blocked on**: UH3, which lists the Income Tax activities on prod; NMK11 and AFJ2 on prod
-  (wave set `thistle`). **Owner**: Claude Code. **Model**: Opus. **Size**: ~12 files. **Repository**:
+  (wave set `ukulele`). **Owner**: Claude Code. **Model**: Opus. **Size**: ~12 files. **Repository**:
   submit, spreadsheets.
 
 ### Dependency graph
@@ -203,13 +203,13 @@ operator's approval to enable it for live users on prod.
 HMRC's early-2027 update ──► IA5 ──► IA6 ──► IA7 ──► IA8 ──► IA10
                                                └──► IA9
 IA7 ──► UH3 ──► UH2 ──► UH1
-         └──► AFJ6 (also after NMK11 and AFJ2 of wave set thistle)
+         └──► AFJ6 (also after NMK11 and AFJ2 of wave set ukulele)
 ```
 
 Backlog row 11 (ITSA phase 2 and the recognition application) closes with IA7.
 ### The assistant's Income Tax link (AFJ6), its design
 
-Moved from `PLAN_GROWTH_ASSISTANT_JOURNEYS.md` on 2026-12-24 (operator). "VAT" and V1 to V10 are the VAT journey of that plan, "The design (AFJ1)", which AFJ2 builds with wave set `thistle`; `public/` is `web/diya-gl.co.uk/public/` in spreadsheets.
+Moved from `PLAN_GROWTH_ASSISTANT_JOURNEYS.md` on 2026-12-24 (operator). "VAT" and V1 to V10 are the VAT journey of that plan, "The design (AFJ1)", which AFJ2 builds with wave set `ukulele`; `public/` is `web/diya-gl.co.uk/public/` in spreadsheets.
 
 Income Tax is a later task, after NMK11 is on prod and prod lists `itsa-quarterly` and `itsa-annual`. Until then no hosted Income Tax link exists, and the assistant on prod offers none.
 

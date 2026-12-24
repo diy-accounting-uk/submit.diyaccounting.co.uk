@@ -23,7 +23,7 @@ The operator's choices on Part B's three decisions are in its section 10.
 
 ## Status
 
-Wave set `thistle` (`WAVE_SET_THISTLE.md`, 2026-12-23) carries every open task of this plan, and starts on the operator's word. AFJ3, AFJ4, AFJ5 and AMT7 come after its deploy. Part B's design is accepted (operator, 2026-12-15), with the recommended choice in each of its three decisions. Part A's design is written ("The design (AFJ1)", 2026-12-24) and holds no copy of a book (operator, 2026-12-24).
+Two wave sets carry this plan, and each starts on the operator's word (2026-12-24): `thistle` (`WAVE_SET_THISTLE.md`) has AMT1 to AMT7, and `ukulele` (`WAVE_SET_UKULELE.md`) has AFJ2 to AFJ5. Part B's design is accepted (operator, 2026-12-15), with the recommended choice in each of its three decisions. Part A's design is written ("The design (AFJ1)", 2026-12-24) and holds no copy of a book (operator, 2026-12-24).
 
 Made on 2026-12-22 from two plans, which are in `../private.diyaccounting.co.uk/engineering/submit/archive/`: `PLAN_GROWTH_ANONYMOUS_MCP_TOOLS.md` and `PLAN_PRODUCT_ASSISTANT_FILING_JOURNEY.md`. The task labels are unchanged. The cited lines were checked against submit `main` on 2026-12-22, after wave set `raven`.
 
@@ -53,7 +53,7 @@ Two tasks of other plans follow Part B: POP5 of `../private.diyaccounting.co.uk/
 ### Briefs, the filing journey (Part A)
 
 - [x] **AFJ1. Design the assistant filing journey.** Answer every point above with the screen, the words and the code path, for VAT and for Income Tax (the hosted connector's ITSA tools decide whether ITSA joins AFJ2 or a later task). Decide the place of the hosted `submit_vat_return` and `submit_itsa_*` tools beside the link. Name the shared changes with NMK10 (held), DGU17, DGU18 and NMK19. Write the design into this plan, with AFJ2's file list. **Owner**: Claude Code. **Model**: Opus. **Size**: this plan. **Repository**: submit, spreadsheets (read).
-- [ ] **AFJ2. Build the journey.** The MCP link to diya-gl.co.uk, the filing view and its button, the hand-off with the book, the carry through sign-in, bundle and HMRC grant, and the receipt's book link, as "AFJ2's file list" gives them: a DIYA-GL half and a Submit half. Tests at each tier, and a simulator behaviour test of the whole path. **Blocked on**: nothing; wave set `thistle` W4 carries it. **Owner**: Claude Code. **Model**: Opus. **Repository**: submit, spreadsheets.
+- [ ] **AFJ2. Build the journey.** The MCP link to diya-gl.co.uk, the filing view and its button, the hand-off with the book, the carry through sign-in, bundle and HMRC grant, and the receipt's book link, as "AFJ2's file list" gives them: a DIYA-GL half and a Submit half. Tests at each tier, and a simulator behaviour test of the whole path. **Blocked on**: nothing; wave set `ukulele` W1 carries it. **Owner**: Claude Code. **Model**: Opus. **Repository**: submit, spreadsheets.
 - [ ] **AFJ3. A video of the journey in claude.ai.** One recording from a Claude chat with the DIY Accounting connector to a filed VAT return and its receipt, on prod's own HMRC test path or a sample the journey allows. It needs the operator's sign-in to claude.ai. Upload it, add it to `mcp.html` and the guide. **Blocked on**: AFJ2 on prod. **Owner**: Claude Code with the operator present. **Model**: Sonnet. **Repository**: submit.
 - [ ] **AFJ4. A video of the journey in chatgpt.com.** The same journey from a ChatGPT chat with the DIY Accounting app. It needs the operator's sign-in to chatgpt.com. **Blocked on**: AFJ2 on prod. **Owner**: Claude Code with the operator present. **Model**: Sonnet. **Repository**: submit.
 - [ ] **AFJ5. The user guide steps, with screenshots from the two videos.** A guide section for each assistant: the numbered steps, each with a frame from AFJ3's or AFJ4's recording (`npm run video:walkthrough`), and the video embedded. **Blocked on**: AFJ3; AFJ4. **Owner**: Claude Code. **Model**: Sonnet. **Repository**: submit.
@@ -569,7 +569,7 @@ ACW4's public file gets `handoffMaxCharacters`; its name is ACW4's to choose. No
 
 ##### Order
 
-1. ACW3, ACW4, ACW10, ACW11 and NMK10, as `WAVE_SET_THISTLE.md` has them.
+1. ACW3, ACW4, ACW10, ACW11 and NMK10, as `WAVE_SET_THISTLE.md` has the ACW tasks. NMK10 is in `ukulele`, after AFJ2.
 2. The DIYA-GL half to prod. It changes nothing for anyone until a link with `view=file-vat` exists.
 3. Submit. The connector then answers the new links.
 4. The operator adds `https://diya-gl.co.uk` and `https://submit.diyaccounting.co.uk` to "Allowed link URIs" of the Claude directory listing, with its next update.

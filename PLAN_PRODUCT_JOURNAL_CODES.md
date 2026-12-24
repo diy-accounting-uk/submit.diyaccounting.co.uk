@@ -3,7 +3,7 @@
 
 # PLAN_PRODUCT_JOURNAL_CODES
 
-Status: wave set `thistle` (`WAVE_SET_THISTLE.md`) carries JNL3 and JNL4 (release A and its pin). The other 13 tasks, JNL1, JNL2 and JNL5 to JNL15, stay in this plan only (operator, 2026-12-23) and start on the operator's word, when Submit on prod runs release A. They then need one release of each repository ("The journal set"). The operator agreed the codes in "The codes". Refined on 2026-12-17 against submit 3cbb0b3974 and spreadsheets 76bf8a473 (diya-gl 1.2.120 in the repository, 1.2.119 pinned in Submit). The questions are answered ("Answers").
+Status: wave set `ukulele` (`WAVE_SET_UKULELE.md`) carries JNL3 and JNL4 (release A and its pin). The other 13 tasks, JNL1, JNL2 and JNL5 to JNL15, stay in this plan only (operator, 2026-12-23) and start on the operator's word, when Submit on prod runs release A. They then need one release of each repository ("The journal set"). The operator agreed the codes in "The codes". Refined on 2026-12-17 against submit 3cbb0b3974 and spreadsheets 76bf8a473 (diya-gl 1.2.120 in the repository, 1.2.119 pinned in Submit). The questions are answered ("Answers").
 
 ## Operator assertions (verbatim)
 
@@ -332,7 +332,7 @@ When Submit's prod runs release C, take the old tree out of `scripts/build-diya-
 - **Order.** `sheet` (JNL5, JNL1, JNL6), then `names` (JNL7, JNL8), then `codes` (JNL2, JNL9, JNL10, JNL11, green only together; JNL11 comes after JNL10, because the tests that JNL10 changes hold the words that JNL11 changes). Then JNL12, with the version of `mcp/server.json`, and JNL13 in one Submit push. JNL14 and JNL15 follow.
 - **One cell needs the operator's yes before JNL1 starts: `PubP&L!E39`.** The published profit and loss reads the trial balance itself: E39 is `TrialBalance!EJ83+TrialBalance!EJ88+TrialBalance!EJ89`. Without `+TrialBalance!EJ63` there, a journal on FX is in the management profit and not in the published accounts, and the published balance sheet does not balance. If the answer is no, a workbook refuses FX and row 63 stays as it is. The engine's months and its published row 39 (`calculators/ltd.js`) take row 63 in the same task, and the proof has one FX journal whose published accounts are read.
 - **The company's own book.** Before the spreadsheets push, move `../submit-worktrees/books-toolkit` to a commit that pins release A, because its engine refuses `diya-gl/5` until then. JNL14 moves it again, to JNL12's commit.
-- JNL7 and JNL8 make their file lists again when they start: `figure-lines.js`, `summary-entry.js`, `entry-forms.js`, `products/bst.js` and `products/taxi-views.js` also hold account numbers, and thistle adds more.
+- JNL7 and JNL8 make their file lists again when they start: `figure-lines.js`, `summary-entry.js`, `entry-forms.js`, `products/bst.js` and `products/taxi-views.js` also hold account numbers, and wave sets thistle and ukulele add more.
 - anvil's review of 2026-12-23 is in `../private.diyaccounting.co.uk/engineering/submit/evidence/solstice/review-thistle.md`. The lines of these briefs that have moved (submit a71e96d9b, spreadsheets 57c9bbe70):
 
 | Brief | Says | Now |
