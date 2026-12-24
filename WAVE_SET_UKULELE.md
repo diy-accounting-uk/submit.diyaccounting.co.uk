@@ -195,3 +195,4 @@ State: pending.
 - The reconciliation pages of the spreadsheets site hold figures of September and November; `npm run build:reconciliation-pages` makes them again.
 - `.githooks/pre-push` of spreadsheets refuses a push at random where gitleaks is absent: `secret-scan.sh` exits before it reads its input.
 - The annual submission and the property answers name no `sideUnclear`; the book check does.
+- The hand-off of a practice client's book does not name the client; Submit's form could open that client's account from it.
