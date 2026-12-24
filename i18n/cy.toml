@@ -38100,9 +38100,5 @@ hash = "5645cc6536ff"
 cy = '''Ni allai’r porwr hwn gadw’r llyfr DIYA-GL, felly ni all agor. Gall ffenestr breifat, neu osodiad sy’n rhwystro data gwefannau, achosi hyn.'''
 
 [strings."bundles.change-set-to-end"]
-hash = "754c816779c0"
-cy = '''Mae {held} i fod i ddod i ben ar {date}. Bydd {name} yn dod i ben hefyd, pan ddaw’r cyfnod yr ydych yn talu amdano i ben, oni bai eich bod yn adnewyddu. I adnewyddu, dewiswch “Rheoli’r tanysgrifiad”, yna adnewyddwch yn Stripe.'''
-
-[strings."stripe.failure-included-ending"]
-hash = "69016c89a45b"
-cy = '''Mae’r bwndel sydd gennych nawr i fod i ddod i ben, a dim ond ar ôl i chi ei adnewyddu y bydd Stripe yn ei newid. Dewiswch “Rheoli’r tanysgrifiad” ar gyfer y bwndel hwnnw, adnewyddwch ef yn Stripe, yna newidiwch eich bwndel.'''
+hash = "8c2f387b839b"
+cy = '''Mae {held} i fod i ddod i ben ar {date}. Mae’r newid hwn yn adnewyddu’ch tanysgrifiad: bydd {name} yn parhau nes i chi ei ganslo.'''

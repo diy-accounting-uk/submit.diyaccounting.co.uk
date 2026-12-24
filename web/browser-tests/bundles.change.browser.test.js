@@ -116,16 +116,13 @@ test.describe("a change to a bundle that includes one the person pays for", () =
   });
 
   for (const [prefix, words] of [
-    [
-      "",
-      "Resident VAT is set to end on 1 June 2027. Resident Pro will end too, when the time that you pay for is over, unless you renew. To renew, choose Manage Subscription, then renew at Stripe.",
-    ],
+    ["", "Resident VAT is set to end on 1 June 2027. This change renews your subscription: Resident Pro goes on until you cancel it."],
     [
       "/cy",
-      "Mae Resident VAT i fod i ddod i ben ar 1 Mehefin 2027. Bydd Resident Pro yn dod i ben hefyd, pan ddaw’r cyfnod yr ydych yn talu amdano i ben",
+      "Mae Resident VAT i fod i ddod i ben ar 1 Mehefin 2027. Mae’r newid hwn yn adnewyddu’ch tanysgrifiad: bydd Resident Pro yn parhau nes i chi ei ganslo.",
     ],
   ]) {
-    test(`the card says that the new bundle ends with a subscription that is set to end (${prefix || "en"})`, async ({ page }) => {
+    test(`the card says that the change renews a subscription that is set to end (${prefix || "en"})`, async ({ page }) => {
       await openBundles(page, { bundles: [ENDING_VAT], prefix });
       await expect(card(page, "resident-pro").locator(".bundle-change p").nth(1)).toContainText(words);
     });
@@ -146,13 +143,16 @@ test.describe("a change to a bundle that includes one the person pays for", () =
     await expect.poll(() => asked).toMatchObject([{ bundleId: "resident-pro" }]);
   });
 
-  test("a change that Stripe makes only after a renewal says how to renew", async ({ page }) => {
-    await openBundles(page, {
-      bundles: [paidBundle("resident-vat")],
-      checkout: { status: 409, body: { message: "included-subscription-ending", code: "included-subscription-ending" } },
-    });
-    await card(page, "resident-pro").locator('button[data-interval="annual"]').click();
-    await expect(page.locator("main")).toContainText("renew it at Stripe, then change your bundle.");
+  test("a person whose old bundle was set to end reads of no end after the change", async ({ page }) => {
+    const ended = { ...ENDING_VAT, stripeSubscriptionId: null, subscriptionStatus: "canceled", cancelAtPeriodEnd: false };
+    const bundles = [
+      { ...ended, expiry: "2026-01-01T00:00:00.000Z" },
+      { ...paidBundle("resident-pro"), cancelAtPeriodEnd: false },
+    ];
+    await openBundles(page, { bundles });
+    await expect(page.locator("#currentBundles")).toContainText("Resident Pro");
+    await expect(page.locator("#currentBundles")).not.toContainText("Resident VAT");
+    await expect(page.locator("main")).not.toContainText("set to end");
   });
 
   test("a change refused for a payment that is due says how to pay it", async ({ page }) => {

@@ -35,35 +35,24 @@ const CASES = [
   { name: "set to end, monthly to yearly", interval: "MONTH", toInterval: "YEAR", fails: false, ending: true },
 ];
 
-// Stripe holds the end as a flag on the period or as a date of its own, which a longer period does not move.
-const endOf = (subscription) => subscription.cancel_at ?? subscriptionPeriod(subscription).end;
-
 const dayOf = (seconds) => new Date(seconds * 1000).toISOString();
 
+const isSetToEnd = (subscription) => cancelsAtPeriodEnd(subscription) || Boolean(subscription.cancel_at);
+
 /**
- * Compares a subscription after its change was confirmed with what the case expects.
+ * Compares a subscription after its change was confirmed with what the case expects. A change renews
+ * a subscription that was set to end, and a longer interval starts a new period.
  * @returns {string[]} what is wrong; empty when the case passes
  */
-export function faultsOf(
-  { fails, refused = false, endsAt = null, changesInterval = false, fromPrice, toPrice },
-  subscription,
-  updateInvoice,
-) {
+export function faultsOf({ fails, endsAt = null, changesInterval = false, fromPrice, toPrice }, subscription, updateInvoice) {
   const faults = [];
   const price = subscription.items.data[0].price.id;
-  const expected = fails || refused ? fromPrice : toPrice;
+  const expected = fails ? fromPrice : toPrice;
   if (price !== expected) faults.push(`the price is ${price}, not ${expected}`);
   if (subscription.items.data.length !== 1) faults.push(`the subscription has ${subscription.items.data.length} items`);
   if (subscription.status !== "active") faults.push(`the status is ${subscription.status}, not active`);
-  if (endsAt && !cancelsAtPeriodEnd(subscription)) faults.push("the subscription is no longer set to end");
-  const { end } = subscriptionPeriod(subscription);
-  const ends = endOf(subscription);
-  if (endsAt && ends !== end) faults.push(`the subscription ends at ${dayOf(ends)}, and the period paid for at ${dayOf(end)}`);
-  if (endsAt && (refused || !changesInterval) && ends !== endsAt) {
-    faults.push(`the subscription now ends at ${dayOf(ends)}, not ${dayOf(endsAt)}`);
-  }
-  if (endsAt && changesInterval && !refused && ends <= endsAt) faults.push("the longer period did not move the end");
-  if (refused) return faults;
+  if (endsAt && isSetToEnd(subscription)) faults.push("the subscription is still set to end");
+  if (changesInterval && subscriptionPeriod(subscription).end <= endsAt) faults.push("the longer interval did not start a new period");
   if (!updateInvoice) return [...faults, "there is no invoice for the change"];
   if (!fails && updateInvoice.status !== "paid") faults.push(`the invoice for the change is ${updateInvoice.status}, not paid`);
   if (fails && updateInvoice.status === "paid") faults.push("the invoice for the change is paid");
@@ -78,8 +67,7 @@ export function faultsOf(
  */
 export function verdictOf(proof, subscription, updateInvoice) {
   const unchanged = subscription.items.data[0].price.id === proof.fromPrice;
-  if (!proof.refused && !updateInvoice && unchanged)
-    return { verdict: "NOT TRIED", faults: ["nobody confirmed the change on Stripe's page"] };
+  if (!updateInvoice && unchanged) return { verdict: "NOT TRIED", faults: ["nobody confirmed the change on Stripe's page"] };
   const faults = faultsOf(proof, subscription, updateInvoice);
   return { verdict: faults.length === 0 ? "PASS" : "FAIL", faults };
 }
@@ -103,7 +91,7 @@ async function prepare(stripe, env, catalog) {
       const card = await stripe.paymentMethods.attach("pm_card_chargeCustomerFail", { customer: customer.id });
       await stripe.customers.update(customer.id, { invoice_settings: { default_payment_method: card.id } });
     }
-    const { url, refusedCode, reason } = await openBundleChange({
+    const { url } = await openBundleChange({
       stripe,
       catalog,
       bundleId: "resident-pro",
@@ -113,13 +101,11 @@ async function prepare(stripe, env, catalog) {
       successUrl: `${RETURN_PAGE}?checkout=success`,
       cancelUrl: `${RETURN_PAGE}?checkout=canceled`,
     });
-    const endsAt = ending ? endOf(subscription) : null;
+    const endsAt = ending ? subscriptionPeriod(subscription).end : null;
     const changesInterval = toInterval !== interval;
-    const refused = Boolean(refusedCode);
     state.push({
       name,
       fails,
-      refused,
       endsAt,
       changesInterval,
       fromPrice,
@@ -127,9 +113,7 @@ async function prepare(stripe, env, catalog) {
       customerId: customer.id,
       subscriptionId: subscription.id,
     });
-    if (refused)
-      console.log(`\n${name}: Stripe opens no page (${reason}). The Bundles page asks the person to renew first (${refusedCode}).`);
-    else console.log(`\n${name}: open this page, read the credit and the charge, and confirm the change\n${url}`);
+    console.log(`\n${name}: open this page, read the credit and the charge, and confirm the change\n${url}`);
   }
   fs.mkdirSync(path.dirname(STATE_PATH), { recursive: true });
   fs.writeFileSync(STATE_PATH, JSON.stringify(state, null, 2));
@@ -147,9 +131,9 @@ export async function check(stripe, state) {
     console.log([`${verdict} ${proof.name}`, ...faults].join("\n  "));
     console.log(`  status ${subscription.status}, pending update ${subscription.pending_update ? "yes" : "no"}`);
     if (proof.endsAt) {
-      console.log(`  Stripe ${proof.refused ? "refused the change" : "opened the change"}`);
-      console.log(`  end date before ${dayOf(proof.endsAt)}, after ${dayOf(endOf(subscription))}`);
-      console.log(`  end of the period paid for ${dayOf(subscriptionPeriod(subscription).end)}`);
+      console.log(`  before: set to end on ${dayOf(proof.endsAt)}`);
+      const periodEnd = dayOf(subscriptionPeriod(subscription).end);
+      console.log(`  after: ${isSetToEnd(subscription) ? "still set to end" : "goes on"}, period paid for to ${periodEnd}`);
     }
     console.log("  invoice for the change:", updateInvoice?.status ?? "none", "total", updateInvoice?.total ?? "none");
   }

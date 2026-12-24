@@ -59,43 +59,43 @@ describe("prove-bundle-change", () => {
     expect(faultsOf(stays, subscription("vat"), { status: "open", lines: { data: [] } })).toEqual([]);
   });
 
-  test("passes a subscription set to end that keeps its date, changed or refused, and fails one that lost it", () => {
-    const ending = (price, end = 1830000000) => {
-      const item = { price: { id: price }, current_period_end: end };
-      return { status: "active", cancel_at_period_end: true, items: { data: [item] } };
-    };
-    const ends = { ...moves, endsAt: 1830000000 };
-    expect(faultsOf(ends, ending("pro"), paid)).toEqual([]);
-    expect(faultsOf({ ...ends, refused: true }, ending("vat"), undefined)).toEqual([]);
-    expect(faultsOf(ends, ending("pro", 1840000000), paid)).toEqual([expect.stringContaining("the subscription now ends at")]);
-    expect(faultsOf(ends, { ...ending("pro"), cancel_at_period_end: false }, paid)).toEqual(["the subscription is no longer set to end"]);
-  });
-
-  test("a monthly subscription set to end that changes to yearly passes when the end moves with the period paid for", async () => {
+  describe("a subscription that was set to end", () => {
     const monthEnd = 1802592000;
     const yearEnd = 1831536000;
-    const proof = { ...moves, name: "a case", endsAt: monthEnd, changesInterval: true };
-    const changed = (end, fields) => ({
-      status: "active",
-      cancel_at_period_end: true,
-      items: { data: [{ price: { id: "pro" }, current_period_end: end }] },
-      ...fields,
-    });
-    expect(faultsOf(proof, changed(yearEnd), paid)).toEqual([]);
-    expect(faultsOf(proof, changed(yearEnd, { cancel_at: yearEnd }), paid)).toEqual([]);
-    expect(faultsOf(proof, changed(monthEnd), paid)).toEqual(["the longer period did not move the end"]);
-    // A year is paid for, and the subscription still ends after the month.
-    expect(verdictOf(proof, changed(yearEnd, { cancel_at: monthEnd }), paid).verdict).toBe("FAIL");
+    const after = (end, fields = {}) => {
+      const item = { price: { id: "pro" }, current_period_end: end };
+      return { status: "active", cancel_at_period_end: false, cancel_at: null, items: { data: [item] }, ...fields };
+    };
+    const sameInterval = { ...moves, name: "a case", endsAt: yearEnd };
+    const longer = { ...moves, name: "a case", endsAt: monthEnd, changesInterval: true };
 
-    const printed = vi.spyOn(console, "log").mockImplementation(() => {});
-    const invoice = { ...paid, billing_reason: "subscription_update", total: 3499 };
-    await check({ subscriptions: { retrieve: async () => changed(yearEnd) }, invoices: { list: async () => ({ data: [invoice] }) } }, [
-      proof,
-    ]);
-    expect(printed.mock.calls.flat().join("\n")).toContain(
-      `end date before ${new Date(monthEnd * 1000).toISOString()}, after ${new Date(yearEnd * 1000).toISOString()}`,
-    );
-    printed.mockRestore();
+    test("passes when the change renewed it", () => {
+      expect(faultsOf(sameInterval, after(yearEnd), paid)).toEqual([]);
+      expect(faultsOf(longer, after(yearEnd), paid)).toEqual([]);
+    });
+
+    test.each([
+      ["by its flag", { cancel_at_period_end: true }],
+      ["on the old date", { cancel_at: monthEnd }],
+      ["on a later date", { cancel_at: yearEnd + 1 }],
+    ])("fails when it is still set to end %s", (name, fields) => {
+      expect(faultsOf(longer, after(yearEnd, fields), paid)).toEqual(["the subscription is still set to end"]);
+    });
+
+    test("fails when a longer interval starts no new period", () => {
+      expect(faultsOf(longer, after(monthEnd), paid)).toEqual(["the longer interval did not start a new period"]);
+    });
+
+    test("prints the end before the change and what follows it", async () => {
+      const printed = vi.spyOn(console, "log").mockImplementation(() => {});
+      const invoice = { ...paid, billing_reason: "subscription_update", total: 3900 };
+      const stripe = { subscriptions: { retrieve: async () => after(yearEnd) }, invoices: { list: async () => ({ data: [invoice] }) } };
+      await check(stripe, [longer]);
+      const text = printed.mock.calls.flat().join("\n");
+      printed.mockRestore();
+      expect(text).toContain(`before: set to end on ${new Date(monthEnd * 1000).toISOString()}`);
+      expect(text).toContain(`after: goes on, period paid for to ${new Date(yearEnd * 1000).toISOString()}`);
+    });
   });
 
   test.each([
@@ -114,8 +114,7 @@ describe("prove-bundle-change", () => {
     printed.mockRestore();
   });
 
-  test("a change that Stripe refused to open needs no confirmation, and one with a declined card passes on its open invoice", () => {
-    expect(verdictOf({ ...moves, refused: true }, subscription("vat"), undefined).verdict).toBe("PASS");
+  test("a change whose card is declined passes on its open invoice", () => {
     expect(verdictOf(stays, subscription("vat"), { status: "open", lines: { data: [] } }).verdict).toBe("PASS");
   });
 

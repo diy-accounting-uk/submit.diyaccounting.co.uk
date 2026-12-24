@@ -253,7 +253,8 @@ async function followBundleChange({ stripe, subscription, subRecord, test }) {
   }
 
   await stripe.subscriptions.update(current.id, { metadata: { bundleId } });
-  const changes = { bundleId, previousBundleId: heldId, status: current.status, currentPeriodEnd };
+  const cancelAtPeriodEnd = cancelsAtPeriodEnd(current);
+  const changes = { bundleId, previousBundleId: heldId, status: current.status, currentPeriodEnd, cancelAtPeriodEnd };
   await updateSubscription(`stripe#${current.id}`, changes, { test });
   const endedBundleIds = replaced.map((b) => b.bundleId);
   logger.info({ message: "Subscription moved to another bundle", hashedSub, bundleId, endedBundleIds, subscriptionId: current.id });

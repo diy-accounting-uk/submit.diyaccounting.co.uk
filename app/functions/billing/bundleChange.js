@@ -6,14 +6,12 @@
 // subscription's price, never a second subscription. Stripe's portal shows the change, takes the
 // payment and applies it; the webhook then moves the bundle records.
 
-import { cancelsAtPeriodEnd } from "../../lib/stripeSubscriptionPeriod.js";
 import { includedBundleIds } from "../../../web/public/lib/services/catalogue-aggregates.js";
 
 const PAID_UP = new Set(["active", "trialing"]);
 const OVER = new Set(["canceled", "incomplete_expired"]);
 
 export const INCLUDED_SUBSCRIPTION_UNPAID = "included-subscription-unpaid";
-export const INCLUDED_SUBSCRIPTION_ENDING = "included-subscription-ending";
 
 export const isPaidUp = (subscription) => PAID_UP.has(subscription.status);
 
@@ -43,7 +41,7 @@ export function bundleIdOfSubscription(catalog, subscription) {
 
 /**
  * Opens Stripe's page for the change of the first included subscription to the new price.
- * @returns {Promise<null | {url: string} | {alreadyChanged: true} | {refusedCode: string, reason?: string}>} null when the person pays for no included bundle
+ * @returns {Promise<null | {url: string} | {alreadyChanged: true} | {refusedCode: string}>} null when the person pays for no included bundle
  */
 export async function openBundleChange({ stripe, catalog, bundleId, bundles, priceId, test, successUrl, cancelUrl }) {
   const subscriptions = [];
@@ -62,7 +60,7 @@ export async function openBundleChange({ stripe, catalog, bundleId, bundles, pri
 
   const configuration = catalog.stripePortal?.[test ? "test" : "live"];
   if (!configuration) throw new Error(`No Stripe portal configuration for ${test ? "test" : "live"} mode in the catalogue`);
-  const params = {
+  const session = await stripe.billingPortal.sessions.create({
     customer: idOf(subscription.customer),
     configuration,
     return_url: cancelUrl,
@@ -71,14 +69,8 @@ export async function openBundleChange({ stripe, catalog, bundleId, bundles, pri
       subscription_update_confirm: { subscription: subscription.id, items: [{ id: item.id, price: priceId, quantity: 1 }] },
       after_completion: { type: "redirect", redirect: { return_url: successUrl } },
     },
-  };
-  try {
-    return { url: (await stripe.billingPortal.sessions.create(params)).url };
-  } catch (error) {
-    // Stripe does not document whether it changes a subscription that is set to cancel. Where it will not, the person renews first.
-    if (error.type !== "StripeInvalidRequestError" || !cancelsAtPeriodEnd(subscription)) throw error;
-    return { refusedCode: INCLUDED_SUBSCRIPTION_ENDING, reason: error.message };
-  }
+  });
+  return { url: session.url };
 }
 
 /**

@@ -521,7 +521,7 @@ const cardEl = (b) => {
             "info",
             siteText(
               "bundles.change-set-to-end",
-              "{held} is set to end on {date}. {name} will end too, when the time that you pay for is over, unless you renew. To renew, choose Manage Subscription, then renew at Stripe.",
+              "{held} is set to end on {date}. This change renews your subscription: {name} goes on until you cancel it.",
               { ...values, date: dateInReaderLanguage(new Date(changed.currentPeriodEnd)) },
             ),
           )

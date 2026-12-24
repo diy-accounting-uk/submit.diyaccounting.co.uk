@@ -70,6 +70,7 @@ vi.mock("@app/services/productCatalog.js", async (importOriginal) => {
 });
 
 import { ingestHandler as checkout } from "@app/functions/billing/billingCheckoutPost.js";
+import { requestCustomerEmail } from "@app/lib/customerEmailRequest.js";
 import { subscriptionStanding } from "@app/services/filingFeeGate.js";
 import { feeGateSettings } from "@app/services/filingFeeSettings.js";
 import { ingestHandler as webhook } from "@app/functions/billing/billingWebhookPost.js";
@@ -194,19 +195,12 @@ describe("the purchase of a bundle that includes one the person pays for", () =>
     expect(stripe.billingPortal.sessions.create).not.toHaveBeenCalled();
   });
 
-  test("asks the person to renew first when Stripe will not change a subscription that is set to end", async () => {
+  test("opens the change of a subscription that is set to end, and treats an error from Stripe as any other", async () => {
     holds("resident-vat", "sub_vat", {}, { cancel_at_period_end: true });
-    stripe.billingPortal.sessions.create.mockRejectedValue(Object.assign(new Error("no"), { type: "StripeInvalidRequestError" }));
-    const result = await buy({ bundleId: "resident-pro" });
-    expect(result.statusCode).toBe(409);
-    expect(JSON.parse(result.body).code).toBe("included-subscription-ending");
-    expect(stripe.checkout.sessions.create).not.toHaveBeenCalled();
-  });
-
-  test("blames nothing on the end date when Stripe refuses the change of a subscription that goes on", async () => {
-    holds("resident-vat", "sub_vat");
+    expect(JSON.parse((await buy({ bundleId: "resident-pro" })).body).checkoutUrl).toBe("https://billing.stripe.com/change");
     stripe.billingPortal.sessions.create.mockRejectedValue(Object.assign(new Error("no"), { type: "StripeInvalidRequestError" }));
     expect((await buy({ bundleId: "resident-pro" })).statusCode).toBe(500);
+    expect(stripe.checkout.sessions.create).not.toHaveBeenCalled();
   });
 
   test("never falls back to a second subscription when the portal has no configuration", async () => {
@@ -254,11 +248,38 @@ describe("the events after a change that is paid", () => {
     expect(stripe.subscriptions.update).toHaveBeenCalledWith("sub_vat", { metadata: { bundleId: "resident-pro" } });
   });
 
-  test("keep the end date of a subscription that was set to end", async () => {
-    holds("resident-vat", "sub_vat", { cancelAtPeriodEnd: true }, { cancel_at_period_end: true });
-    await send("customer.subscription.updated", changed({ cancel_at_period_end: true }));
-    expect(stored("resident-pro")).toMatchObject({ cancelAtPeriodEnd: true, currentPeriodEnd: new Date(PERIOD_END * 1000).toISOString() });
-    expect(stripe.subscriptions.update.mock.calls).toEqual([["sub_vat", { metadata: { bundleId: "resident-pro" } }]]);
+  describe("of a subscription that was set to end, which the change renews", () => {
+    const setToEnd = () => {
+      holds("resident-vat", "sub_vat", { cancelAtPeriodEnd: true }, { cancel_at_period_end: true });
+      records["stripe#sub_vat"].cancelAtPeriodEnd = true;
+      return structuredClone(subscriptions.sub_vat);
+    };
+    const expectNoEnd = () => {
+      expect(stored("resident-pro")).toMatchObject({ cancelAtPeriodEnd: false, subscriptionStatus: "active" });
+      expect(records["stripe#sub_vat"]).toMatchObject({ bundleId: "resident-pro", cancelAtPeriodEnd: false });
+      expect(stored("resident-vat").cancelAtPeriodEnd).toBe(false);
+      expect(hasAccess("resident-vat")).toBe(false);
+    };
+
+    test.each(["customer.subscription.updated", "invoice.paid"])("store the new bundle with no end set, on %s alone", async (type) => {
+      setToEnd();
+      const subscription = changed();
+      await send(type, type === "invoice.paid" ? invoiceFor("sub_vat", "subscription_update") : subscription);
+      expectNoEnd();
+    });
+
+    test("send no email and no notice of an ending, an older event that still says it ends included", async () => {
+      const older = setToEnd();
+      await send("customer.subscription.updated", changed());
+      await send("invoice.paid", invoiceFor("sub_vat", "subscription_update"));
+      await send("customer.subscription.updated", older);
+      expectNoEnd();
+      expect(requestCustomerEmail).not.toHaveBeenCalled();
+      const events = mockPublish.mock.calls.map(([event]) => event.event);
+      expect(events).toContain("subscription-changed");
+      expect(events).not.toContain("subscription-cancellation-scheduled");
+      expect(events).not.toContain("subscription-canceled");
+    });
   });
 
   test("move the end of the period back as well as forward, for a change from a year to a month", async () => {
