@@ -17,7 +17,7 @@
 
 ## Status
 
-defined 2026-12-23, corrected from anvil's review, refined and cut to 21 tasks on 2026-12-24. Held until the operator starts it. The other 18 tasks are wave set `ukulele` (`WAVE_SET_UKULELE.md`).
+defined 2026-12-23, corrected from anvil's review, refined and cut to 21 tasks on 2026-12-24, approved 2026-12-24 (the operator's `/collab-loop thistle`). W1 of both repositories is with the workers. Submit's wave branch starts from pull request #1003's head (1c7f2e34f), which is solstice's last. The other 18 tasks are wave set `ukulele` (`WAVE_SET_UKULELE.md`).
 
 ## The goal
 
@@ -46,6 +46,14 @@ Spreadsheets is on prod some hours before Submit, and Submit on prod then has no
 - **How it is served.** A static file of the web bucket with `max-age=300`, set as `PublishStack.java:56` does for the video list, and its own CloudFront behaviour with `publicDeadlinesResponseHeadersPolicy` (`EdgeStack.java:610`), which gives GET to the DIYA-GL origins for each request, cached or not. The distribution has 17 behaviours of 75. `EdgeStackTest` asserts the behaviour. diya-gl.co.uk's content security policy names https://submit.diyaccounting.co.uk in `connect-src` already, and `DiyaGlSiteStack.java:140` adds ci's Submit hosts outside prod. The local server (`app/bin/server.js`) serves it with the same header.
 - This also corrects a fault of today: a Self Employed book on prod shows two Income Tax buttons (`products/se.js:1890`), and prod does not list those forms.
 
+## The contracts between the two repositories
+
+Both halves are built at the same time, so these are fixed here.
+
+- **What Submit takes: `/diya-gl-filings.json`** on Submit's origin (`submitOrigin` in `cloud-config.js`): `{ "formatVersion": 1, "kinds": ["vat", "micro-entity-accounts", "ct600"], "accountSavesItself": true }`. `kinds` holds the names of `HANDOFF_PARSERS`. The pages ignore a name or a field that they do not know, and read any other `formatVersion` as no answer.
+- **An automatic save: `PUT /api/v1/diya-gl/<bookId>`** with `"automatic": true` in the body and an `If-Match` header; the API refuses one with no `If-Match` (400). The version entry in the book's metadata then holds `"automatic": true`. When the newest version is automatic and was made in the same clock hour (UTC), the new version takes its place: it gets the next number, and the older one is deleted after the new metadata is written. A version that a person or an assistant saved is never replaced. A 412 writes nothing, and the app shows "Two copies differ". A save with no `automatic` field works as it does now.
+- **The app's notes: `/accounting/autosave.js`** exports the reader of the notes (the account's version and its time beside the fingerprint, and each download) and `fingerprintOf`. ACW7's report gives the names and the fields, and ACW8 reads those.
+
 ## Facts for the briefs
 
 - `public/` is `web/diya-gl.co.uk/public/` in spreadsheets.
@@ -70,7 +78,7 @@ A browser test belongs to the batch whose task names it. Batches that append to 
 |---|---|---|---|
 | frame | ACW7, ACW1, ACW2 | Opus | `public/autosave.js`, `cloud.js`, `shell.js`, `mode.js`, `frame.js`, `embedded.css`, `diya-gl.css`, `ltd.css`, `se.css`, `taxi.css`, `taxi-views.css`, `public/products/taxi-takings.js` |
 
-State: pending.
+State: building since 2026-12-24 (dynamo). dynamo carries W2's batch in the same chain.
 
 **W2**
 
@@ -100,7 +108,7 @@ State: pending.
 | ct-wait | AL198, CT54, then CT53 | Opus; AL198 and CT53 Sonnet | `app/functions/hmrc/hmrcCtReturnPost.js`, `app/services/hmrcCtSubmissionStatus.js`, `hmrcCtPendingReturnCheck.js`, `companiesHousePresenterPoll.js`, `app/lib/customerEmailRequest.js`, `customerEmailTemplates.js`, `app/functions/email/customerEmailSend.js`, `companies-house/fileCompanyTaxReturn.page.js` |
 | list | ACW5, then ACW11's API part | Opus | `web/public/accounting.page.js`, `accounting/index.html`, `lib/book-store.js`, `lib/books-bundle.js`, `app/functions/diyaGl/diyaGlPut.js` |
 
-State: pending.
+State: building since 2026-12-24: tools cyclone, edge dusk, billing garnet, ct-wait harbour, list anvil; kestrel integrates. cyclone carries W2's `counts` after `tools`.
 
 **W2**
 

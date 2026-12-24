@@ -3,7 +3,7 @@
 
 # The Accounting area: layout, filing buttons, the list and storage
 
-Status: the storage design is chosen (2026-12-23). Wave set `thistle` (`WAVE_SET_THISTLE.md`) carries ACW1 to ACW5 and ACW7 to ACW12, and starts on the operator's word. Held off the board by the operator (2026-12-24): a task goes on `NEXT.md` when thistle dispatches it.
+Status: the storage design is chosen (2026-12-23). Wave set `thistle` (`WAVE_SET_THISTLE.md`, started 2026-12-24) carries ACW1 to ACW5 and ACW7 to ACW12. A task goes on `NEXT.md` when thistle dispatches it.
 
 ## The operator's words (2026-12-23)
 
