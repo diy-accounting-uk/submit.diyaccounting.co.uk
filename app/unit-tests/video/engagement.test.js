@@ -50,6 +50,10 @@ const NO_TASK_PAGE = new Set([
   "manual-taxi-driver",
 ]);
 
+// A course video ends on the course page where the viewer makes the entries, with the subscribe ask.
+// It carries no call to action, "Next:" line or end card.
+const COURSE_VIDEOS = new Set(["course-h-618-3583", "course-k-618-3584", "course-r-618-3580", "course-y-618-3581"]);
+
 const sceneScripts = fs
   .readdirSync(videosDir)
   .filter((file) => file.endsWith(".json") && !file.endsWith(".schema.json") && file !== "publish.json")
@@ -231,16 +235,15 @@ describe("the nextVideo and endCard steps", () => {
 describe("every published scene script", () => {
   const published = sceneScripts.filter((sceneScript) => publishedIds.has(sceneScript.name));
 
-  test.each(published.filter((s) => !AWAITING_CALL_TO_ACTION.has(s.name) && !NO_TASK_PAGE.has(s.name)).map((s) => [s.name, s]))(
-    "%s has one call to action on a page the viewer sees",
-    (_name, sceneScript) => {
-      const found = engagementStepsOf(sceneScript, "callToAction");
-      expect(found).toHaveLength(1);
-      expect(found[0].offCamera || found[0].fastForward).toBe(false);
-    },
-  );
+  test.each(
+    published.filter((s) => ![AWAITING_CALL_TO_ACTION, NO_TASK_PAGE, COURSE_VIDEOS].some((set) => set.has(s.name))).map((s) => [s.name, s]),
+  )("%s has one call to action on a page the viewer sees", (_name, sceneScript) => {
+    const found = engagementStepsOf(sceneScript, "callToAction");
+    expect(found).toHaveLength(1);
+    expect(found[0].offCamera || found[0].fastForward).toBe(false);
+  });
 
-  test.each(published.filter((s) => !AWAITING_CALL_TO_ACTION.has(s.name)).map((s) => [s.name, s]))(
+  test.each(published.filter((s) => !AWAITING_CALL_TO_ACTION.has(s.name) && !COURSE_VIDEOS.has(s.name)).map((s) => [s.name, s]))(
     "%s ends its last scene the viewer sees with the subscribe ask",
     (_name, sceneScript) => {
       const lastSeen = sceneScript.scenes.filter((scene) => !scene.offCamera && !scene.fastForward).at(-1);
@@ -249,7 +252,7 @@ describe("every published scene script", () => {
     },
   );
 
-  test.each(published.filter((s) => !AWAITING_CALL_TO_ACTION.has(s.name)).map((s) => [s.name, s]))(
+  test.each(published.filter((s) => !AWAITING_CALL_TO_ACTION.has(s.name) && !COURSE_VIDEOS.has(s.name)).map((s) => [s.name, s]))(
     "%s names the next video at its last chapter, and ends on the end card for 10 to 20 seconds",
     (_name, sceneScript) => {
       const lastSeen = sceneScript.scenes.filter((scene) => !scene.offCamera && !scene.fastForward).at(-1);
@@ -260,6 +263,15 @@ describe("every published scene script", () => {
       const endCardMs = last.endMs - last.startMs + sceneScript.finalHoldMs;
       expect(endCardMs).toBeGreaterThanOrEqual(END_CARD_MIN_MS);
       expect(endCardMs).toBeLessThanOrEqual(END_CARD_MAX_MS);
+    },
+  );
+
+  test.each(published.filter((s) => COURSE_VIDEOS.has(s.name)).map((s) => [s.name, s]))(
+    "%s ends on the subscribe ask",
+    (_name, sceneScript) => {
+      const lastSeen = sceneScript.scenes.filter((scene) => !scene.offCamera && !scene.fastForward).at(-1);
+      expect(lastSeen.steps.at(-1)).toEqual({ action: "subscribeAsk" });
+      expect(engagementStepsOf(sceneScript, "subscribeAsk")).toHaveLength(1);
     },
   );
 
@@ -290,7 +302,7 @@ describe("the description of every video", () => {
 
   test("a recorded video with no call to action names no short link", () => {
     const withoutBanner = recorded.filter((video) => !hasBanner(video) && !AWAITING_CALL_TO_ACTION.has(video.id));
-    expect(withoutBanner.map((video) => video.id).sort()).toEqual([...NO_TASK_PAGE].sort());
+    expect(withoutBanner.map((video) => video.id).sort()).toEqual([...NO_TASK_PAGE, ...COURSE_VIDEOS].sort());
     for (const video of withoutBanner) expect(video.description, video.id).not.toContain("/go/");
   });
 
