@@ -45,9 +45,10 @@ const RESIDENTIAL_FINANCE = "expenses.residentialFinancialCost";
 const FIRST_YEAR_WITHOUT_RESIDENTIAL_FINANCE = "2026-27";
 const ONE_TOTAL = "expenses.consolidatedExpenses";
 
-// A credit adds to income and to an adjustment, and a debit adds to an expense and to an allowance. The amount is net of its VAT.
-function penceOf(field, { amount, debitCreditCode, taxRate }) {
-  const pence = Math.round((Number(amount) * 100) / (1 + (taxRate || 0)));
+// A credit adds to income and to an adjustment, and a debit adds to an expense and to an allowance. A business that is
+// VAT registered counts the amount net of the VAT that the line states, and one that is not counts the whole.
+function penceOf(field, { amount, debitCreditCode, taxRate }, isVatRegistered) {
+  const pence = Math.round((Number(amount) * 100) / (1 + (isVatRegistered && taxRate ? taxRate : 0)));
   const adds = field.startsWith("income.") || field.startsWith("adjustments.") ? "C" : "D";
   return debitCreditCode === adds ? pence : -pence;
 }
@@ -55,6 +56,7 @@ function penceOf(field, { amount, debitCreditCode, taxRate }) {
 // The year-end journals on property accounts in a period, each with its field and what it adds in pence.
 function propertyJournals(book, lines, { periodStart, periodEnd }) {
   const fields = propertyFieldsOf(book);
+  const isVatRegistered = book.entityInformation?.["diya-gl:vatRegistered"] === true;
   return lines
     .filter(isYearEndJournal)
     .map((line) => ({ line, field: fields.get(String(line.accountMainID)), day: String(line.postingDate).slice(0, 10) }))
@@ -65,7 +67,7 @@ function propertyJournals(book, lines, { periodStart, periodEnd }) {
       account: String(line.accountMainID),
       entryNumber: line.entryNumber,
       reference: line.documentReference,
-      pence: penceOf(field, line),
+      pence: penceOf(field, line, isVatRegistered),
     }));
 }
 

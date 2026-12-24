@@ -7,7 +7,20 @@
 import { test, expect } from "@playwright/test";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
 import { setTimeout as delay } from "timers/promises";
-import { bookFile, choose, cardLine, cost, fill, hmrcBody, identify, openAmend, openPeriod, press, rent } from "./ukPropertyHmrcBodies.js";
+import {
+  bookFile,
+  choose,
+  cardLine,
+  cost,
+  fill,
+  hmrcBody,
+  identify,
+  openAmend,
+  openPeriod,
+  press,
+  rent,
+  vatRegistered,
+} from "./ukPropertyHmrcBodies.js";
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
 
@@ -285,13 +298,16 @@ test("pence, VAT, a refund over the cost and a nil", async ({ page }) => {
   await identify(page, "2025-26", "2025-04-06", "2025-07-05");
   await fill(
     page,
-    bookFile([
-      rent("2025-05-01", 0.1),
-      rent("2025-05-02", 0.2),
-      cost("2025-05-02", 6501, 120, { taxCode: "S", taxRate: 0.2 }),
-      cost("2025-05-03", 6504, 50, { documentType: "credit-note" }),
-      cost("2025-05-03", 6506, 0),
-    ]),
+    bookFile(
+      [
+        rent("2025-05-01", 0.1),
+        rent("2025-05-02", 0.2),
+        cost("2025-05-02", 6501, 120, { taxCode: "S", taxRate: 0.2 }),
+        cost("2025-05-03", 6504, 50, { documentType: "credit-note" }),
+        cost("2025-05-03", 6506, 0),
+      ],
+      { set: vatRegistered },
+    ),
   );
   expect(hmrcBody(await press(page, sent)).ukProperty).toEqual({
     income: { periodAmount: 0.3, otherIncome: 0 },
@@ -299,13 +315,25 @@ test("pence, VAT, a refund over the cost and a nil", async ({ page }) => {
   });
 });
 
-test("rent paid back is more than rent received: the page says what to do, or sends it", async ({ page }) => {
+test("rent paid back is more than rent received: nothing fills, and the figure and its entry are named in the form's words", async ({
+  page,
+}) => {
   const sent = await openPeriod(page);
   await identify(page, "2025-26", "2025-04-06", "2025-07-05");
-  await fill(page, bookFile([rent("2025-05-01", 100), rent("2025-05-02", 300, { documentType: "credit-note" })]));
-  const write = await press(page, sent);
-  expect(write).toBeNull();
-  await expect(page.locator(".error-summary")).toContainText("The amount cannot be negative");
+  const paidBack = rent("2025-05-02", 300, { documentType: "credit-note", documentReference: "CN-3" });
+  await choose(page, bookFile([rent("2025-05-01", 100), paidBack]));
+  const line = await cardLine(page);
+  expect(line).toContain("Rental income comes to -£200.00");
+  expect(line).toContain("(CN-3 of 2 May 2025)");
+  expect(line).not.toContain("periodAmount");
+  expect(await press(page, sent)).toBeNull();
+});
+
+test("a business that is not VAT registered counts the whole of a cost", async ({ page }) => {
+  const sent = await openPeriod(page);
+  await identify(page, "2025-26", "2025-04-06", "2025-07-05");
+  await fill(page, bookFile([rent("2025-05-01", 1000), cost("2025-05-02", 6501, 120, { taxCode: "S", taxRate: 0.2 })]));
+  expect(hmrcBody(await press(page, sent)).ukProperty.expenses.repairsAndMaintenance).toBe(120);
 });
 
 test("a book of another year sends no nil update", async ({ page }) => {
@@ -356,4 +384,36 @@ test("the total HMRC holds for one business does not go out for another", async 
   await page.locator("#businessId").fill("XBIS98765432109");
   const write = await press(page, sent);
   expect(write).toBeNull();
+});
+
+test("many small lines with VAT add up to the net of their sum", async ({ page }) => {
+  const sent = await openPeriod(page);
+  await identify(page, "2025-26", "2025-04-06", "2025-07-05");
+  await fill(
+    page,
+    bookFile(
+      [rent("2025-05-01", 1000), ...Array.from({ length: 60 }, () => cost("2025-05-02", 6501, 10, { taxCode: "S", taxRate: 0.2 }))],
+      {
+        set: vatRegistered,
+      },
+    ),
+  );
+  expect(hmrcBody(await press(page, sent)).ukProperty.expenses.repairsAndMaintenance).toBe(500);
+});
+
+test("a line that is proposed or cancelled is in no figure", async ({ page }) => {
+  const sent = await openPeriod(page);
+  await identify(page, "2025-26", "2025-04-06", "2025-07-05");
+  await fill(
+    page,
+    bookFile([
+      rent("2025-05-01", 1000),
+      rent("2025-05-02", 400, { postingStatus: "proposed" }),
+      cost("2025-05-02", 6501, 60, { postingStatus: "cancelled" }),
+    ]),
+  );
+  expect(hmrcBody(await press(page, sent)).ukProperty).toEqual({
+    income: { periodAmount: 1000, otherIncome: 0 },
+    expenses: { repairsAndMaintenance: 0, other: 0 },
+  });
 });

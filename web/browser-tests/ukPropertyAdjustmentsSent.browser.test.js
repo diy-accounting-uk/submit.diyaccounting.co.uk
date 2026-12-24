@@ -7,7 +7,7 @@
 import { test, expect } from "@playwright/test";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
 import { openSignedInPage } from "./ukPropertyBooks.js";
-import { adjustBody, bookFile, choose, cost, fill, journal, press, rent, BSAS_API } from "./ukPropertyHmrcBodies.js";
+import { adjustBody, bookFile, choose, cost, fill, journal, press, rent, vatRegistered, BSAS_API } from "./ukPropertyHmrcBodies.js";
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
 
@@ -117,7 +117,7 @@ test("where HMRC holds one total of expenses, a journal on repairs adjusts the t
 
 test("a journal line with VAT counts net, as the quarterly figures do", async ({ page }) => {
   const sent = await openSummary(page);
-  await fill(page, bookFile([journal("2026-04-05", 6501, "D", 120, { taxCode: "S", taxRate: 0.2 })]));
+  await fill(page, bookFile([journal("2026-04-05", 6501, "D", 120, { taxCode: "S", taxRate: 0.2 })], { set: vatRegistered }));
   const body = adjustBody(await submit(page, sent));
   expect(body).toEqual({ ukProperty: { expenses: { repairsAndMaintenance: 100 } } });
 });

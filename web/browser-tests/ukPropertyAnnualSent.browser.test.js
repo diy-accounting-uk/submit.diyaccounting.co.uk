@@ -7,7 +7,19 @@
 import { test, expect } from "@playwright/test";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
 import { openSignedInPage } from "./ukPropertyBooks.js";
-import { ANNUAL_API, annualBody, bookFile, cardLine, choose, cost, fill, journal, press, rent } from "./ukPropertyHmrcBodies.js";
+import {
+  ANNUAL_API,
+  annualBody,
+  bookFile,
+  cardLine,
+  choose,
+  cost,
+  fill,
+  journal,
+  press,
+  rent,
+  vatRegistered,
+} from "./ukPropertyHmrcBodies.js";
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
 
@@ -36,7 +48,7 @@ const year = [
 
 test("the year's allowances and adjustments, net of VAT, and nothing of the next year", async ({ page }) => {
   const sent = await openAnnual(page);
-  await fill(page, bookFile(year));
+  await fill(page, bookFile(year, { set: vatRegistered }));
   expect(annualBody(await save(page, sent)).ukProperty).toEqual({
     adjustments: { balancingCharge: 40, privateUseAdjustment: 120, ...FACTS },
     allowances: { annualInvestmentAllowance: 1800, costOfReplacingDomesticItems: 640, zeroEmissionsCarAllowance: 9000 },
@@ -45,7 +57,7 @@ test("the year's allowances and adjustments, net of VAT, and nothing of the next
 
 test("the property income allowance, chosen after the fill, says that the private use figure on the page is not sent", async ({ page }) => {
   const sent = await openAnnual(page);
-  await fill(page, bookFile(year));
+  await fill(page, bookFile(year, { set: vatRegistered }));
   await page.locator("#allowanceTypePropertyIncome").check();
   await page.locator("#propertyIncomeAllowance").fill("1000");
   const shown = await page.locator("#privateUseAdjustment").isVisible();
@@ -57,7 +69,7 @@ test("the property income allowance, chosen after the fill, says that the privat
 
 test("itemised allowances chosen after a fill beside the property income allowance send the book's allowances", async ({ page }) => {
   const sent = await openAnnual(page, { allowances: { propertyIncomeAllowance: 1000 } });
-  await choose(page, bookFile(year));
+  await choose(page, bookFile(year, { set: vatRegistered }));
   expect(await cardLine(page)).toContain("Choose Itemised allowances to send these in its place");
   await expect(page.locator("#recordsSourceLine")).toContainText("marlow.json");
   await page.locator("#allowanceTypeItemised").check();
@@ -88,7 +100,7 @@ test("claims that HMRC holds and no book can give stay when the book fills", asy
     adjustments: { nonResidentLandlord: true, rentARoom: { jointlyLet: true } },
     allowances: { structuredBuildingAllowance: [claim], annualInvestmentAllowance: 5 },
   });
-  await fill(page, bookFile(year));
+  await fill(page, bookFile(year, { set: vatRegistered }));
   const body = annualBody(await save(page, sent)).ukProperty;
   expect(body.adjustments).toMatchObject({ nonResidentLandlord: true, rentARoom: { jointlyLet: true } });
   expect(body.allowances).toMatchObject({ annualInvestmentAllowance: 1800, structuredBuildingAllowance: [claim] });
@@ -96,7 +108,7 @@ test("claims that HMRC holds and no book can give stay when the book fills", asy
 
 test("no allowance chosen after the fill: the allowances on the page are not sent, and the page says so", async ({ page }) => {
   const sent = await openAnnual(page);
-  await fill(page, bookFile(year));
+  await fill(page, bookFile(year, { set: vatRegistered }));
   await page.locator("#allowanceTypeNone").check();
   const shown = await page.locator("#annualInvestmentAllowance").isVisible();
   const body = annualBody(await save(page, sent)).ukProperty;
@@ -124,8 +136,8 @@ test("a credit note over the cost gives no allowance under nil, and the entry is
   const creditNote = cost("2025-09-12", 6510, 100, { documentType: "credit-note", documentReference: "CN-7" });
   await choose(page, bookFile([rent("2025-09-12", 40, { account: 4107 }), creditNote]));
   const line = await cardLine(page);
-  expect(line).toContain("has Replacing domestic items at -£100 for the year, and HMRC takes none under nil");
-  expect(line).toContain("CN-7, 12 September 2025");
+  expect(line).toContain("Cost of replacing domestic items comes to -£100.00");
+  expect(line).toContain("(CN-7 of 12 September 2025)");
   expect(await save(page, sent)).toBeNull();
 });
 
@@ -134,4 +146,17 @@ test("a book of another year fills nothing on the annual page", async ({ page })
   await choose(page, bookFile([cost("2024-09-12", 6510, 640)], { yearEnd: "2025-04-05" }));
   expect(await cardLine(page)).toContain("carries no allowances and no adjustments for 2025-26. Nothing imported.");
   await expect(page.locator("#recordsSourceLine")).toHaveCount(0);
+});
+
+test("a proposed or cancelled purchase is in no allowance", async ({ page }) => {
+  const sent = await openAnnual(page);
+  await fill(
+    page,
+    bookFile([
+      cost("2025-09-12", 6510, 640),
+      cost("2025-09-12", 6510, 1000, { postingStatus: "proposed" }),
+      cost("2025-09-12", 6511, 700, { postingStatus: "cancelled" }),
+    ]),
+  );
+  expect(annualBody(await save(page, sent)).ukProperty.allowances).toEqual({ costOfReplacingDomesticItems: 640 });
 });

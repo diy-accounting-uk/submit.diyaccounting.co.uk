@@ -41,6 +41,11 @@ function without({ account: _account, ...rest }) {
   return rest;
 }
 
+/** Makes a book's business VAT registered, so that its figures count net of their VAT. */
+export const vatRegistered = (book) => {
+  book.entityInformation["diya-gl:vatRegistered"] = true;
+};
+
 /** A book as one JSON file. set changes the book before it is written. */
 export function bookFile(lines, { yearEnd = "2026-04-05", name = "Marlow Lettings", set = () => {}, property = ["uk"] } = {}) {
   const book = buildNewBook({ product: "bst", businessName: name, yearEnd, ...(property ? { property } : {}) });

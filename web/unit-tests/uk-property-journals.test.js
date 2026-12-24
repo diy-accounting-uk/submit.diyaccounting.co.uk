@@ -68,8 +68,11 @@ describe("the year-end adjustments from a book's journals", () => {
     expect(adjust([line("4001", 1, "D")])).toEqual({ adjustments: {}, forAnnual: [], notTaken: ["income.taxDeducted"] });
   });
 
-  test("counts a line net of its VAT", () => {
-    expect(adjust([line("5000", 120, "D", { taxRate: 0.2 })]).adjustments).toEqual({ "expenses.repairsAndMaintenance": 100 });
+  test("counts a line net of its VAT for a VAT-registered business, and whole for another", () => {
+    const lines = [line("5000", 120, "D", { taxRate: 0.2 })];
+    const registered = { ...BOOK, entityInformation: { "diya-gl:vatRegistered": true } };
+    expect(adjustmentsFromJournals(registered, lines, PERIOD).adjustments).toEqual({ "expenses.repairsAndMaintenance": 100 });
+    expect(adjust(lines).adjustments).toEqual({ "expenses.repairsAndMaintenance": 120 });
   });
 
   test("changes the one total where HMRC holds one, and leaves the residential finance costs beside it", () => {
