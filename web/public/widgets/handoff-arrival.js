@@ -158,10 +158,24 @@
     throw new HandoffProblem(`${label} hold something that is not a figure`);
   }
 
-  // The figures of a company's accounts or Company Tax Return, for the period the link names.
-  function parseCompanyFiguresHandoff(period, figures, required) {
+  const BOOK_ID = /^[A-Za-z0-9_-]{8,64}$/;
+
+  // A link that holds no figures holds the DIYA-GL book, or the id of a book that is too long for an address.
+  function requireBook({ bookId, bookDeflated }) {
+    if (typeof bookDeflated === "string" && bookDeflated) return;
+    if (bookDeflated === undefined && typeof bookId === "string" && BOOK_ID.test(bookId)) return;
+    throw new HandoffProblem("the link carries no figures and no DIYA-GL book");
+  }
+
+  // The figures of a company's accounts or Company Tax Return, for the period the link names, or null for a link that
+  // holds the book: the form works the figures out from it.
+  function parseCompanyFiguresHandoff(period, figures, required, carried) {
     const periodStart = requireDate(period.periodStart, "the period start");
     const periodEnd = requireDate(period.periodEnd, "the period end");
+    if (figures === undefined) {
+      requireBook(carried);
+      return { period: { periodStart, periodEnd }, figures: null };
+    }
     if (!isPlainObject(figures)) throw new HandoffProblem("the figures are missing");
     const copy = requireFiguresTree(figures, "the figures");
     if (copy.periodStart !== periodStart || copy.periodEnd !== periodEnd) {
@@ -178,15 +192,16 @@
     "vat": parseVatHandoff,
     "itsa-quarterly": parseQuarterlyHandoff,
     "itsa-annual": parseAnnualHandoff,
-    "ct600": (period, figures) => parseCompanyFiguresHandoff(period, figures, ["profitAndLoss"]),
-    "micro-entity-accounts": (period, figures) =>
-      parseCompanyFiguresHandoff(period, figures, ["profitAndLoss", "balanceSheet.currentYear", "balanceSheet.priorYear"]),
-    "small-company-accounts": (period, figures) =>
-      parseCompanyFiguresHandoff(period, figures, [
-        "profitAndLoss.currentYear",
-        "profitAndLossFormat2.currentYear",
-        "balanceSheet.currentYear",
-      ]),
+    "ct600": (period, figures, carried) => parseCompanyFiguresHandoff(period, figures, ["profitAndLoss"], carried),
+    "micro-entity-accounts": (period, figures, carried) =>
+      parseCompanyFiguresHandoff(period, figures, ["profitAndLoss", "balanceSheet.currentYear", "balanceSheet.priorYear"], carried),
+    "small-company-accounts": (period, figures, carried) =>
+      parseCompanyFiguresHandoff(
+        period,
+        figures,
+        ["profitAndLoss.currentYear", "profitAndLossFormat2.currentYear", "balanceSheet.currentYear"],
+        carried,
+      ),
   };
 
   // The fill route a hand-off names: an assistant's form link says "mcp-link", a DIYA-GL page's summary
@@ -216,14 +231,15 @@
         "not-known",
       );
     if (!isPlainObject(parsed.period)) throw new HandoffProblem("the period is missing");
+    const carried = { bookId: parsed.bookId, product: parsed.product, bookDeflated: parsed.bookDeflated };
     return {
       kind: parsed.kind,
       sourceFileName: requireText(parsed.sourceFileName, "the source file name"),
       packageVersion: requireText(parsed.packageVersion, "the package version"),
       route: handoffRoute(parsed.route),
       sample: SAMPLE_MARKER in parsed && parsed[SAMPLE_MARKER] !== null,
-      carried: { bookId: parsed.bookId, product: parsed.product, bookDeflated: parsed.bookDeflated },
-      ...parser(parsed.period, parsed.figures),
+      carried,
+      ...parser(parsed.period, parsed.figures, carried),
     };
   }
 
@@ -269,7 +285,7 @@
   }
 
   function companyPart(figures) {
-    return typeof figures.companyNumber === "string" && figures.companyNumber
+    return typeof figures?.companyNumber === "string" && figures.companyNumber
       ? siteText("widget.arrival-company", ", company {number}", { number: figures.companyNumber })
       : "";
   }
@@ -301,11 +317,15 @@
         period: periodText(period.periodStart, period.periodEnd),
         company: companyPart(figures),
       }),
-    "micro-entity-accounts": ({ period, figures }) =>
-      siteText("widget.arrival-micro", "Micro-entity accounts for {period}{company}.", {
+    // A link that holds the book is for the accounts that the company's size takes, which only the book says.
+    "micro-entity-accounts": ({ period, figures }) => {
+      if (!figures)
+        return siteText("widget.arrival-accounts", "Accounts for {period}.", { period: periodText(period.periodStart, period.periodEnd) });
+      return siteText("widget.arrival-micro", "Micro-entity accounts for {period}{company}.", {
         period: periodText(period.periodStart, period.periodEnd),
         company: companyPart(figures),
-      }),
+      });
+    },
     "small-company-accounts": ({ period, figures }) =>
       siteText("widget.arrival-small", "Small company accounts for {period}{company}.", {
         period: periodText(period.periodStart, period.periodEnd),
@@ -420,6 +440,27 @@
     );
   }
 
+  /**
+   * Says in the panel that the account has no bundle that files this form, with the way to the Bundles page.
+   * @param {string} href - the Bundles page's address, with the way back to this form
+   */
+  function showBundleNeeded(href) {
+    const next = document.querySelector("#handoffArrival .handoff-arrival-next");
+    if (!next) return;
+    const link = document.createElement("a");
+    link.id = "handoffArrivalBundles";
+    link.href = href;
+    link.textContent = siteText("widget.arrival-see-bundles", "See the bundle that files this");
+    next.replaceChildren(
+      siteText(
+        "widget.arrival-no-bundle",
+        "Your account has no bundle that files this. What is in the form stays here for when you come back.",
+      ),
+      " ",
+      link,
+    );
+  }
+
   /** Takes the panel away, once the form no longer holds the figures it names or has sent them. */
   function clear() {
     document.getElementById("handoffArrival")?.remove();
@@ -429,6 +470,7 @@
     show,
     showNothingFilled,
     showNotPutIn,
+    showBundleNeeded,
     bringIntoView,
     clear,
     parseHandoff,

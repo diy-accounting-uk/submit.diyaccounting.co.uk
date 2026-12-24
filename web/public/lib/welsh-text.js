@@ -239,6 +239,10 @@ window.WELSH_TEXT = {
   "bundles.manage-subscription": "Rheoli’r tanysgrifiad",
   "bundles.manage-subscription-name": "Rheoli’r tanysgrifiad — {name}",
   "bundles.monthly-via-stripe": "Tanysgrifiad misol drwy Stripe",
+  "bundles.next-form-needs":
+    "Mae angen un o’r bwndeli hyn ar “{form}”: {bundles}. Mynnwch un isod, a bydd y ffordd yn ôl i’ch ffurflen yn ymddangos yma.",
+  "bundles.next-form-needs-one":
+    "Mae angen y bwndel {bundle} ar “{form}”. Mynnwch ef isod, a bydd y ffordd yn ôl i’ch ffurflen yn ymddangos yma.",
   "bundles.no-bundles": "Nid oes Bundles ar gael.",
   "bundles.no-passes-bundles": "Nid ydych wedi creu unrhyw docynnau eto. Mae tocyn yn cael ei greu o Bundle sy’n caniatáu hynny: {names}.",
   "bundles.no-passes-use": "Nid ydych wedi creu unrhyw docynnau eto. Defnyddiwch {names} yn y rhestr gweithgareddau.",
@@ -340,6 +344,7 @@ window.WELSH_TEXT = {
   "ch.accounts.confirm-477": "Cadarnhewch fod gan y cwmni hawl i eithriad rhag archwiliad o dan adran 477",
   "ch.accounts.confirm-directors": "Cadarnhewch fod y cyfarwyddwyr yn cydnabod eu cyfrifoldebau",
   "ch.accounts.confirm-members": "Cadarnhewch nad yw’r aelodau wedi ei gwneud yn ofynnol i’r cwmni gael archwiliad",
+  "ch.accounts.draft-back": "Mae’r ffurflen fel y gadawsoch hi. Gwiriwch hi, yna ffeiliwch hi.",
   "ch.accounts.enter-auth-code": "Rhowch god dilysu’r cwmni o 6 i 8 nod",
   "ch.accounts.enter-presenter-code": "Rhowch eich cod dilysu cyflwynydd",
   "ch.accounts.enter-presenter-id": "Rhowch eich ID cyflwynydd",
@@ -586,6 +591,8 @@ window.WELSH_TEXT = {
   "ch.books-advice-micro": "Gwiriwch nhw, ychwanegwch y dyddiad cymeradwyo a’r datganiadau, yna ewch i’r rhagolwg.",
   "ch.books-advice-small":
     "Gwiriwch y ffigurau, ychwanegwch y polisïau cyfrifyddu, y dyddiad cymeradwyo a’r datganiadau, yna ewch i’r rhagolwg.",
+  "ch.books-dormant":
+    "Nid yw’r llyfr yn dangos unrhyw drosiant, unrhyw gostau nac unrhyw newid yn y cronfeydd wrth gefn, felly mae’r blwch segur wedi’i dicio: cadarnhewch fod y cwmni’n segur, yna dewiswch ei hanes masnachu, y dosbarth cyfranddaliadau a’r gwerth enwol.",
   "ch.books-filled-ct-book":
     "Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}. Gwiriwch nhw, ychwanegwch yr UTR, datganiadau’r cyfrifon a’r datganiad, yna ewch i’r rhagolwg.",
   "ch.books-filled-ct-figures":
@@ -5114,6 +5121,7 @@ window.WELSH_TEXT = {
   "widget.add-a-bundle": "Ychwanegu Bundle",
   "widget.answer-not-json":
     "Ni roddodd y gwasanaeth ateb y gall y dudalen hon ei ddarllen (statws {status}). Rhowch gynnig arall arni ymhen ychydig funudau.",
+  "widget.arrival-accounts": "Cyfrifon ar gyfer {period}.",
   "widget.arrival-annual": "Ffigurau blynyddol Treth Incwm ar gyfer blwyddyn dreth {year}.",
   "widget.arrival-check-it": "Gwiriwch hi yn y ffurflen isod, yna ffeiliwch hi.",
   "widget.arrival-check-them": "Gwiriwch nhw yn y ffurflen isod, yna ffeiliwch nhw.",
@@ -5128,11 +5136,14 @@ window.WELSH_TEXT = {
     "Mae’r ddolen a agorodd y ffurflen hon yn enwi un cyfnod, ac mae ei ffigurau ar gyfer cyfnod arall. Ni lenwyd dim. Gwnewch ddolen newydd ar gyfer y cyfnod yr ydych am ei ffeilio.",
   "widget.arrival-load-again": "Llwythwch y dudalen eto i’w rhoi i mewn.",
   "widget.arrival-micro": "Cyfrifon micro-endid ar gyfer {period}{company}.",
+  "widget.arrival-no-bundle":
+    "Nid oes gan eich cyfrif fwndel sy’n ffeilio hyn. Mae’r hyn sydd yn y ffurflen yn aros yma nes i chi ddod yn ôl.",
   "widget.arrival-not-put-in": "Nid oedd modd rhoi’r ffigurau yn y ffurflen hon.",
   "widget.arrival-nothing-filled": "Ni lenwodd y ffigurau a anfonwyd i’r ffurflen hon ddim.",
   "widget.arrival-period": "{start} hyd at {end}",
   "widget.arrival-quarterly": "Diweddariad chwarterol Treth Incwm ar gyfer {period}: incwm {income}, treuliau {expenses}.",
   "widget.arrival-sample": "Sampl yw hwn, felly ni ellir ei ffeilio.",
+  "widget.arrival-see-bundles": "Gweld y bwndel sy’n ffeilio hyn",
   "widget.arrival-see-why": "Gweld pam, a beth i’w wneud nesaf",
   "widget.arrival-sign-in-it": "Mewngofnodwch i’w gwirio a’i ffeilio.",
   "widget.arrival-sign-in-them": "Mewngofnodwch i’w gwirio a’u ffeilio.",
@@ -5194,8 +5205,13 @@ window.WELSH_TEXT = {
   "widget.books-ixbrl-unplaced-names": "Y ffeithiau nad oes gan y ffurflen hon faes ar eu cyfer",
   "widget.books-ixbrl-unplaced-one": "Mae’r ddogfen hefyd yn cynnwys 1 ffaith nad oes gan y ffurflen hon faes ar ei chyfer.",
   "widget.books-line-part": "{line}, ac o hynny {part}",
+  "widget.books-link-not-found":
+    "Mae’r ddolen yn enwi llyfr DIYA-GL nad yw yn y porwr hwn nac yn eich cyfrif. Ni lenwyd dim. Agorwch y llyfr yn DIYA-GL, cadwch ef yn eich cyfrif, a’i anfon eto.",
+  "widget.books-link-not-read":
+    "Ni all y ffurflen hon ddarllen y llyfr DIYA-GL yn {file}. Efallai ei fod yn dod o fersiwn mwy newydd o DIYA-GL. Ni lenwyd dim. Llwythwch y dudalen hon eto, neu agorwch y llyfr yn DIYA-GL a’i anfon eto.",
   "widget.books-nothing-filled": "Ni lenwyd dim.",
   "widget.books-other-period": "Mae {file} ar gyfer y cyfnod {from} i {to}; mae’r cyfrifon sy’n cael eu diwygio ar gyfer {start} i {end}.",
+  "widget.books-over-micro": "Mae’r cwmni dros y terfynau ar gyfer micro-endid, felly cyfrifon cwmni bach yw’r rhain.",
   "widget.books-prior-entered": "Mae blwyddyn flaenorol y llyfr yn dal y ffigurau a gofnodwyd ar ei chyfer.",
   "widget.books-prior-filed": "Blwyddyn flaenorol y llyfr yw ei gopi o’r cyfrifon a ffeiliwyd yn Nhŷ’r Cwmnïau.",
   "widget.books-prior-none": "Nid yw {file} yn rhoi blwyddyn flaenorol, felly mae’r flwyddyn flaenorol ar y ffurflen yn aros fel yr oedd.",

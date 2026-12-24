@@ -930,6 +930,12 @@ details.form-fold > summary > h4.form-fold__title {
    The Bundles page: the way back to the form, and the help for a person who has only totals
    ============================================ */
 
+.next-form-needs {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-left: 4px solid var(--c-records);
+}
+
 .continue-to-form {
   margin: 0 0 var(--space-4);
 }

@@ -38102,3 +38102,43 @@ cy = '''Ni allai’r porwr hwn gadw’r llyfr DIYA-GL, felly ni all agor. Gall f
 [strings."bundles.change-set-to-end"]
 hash = "8c2f387b839b"
 cy = '''Mae {held} i fod i ddod i ben ar {date}. Mae’r newid hwn yn adnewyddu’ch tanysgrifiad: bydd {name} yn parhau nes i chi ei ganslo.'''
+
+[strings."bundles.next-form-needs-one"]
+hash = "51200c2d0720"
+cy = '''Mae angen y bwndel {bundle} ar “{form}”. Mynnwch ef isod, a bydd y ffordd yn ôl i’ch ffurflen yn ymddangos yma.'''
+
+[strings."bundles.next-form-needs"]
+hash = "6cea7127d36a"
+cy = '''Mae angen un o’r bwndeli hyn ar “{form}”: {bundles}. Mynnwch un isod, a bydd y ffordd yn ôl i’ch ffurflen yn ymddangos yma.'''
+
+[strings."ch.accounts.draft-back"]
+hash = "038767b14e79"
+cy = '''Mae’r ffurflen fel y gadawsoch hi. Gwiriwch hi, yna ffeiliwch hi.'''
+
+[strings."widget.books-link-not-read"]
+hash = "9d912a58f929"
+cy = '''Ni all y ffurflen hon ddarllen y llyfr DIYA-GL yn {file}. Efallai ei fod yn dod o fersiwn mwy newydd o DIYA-GL. Ni lenwyd dim. Llwythwch y dudalen hon eto, neu agorwch y llyfr yn DIYA-GL a’i anfon eto.'''
+
+[strings."widget.books-link-not-found"]
+hash = "f6b52ea60a65"
+cy = '''Mae’r ddolen yn enwi llyfr DIYA-GL nad yw yn y porwr hwn nac yn eich cyfrif. Ni lenwyd dim. Agorwch y llyfr yn DIYA-GL, cadwch ef yn eich cyfrif, a’i anfon eto.'''
+
+[strings."ch.books-dormant"]
+hash = "b8ed85370bc7"
+cy = '''Nid yw’r llyfr yn dangos unrhyw drosiant, unrhyw gostau nac unrhyw newid yn y cronfeydd wrth gefn, felly mae’r blwch segur wedi’i dicio: cadarnhewch fod y cwmni’n segur, yna dewiswch ei hanes masnachu, y dosbarth cyfranddaliadau a’r gwerth enwol.'''
+
+[strings."widget.books-over-micro"]
+hash = "e29ec9a694b3"
+cy = '''Mae’r cwmni dros y terfynau ar gyfer micro-endid, felly cyfrifon cwmni bach yw’r rhain.'''
+
+[strings."widget.arrival-accounts"]
+hash = "5af5ce06496c"
+cy = '''Cyfrifon ar gyfer {period}.'''
+
+[strings."widget.arrival-see-bundles"]
+hash = "841b24dd8dff"
+cy = '''Gweld y bwndel sy’n ffeilio hyn'''
+
+[strings."widget.arrival-no-bundle"]
+hash = "985ede271c4b"
+cy = '''Nid oes gan eich cyfrif fwndel sy’n ffeilio hyn. Mae’r hyn sydd yn y ffurflen yn aros yma nes i chi ddod yn ôl.'''

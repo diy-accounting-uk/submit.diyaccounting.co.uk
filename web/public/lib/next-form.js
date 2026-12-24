@@ -52,6 +52,19 @@ export function bundlesOpenForm(catalogue, path, bundles) {
 }
 
 /**
+ * The names of the bundles that a person can take out and that open the form, in the catalogue's order.
+ * @param {object} catalogue
+ * @param {string} path - from formPathFrom
+ * @param {(bundle: {id: string, name: string}) => string} nameOf - a bundle's name in the reader's language
+ * @returns {string[]}
+ */
+export function namesOfBundlesThatOpen(catalogue, path, nameOf) {
+  return (catalogue?.bundles || [])
+    .filter((bundle) => bundle.enable === "always" && bundlesOpenForm(catalogue, path, [{ bundleId: bundle.id }]))
+    .map(nameOf);
+}
+
+/**
  * The form's own name: the heading of its page, from the Welsh copy for a reader of Welsh.
  * @param {string} path - from formPathFrom
  * @returns {Promise<string>} "" when the page does not answer

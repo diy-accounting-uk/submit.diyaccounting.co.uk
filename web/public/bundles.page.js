@@ -54,6 +54,7 @@ async function initNextForm() {
   // The pass form sends the reader to the pass page, which reads next too.
   document.getElementById("passEntryForm")?.append(domEl("input", { type: "hidden", name: "next", value: __nextForm }));
   await offerNextForm(__fullBundleData.filter((b) => b.allocated));
+  await sayWhatNextFormNeeds();
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) lookForNextFormBundle();
   });
@@ -61,6 +62,30 @@ async function initNextForm() {
 }
 
 const nextFormOffered = () => document.getElementById("continueToForm")?.hidden === false;
+
+// Until the account holds a bundle that opens the form, the page names the form and the bundles that do.
+async function sayWhatNextFormNeeds() {
+  const bundles = __nextFormRules.namesOfBundlesThatOpen(__catalogueData, __nextForm, ({ name }) => name);
+  const form = await __nextFormRules.formName(__nextForm);
+  if (nextFormOffered() || !form || bundles.length === 0) return;
+  const text =
+    bundles.length === 1
+      ? siteText(
+          "bundles.next-form-needs-one",
+          "“{form}” needs the {bundle} bundle. Get it below, and the way back to your form shows here.",
+          {
+            form,
+            bundle: bundles[0],
+          },
+        )
+      : siteText(
+          "bundles.next-form-needs",
+          "“{form}” needs one of these bundles: {bundles}. Get one below, and the way back to your form shows here.",
+          { form, bundles: bundles.join(", ") },
+        );
+  const holder = document.getElementById("continueToForm");
+  holder.before(domEl("p", { id: "nextFormNeeds", class: "next-form-needs" }, text));
+}
 
 async function offerNextForm(heldBundles, { focus = false } = {}) {
   if (!__nextForm || nextFormOffered() || !__nextFormRules.bundlesOpenForm(__catalogueData, __nextForm, heldBundles)) return;
@@ -73,6 +98,7 @@ async function offerNextForm(heldBundles, { focus = false } = {}) {
   const holder = document.getElementById("continueToForm");
   holder.replaceChildren(link);
   holder.hidden = false;
+  document.getElementById("nextFormNeeds")?.remove();
   if (focus) link.focus();
 }
 

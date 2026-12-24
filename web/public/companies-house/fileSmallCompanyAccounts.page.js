@@ -503,6 +503,11 @@ function toggleSections() {
   renderTotals();
 }
 
+// The form kept in this tab while its person goes to the Bundles page and back.
+const bundleTrip = import("../lib/bundle-trip.js");
+
+const lookUpCompany = () => document.getElementById("companyForm").requestSubmit();
+
 async function handleCompanySubmit(event) {
   event.preventDefault();
   if (!window.formErrors.requireFields(["companyNumber"])) return;
@@ -524,6 +529,14 @@ async function handleCompanySubmit(event) {
     showDocumentLanguageChoice(profile.jurisdiction);
     showView("formView");
     window.booksImport.showFilingsFor(company.companyNumber);
+    const { keptDraft, restoreDraft, dropDraft } = await bundleTrip;
+    const draft = keptDraft();
+    if (draft?.companyNumber === company.companyNumber) {
+      restoreDraft(draft);
+      showStatus(window.siteText("ch.accounts.draft-back", "The form is as you left it. Check it, then file it."), "info");
+      return;
+    }
+    dropDraft();
     const priorYearFilled = window.priorYearFill.fill(company.companyNumber, "small", profile);
     // Figures an assistant's link carries fill after the last accounts place their prior year, so the link's figures stand.
     Promise.resolve(priorYearFilled).finally(() => window.booksImport.applyPendingHandoff());
@@ -1061,7 +1074,7 @@ window.addEventListener("developer-mode-changed", updateGovTestScenarioVisibilit
 
 // Mounted again, the card holds no file and lists no filing.
 function mountBooksCard() {
-  window.booksImport.mount(document.getElementById("booksImport"), { kind: "small-company-accounts" });
+  window.booksImport.mount(document.getElementById("booksImport"), { kind: "small-company-accounts", lookUpCompany });
 }
 
 function startAgain() {
@@ -1106,6 +1119,11 @@ document.getElementById("registerBackLink").addEventListener("click", (event) =>
 
 applyProfitAndLossFormat();
 mountBooksCard();
+bundleTrip.then(({ keepOnTheWayToBundles, resumeDraft }) => {
+  // A revision opens from its receipt, which the way back does not name, so it is not kept.
+  keepOnTheWayToBundles(() => (company && !revision ? company.companyNumber : null));
+  if (!amendReceiptName) resumeDraft(lookUpCompany);
+});
 
 // The request, the checks and the result of a revision of accounts already filed. ?amend=<receipt name>
 // opens the form from the receipt of the accepted filing.

@@ -1,0 +1,449 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
+// Copyright (C) 2006-2026 DIY Accounting Limited
+
+// web/browser-tests/linkedCompanyBook.browser.test.js
+// A link that brings a company's DIYA-GL book, and no figures, to an accounts form: the form fills as it does from the
+// same book as a file, a long book is found by its id, a book of a later format fills nothing, the company's size
+// picks the form, and a person with no bundle goes to the Bundles page and comes back to the same form.
+
+import { test, expect } from "@playwright/test";
+import fs from "fs";
+import path from "path";
+import { deflateRawSync } from "node:zlib";
+import JSZip from "jszip";
+import { readBookSource, writeBookJson, writeDiyaGlZip } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
+import { PRODUCTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
+import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
+import { serveRealSite, declineConsent, SITE_ORIGIN } from "./serveRealSite.js";
+
+dotenvConfigIfNotBlank({ path: ".env.test" });
+
+const MICRO = "/companies-house/fileMicroEntityAccounts.html";
+const SMALL = "/companies-house/fileSmallCompanyAccounts.html";
+const CT600 = "/companies-house/fileCompanyTaxReturn.html";
+const KIND_OF_PAGE = { [MICRO]: "micro-entity-accounts", [SMALL]: "small-company-accounts", [CT600]: "ct600" };
+const FILE_NAME = "brickwork.diya-gl.zip";
+const BOOK_ID = "0b1f3c52-6a0e-4a6e-9d0b-2f1f0f3a7c11";
+const COMPANY_NUMBER = "87654321";
+const PERIOD = { periodStart: "2025-04-01", periodEnd: "2026-03-31" };
+const HELD = (bundleId, extra = {}) => ({ bundleId, allocated: true, tokensGranted: 100, tokensRemaining: 100, ...extra });
+const NOT_READ =
+  `This form cannot read the DIYA-GL book in ${FILE_NAME}. It may come from a newer version of DIYA-GL. Nothing filled. ` +
+  "Load this page again, or open the book in DIYA-GL and send it again.";
+const AXE_CORE_PATH = path.join(process.cwd(), "node_modules/axe-core/axe.min.js");
+const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+const SCREENSHOT_DIR = "target/browser-test-results/linked-company-book";
+
+let brickwork;
+test.beforeAll(async () => {
+  fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
+  const directory = path.join(process.cwd(), "mcp/test/fixtures/brickwork-pro-ltd-vat");
+  const zip = new JSZip();
+  for (const name of ["book.toml", "lines.jsonl"]) zip.file(name, fs.readFileSync(path.join(directory, name)));
+  const { book, lines } = await readBookSource(await zip.generateAsync({ type: "uint8array" }), FILE_NAME, { products: PRODUCTS });
+  brickwork = writeBookJson(book, lines);
+});
+
+const bookDocument = (change = () => {}) => {
+  const document = JSON.parse(brickwork);
+  change(document);
+  return document;
+};
+
+// One sale of £2,000,000 takes the turnover and the balance sheet total over the micro-entity limits.
+const overTheLimits = (document) => {
+  const sale = document.lines.find((line) => line.sourceJournalID === "sales");
+  document.lines.push({ ...sale, entryNumber: "TXN-9999", documentReference: "INV-9999", amount: 2000000, taxCode: "Z", taxRate: 0 });
+};
+
+const noActivity = (document) => {
+  document.lines = [];
+  for (const part of ["employees", "stock", "debtors", "creditors", "fixedAssets", "openingBalances"]) delete document.book[part];
+};
+
+const laterFormat = (document) => {
+  document.book.documentInfo["diya-gl:formatVersion"] = "diya-gl/9";
+};
+
+function linkTo(page, { document, period = PERIOD, kind = KIND_OF_PAGE[page], bookId = BOOK_ID, ...rest } = {}) {
+  const handoff = {
+    kind,
+    sourceFileName: FILE_NAME,
+    packageVersion: "1.2.122",
+    period,
+    bookId,
+    product: "ltd",
+    ...(document ? { bookDeflated: deflateRawSync(JSON.stringify(document)).toString("base64url") } : {}),
+    ...rest,
+  };
+  return `${SITE_ORIGIN}${page}#books=${Buffer.from(JSON.stringify(handoff), "utf8").toString("base64url")}`;
+}
+
+// The site as an account sees it. `requests` holds every address and body the pages send.
+async function serveAccount(page, { signedIn = true, held = [HELD("resident-ltd")], accountBook, language = "en", pagesBooks = [] } = {}) {
+  const requests = [];
+  const bundles = [...held];
+  page.on("request", (request) => requests.push(request.url() + (request.postData() ?? "")));
+  await page.addInitScript((siteLanguage) => {
+    localStorage.setItem("siteLanguage", siteLanguage);
+    localStorage.setItem("consent.analytics", "declined");
+    localStorage.setItem("consent.rum", "declined");
+  }, language);
+  await serveRealSite(page, {
+    signedIn,
+    apiHandler: (url) => {
+      if (url.pathname === "/api/v1/bundle") return { bundles, tokensRemaining: 100 };
+      if (url.pathname === "/api/v1/pass/my-passes") return { passes: [] };
+      if (url.pathname === "/api/v1/billing/checkout") return { checkoutUrl: `${SITE_ORIGIN}/bundles.html?checkout=success` };
+      const company = /^\/api\/v1\/companies-house\/company\/([A-Z0-9]+)$/.exec(url.pathname);
+      if (company) return { companyNumber: company[1], companyName: "BRICKWORK PRO LTD", dateOfCreation: "2020-01-01" };
+      return undefined;
+    },
+  });
+  await page.route(`**/api/v1/diya-gl/${BOOK_ID}/versions/latest`, (route) => {
+    if (!accountBook) return route.fulfill({ status: 404, contentType: "application/json", body: '{"code":"book-not-found"}' });
+    if (accountBook.status) return route.fulfill({ status: accountBook.status, contentType: "application/json", body: "{}" });
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(accountBook) });
+  });
+  await page.route("**/accounting/autosave.js", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/javascript",
+      // The pages' database gives a book's days back as dates.
+      body: `window.DiyaGlAutosave = { loadBook: async (id) => {
+        const kept = (${JSON.stringify(pagesBooks)}).find((record) => record.bookId === id) ?? null;
+        if (kept) kept.book.documentInfo.periodCoveredEnd = new Date(kept.book.documentInfo.periodCoveredEnd);
+        return kept;
+      } };`,
+    }),
+  );
+  return { requests, bundles };
+}
+
+async function zipBase64Of(document) {
+  const { book, lines } = await readBookSource(Buffer.from(JSON.stringify(document)), "book.json", { products: PRODUCTS });
+  return Buffer.from(await writeDiyaGlZip({ book, lines })).toString("base64");
+}
+
+const filled = (page) => expect(page.locator("#booksImportStatus")).toContainText(`from ${FILE_NAME} for the period`, { timeout: 60_000 });
+
+// Every answer that the form holds, by its control.
+const answers = (page) =>
+  page.evaluate(() =>
+    Object.fromEntries(
+      Array.from(document.getElementById("accountsForm").elements)
+        .filter((control) => control.id && control.tagName !== "BUTTON")
+        .map((control) => [control.id, /checkbox|radio/.test(control.type) ? control.checked : control.value]),
+    ),
+  );
+
+async function axeViolations(page) {
+  await page.addScriptTag({ path: AXE_CORE_PATH });
+  const results = await page.evaluate(
+    (tags) => window.axe.run({ include: [["#mainContent"]] }, { runOnly: { type: "tag", values: tags } }),
+    WCAG_TAGS,
+  );
+  return results.violations.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target).join(", ")}`);
+}
+
+test.describe("a link that holds a company's DIYA-GL book", () => {
+  for (const form of [MICRO, SMALL]) {
+    test(`${form} opens filled, with every figure that the same book gives as a file`, async ({ page, context }) => {
+      await serveAccount(page);
+      await page.goto(linkTo(form, { document: bookDocument() }));
+      await expect(page.locator("#formView")).toBeVisible({ timeout: 60_000 });
+      await filled(page);
+      await expect(page.locator("#formCompanyNumber")).toHaveText(COMPANY_NUMBER);
+      await expect(page.locator("#handoffArrival .handoff-arrival-summary")).toContainText(
+        "ccounts for 1 April 2025 to 31 March 2026, company 87654321.",
+      );
+      await expect(page.locator("#handoffArrival .handoff-arrival-next")).toHaveText("Check them in the form below, then file them.");
+      expect(await page.evaluate(() => sessionStorage.getItem("booksHandoff"))).toBeNull();
+      const fromLink = await answers(page);
+      expect(fromLink.currentFixedAssets).toBe("10800");
+
+      const filePage = await context.newPage();
+      await serveAccount(filePage);
+      await filePage.goto(SITE_ORIGIN + form);
+      await filePage.locator("#companyNumber").fill(COMPANY_NUMBER);
+      await filePage.locator("#companyLookupBtn").click();
+      await expect(filePage.locator("#formView")).toBeVisible();
+      await filePage.locator("#booksImportFile").setInputFiles({
+        name: FILE_NAME,
+        mimeType: "application/json",
+        buffer: Buffer.from(brickwork),
+      });
+      await filled(filePage);
+      expect(fromLink).toEqual(await answers(filePage));
+    });
+  }
+
+  for (const form of [MICRO, SMALL, CT600]) {
+    test(`${form} refuses a book of a later format in its own words, and fills nothing`, async ({ page }) => {
+      await serveAccount(page);
+      await page.goto(linkTo(form, { document: bookDocument(laterFormat) }));
+      await expect(page.locator("#handoffArrival")).toContainText(NOT_READ, { timeout: 60_000 });
+      await expect(page.locator("#companyView")).toBeVisible();
+      expect(await page.evaluate(() => sessionStorage.getItem("booksHandoff"))).toBeNull();
+      await page.locator("#companyNumber").fill(COMPANY_NUMBER);
+      await page.locator("#companyLookupBtn").click();
+      await expect(page.locator("#formView")).toBeVisible();
+      await expect(page.locator("#periodEnd")).toHaveValue("");
+    });
+  }
+
+  test("the Company Tax form fills from the book once its company is looked up", async ({ page }) => {
+    await serveAccount(page);
+    await page.goto(linkTo(CT600, { document: bookDocument() }));
+    await expect(page.locator("#booksImportStatus")).toHaveText(`Look up the company and the figures from ${FILE_NAME} fill this form.`, {
+      timeout: 60_000,
+    });
+    await expect(page.locator("#companyNumber")).toHaveValue(COMPANY_NUMBER);
+    await page.locator("#companyLookupBtn").click();
+    await filled(page);
+    await expect(page.locator("#periodEnd")).toHaveValue(PERIOD.periodEnd);
+    await expect(page.locator("#regimeMicro")).toBeChecked();
+  });
+
+  test("a file of a later version, and a book cut short, are refused in the same words", async ({ page }) => {
+    await serveAccount(page);
+    const cut = linkTo(MICRO, { bookDeflated: deflateRawSync(brickwork).subarray(0, 900).toString("base64url") });
+    for (const link of [linkTo(MICRO, { document: bookDocument((document) => (document.version = 2)) }), cut]) {
+      await page.goto("about:blank");
+      await page.goto(link);
+      await expect(page.locator("#handoffArrival")).toContainText(NOT_READ, { timeout: 60_000 });
+    }
+  });
+
+  test("a link with no figures and no book is damaged, and a link for another period than its book fills nothing", async ({ page }) => {
+    await serveAccount(page);
+    await page.goto(linkTo(MICRO, { bookId: "short" }));
+    await expect(page.locator("#handoffArrival")).toContainText("is damaged or not complete. Nothing filled.");
+    await page.goto("about:blank");
+    await page.goto(linkTo(MICRO, { document: bookDocument(), period: { periodStart: "2024-04-01", periodEnd: "2025-03-31" } }));
+    await expect(page.locator("#handoffArrival")).toContainText("names one period, and its figures are for another. Nothing filled.", {
+      timeout: 60_000,
+    });
+  });
+
+  test("a company over the micro-entity limits goes on to the small company form with the book", async ({ page }) => {
+    await serveAccount(page);
+    await page.goto(linkTo(MICRO, { document: bookDocument(overTheLimits) }));
+    await expect(page).toHaveURL(SITE_ORIGIN + SMALL, { timeout: 60_000 });
+    await expect(page.locator("#formView")).toBeVisible({ timeout: 60_000 });
+    await filled(page);
+    await expect(page.locator("#booksImportStatus")).toContainText(
+      "The company is over the micro-entity limits, so these are small company accounts.",
+    );
+    await expect(page.locator("#currentTurnover")).toHaveValue("2112500");
+  });
+
+  for (const [language, prefix, words] of [
+    ["en", "", "The book shows no turnover, no costs and no change in reserves, so the dormant box is ticked"],
+    ["cy", "/cy", "felly mae’r blwch segur wedi’i dicio"],
+  ]) {
+    test(`a book with no activity ticks the dormant box and says what to confirm (${language})`, async ({ page }) => {
+      await serveAccount(page, { language });
+      await page.goto(linkTo(MICRO, { document: bookDocument(noActivity) }).replace(MICRO, prefix + MICRO));
+      await expect(page.locator("#booksImportStatus")).toContainText(words, { timeout: 60_000 });
+      await expect(page.locator("#dormant")).toBeChecked();
+      await expect(page.locator("#dormantFields")).toBeVisible();
+    });
+  }
+});
+
+test.describe("a book too long for an address, named by its id", () => {
+  const at = (day) => `2026-12-${day}T10:00:00.000Z`;
+  const withTurnoverOf = (amount) => (document) => {
+    const sale = document.lines.find((line) => line.sourceJournalID === "sales");
+    document.lines.push({ ...sale, entryNumber: "TXN-9998", documentReference: "INV-9998", amount, taxCode: "Z", taxRate: 0 });
+  };
+  const pagesRecord = (document, savedAt) => ({
+    bookId: BOOK_ID,
+    source: { product: "ltd" },
+    book: document.book,
+    lines: document.lines,
+    savedAt,
+  });
+
+  async function keepInSubmitStore(page, document, receivedAt) {
+    await page.goto(`${SITE_ORIGIN}/about.html`);
+    await page.evaluate(
+      async ({ bookId, book, receivedAt }) => {
+        const store = await import("/lib/book-store.js");
+        const now = Date.prototype.toISOString;
+        Date.prototype.toISOString = () => receivedAt;
+        await store.saveBook({ bookId, product: "ltd", book, source: "handoff" });
+        Date.prototype.toISOString = now;
+      },
+      { bookId: BOOK_ID, book: document, receivedAt },
+    );
+  }
+
+  test("comes from the account", async ({ page }) => {
+    const document = bookDocument();
+    await serveAccount(page, { accountBook: { zipBase64: await zipBase64Of(document), metadata: { updatedAt: at(20) } } });
+    await page.goto(linkTo(MICRO));
+    await filled(page);
+    await expect(page.locator("#currentFixedAssets")).toHaveValue("10800");
+  });
+
+  for (const [newest, days] of [
+    ["the DIYA-GL pages' store", { pages: 22, submit: 20, account: 21 }],
+    ["Submit's own store", { pages: 20, submit: 22, account: 21 }],
+    ["the account", { pages: 20, submit: 21, account: 22 }],
+  ]) {
+    test(`takes the newest copy, here from ${newest}`, async ({ page }) => {
+      const copies = { pages: bookDocument(withTurnoverOf(1000)), submit: bookDocument(withTurnoverOf(2000)) };
+      const account = bookDocument(withTurnoverOf(3000));
+      await serveAccount(page, {
+        pagesBooks: [pagesRecord(copies.pages, at(days.pages))],
+        accountBook: { zipBase64: await zipBase64Of(account), metadata: { updatedAt: at(days.account) } },
+      });
+      await keepInSubmitStore(page, copies.submit, at(days.submit));
+      await page.goto(linkTo(SMALL));
+      await filled(page);
+      const turnover = { "the DIYA-GL pages' store": "113500", "Submit's own store": "114500", "the account": "115500" }[newest];
+      await expect(page.locator("#currentTurnover")).toHaveValue(turnover);
+    });
+  }
+
+  for (const place of ["the DIYA-GL pages' store", "Submit's own store", "the account"]) {
+    test(`a later format is refused from ${place}`, async ({ page }) => {
+      const document = bookDocument(laterFormat);
+      const zip = new JSZip();
+      const directory = path.join(process.cwd(), "mcp/test/fixtures/brickwork-pro-ltd-vat");
+      const toml = fs.readFileSync(path.join(directory, "book.toml"), "utf8");
+      zip.file("book.toml", toml.replace('defaultCurrency = "GBP"', 'defaultCurrency = "GBP"\n"diya-gl:formatVersion" = "diya-gl/9"'));
+      zip.file("lines.jsonl", fs.readFileSync(path.join(directory, "lines.jsonl")));
+      const zipBase64 = await zip.generateAsync({ type: "base64" });
+      await serveAccount(page, {
+        pagesBooks: place.includes("pages") ? [pagesRecord(document, at(22))] : [],
+        accountBook: place === "the account" ? { zipBase64, metadata: { updatedAt: at(22) } } : undefined,
+      });
+      if (place.startsWith("Submit")) await keepInSubmitStore(page, document, at(22));
+      await page.goto(linkTo(MICRO));
+      await expect(page.locator("#handoffArrival")).toContainText(NOT_READ, { timeout: 60_000 });
+    });
+  }
+
+  test("a book that is in no place says so, and an account that does not answer keeps the link for the next load", async ({ page }) => {
+    await serveAccount(page);
+    await page.goto(linkTo(MICRO));
+    await expect(page.locator("#handoffArrival")).toContainText("is not in this browser and not in your account. Nothing filled.", {
+      timeout: 60_000,
+    });
+
+    await page.route(`**/api/v1/diya-gl/${BOOK_ID}/versions/latest`, (route) =>
+      route.fulfill({ status: 500, contentType: "application/json", body: "{}" }),
+    );
+    await page.goto("about:blank");
+    await page.goto(linkTo(MICRO));
+    await expect(page.locator("#handoffArrival")).toContainText("Load the page again to put them in.", { timeout: 60_000 });
+    expect(await page.evaluate(() => sessionStorage.getItem("booksHandoff"))).toContain(BOOK_ID);
+  });
+});
+
+test.describe("the way to a bundle and back", () => {
+  const seeBundles = (page) => page.getByRole("link", { name: "See the bundle that files this" });
+
+  for (const [form, heading] of [
+    [MICRO, "File micro-entity accounts"],
+    [SMALL, "File small company accounts"],
+  ]) {
+    test(`${form}: a purchase through Stripe leads back to the same filled form, and no address holds the book`, async ({ page }) => {
+      const { requests, bundles } = await serveAccount(page, { held: [] });
+      const link = linkTo(form, { document: bookDocument() });
+      await page.goto(link);
+      await filled(page);
+      await expect(page.locator("#handoffArrival")).toContainText("Your account has no bundle that files this.");
+      await page.locator("#directorDateApproved").fill("2026-06-30");
+      await page.locator("#goingConcernBasisYes").check();
+      await page.locator("#currentFixedAssets").fill("10,801");
+      const addCommitment = page.locator('[data-commitment-kind="capitalCommitments"] .commitment-add');
+      await addCommitment.evaluate((button) => button.click());
+      await page
+        .locator('[data-commitment-kind="capitalCommitments"] [data-commitment-field="description"]')
+        .nth(1)
+        .evaluate((box) => {
+          box.value = "A new lathe";
+        });
+      const left = await answers(page);
+
+      await seeBundles(page).click();
+      await expect(page).toHaveURL(`${SITE_ORIGIN}/bundles.html?next=${encodeURIComponent(form)}`);
+      await expect(page.locator("#nextFormNeeds")).toHaveText(
+        `“${heading}” needs one of these bundles: Resident Ltd, Resident Pro, Resident Tax Agent. Get one below, and the way back to your form shows here.`,
+      );
+      const subscribe = page.locator('button[data-bundle-id="resident-ltd"][data-interval="annual"]');
+      await expect(subscribe).toBeEnabled();
+      bundles.push(HELD("resident-ltd", { stripeSubscriptionId: "sub_1" }));
+      await subscribe.click();
+      await expect(page.locator("#continueToFormLink")).toHaveText(`Continue to ${heading}`);
+      await expect(page.locator("#nextFormNeeds")).toHaveCount(0);
+      await page.locator("#continueToFormLink").click();
+
+      await expect(page.locator("#formView")).toBeVisible({ timeout: 60_000 });
+      await expect(page.locator("#statusMessagesContainer")).toContainText("The form is as you left it. Check it, then file it.");
+      const back = await answers(page);
+      expect(Object.values(back)).toEqual(Object.values(left));
+      expect(back.currentFixedAssets).toBe("10,801");
+      expect(await page.evaluate(() => sessionStorage.getItem("bundleTripForm"))).toBeNull();
+      const carried = new URL(link).hash.slice(0, 200);
+      expect(requests.filter((request) => request.includes("bookDeflated") || request.includes(carried.slice(7)))).toEqual([]);
+    });
+  }
+
+  test("a person who is not signed in signs in, and the form then fills", async ({ page }) => {
+    await serveAccount(page, { signedIn: false });
+    await page.goto(linkTo(MICRO, { document: bookDocument() }));
+    await expect(page.locator("#handoffArrival .handoff-arrival-summary")).toHaveText("Accounts for 1 April 2025 to 31 March 2026.");
+    await expect(page.locator("#handoffArrival .handoff-arrival-next")).toHaveText("Sign in to check and file them.");
+    expect(await page.evaluate(() => sessionStorage.getItem("postLoginRedirect"))).toBe(MICRO);
+    await page.evaluate(() => {
+      localStorage.setItem("cognitoIdToken", "mock-id-token");
+      localStorage.setItem("userInfo", JSON.stringify({ sub: "user1" }));
+    });
+    await page.goto(SITE_ORIGIN + MICRO);
+    await filled(page);
+  });
+
+  test("another person who signs in in the same tab does not get the form", async ({ page }) => {
+    await serveAccount(page, { held: [] });
+    await page.goto(linkTo(MICRO, { document: bookDocument() }));
+    await filled(page);
+    await seeBundles(page).click();
+    await expect(page).toHaveURL(/bundles\.html/);
+    await page.addInitScript(() => localStorage.setItem("userInfo", JSON.stringify({ sub: "user2" })));
+    await page.goto(SITE_ORIGIN + MICRO);
+    await expect(page.locator("#companyView")).toBeVisible();
+    await page.waitForTimeout(1500);
+    await expect(page.locator("#companyNumber")).toHaveValue("");
+  });
+
+  for (const language of ["en", "cy"]) {
+    for (const width of [1440, 390, 320]) {
+      for (const scheme of ["light", "dark"]) {
+        test(`the form and the Bundles page pass axe and fit at ${width} px in ${scheme} (${language})`, async ({ page }) => {
+          await page.setViewportSize({ width, height: 900 });
+          await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+          await serveAccount(page, { held: [], language });
+          const prefix = language === "cy" ? "/cy" : "";
+          const look = async (name) => {
+            await declineConsent(page);
+            expect(await axeViolations(page)).toEqual([]);
+            expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+            await page.evaluate(() => window.scrollTo(0, 0));
+            await page.screenshot({ path: `${SCREENSHOT_DIR}/${name}-${language}-${width}-${scheme}.png` });
+          };
+          await page.goto(linkTo(MICRO, { document: bookDocument() }).replace(MICRO, prefix + MICRO));
+          await expect(page.locator("#handoffArrivalBundles")).toBeVisible({ timeout: 60_000 });
+          await look("form");
+          await page.locator("#handoffArrivalBundles").click();
+          await expect(page.locator("#nextFormNeeds")).toBeVisible();
+          await look("bundles");
+        });
+      }
+    }
+  }
+});

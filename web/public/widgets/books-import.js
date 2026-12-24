@@ -59,6 +59,10 @@
 // "#books=<base64url JSON>"; lib/auth-url-builder.js keeps the decoded text in sessionStorage
 // through sign-in, and mounting the card fills the form from it and drops the stored copy. The JSON:
 //   { kind, sourceFileName, packageVersion, period, figures, "diya-gl:sample"? }
+// The three company kinds also take a link that holds the DIYA-GL book and no figures (lib/book-handoff.js):
+//   { kind, sourceFileName, packageVersion, period { periodStart, periodEnd }, bookId, product, bookDeflated? }
+// The form then fills as it does from a file, and the page's hook { lookUpCompany: () => void } looks up the
+// book's company. A micro-entity-accounts link goes on to the small company form when the company is over the limits.
 // A hand-off from a sample DIYA-GL book carries the book's "diya-gl:sample" marker; the card fills
 // the form from it only in a test account's synthetic mode and refuses it otherwise.
 //   kind "vat"             period { periodStart, periodEnd }
@@ -812,7 +816,10 @@
     const dormant = showsNoActivity(accounts);
     if (dormant) setChecked("dormant", true);
     const dormantText = dormant
-      ? "The book shows no turnover, no costs and no change in reserves, so the dormant box is ticked: confirm the company was dormant, then choose its trading history, share class and nominal value."
+      ? siteText(
+          "ch.books-dormant",
+          "The book shows no turnover, no costs and no change in reserves, so the dormant box is ticked: confirm the company was dormant, then choose its trading history, share class and nominal value.",
+        )
       : "";
     const filledText = siteText("ch.books-filled-micro", "Filled {fields} from {file} for the period {start} to {end}.", {
       fields: fieldCount(filled),
@@ -1484,6 +1491,111 @@
       if (statusLine.dataset.nothingFilled) window.handoffArrival.showNothingFilled(statusLine);
     }
 
+    const formHasCompany = () => Boolean((document.getElementById("formCompanyNumber")?.textContent || "").trim());
+
+    // Waits for the page's own services, which the company lookup calls.
+    function pageReady() {
+      if (window.__submitReady__) return Promise.resolve();
+      return new Promise((resolve) => document.addEventListener("submit-ready", resolve, { once: true }));
+    }
+
+    function refuseOtherPeriodThanLink({ periodStart, periodEnd }, { documentInfo }) {
+      const { HandoffProblem } = window.handoffArrival;
+      const day = (value) => new Date(value).toISOString().slice(0, 10);
+      if (day(documentInfo.periodCoveredStart) === periodStart && day(documentInfo.periodCoveredEnd) === periodEnd) return;
+      throw new Refusal(new HandoffProblem("the book is for another period than the link names", "other-period").personText);
+    }
+
+    // The micro-entity form does not take the accounts of a company over its limits: the link goes on to the small
+    // company form, with the book.
+    async function goesToSmallCompanyForm(reader, bundle, source) {
+      if (kind !== "micro-entity-accounts") return false;
+      let form;
+      try {
+        form = await reader.accountsFormOf(bundle, source);
+      } catch (error) {
+        throw new Refusal(`${withoutFinalStop(error.message)}. Nothing filled.`);
+      }
+      if (form === kind) return false;
+      const { HANDOFF_KEY } = window.handoffArrival;
+      const { text } = JSON.parse(sessionStorage.getItem(HANDOFF_KEY));
+      const sentOn = { text: JSON.stringify({ ...JSON.parse(text), kind: form }), sentOn: true };
+      sessionStorage.setItem(HANDOFF_KEY, JSON.stringify(sentOn));
+      window.location.replace("fileSmallCompanyAccounts.html");
+      return true;
+    }
+
+    // Puts the book's company number in the empty lookup. Answers whether the lookup is for the book's company.
+    function offerBookCompany(book) {
+      const number = String(book.entityInformation?.["diya-gl:companyNumber"] ?? "").trim();
+      const input = document.getElementById("companyNumber");
+      if (!number || !input) return false;
+      if (!input.value) input.value = number;
+      return input.value.trim() === number;
+    }
+
+    // The book of a link, once read: the company lookup comes between the read and the fill.
+    let linkedBook = null;
+    let readingLink = false;
+
+    // Answers whether the page is to look up the book's company, after which this runs again and fills the form.
+    async function fillFromLinkedBook(handoff, { sentOn }) {
+      const fileName = handoff.sourceFileName;
+      const [bundle, reader] = await Promise.all([loadBundle(), import("../lib/book-handoff.js")]);
+      linkedBook ??= await reader.bookOfHandoff(bundle, handoff).catch((error) => {
+        throw error instanceof reader.BookNotUsed ? new Refusal(error.message) : error;
+      });
+      stopIfReplaced();
+      refuseOtherPeriodThanLink(handoff.period, linkedBook.book);
+      if (await goesToSmallCompanyForm(reader, bundle, linkedBook)) return false;
+      if (!formHasCompany()) {
+        const isBookCompany = offerBookCompany(linkedBook.book);
+        say(
+          siteText("widget.books-handoff-company", "Look up the company and the figures from {file} fill this form.", { file: fileName }),
+        );
+        return isBookCompany && Boolean(options.lookUpCompany);
+      }
+      loaded = { source: linkedBook, fileName };
+      const status = await fillFromLoaded();
+      say(
+        sentOn
+          ? `${siteText("widget.books-over-micro", "The company is over the micro-entity limits, so these are small company accounts.")} ${status}`
+          : status,
+      );
+      sessionStorage.removeItem(window.handoffArrival.HANDOFF_KEY);
+      window.handoffArrival.show(kind, {
+        ...handoff,
+        figures: { companyNumber: document.getElementById("formCompanyNumber").textContent.trim() },
+      });
+      if ((await window.EntitlementStatus?.activityBundleHeld()) === false) window.handoffArrival.showBundleNeeded(window.bundlesHref());
+      return false;
+    }
+
+    async function applyLinkedBook(handoff, kept) {
+      if (readingLink) return;
+      readingLink = true;
+      let looksUp = false;
+      say(siteText("widget.books-reading", "Reading {file}...", { file: handoff.sourceFileName }));
+      try {
+        looksUp = await fillFromLinkedBook(handoff, kept);
+      } catch (error) {
+        if (mountedCard !== card) return;
+        // A part of the page or the account that did not answer: the link stays kept, and the book goes in on the next load.
+        if (!(error instanceof Refusal)) {
+          say("");
+          window.handoffArrival.showNotPutIn();
+          throw error;
+        }
+        sessionStorage.removeItem(window.handoffArrival.HANDOFF_KEY);
+        await sayHandoffFilledNothing(error.message);
+      } finally {
+        readingLink = false;
+      }
+      if (!looksUp) return;
+      await pageReady();
+      if (!formHasCompany()) options.lookUpCompany();
+    }
+
     // Figures a DIYA-GL page or an assistant's link sent: kept through sign-in in sessionStorage,
     // filled once the customer is signed in (and, on a company's form, once the company is looked
     // up), and dropped from storage once used or refused.
@@ -1492,8 +1604,9 @@
       const stored = sessionStorage.getItem(HANDOFF_KEY);
       if (!stored) return;
       let handoff;
+      let keptFragment;
       try {
-        const keptFragment = JSON.parse(stored);
+        keptFragment = JSON.parse(stored);
         if (keptFragment.problem) throw new HandoffProblem(keptFragment.problem);
         handoff = parseHandoff(keptFragment.text);
       } catch (error) {
@@ -1515,11 +1628,15 @@
         sayNothingFilled(sampleBookRefusal(handoff.sourceFileName));
         return;
       }
+      if (handoff.figures === null) {
+        await applyLinkedBook(handoff, keptFragment);
+        return;
+      }
       if (kind === "itsa-annual" && !options.taxYear()) {
         say(`Load the annual submission for ${handoff.period.taxYear} and the figures from ${handoff.sourceFileName} fill the form.`);
         return;
       }
-      if (COMPANY_KINDS.has(kind) && !(document.getElementById("formCompanyNumber")?.textContent || "").trim()) {
+      if (COMPANY_KINDS.has(kind) && !formHasCompany()) {
         const companyNumberInput = document.getElementById("companyNumber");
         if (companyNumberInput && !companyNumberInput.value && typeof handoff.figures.companyNumber === "string") {
           companyNumberInput.value = handoff.figures.companyNumber;
