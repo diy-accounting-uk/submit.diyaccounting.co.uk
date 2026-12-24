@@ -234,6 +234,9 @@ let __viewer = null; // What this person has chosen to see: preview features, op
 let __catalogService = null; // lib/services/catalog-service.js, read once the catalogue loads
 let __aggregates = null; // lib/services/catalogue-aggregates.js, read once the catalogue loads
 
+// A bundle whose subscription is cancelled and whose paid time is over: a bundle that includes it can have replaced it.
+const isEndedSubscription = (b) => b.subscriptionStatus === "canceled" && Boolean(b.expiry) && Date.parse(b.expiry) <= Date.now();
+
 const parseUserBundles = () => (Array.isArray(__userBundles) ? __userBundles : []);
 
 // Fetch bundles from API endpoint (single source of truth, with lightweight caching)
@@ -274,7 +277,9 @@ const fetchUserBundles = async () => {
     });
     if (bundlesData && bundlesData.bundles && Array.isArray(bundlesData.bundles)) {
       const operatorFeaturesOn = (await import("/lib/services/viewer-settings.js")).isOperatorFeaturesOn();
-      __fullBundleData = bundlesData.bundles.filter((b) => operatorFeaturesOn || b.bundleId !== "operator");
+      __fullBundleData = bundlesData.bundles
+        .filter((b) => operatorFeaturesOn || b.bundleId !== "operator")
+        .map((b) => (isEndedSubscription(b) ? { ...b, allocated: false } : b));
       __userBundles = __fullBundleData.filter((b) => b.allocated).map((b) => b.bundleId);
       if (userId) {
         await window.bundleCache.setBundles(userId, __userBundles, 5 * 60 * 1000); // 5 minutes TTL
@@ -482,6 +487,38 @@ const cardEl = (b) => {
     if (!heldId) return null;
     return __catalogueData.bundles.find((cb) => cb.id === heldId)?.name || heldId;
   };
+  // What the person pays for now that this bundle replaces, and what becomes of each: Stripe changes the first
+  // subscription, and any other one ends. Stripe alone knows the figures, and shows them before the payment.
+  const replacedBundleNotes = () => {
+    if (!__aggregates || !__catalogueData) return null;
+    const paidFor = __aggregates
+      .includedBundleIds(__catalogueData, b.id)
+      .filter((id) => __fullBundleData.some((fb) => fb.bundleId === id && fb.allocated && fb.stripeSubscriptionId))
+      .map((id) => __catalogueData.bundles.find((cb) => cb.id === id)?.name || id);
+    if (paidFor.length === 0) return null;
+    const [first, ...others] = paidFor;
+    const values = { held: first, name };
+    return domEl(
+      "div",
+      { "class": "bundle-change", "data-bundle-change": b.id },
+      noteEl(
+        "info",
+        siteText(
+          "bundles.change-ends",
+          "{name} includes {held}. When your payment for {name} goes through, {held} ends, and its unused part is credited towards {name}.",
+          values,
+        ),
+      ),
+      ...others.map((held) =>
+        noteEl(
+          "info",
+          siteText("bundles.change-ends-too", "{held} ends too. Its unused part comes off your next payment for {name}.", { held, name }),
+        ),
+      ),
+      noteEl("info", siteText("bundles.change-stripe-shows", "Before you pay, Stripe shows you the credit and what you are charged now.")),
+      noteEl("info", siteText("bundles.change-failed", "If the payment does not go through, your bundles stay as they are.")),
+    );
+  };
   const heldCard = () => {
     if (hasActiveSubscription()) return manageCard();
     if (holdsThisBundle())
@@ -526,17 +563,22 @@ const cardEl = (b) => {
     const held = heldCard();
     if (held) return held;
 
+    const changeNotes = replacedBundleNotes();
     // Two prices per bundle (annual and monthly): the annual (default) price is the
     // main Subscribe button, the monthly price is a text link beneath it.
     const prices = Array.isArray(b.prices) ? b.prices : [];
     if (prices.length > 1) {
       const annual = prices.find((p) => p.interval === "year") || prices.find((p) => p.default) || prices[0];
       const monthly = prices.find((p) => p !== annual && p.interval === "month") || prices.find((p) => p !== annual);
+      const annualPrice = formatGbp(annual.amount / 100);
       return serviceItemEl(
+        changeNotes,
         bundleButton(
           "btn service-btn",
           { "data-subscribe": "true", "data-interval": "annual" },
-          siteText("bundles.subscribe-year", "Subscribe {price}/yr — {name}", { price: formatGbp(annual.amount / 100), name }),
+          changeNotes
+            ? siteText("bundles.change-year", "Change to {name}, {price}/yr", { price: annualPrice, name })
+            : siteText("bundles.subscribe-year", "Subscribe {price}/yr — {name}", { price: annualPrice, name }),
         ),
         monthly
           ? domEl(

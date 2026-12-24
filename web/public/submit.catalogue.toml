@@ -3,6 +3,12 @@
 
 version = "1.1.0"
 
+# The Stripe portal configuration that shows and takes a change to a bundle that includes one the
+# person pays for, by Stripe mode. infra/stripe/portal-config.js --apply makes it and writes its id here.
+[stripePortal]
+test = ""
+live = ""
+
 # BUNDLE → PASS MAPPING SUMMARY
 # ==============================
 # Bundle ID          → Unlocked by pass types                                      → Payment required?

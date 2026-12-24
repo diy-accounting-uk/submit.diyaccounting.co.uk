@@ -783,6 +783,36 @@ test("Payment funnel: guest → exhaustion → upgrade → submission → usage"
   });
 
   // ============================================================
+  // STEP 10c: Change resident-vat to resident-pro, which includes it
+  // Simulator only: with real Stripe the subscription is cancelled by now, and the portal's own
+  // page takes the change (infra/stripe/prove-bundle-change.js proves that page).
+  // ============================================================
+  await test.step("Change to resident-pro, which ends resident-vat", async () => {
+    if (webhookActivation) {
+      console.log("Real Stripe checkout: the portal change is proved by infra/stripe/prove-bundle-change.js");
+      return;
+    }
+    await goToBundlesPage(page, screenshotPath);
+    const change = page.locator('button[data-subscribe][data-bundle-id="resident-pro"][data-interval="annual"]');
+    await expect(change).toContainText("Change to Resident Pro");
+    await expect(page.locator('[data-bundle-change="resident-pro"]')).toContainText("Resident VAT ends");
+    await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-10c-change-of-bundle.png`, readerView: true });
+    await change.click();
+
+    const heldPaidBundles = () =>
+      page.evaluate(async () => {
+        const token = localStorage.getItem("cognitoIdToken");
+        const response = await fetch("/api/v1/bundle", { headers: { Authorization: `Bearer ${token}` } });
+        const { bundles } = await response.json();
+        return bundles.filter((b) => b.allocated && b.stripeSubscriptionId).map((b) => b.bundleId);
+      });
+    await page.waitForURL(/bundles\.html/);
+    await expect(page.locator("#currentBundles")).toContainText("Resident Pro");
+    expect(await heldPaidBundles()).toEqual(["resident-pro"]);
+    await expect(page.locator("#currentBundles")).not.toContainText("Resident VAT");
+  });
+
+  // ============================================================
   // STEP 11: Logout
   // ============================================================
   await test.step("Logout", async () => {

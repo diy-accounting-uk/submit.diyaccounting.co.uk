@@ -225,6 +225,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [BILL-53](#bill-53-read-the-callers-affiliate-application) Read the caller's affiliate application: use when a signed-in user returns from Stripe onboarding, or opens the affiliate section, and must see where the application stands.
     - [BILL-54](#bill-54-pay-referral-commission-in-cash-through-stripe-connect) Pay referral commission in cash through Stripe Connect: use when an approved affiliate on a tier with `payout = "connect"` has payable cash commission lines that must reach their Stripe Connect account, or a paid line was reversed and must come off the next payout.
     - [BILL-55](#bill-55-run-the-commission-journeys-on-ci-with-stripe-test-mode-events) Run the commission journeys on ci with Stripe test-mode events: use when the commission ledger must be proved against real Stripe test-mode invoices, renewals, refunds, disputes and cancels on ci.
+    - [BILL-60](#bill-60-configure-the-stripe-portal-for-a-change-of-bundle) Configure the Stripe portal for a change of bundle: use when a bundle that includes another gets a new price, or a new bundle includes one that people pay for.
 - **[Operations and CI](#operations-and-ci-ops)**
   - [Deploy pipeline](#deploy-pipeline-ops)
     - [OPS-01](#ops-01-cancel-superseded-push-triggered-deploys) Cancel superseded push-triggered deploys: use when a workflow_dispatch redeploy might race a push-triggered deploy.yml run on the same commit.
@@ -2124,7 +2125,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - [Stripe billing](#stripe-billing-bill): [BILL-24](#bill-24-create-a-stripe-checkout-session) Create a Stripe checkout session · [BILL-25](#bill-25-retrieve-a-stripe-checkout-sessions-status) Retrieve a Stripe checkout session's status · [BILL-26](#bill-26-open-the-stripe-customer-billing-portal) Open the Stripe customer billing portal · [BILL-27](#bill-27-recover-an-abandoned-checkout) Recover an abandoned checkout · [BILL-28](#bill-28-process-stripe-webhook-events) Process Stripe webhook events · [BILL-29](#bill-29-assert-the-paypal-donate-button-configuration) Assert the PayPal donate button configuration · [BILL-30](#bill-30-sync-the-stripe-productprice-catalogue) Sync the Stripe product/price catalogue · [BILL-31](#bill-31-configure-stripe-account-policies) Configure Stripe account policies
 - [Tokens and catalogue](#tokens-and-catalogue-bill): [BILL-33](#bill-33-enforce-and-consume-activity-tokens) Enforce and consume activity tokens · [BILL-34](#bill-34-prefetch-and-retry-a-cognito-token-refresh) Prefetch and retry a Cognito token refresh · [BILL-35](#bill-35-load-and-query-the-productactivity-catalogue) Load and query the product/activity catalogue
 - [CDK infrastructure](#cdk-infrastructure-bill): [BILL-36](#bill-36-cdk-account-stack) CDK: account stack · [BILL-37](#bill-37-cdk-billing-app-stack) CDK: billing app stack · [BILL-38](#bill-38-cdk-billing-webhook-stack) CDK: billing webhook stack · [BILL-39](#bill-39-cdk-diya-gl-stack) CDK: diya-gl stack
-- [Migrations and shared utilities](#migrations-and-shared-utilities-bill): [BILL-40](#bill-40-migrate-the-hashed-sub-salt) Migrate the hashed-sub salt · [BILL-41](#bill-41-backfill-the-stripe-test-mode-qualifier) Backfill the Stripe test-mode qualifier · [BILL-42](#bill-42-parse-iso-8601-durations-for-expiry) Parse ISO 8601 durations for expiry · [BILL-43](#bill-43-build-the-frontend-test-bundle) Build the frontend test bundle · [BILL-44](#bill-44-document-the-price-update-project) Document the price-update project · [BILL-46](#bill-46-accrue-and-reverse-referral-commission-lines) Accrue and reverse referral commission lines · [BILL-47](#bill-47-release-held-commission-lines-daily) Release held commission lines daily · [BILL-57](#bill-57-show-a-referrer-the-callers-own-commission-totals) Show a referrer the caller's own commission totals · [BILL-51](#bill-51-pay-referral-commission-as-stripe-balance-credit) Pay referral commission as Stripe balance credit · [BILL-52](#bill-52-start-an-affiliate-application-through-stripe-connect) Start an affiliate application through Stripe Connect · [BILL-53](#bill-53-read-the-callers-affiliate-application) Read the caller's affiliate application · [BILL-54](#bill-54-pay-referral-commission-in-cash-through-stripe-connect) Pay referral commission in cash through Stripe Connect · [BILL-55](#bill-55-run-the-commission-journeys-on-ci-with-stripe-test-mode-events) Run the commission journeys on ci with Stripe test-mode events
+- [Migrations and shared utilities](#migrations-and-shared-utilities-bill): [BILL-40](#bill-40-migrate-the-hashed-sub-salt) Migrate the hashed-sub salt · [BILL-41](#bill-41-backfill-the-stripe-test-mode-qualifier) Backfill the Stripe test-mode qualifier · [BILL-42](#bill-42-parse-iso-8601-durations-for-expiry) Parse ISO 8601 durations for expiry · [BILL-43](#bill-43-build-the-frontend-test-bundle) Build the frontend test bundle · [BILL-44](#bill-44-document-the-price-update-project) Document the price-update project · [BILL-46](#bill-46-accrue-and-reverse-referral-commission-lines) Accrue and reverse referral commission lines · [BILL-47](#bill-47-release-held-commission-lines-daily) Release held commission lines daily · [BILL-57](#bill-57-show-a-referrer-the-callers-own-commission-totals) Show a referrer the caller's own commission totals · [BILL-51](#bill-51-pay-referral-commission-as-stripe-balance-credit) Pay referral commission as Stripe balance credit · [BILL-52](#bill-52-start-an-affiliate-application-through-stripe-connect) Start an affiliate application through Stripe Connect · [BILL-53](#bill-53-read-the-callers-affiliate-application) Read the caller's affiliate application · [BILL-54](#bill-54-pay-referral-commission-in-cash-through-stripe-connect) Pay referral commission in cash through Stripe Connect · [BILL-55](#bill-55-run-the-commission-journeys-on-ci-with-stripe-test-mode-events) Run the commission journeys on ci with Stripe test-mode events · [BILL-60](#bill-60-configure-the-stripe-portal-for-a-change-of-bundle) Configure the Stripe portal for a change of bundle
 <!-- /generated:area BILL -->
 
 ### Bundle grants and entitlements (BILL)
@@ -2673,6 +2674,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - [BILL-53](#bill-53-read-the-callers-affiliate-application) Read the caller's affiliate application
 - [BILL-54](#bill-54-pay-referral-commission-in-cash-through-stripe-connect) Pay referral commission in cash through Stripe Connect
 - [BILL-55](#bill-55-run-the-commission-journeys-on-ci-with-stripe-test-mode-events) Run the commission journeys on ci with Stripe test-mode events
+- [BILL-60](#bill-60-configure-the-stripe-portal-for-a-change-of-bundle) Configure the Stripe portal for a change of bundle
 <!-- /generated:group migrations-and-shared-utilities-bill -->
 
 #### BILL-40 Migrate the hashed-sub salt
@@ -2803,6 +2805,16 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - **Files:** behaviour-tests/commissionJourneysStripe.behaviour.test.js, behaviour-tests/helpers/commissionCi.js, app/unit-tests/behaviour-helpers/commissionCi.test.js, playwright.config.js
 - **Keywords:** commission, stripe test clock, ledger, release, as-of, referral, affiliate, ci journeys
 - **Related:** BILL-46, BILL-47, BILL-52
+
+#### BILL-60 Configure the Stripe portal for a change of bundle
+
+- **Use when:** a bundle that includes another gets a new price, or a new bundle includes one that people pay for.
+- **Does:** The portal-config.js script plans by default. With --apply it creates or updates one Stripe portal configuration per mode, which allows a subscription to change to the prices of the bundles that include others, prorated and invoiced at once. It writes the configuration's id to the catalogue's stripePortal table. The account's default configuration is not touched.
+- **Run:** `node infra/stripe/portal-config.js --environment ci --mode test --dry-run`; `node infra/stripe/portal-config.js --environment ci --mode test --apply`; `node infra/stripe/portal-config.js --environment prod --mode live --apply`
+- **Entry:** `infra/stripe/portal-config.js`
+- **Files:** infra/stripe/portal-config.js, infra/stripe/prove-bundle-change.js, web/public/submit.catalogue.toml, app/functions/billing/bundleChange.js, app/unit-tests/scripts/stripePortalConfig.test.js
+- **Keywords:** stripe, customer portal, billing portal configuration, upgrade, change bundle, proration, subscription_update_confirm
+- **Related:** BILL-24, BILL-28, BILL-30
 
 ## Operations and CI (OPS)
 
@@ -7841,6 +7853,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - billing budgets: [DATA-43](#data-43-read-the-google-cloud-and-ga4-inventory)
 - billing endpoints: [OPS-112](#ops-112-provision-the-api-gateway-stack)
 - billing portal: [BILL-26](#bill-26-open-the-stripe-customer-billing-portal)
+- billing portal configuration: [BILL-60](#bill-60-configure-the-stripe-portal-for-a-change-of-bundle)
 - billing stack: [BILL-37](#bill-37-cdk-billing-app-stack)
 - billion laughs: [CH-11](#ch-11-parse-xml-safely)
 - bing ads: [DATA-62](#data-62-read-and-forecast-the-microsoft-advertising-account)
@@ -8006,6 +8019,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - certificate expiry: [OPS-37](#ops-37-check-https-certificate-expiry), [OPS-130](#ops-130-track-runtime-and-dependency-lifecycle)
 - certificate renewal: [OPS-171](#ops-171-renew-the-local-tls-certificate-by-github-oidc), [OPS-49](#ops-49-request-a-site-or-holding-page-certificate)
 - cfnnamedquery: [DATA-10](#data-10-create-or-replace-athena-business-views)
+- change bundle: [BILL-60](#bill-60-configure-the-stripe-portal-for-a-change-of-bundle)
 - change of address: [CH-05](#ch-05-file-a-change-of-registered-office-address)
 - change of email: [CH-06](#ch-06-file-a-change-of-registered-email-address)
 - change sequence: [DATA-04](#data-04-stream-dynamodb-table-changes-into-the-lake)
@@ -8331,7 +8345,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - customer id hashing: [DATA-09](#data-09-reconcile-stripe-payments-into-the-lake)
 - customer lookup: [OPS-141](#ops-141-look-up-the-customer-behind-a-submission-failure-alarm), [DEV-42](#dev-42-look-up-a-vat-submission-failure-alarms-customer)
 - customer paid no bundle: [DEV-53](#dev-53-repair-a-paid-stripe-charge-that-has-no-activation)
-- customer portal: [BILL-26](#bill-26-open-the-stripe-customer-billing-portal)
+- customer portal: [BILL-26](#bill-26-open-the-stripe-customer-billing-portal), [BILL-60](#bill-60-configure-the-stripe-portal-for-a-change-of-bundle)
 - cut: [OPS-223](#ops-223-cut-a-course-video-into-one-video-for-each-lesson), [SS-18](#ss-18-archive-a-cut-of-packages-to-diy-accounting-archive)
 - cutover: [OPS-169](#ops-169-rotate-the-user-sub-hash-salt-and-re-key-every-store)
 - cy: [SITE-30](#site-30-build-the-welsh-pages)
@@ -9766,6 +9780,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - proof: [OPS-78](#ops-78-verify-an-alarm-issues-claimed-transition)
 - property id: [HMRC-39](#hmrc-39-submit-and-manage-foreign-property-periodic-updates-and-property-details)
 - property income allowance: [HMRC-15](#hmrc-15-submit-and-manage-the-uk-property-annual-summary)
+- proration: [BILL-60](#bill-60-configure-the-stripe-portal-for-a-change-of-bundle)
 - protected resource: [MCP-18](#mcp-18-serve-the-submission-mcp-over-http-behind-cloudfront)
 - provision test user: [OPS-68](#ops-68-provision-and-assume-roles-for-test-user-provisioning)
 - provisional lines: [SITE-43](#site-43-send-the-month-end-alert-emails)
@@ -10334,7 +10349,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - strategy: [SITE-20](#site-20-document-business-governance-and-positioning)
 - stray project: [DATA-41](#data-41-assert-gcp-billing-budget-and-stray-project)
 - streamable http: [MCP-18](#mcp-18-serve-the-submission-mcp-over-http-behind-cloudfront)
-- stripe: [BILL-24](#bill-24-create-a-stripe-checkout-session), [BILL-25](#bill-25-retrieve-a-stripe-checkout-sessions-status), [BILL-26](#bill-26-open-the-stripe-customer-billing-portal), [BILL-27](#bill-27-recover-an-abandoned-checkout), [BILL-28](#bill-28-process-stripe-webhook-events), [BILL-30](#bill-30-sync-the-stripe-productprice-catalogue), [BILL-31](#bill-31-configure-stripe-account-policies), [OPS-35](#ops-35-verify-third-party-console-configuration-against-declared-state)
+- stripe: [BILL-24](#bill-24-create-a-stripe-checkout-session), [BILL-25](#bill-25-retrieve-a-stripe-checkout-sessions-status), [BILL-26](#bill-26-open-the-stripe-customer-billing-portal), [BILL-27](#bill-27-recover-an-abandoned-checkout), [BILL-28](#bill-28-process-stripe-webhook-events), [BILL-30](#bill-30-sync-the-stripe-productprice-catalogue), [BILL-31](#bill-31-configure-stripe-account-policies), [BILL-60](#bill-60-configure-the-stripe-portal-for-a-change-of-bundle), [OPS-35](#ops-35-verify-third-party-console-configuration-against-declared-state)
 - stripe balance transactions: [DATA-49](#data-49-stage-stripe-transactions-for-reconciliation)
 - stripe connect: [BILL-52](#bill-52-start-an-affiliate-application-through-stripe-connect), [BILL-53](#bill-53-read-the-callers-affiliate-application), [BILL-54](#bill-54-pay-referral-commission-in-cash-through-stripe-connect)
 - stripe donor: [DEV-45](#dev-45-match-donors-to-submit-accounts-and-their-submissions)
@@ -10393,6 +10408,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - subscription payment: [BILL-24](#bill-24-create-a-stripe-checkout-session)
 - subscription renewals: [DATA-28](#data-28-sql-views-revenue-and-subscription)
 - subscription updated: [BILL-28](#bill-28-process-stripe-webhook-events)
+- subscription_update_confirm: [BILL-60](#bill-60-configure-the-stripe-portal-for-a-change-of-bundle)
 - subscriptions: [DATA-04](#data-04-stream-dynamodb-table-changes-into-the-lake)
 - subscriptions snapshot: [DATA-09](#data-09-reconcile-stripe-payments-into-the-lake)
 - suite: [DEV-54](#dev-54-run-a-behaviour-suite-with-synthetic-account-or-report)
@@ -10586,6 +10602,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - unverified issue: [SITE-05](#site-05-submit-support-tickets)
 - update workflow: [SS-41](#ss-41-run-the-scheduled-dependency-and-tax-data-update-workflow)
 - updateuserbundles: [BILL-03](#bill-03-delete-a-bundle)
+- upgrade: [BILL-60](#bill-60-configure-the-stripe-portal-for-a-change-of-bundle)
 - upload book: [BILL-17](#bill-17-upload-a-diya-gl-book)
 - upsert record: [OPS-127](#ops-127-upsert-route53-alias-and-plain-records-via-custom-resource)
 - url inspection: [DATA-69](#data-69-report-search-console-search-analytics-and-url-inspection)

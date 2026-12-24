@@ -17,6 +17,22 @@ const MOCK_AMOUNT_TOTAL = 999;
 const MOCK_CURRENCY = "gbp";
 const mockCheckoutSessions = new Map();
 
+// Stripe changes an included bundle's subscription in place of a second one, and the webhook ends that bundle.
+async function endIncludedBundles(userSub, bundleId) {
+  const { getUserBundles, updateBundleSubscriptionFields } = await import("../../data/dynamoDbBundleRepository.js");
+  const { hashSub } = await import("../../services/subHasher.js");
+  const { loadCatalogFromRoot } = await import("../../services/productCatalog.js");
+  const { includedPaidBundles } = await import("../billing/bundleChange.js");
+  for (const held of includedPaidBundles(loadCatalogFromRoot(), bundleId, await getUserBundles(userSub), { test: true })) {
+    await updateBundleSubscriptionFields(hashSub(userSub), held.bundleId, {
+      expiry: new Date().toISOString(),
+      subscriptionStatus: "canceled",
+      stripeSubscriptionId: null,
+      stripeCustomerId: null,
+    });
+  }
+}
+
 export function apiEndpoint(app) {
   // Mock checkout session — returns a local auto-complete URL instead of a Stripe hosted page
   app.post("/api/v1/billing/checkout", async (req, res) => {
@@ -101,6 +117,7 @@ export function apiEndpoint(app) {
         };
 
         await putBundle(userSub, bundleRecord);
+        await endIncludedBundles(userSub, bundleId);
         logger.info({ message: "Mock checkout granted bundle with subscription fields", bundleId, userId: userSub, tokensGranted });
       } catch (error) {
         logger.warn({ message: "Mock checkout: bundle grant failed", error: error.message });

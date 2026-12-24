@@ -144,6 +144,12 @@ window.WELSH_TEXT = {
   "bundles.bundle-added": "Ychwanegwyd y Bundle “{name}”.",
   "bundles.catalog-failed": "Methu llwytho’r catalog.",
   "bundles.catalog-unavailable": "Nid yw’r catalog ar gael.",
+  "bundles.change-ends":
+    "Mae {name} yn cynnwys {held}. Pan fydd eich taliad am {name} yn mynd drwodd, bydd {held} yn dod i ben, a chaiff y rhan nas defnyddiwyd ei chredydu tuag at {name}.",
+  "bundles.change-ends-too": "Bydd {held} yn dod i ben hefyd. Caiff y rhan nas defnyddiwyd ei thynnu o’ch taliad nesaf am {name}.",
+  "bundles.change-failed": "Os nad yw’r taliad yn mynd drwodd, bydd eich bwndeli yn aros fel y maent.",
+  "bundles.change-stripe-shows": "Cyn i chi dalu, mae Stripe yn dangos y credyd a’r swm a godir arnoch nawr.",
+  "bundles.change-year": "Newid i {name}, {price} y flwyddyn",
   "bundles.checkout-canceled": "Cafodd y taliad ei ganslo. Gallwch roi cynnig arall arni pan fyddwch yn barod.",
   "bundles.checkout-success": "Mae’r tanysgrifiad yn weithredol! Mae eich Bundle wedi’i ychwanegu.",
   "bundles.config-set-note": "Wedi’i osod ar gyfer eich cyfrif gan DIY Accounting",
@@ -4683,6 +4689,8 @@ window.WELSH_TEXT = {
   "stripe.failure-connection": "Ni atebodd Submit, felly ni ofynnwyd i Stripe. Gwiriwch eich cysylltiad a rhowch gynnig arall arni.",
   "stripe.failure-firewall":
     "Gwnaeth mur gwarchod y wefan rwystro’r cais hwn cyn iddo gyrraedd Stripe. Rhowch gynnig arall arni yn nes ymlaen.",
+  "stripe.failure-included-unpaid":
+    "Mae taliad am y bwndel sydd gennych nawr yn dal yn ddyledus. Dewiswch “Rheoli’r tanysgrifiad” ar gyfer y bwndel hwnnw, talwch ef yn Stripe, yna newidiwch eich bwndel.",
   "stripe.failure-no-answer":
     "Ni chafodd Submit dudalen i’w hagor gan Stripe. Nam yn Submit neu yn Stripe yw hwn, nid yn eich cyfrif. Rhowch gynnig arall arni yn nes ymlaen.",
   "stripe.failure-no-subscription":

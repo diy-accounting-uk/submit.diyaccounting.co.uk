@@ -20,6 +20,7 @@ import {
   http200OkResponse,
   http400BadRequestResponse,
   http401UnauthorizedResponse,
+  http409ConflictResponse,
   http500ServerErrorResponse,
 } from "../../lib/httpResponseHelper.js";
 import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
@@ -32,6 +33,7 @@ import { getUserBundles } from "../../data/dynamoDbBundleRepository.js";
 import { publishActivityEvent, classifyActor, maskEmail } from "../../lib/activityAlert.js";
 import { warmOperators } from "../../lib/operators.js";
 import { resolveAllowedReturnTo } from "./billingReturnUrl.js";
+import { openBundleChange } from "./bundleChange.js";
 import { buildAcquisitionMap, acquisitionToStripeMetadata } from "../../lib/acquisition.js";
 import {
   loadCatalogFromRoot,
@@ -180,6 +182,40 @@ export async function ingestHandler(event) {
     const acquisitionMetadata = acquisitionToStripeMetadata(buildAcquisitionMap(body.acquisition));
 
     const stripe = await getStripeClient({ test: isSynthetic });
+    const returnPage = returnTo || `${baseUrl}bundles.html`;
+
+    const change = await openBundleChange({
+      stripe,
+      catalog,
+      bundleId,
+      bundles: userBundles,
+      priceId,
+      test: isSynthetic,
+      successUrl: `${returnPage}?checkout=success`,
+      cancelUrl: `${returnPage}?checkout=canceled`,
+    });
+    if (change?.refusedCode) {
+      logger.warn({ message: "Bundle change refused: the included subscription has an unpaid invoice", hashedSub, bundleId });
+      return http409ConflictResponse({
+        request,
+        headers: responseHeaders,
+        message: change.refusedCode,
+        error: { code: change.refusedCode },
+      });
+    }
+    if (change) {
+      logger.info({
+        message: "Bundle change opened in place of a checkout",
+        hashedSub,
+        bundleId,
+        alreadyChanged: change.alreadyChanged === true,
+      });
+      return http200OkResponse({
+        request,
+        headers: responseHeaders,
+        data: { checkoutUrl: change.url ?? `${returnPage}?checkout=success` },
+      });
+    }
 
     let customerParams = { customer_email: userEmail };
     if (testClockId) {
@@ -205,10 +241,8 @@ export async function ingestHandler(event) {
         metadata: { hashedSub, bundleId, actor: classifyActor(userEmail) },
       },
       line_items: [{ price: priceId, quantity: 1 }],
-      success_url: returnTo
-        ? `${returnTo}?checkout=success&session_id={CHECKOUT_SESSION_ID}`
-        : `${baseUrl}bundles.html?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: returnTo ? `${returnTo}?checkout=canceled` : `${baseUrl}bundles.html?checkout=canceled`,
+      success_url: `${returnPage}?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${returnPage}?checkout=canceled`,
     };
     const session = await stripe.checkout.sessions.create(sessionParams, {
       idempotencyKey: checkoutIdempotencyKey({ params: sessionParams }),

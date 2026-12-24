@@ -540,6 +540,18 @@ export function classifyStripeFailure(error) {
       bundlesNext(),
     );
   }
+  if (error.reason === "included-subscription-unpaid") {
+    return {
+      kind: FAILURE_KINDS.businessError,
+      service: "stripe",
+      cause: siteText(
+        "stripe.failure-included-unpaid",
+        "A payment for the bundle that you have now is still due. Choose Manage Subscription for that bundle, pay it at Stripe, then change your bundle.",
+      ),
+      next: null,
+      ...reference,
+    };
+  }
   if (status === 409 || error.reason === "already-paid") {
     return {
       kind: FAILURE_KINDS.businessError,

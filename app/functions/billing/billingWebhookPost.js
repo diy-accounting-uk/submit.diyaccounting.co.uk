@@ -68,6 +68,7 @@ import { UNRESOLVED_ACCOUNT } from "../../lib/customerEmailTemplates.js";
 import { lapseBooksUnlessEntitled, restorePracticeClientBooks, restoreResidentBooks } from "../../services/diyaGlLapse.js";
 import { personalBundleIds, practiceBundleIds } from "../../services/diyaGlEntitlement.js";
 import { acquisitionFromStripeMetadata } from "../../lib/acquisition.js";
+import { bundleIdOfSubscription, cancelReplacedSubscription, includedPaidBundles, isPaidUp } from "./bundleChange.js";
 import { accrueCommission, reverseCommissionForCharge } from "../../services/commissionLedger.js";
 
 const logger = createLogger({ source: "app/functions/billing/billingWebhookPost.js" });
@@ -181,9 +182,95 @@ function warnWhenBundleMissing(result, { hashedSub, bundleId, subscriptionId, ha
   return true;
 }
 
+// A subscriber's lapsed books come back with the bundle that keeps them.
+async function restoreBooksFor(hashedSub, bundleId) {
+  if (personalBundleIds().includes(bundleId)) await restoreResidentBooks(hashedSub);
+  if (practiceBundleIds().includes(bundleId)) await restorePracticeClientBooks(hashedSub);
+}
+
+/**
+ * Moves a person to the bundle that their subscription's price now sells: grants it, ends the
+ * bundles it replaces and cancels any further subscription among them. The event may be old, so the
+ * decision is made on the subscription as Stripe holds it now. The subscription record is written
+ * last: a delivery that stops part-way is done again, and one that repeats finds nothing to do.
+ * @returns {Promise<{subscription: object, subRecord: object}>} as they are after any change
+ */
+async function followBundleChange({ stripe, subscription, subRecord, test }) {
+  const catalog = loadCatalogFromRoot();
+  const { hashedSub, bundleId: heldId } = subRecord;
+  if ([null, heldId].includes(bundleIdOfSubscription(catalog, subscription))) return { subscription, subRecord };
+
+  const current = await stripe.subscriptions.retrieve(subscription.id);
+  const bundleId = bundleIdOfSubscription(catalog, current);
+  if (bundleId === null || bundleId === heldId) return { subscription: current, subRecord };
+  if (!isPaidUp(current)) {
+    logger.warn({ message: "Bundle change not paid, the bundle stays as it was", hashedSub, bundleId: heldId, subscriptionId: current.id });
+    return { subscription: current, subRecord, unpaidChange: true };
+  }
+
+  const period = subscriptionPeriod(current);
+  if (!period.end) throw new Error(`Stripe subscription ${current.id} carries no period end`);
+  const currentPeriodEnd = new Date(period.end * 1000).toISOString();
+  const bundles = (await getBundlesByHashedSub(hashedSub)) ?? [];
+  const previous = bundles.find((b) => b.bundleId === heldId && b.stripeSubscriptionId === current.id);
+  const granted = bundles.some((b) => b.bundleId === bundleId && b.stripeSubscriptionId === current.id);
+  if (!granted) {
+    const customerId = idOf(current.customer);
+    await putBundleByHashedSub(hashedSub, {
+      ...buildSubscriptionBundleRecord({
+        bundleId,
+        expiry: currentPeriodEnd,
+        currentPeriodEnd,
+        test,
+        subscriptionId: current.id,
+        customerId,
+        status: current.status,
+        actor: subRecord.actor,
+      }),
+      cancelAtPeriodEnd: cancelsAtPeriodEnd(current),
+      ...(previous?.renewedAt ? { renewedAt: previous.renewedAt } : {}),
+      ...(previous?.acquisition ? { acquisition: previous.acquisition } : {}),
+      ...(previous?.disputed ? { disputed: previous.disputed } : {}),
+    });
+    // The filing fee gate counts from the start of the subscription, which is still the same one.
+    if (previous?.createdAt) await updateBundleSubscriptionFields(hashedSub, bundleId, { createdAt: previous.createdAt });
+  }
+  await restoreBooksFor(hashedSub, bundleId);
+
+  const replaced = includedPaidBundles(catalog, bundleId, bundles, { test });
+  if (previous && !replaced.includes(previous)) replaced.push(previous);
+  for (const bundle of replaced) {
+    if (bundle.stripeSubscriptionId !== current.id) {
+      await cancelReplacedSubscription({ stripe, subscriptionId: bundle.stripeSubscriptionId, replacement: current });
+    }
+    await updateBundleSubscriptionFields(hashedSub, bundle.bundleId, {
+      expiry: new Date().toISOString(),
+      subscriptionStatus: "canceled",
+      cancelAtPeriodEnd: false,
+      stripeSubscriptionId: null,
+      stripeCustomerId: null,
+    });
+  }
+
+  await stripe.subscriptions.update(current.id, { metadata: { bundleId } });
+  const changes = { bundleId, previousBundleId: heldId, status: current.status, currentPeriodEnd };
+  await updateSubscription(`stripe#${current.id}`, changes, { test });
+  const endedBundleIds = replaced.map((b) => b.bundleId);
+  logger.info({ message: "Subscription moved to another bundle", hashedSub, bundleId, endedBundleIds, subscriptionId: current.id });
+  await publishActivityEvent({
+    event: "subscription-changed",
+    site: "submit",
+    summary: `Subscription changed: ${heldId} to ${bundleId}`,
+    actor: subRecord.actor || (test ? "test-user" : "customer"),
+    flow: "user-journey",
+    detail: { bundleId, previousBundleId: heldId, endedBundleIds, subscriptionId: current.id, hashedSub },
+  });
+  return { subscription: current, subRecord: { ...subRecord, ...changes } };
+}
+
 async function handleCheckoutComplete(session, { test = false } = {}) {
   const hashedSub = session.metadata?.hashedSub || session.client_reference_id;
-  const bundleId = session.metadata?.bundleId || "resident-pro";
+  let bundleId = session.metadata?.bundleId || "resident-pro";
   const subscriptionId = session.subscription;
   const customerId = session.customer;
   const customerEmail = session.customer_email || session.customer_details?.email || "";
@@ -219,8 +306,11 @@ async function handleCheckoutComplete(session, { test = false } = {}) {
       currentPeriodStart = period.start ? new Date(period.start * 1000).toISOString() : null;
       const method = subscription.default_payment_method;
       subscriptionFingerprint = typeof method === "object" ? (method?.card?.fingerprint ?? null) : null;
+      // An event that arrives late or again can name a bundle that the subscription has left.
+      bundleId = bundleIdOfSubscription(loadCatalogFromRoot(), subscription) ?? bundleId;
     } catch (error) {
       logger.warn({ message: "Failed to retrieve subscription details", subscriptionId, error: error.message });
+      bundleId = (await getSubscription(`stripe#${subscriptionId}`))?.bundleId ?? bundleId;
     }
   }
 
@@ -247,12 +337,7 @@ async function handleCheckoutComplete(session, { test = false } = {}) {
 
   // A checkout is how a lapsed subscriber resubscribes (Stripe issues a new subscription id
   // rather than reviving the deleted one), so this is also where a sandboxed book gets restored.
-  if (personalBundleIds().includes(bundleId)) {
-    await restoreResidentBooks(hashedSub);
-  }
-  if (practiceBundleIds().includes(bundleId)) {
-    await restorePracticeClientBooks(hashedSub);
-  }
+  await restoreBooksFor(hashedSub, bundleId);
 
   // Store subscription record for audit trail
   if (subscriptionId) {
@@ -592,8 +677,8 @@ async function handleInvoicePaid(invoice, { test = false } = {}) {
 
   logger.info({ message: "Processing invoice.paid", subscriptionId, invoiceId: invoice.id });
 
-  const subRecord = await getSubscription(`stripe#${subscriptionId}`);
-  if (!subRecord) {
+  const storedRecord = await getSubscription(`stripe#${subscriptionId}`);
+  if (!storedRecord) {
     // Stripe sends the first invoice and checkout.session.completed together, so the record may
     // not exist yet. The subscription metadata on the invoice names the account; checkout.session.completed
     // writes the token and bundle fields.
@@ -618,15 +703,21 @@ async function handleInvoicePaid(invoice, { test = false } = {}) {
     return;
   }
 
-  const { hashedSub, bundleId } = subRecord;
-  if (subRecord.actor) setCallActor(subRecord.actor);
-  const tokensGranted = getCatalogTokensGranted(bundleId);
+  if (storedRecord.actor) setCallActor(storedRecord.actor);
 
   // The new period end comes from Stripe alone. A failed retrieve or a reply without a period end
   // throws so Stripe redelivers the event: writing the record's old period end back would leave
   // the bundle expired after a paid renewal.
   const stripe = await getStripeClient({ test });
-  const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+  const { subscription, subRecord, unpaidChange } = await followBundleChange({
+    stripe,
+    subscription: await stripe.subscriptions.retrieve(subscriptionId),
+    subRecord: storedRecord,
+    test,
+  });
+  if (unpaidChange) return;
+  const { hashedSub, bundleId } = subRecord;
+  const tokensGranted = getCatalogTokensGranted(bundleId);
   const period = subscriptionPeriod(subscription);
   if (!period.end) {
     logger.error({ message: "invoice.paid: Stripe subscription carries no period end", subscriptionId, invoiceId: invoice.id });
@@ -669,9 +760,9 @@ async function handleInvoicePaid(invoice, { test = false } = {}) {
       }),
       ...(renewedAt ? { renewedAt } : {}),
     });
-  } else if (!isUnlimitedTokenGrant(tokensGranted)) {
+  } else if (invoice.billing_reason !== "subscription_update" && !isUnlimitedTokenGrant(tokensGranted)) {
     // Reset tokens for the new billing period - an unlimited grant (the resident-tax-agent practice
-    // licence) carries no count, so there is nothing to reset.
+    // licence) carries no count, so there is nothing to reset. The grant of a changed bundle set its tokens.
     warnWhenBundleMissing(await resetTokensByHashedSub(hashedSub, bundleId, tokensGranted, nextTokenResetAt(bundleId, currentPeriodEnd)), {
       hashedSub,
       bundleId,
@@ -719,18 +810,26 @@ async function reverseCommission(chargeId, reason) {
   }
 }
 
-async function handleSubscriptionUpdated(subscription, { test = false } = {}) {
+async function handleSubscriptionUpdated(eventSubscription, { test = false } = {}) {
   logger.info({
     message: "Processing customer.subscription.updated",
-    subscriptionId: subscription.id,
-    status: subscription.status,
+    subscriptionId: eventSubscription.id,
+    status: eventSubscription.status,
   });
 
-  const subRecord = await getSubscription(`stripe#${subscription.id}`);
-  if (!subRecord) {
-    logger.warn({ message: "No subscription record found for subscription.updated", subscriptionId: subscription.id });
+  const storedRecord = await getSubscription(`stripe#${eventSubscription.id}`);
+  if (!storedRecord) {
+    logger.warn({ message: "No subscription record found for subscription.updated", subscriptionId: eventSubscription.id });
     return;
   }
+
+  const { subscription, subRecord, unpaidChange } = await followBundleChange({
+    stripe: await getStripeClient({ test }),
+    subscription: eventSubscription,
+    subRecord: storedRecord,
+    test,
+  });
+  if (unpaidChange) return;
 
   const { hashedSub, bundleId } = subRecord;
 
@@ -857,6 +956,20 @@ async function handlePaymentFailed(invoice, { test = false } = {}) {
   }
 
   const { hashedSub, bundleId } = subRecord;
+
+  // The payment for a change of bundle failed: the period already paid for is not in doubt.
+  if (invoice.billing_reason === "subscription_update") {
+    logger.info({ message: "Payment for a bundle change failed, the bundle stays as it was", hashedSub, bundleId, subscriptionId });
+    await publishActivityEvent({
+      event: "payment-failed",
+      site: "submit",
+      summary: `Payment failed for a change from ${bundleId}`,
+      actor: subRecord.actor || (test ? "test-user" : "customer"),
+      flow: "user-journey",
+      detail: { bundleId, subscriptionId, hashedSub, billingReason: invoice.billing_reason },
+    });
+    return;
+  }
 
   // Mark bundle as past_due so the UI can reflect payment issues
   warnWhenBundleMissing(await updateBundleSubscriptionFields(hashedSub, bundleId, { subscriptionStatus: "past_due" }), {

@@ -1,0 +1,387 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
+// Copyright (C) 2006-2026 DIY Accounting Limited
+
+// app/unit-tests/functions/billingBundleChange.test.js
+// A change to a bundle that includes one the person pays for, from the checkout request to the
+// webhook events that follow it, over bundle and subscription records kept in memory.
+
+import { describe, test, expect, vi, beforeEach, afterEach } from "vitest";
+import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
+import { buildEventWithToken, makeIdToken } from "@app/test-helpers/eventBuilders.js";
+import { buildCheckoutSessionPayload, buildWebhookEvent } from "./billingWebhookEvents.js";
+
+let bundles;
+let records;
+let subscriptions;
+let invoices;
+const stripe = {
+  webhooks: { constructEvent: (body) => JSON.parse(body) },
+  invoices: { retrieve: vi.fn(async (id) => invoices[id]) },
+  checkout: { sessions: { create: vi.fn() } },
+  billingPortal: { sessions: { create: vi.fn() } },
+  customers: { createBalanceTransaction: vi.fn() },
+  subscriptions: { retrieve: vi.fn(), update: vi.fn(), cancel: vi.fn() },
+};
+vi.mock("@app/lib/stripeClient.js", () => ({ getStripeClient: async () => stripe }));
+
+const stored = (bundleId) => bundles.find((b) => b.bundleId === bundleId);
+vi.mock("@app/data/dynamoDbBundleRepository.js", () => ({
+  BUNDLE_MISSING: "bundle-missing",
+  getUserBundles: async () => bundles,
+  getBundlesByHashedSub: async () => bundles.map((b) => ({ ...b })),
+  putBundleByHashedSub: async (hashedSub, bundle) => {
+    bundles = [...bundles.filter((b) => b.bundleId !== bundle.bundleId), { createdAt: new Date().toISOString(), ...bundle }];
+  },
+  updateBundleSubscriptionFields: async (hashedSub, bundleId, fields) => {
+    if (!stored(bundleId)) return { updated: false, reason: "bundle-missing" };
+    Object.assign(stored(bundleId), fields);
+    return { updated: true };
+  },
+  resetTokensByHashedSub: async (hashedSub, bundleId, tokensGranted) => {
+    Object.assign(stored(bundleId), { tokensGranted, tokensConsumed: 0 });
+    return { updated: true };
+  },
+}));
+vi.mock("@app/data/dynamoDbSubscriptionRepository.js", () => ({
+  getSubscription: async (pk) => (records[pk] ? { ...records[pk] } : null),
+  putSubscription: async (record) => {
+    records[record.pk] = record;
+  },
+  updateSubscription: async (pk, fields) => {
+    records[pk] = { ...records[pk], ...fields };
+  },
+}));
+vi.mock("@app/services/diyaGlLapse.js", () => ({
+  lapseBooksUnlessEntitled: vi.fn(),
+  restorePracticeClientBooks: vi.fn(),
+  restoreResidentBooks: vi.fn(),
+}));
+vi.mock("@app/services/commissionLedger.js", () => ({ accrueCommission: vi.fn(), reverseCommissionForCharge: vi.fn() }));
+vi.mock("@app/lib/customerEmailRequest.js", () => ({ requestCustomerEmail: vi.fn() }));
+const mockPublish = vi.fn();
+vi.mock("@app/lib/activityAlert.js", async (importOriginal) => ({
+  ...(await importOriginal()),
+  publishActivityEvent: (...args) => mockPublish(...args),
+}));
+let portal;
+vi.mock("@app/services/productCatalog.js", async (importOriginal) => {
+  const original = await importOriginal();
+  return { ...original, loadCatalogFromRoot: () => ({ ...original.loadCatalogFromRoot(), stripePortal: portal }) };
+});
+
+import { ingestHandler as checkout } from "@app/functions/billing/billingCheckoutPost.js";
+import { ingestHandler as webhook } from "@app/functions/billing/billingWebhookPost.js";
+
+dotenvConfigIfNotBlank({ path: ".env.test" });
+
+const PERIOD_END = 1830000000;
+const seconds = (iso) => Date.parse(iso) / 1000;
+
+function subscriptionOf(id, bundleId, { status = "active", customer = `cus_${id}`, end = PERIOD_END, ...rest } = {}) {
+  return {
+    id,
+    status,
+    customer,
+    cancel_at_period_end: false,
+    items: {
+      data: [
+        { id: `si_${id}`, current_period_start: 1800000000, current_period_end: end, price: { metadata: { bundleId }, product: "prod_1" } },
+      ],
+    },
+    ...rest,
+  };
+}
+
+function holds(bundleId, id, bundleFields = {}, subscriptionFields = {}) {
+  bundles.push({
+    bundleId,
+    allocated: true,
+    stripeSubscriptionId: id,
+    stripeCustomerId: `cus_${id}`,
+    subscriptionStatus: "active",
+    expiry: new Date(PERIOD_END * 1000).toISOString(),
+    tokensGranted: 100,
+    tokensConsumed: 40,
+    createdAt: "2026-01-05T00:00:00.000Z",
+    ...bundleFields,
+  });
+  records[`stripe#${id}`] = { pk: `stripe#${id}`, hashedSub: "person", bundleId, actor: "customer", status: "active" };
+  subscriptions[id] = subscriptionOf(id, bundleId, subscriptionFields);
+}
+
+const send = (type, object) => webhook(buildWebhookEvent({ id: "evt_1", type, livemode: true, data: { object } }));
+const invoiceFor = (id, reason) => ({ id: "in_change", billing_reason: reason, parent: { subscription_details: { subscription: id } } });
+const buy = (body) =>
+  checkout({ ...buildEventWithToken(makeIdToken("person-sub", { email: "user@example.com" })), body: JSON.stringify(body) });
+
+const hasAccess = (bundleId) => Boolean(stored(bundleId)) && seconds(stored(bundleId).expiry) * 1000 > Date.now();
+const changesPublished = () => mockPublish.mock.calls.filter(([event]) => event.event === "subscription-changed");
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  bundles = [];
+  records = {};
+  subscriptions = {};
+  invoices = {};
+  portal = { test: "bpc_test", live: "bpc_live" };
+  stripe.subscriptions.retrieve.mockImplementation(async (id) => structuredClone(subscriptions[id]));
+  stripe.subscriptions.cancel.mockImplementation(async (id) => {
+    subscriptions[id] = { ...subscriptions[id], status: "canceled", latest_invoice: `in_final_${id}` };
+    return structuredClone(subscriptions[id]);
+  });
+  stripe.checkout.sessions.create.mockResolvedValue({ id: "cs_1", url: "https://checkout.stripe.com/new" });
+  stripe.billingPortal.sessions.create.mockResolvedValue({ url: "https://billing.stripe.com/change" });
+  vi.stubEnv("ENVIRONMENT_NAME", "test");
+  vi.stubEnv("STRIPE_PRICE_ID_RESIDENT_PRO_YEAR", "price_pro_year");
+  vi.stubEnv("STRIPE_PRICE_ID_RESIDENT_PRO_MONTH", "price_pro_month");
+  vi.stubEnv("STRIPE_WEBHOOK_SECRET", "whsec_x");
+  vi.stubEnv("DIY_SUBMIT_BASE_URL", "https://site.example/");
+  vi.stubEnv("USER_SUB_HASH_SALT", '{"current":"v1","versions":{"v1":"test-salt-for-unit-tests"}}');
+});
+
+afterEach(() => vi.unstubAllEnvs());
+
+describe("the purchase of a bundle that includes one the person pays for", () => {
+  test.each([
+    ["annual", "price_pro_year"],
+    ["monthly", "price_pro_month"],
+  ])("opens the change of that subscription at Stripe, and no second subscription (%s)", async (interval, price) => {
+    holds("resident-vat", "sub_vat");
+
+    const result = await buy({ bundleId: "resident-pro", interval });
+
+    expect(JSON.parse(result.body).checkoutUrl).toBe("https://billing.stripe.com/change");
+    expect(stripe.checkout.sessions.create).not.toHaveBeenCalled();
+    expect(stripe.billingPortal.sessions.create).toHaveBeenCalledWith({
+      customer: "cus_sub_vat",
+      configuration: "bpc_live",
+      return_url: "https://site.example/bundles.html?checkout=canceled",
+      flow_data: {
+        type: "subscription_update_confirm",
+        subscription_update_confirm: { subscription: "sub_vat", items: [{ id: "si_sub_vat", price, quantity: 1 }] },
+        after_completion: { type: "redirect", redirect: { return_url: "https://site.example/bundles.html?checkout=success" } },
+      },
+    });
+  });
+
+  test("is an ordinary checkout for a person whose included subscription is over", async () => {
+    holds("resident-vat", "sub_vat", {}, { status: "canceled" });
+    const result = await buy({ bundleId: "resident-pro" });
+    expect(JSON.parse(result.body).checkoutUrl).toBe("https://checkout.stripe.com/new");
+  });
+
+  test("is an ordinary checkout for a person whose included bundle came from a pass", async () => {
+    bundles.push({ bundleId: "resident-vat", allocated: true });
+    const result = await buy({ bundleId: "resident-pro" });
+    expect(JSON.parse(result.body).checkoutUrl).toBe("https://checkout.stripe.com/new");
+  });
+
+  test("is an ordinary checkout for a bundle that includes nothing the person has", async () => {
+    vi.stubEnv("STRIPE_PRICE_ID_RESIDENT_LTD_YEAR", "price_ltd_year");
+    holds("resident-vat", "sub_vat");
+    await buy({ bundleId: "resident-ltd" });
+    expect(stripe.checkout.sessions.create).toHaveBeenCalledTimes(1);
+  });
+
+  test("is refused while a payment for the included bundle is due", async () => {
+    holds("resident-vat", "sub_vat", {}, { status: "past_due" });
+    const result = await buy({ bundleId: "resident-pro" });
+    expect(result.statusCode).toBe(409);
+    expect(JSON.parse(result.body).code).toBe("included-subscription-unpaid");
+    expect(stripe.checkout.sessions.create).not.toHaveBeenCalled();
+    expect(stripe.billingPortal.sessions.create).not.toHaveBeenCalled();
+  });
+
+  test("never falls back to a second subscription when the portal has no configuration", async () => {
+    portal = { test: "", live: "" };
+    holds("resident-vat", "sub_vat");
+    const result = await buy({ bundleId: "resident-pro" });
+    expect(result.statusCode).toBe(500);
+    expect(stripe.checkout.sessions.create).not.toHaveBeenCalled();
+  });
+
+  test("asks for no second payment when Stripe has made the change and the bundle has not moved yet", async () => {
+    holds("resident-vat", "sub_vat");
+    subscriptions.sub_vat = subscriptionOf("sub_vat", "resident-pro");
+    const result = await buy({ bundleId: "resident-pro" });
+    expect(JSON.parse(result.body).checkoutUrl).toBe("https://site.example/bundles.html?checkout=success");
+    expect(stripe.billingPortal.sessions.create).not.toHaveBeenCalled();
+  });
+});
+
+describe("the events after a change that is paid", () => {
+  const changed = (fields) => {
+    subscriptions.sub_vat = subscriptionOf("sub_vat", "resident-pro", fields);
+    return structuredClone(subscriptions.sub_vat);
+  };
+
+  test("grant the new bundle with its tokens and end the old one", async () => {
+    holds("resident-vat", "sub_vat", { renewedAt: "2026-02-05T00:00:00.000Z" });
+
+    const result = await send("customer.subscription.updated", changed());
+
+    expect(result.statusCode).toBe(200);
+    expect(stored("resident-pro")).toMatchObject({
+      stripeSubscriptionId: "sub_vat",
+      stripeCustomerId: "cus_sub_vat",
+      subscriptionStatus: "active",
+      tokensGranted: 100,
+      tokensConsumed: 0,
+      expiry: new Date(PERIOD_END * 1000).toISOString(),
+      createdAt: "2026-01-05T00:00:00.000Z",
+      renewedAt: "2026-02-05T00:00:00.000Z",
+    });
+    expect(hasAccess("resident-vat")).toBe(false);
+    expect(stored("resident-vat")).toMatchObject({ subscriptionStatus: "canceled", stripeSubscriptionId: null });
+    expect(records["stripe#sub_vat"]).toMatchObject({ bundleId: "resident-pro", previousBundleId: "resident-vat" });
+    expect(stripe.subscriptions.update).toHaveBeenCalledWith("sub_vat", { metadata: { bundleId: "resident-pro" } });
+  });
+
+  test("move the end of the period back as well as forward, for a change from a year to a month", async () => {
+    holds("resident-vat", "sub_vat");
+    records["stripe#sub_vat"].currentPeriodEnd = new Date(PERIOD_END * 1000).toISOString();
+    await send("customer.subscription.updated", changed({ end: 1810000000 }));
+    const end = new Date(1810000000 * 1000).toISOString();
+    expect(stored("resident-pro").expiry).toBe(end);
+    expect(records["stripe#sub_vat"].currentPeriodEnd).toBe(end);
+  });
+
+  test("do it once when the event is repeated: tokens that are used stay used", async () => {
+    holds("resident-vat", "sub_vat");
+    const event = changed();
+    await send("customer.subscription.updated", event);
+    stored("resident-pro").tokensConsumed = 7;
+
+    await send("customer.subscription.updated", event);
+
+    expect(stored("resident-pro").tokensConsumed).toBe(7);
+    expect(changesPublished()).toHaveLength(1);
+    expect(stripe.subscriptions.update).toHaveBeenCalledTimes(1);
+  });
+
+  test.each([
+    ["the invoice before the subscription", ["invoice", "updated"]],
+    ["the subscription before the invoice", ["updated", "invoice"]],
+  ])("do it once in either order: %s", async (name, order) => {
+    holds("resident-vat", "sub_vat");
+    const event = changed();
+    for (const kind of order) {
+      const result = await (kind === "invoice"
+        ? send("invoice.paid", invoiceFor("sub_vat", "subscription_update"))
+        : send("customer.subscription.updated", event));
+      expect(result.statusCode).toBe(200);
+      stored("resident-pro").tokensConsumed += 3;
+    }
+    expect(stored("resident-pro").tokensConsumed).toBe(6);
+    expect(hasAccess("resident-vat")).toBe(false);
+    expect(changesPublished()).toHaveLength(1);
+  });
+
+  test("an older event that still names the old price does not bring the old bundle back", async () => {
+    holds("resident-vat", "sub_vat");
+    const older = structuredClone(subscriptions.sub_vat);
+    await send("customer.subscription.updated", changed());
+
+    await send("customer.subscription.updated", older);
+
+    expect(records["stripe#sub_vat"].bundleId).toBe("resident-pro");
+    expect(hasAccess("resident-pro")).toBe(true);
+    expect(hasAccess("resident-vat")).toBe(false);
+  });
+
+  test("the first checkout's event, delivered again, does not bring the old bundle back", async () => {
+    holds("resident-vat", "sub_vat");
+    await send("customer.subscription.updated", changed());
+    const { data } = buildCheckoutSessionPayload({
+      subscription: "sub_vat",
+      metadata: { hashedSub: "person", bundleId: "resident-vat" },
+    });
+
+    await send("checkout.session.completed", data.object);
+
+    expect(records["stripe#sub_vat"].bundleId).toBe("resident-pro");
+    expect(hasAccess("resident-vat")).toBe(false);
+  });
+
+  test("a delivery that stopped part-way is finished by the next one", async () => {
+    holds("resident-vat", "sub_vat");
+    const event = changed();
+    stripe.subscriptions.update.mockRejectedValueOnce(new Error("Stripe is away"));
+    expect((await send("customer.subscription.updated", event)).statusCode).toBe(500);
+    expect(hasAccess("resident-pro")).toBe(true);
+    stored("resident-pro").tokensConsumed = 5;
+
+    expect((await send("customer.subscription.updated", event)).statusCode).toBe(200);
+
+    expect(records["stripe#sub_vat"].bundleId).toBe("resident-pro");
+    expect(stored("resident-pro").tokensConsumed).toBe(5);
+  });
+});
+
+describe("a person with two included subscriptions", () => {
+  test("pays for neither after the change, and the other's unused part goes to the changed one's customer", async () => {
+    holds("resident-vat", "sub_vat");
+    holds("resident-ltd", "sub_ltd");
+    invoices.in_final_sub_ltd = { total: -640, currency: "gbp" };
+    subscriptions.sub_vat = subscriptionOf("sub_vat", "resident-pro");
+    const event = structuredClone(subscriptions.sub_vat);
+
+    await send("customer.subscription.updated", event);
+    await send("customer.subscription.updated", event);
+
+    expect(stripe.subscriptions.cancel).toHaveBeenCalledTimes(1);
+    expect(stripe.subscriptions.cancel).toHaveBeenCalledWith(
+      "sub_ltd",
+      { prorate: true, invoice_now: true },
+      { idempotencyKey: "bundle-change-cancel:sub_ltd" },
+    );
+    const moves = stripe.customers.createBalanceTransaction.mock.calls.map(([customer, { amount }]) => [customer, amount]);
+    expect(moves).toEqual([
+      ["cus_sub_vat", -640],
+      ["cus_sub_ltd", 640],
+    ]);
+    expect(hasAccess("resident-ltd")).toBe(false);
+    expect(hasAccess("resident-vat")).toBe(false);
+    expect(hasAccess("resident-pro")).toBe(true);
+  });
+
+  test("keeps the credit where it is when both subscriptions have one customer", async () => {
+    holds("resident-vat", "sub_vat", {}, { customer: "cus_one" });
+    holds("resident-ltd", "sub_ltd", {}, { customer: "cus_one" });
+    subscriptions.sub_vat = subscriptionOf("sub_vat", "resident-pro", { customer: "cus_one" });
+    await send("customer.subscription.updated", structuredClone(subscriptions.sub_vat));
+    expect(stripe.subscriptions.cancel).toHaveBeenCalledTimes(1);
+    expect(stripe.customers.createBalanceTransaction).not.toHaveBeenCalled();
+  });
+});
+
+describe("a payment for the change that fails", () => {
+  const expectOldBundleKept = () => {
+    expect(hasAccess("resident-vat")).toBe(true);
+    expect(stored("resident-vat")).toMatchObject({ subscriptionStatus: "active", tokensConsumed: 40, stripeSubscriptionId: "sub_vat" });
+    expect(stored("resident-pro")).toBeUndefined();
+    expect(records["stripe#sub_vat"].bundleId).toBe("resident-vat");
+  };
+
+  test("leaves the old bundle as it was when Stripe holds the change back", async () => {
+    holds("resident-vat", "sub_vat");
+    subscriptions.sub_vat.pending_update = { expires_at: 1800003600 };
+    await send("customer.subscription.updated", structuredClone(subscriptions.sub_vat));
+    await send("invoice.payment_failed", invoiceFor("sub_vat", "subscription_update"));
+    expectOldBundleKept();
+  });
+
+  test("leaves the old bundle as it was when Stripe makes the change with the payment still due", async () => {
+    holds("resident-vat", "sub_vat");
+    subscriptions.sub_vat = subscriptionOf("sub_vat", "resident-pro", { status: "past_due" });
+    await send("invoice.payment_failed", invoiceFor("sub_vat", "subscription_update"));
+    await send("customer.subscription.updated", structuredClone(subscriptions.sub_vat));
+    expectOldBundleKept();
+  });
+
+  test("still marks a failed renewal as past due", async () => {
+    holds("resident-vat", "sub_vat");
+    await send("invoice.payment_failed", invoiceFor("sub_vat", "subscription_cycle"));
+    expect(stored("resident-vat").subscriptionStatus).toBe("past_due");
+  });
+});

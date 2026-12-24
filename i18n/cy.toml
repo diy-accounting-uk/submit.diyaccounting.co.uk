@@ -37906,3 +37906,27 @@ cy = '''Mae’r ddolen a agorodd y ffurflen hon yn cynnwys rhywbeth nad yw’r f
 [strings."widget.arrival-link-other-period"]
 hash = "be1cb3521945"
 cy = '''Mae’r ddolen a agorodd y ffurflen hon yn enwi un cyfnod, ac mae ei ffigurau ar gyfer cyfnod arall. Ni lenwyd dim. Gwnewch ddolen newydd ar gyfer y cyfnod yr ydych am ei ffeilio.'''
+
+[strings."bundles.change-ends"]
+hash = "072a5ee5471d"
+cy = '''Mae {name} yn cynnwys {held}. Pan fydd eich taliad am {name} yn mynd drwodd, bydd {held} yn dod i ben, a chaiff y rhan nas defnyddiwyd ei chredydu tuag at {name}.'''
+
+[strings."bundles.change-ends-too"]
+hash = "b6c921414627"
+cy = '''Bydd {held} yn dod i ben hefyd. Caiff y rhan nas defnyddiwyd ei thynnu o’ch taliad nesaf am {name}.'''
+
+[strings."bundles.change-stripe-shows"]
+hash = "d55f47e16fea"
+cy = '''Cyn i chi dalu, mae Stripe yn dangos y credyd a’r swm a godir arnoch nawr.'''
+
+[strings."bundles.change-failed"]
+hash = "d4985f566d8c"
+cy = '''Os nad yw’r taliad yn mynd drwodd, bydd eich bwndeli yn aros fel y maent.'''
+
+[strings."bundles.change-year"]
+hash = "34c05d6c832b"
+cy = '''Newid i {name}, {price} y flwyddyn'''
+
+[strings."stripe.failure-included-unpaid"]
+hash = "a238537a3b29"
+cy = '''Mae taliad am y bwndel sydd gennych nawr yn dal yn ddyledus. Dewiswch “Rheoli’r tanysgrifiad” ar gyfer y bwndel hwnnw, talwch ef yn Stripe, yna newidiwch eich bwndel.'''
