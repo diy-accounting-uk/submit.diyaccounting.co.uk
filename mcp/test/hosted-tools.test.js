@@ -611,7 +611,7 @@ describe("the hosted pack tool", () => {
   });
 
   it("refuses when no DIYA-GL book is open, naming open_book", () => {
-    expect(() => HOSTED_OVERRIDES.pack.handler(createSession(), { name: "insurer" })).toThrow(/Call open_book first/);
+    return expect(HOSTED_OVERRIDES.pack.handler(createSession(), { name: "insurer" })).rejects.toThrow(/Call open_book first/);
   });
 
   it.each(PACKS)("builds the %s pack from the open book", async (name) => {

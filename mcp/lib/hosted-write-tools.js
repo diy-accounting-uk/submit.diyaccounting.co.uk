@@ -14,7 +14,6 @@ import { readFileSync } from "node:fs";
 
 import { z } from "zod";
 
-import { buildFileReportDocument } from "@diy-accounting-uk/diya-gl/dist/app/bin/export.js";
 import { recordChange } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-history.js";
 import { readBookSource } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
 import { TOOLS as DIYA_GL_TOOLS } from "@diy-accounting-uk/diya-gl/dist/app/lib/mcp/diya-gl-tools.js";
@@ -22,6 +21,7 @@ import { productOf } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workb
 import { PRODUCTS, productModule } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
 import { BANK_STATEMENT_PRESETS, importStatement, xlsxStatementRows } from "@diy-accounting-uk/diya-gl/dist/app/lib/statement-import.js";
 
+import { bookWithRates, reportOfBook, withoutAddedRates } from "../../app/services/bookReport.js";
 import { declaresFlatRateScheme, withFlatRateScheme } from "../../app/services/vatFlatRate.js";
 import { listBookMetadata, loadedBookSummary, newCloudBookId, putCloudZip, readCloudVersion, saveBook } from "./book-tools.js";
 import { publicBaseUrl } from "./handoff-tools.js";
@@ -93,11 +93,6 @@ export async function summaryOf(session, version) {
   return { bookId: session.cloud.bookId, version, ...(await loadedBookSummary(session)) };
 }
 
-function reportOf(book, lines) {
-  const product = productOf(book);
-  return buildFileReportDocument(book, lines, product, productModule(product));
-}
-
 // Every figure whose value differs between two reports, with the change where both are numbers.
 function movedFigures(before, after) {
   const beforeValues = new Map(before.values.map((entry) => [entry.key, entry.value]));
@@ -129,8 +124,9 @@ function versionList(metadata) {
 // version under the tool's name, and answers the summary, the version and the figures that moved.
 async function applyEdits(session, tool, edits) {
   const { bookId, clientId } = requireCloudBook(session);
-  const edited = DIYA_GL_TOOLS.edit_lines.handler({ book: null, lines: null }, { edits, book: session.book, lines: session.lines });
-  const candidate = candidateSession(session, edited.book, edited.lines);
+  const rated = await bookWithRates(session.book);
+  const edited = DIYA_GL_TOOLS.edit_lines.handler({ book: null, lines: null }, { edits, book: rated, lines: session.lines });
+  const candidate = candidateSession(session, withoutAddedRates(edited.book, rated, session.book), edited.lines);
   const saved = await saveCandidate(candidate, { bookId, clientId, change: { tool, editCount: edits.length } });
   adopt(session, candidate);
   return { ...(await summaryOf(session, saved.version)), previousVersion: saved.version - 1, movedFigures: edited.movedFigures };
@@ -634,7 +630,10 @@ async function newBook(session, { product, businessName, yearEnd, vatRegistered,
 
 async function rollForward(session) {
   const { bookId: priorBookId, clientId } = requireCloudBook(session);
-  const rolled = await DIYA_GL_TOOLS.roll_forward.handler({ book: null, lines: null }, { book: session.book, lines: session.lines });
+  const rolled = await DIYA_GL_TOOLS.roll_forward.handler(
+    { book: null, lines: null },
+    { book: await bookWithRates(session.book), lines: session.lines },
+  );
   // The library's next year has the tax tables of its own year and drops what the book says of the VAT scheme.
   const book = declaresFlatRateScheme(session.book) ? withFlatRateScheme(rolled.book) : rolled.book;
   return {
@@ -679,7 +678,7 @@ async function undoBookChange(session, { toVersion } = {}) {
     throw saveRefusal(error);
   }
 
-  const moved = movedFigures(reportOf(session.book, session.lines), reportOf(book, lines));
+  const moved = movedFigures(await reportOfBook(session.book, session.lines), await reportOfBook(book, lines));
   const candidate = candidateSession(session, book, lines);
   candidate.cloud = { bookId, clientId: clientId ?? null, etag: written.latestETag };
   adopt(session, candidate);

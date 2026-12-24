@@ -66,12 +66,24 @@
         <p id="booksStatus" class="hint" role="status"></p>
         <p id="booksMessage" class="accounting-message" role="status"></p>
         <p id="booksProblem" class="status-message status-error" role="alert" hidden></p>
-        <p id="accountUnread" class="status-message status-warning" role="alert" hidden>
-          The DIYA-GL books in your account could not be read. Reload the page to try again.
-        </p>
-        <p id="browserUnread" class="status-message status-warning" role="alert" hidden>
-          Some of the DIYA-GL books kept in this browser could not be read, so a book may be missing here. Reload the page to try again.
-        </p>
+        <div id="accountUnread" class="status-message status-warning" hidden>
+          <div class="status-message-content">
+            <div role="alert">
+              <h2 id="accountUnreadHeading"></h2>
+              <p id="accountUnreadText"></p>
+            </div>
+            <button type="button" id="accountUnreadRetry" class="btn btn-outline">Try again</button>
+          </div>
+        </div>
+        <div id="browserUnread" class="status-message status-warning" hidden>
+          <div class="status-message-content">
+            <div role="alert">
+              <h2 id="browserUnreadHeading"></h2>
+              <p id="browserUnreadText"></p>
+            </div>
+            <button type="button" id="browserUnreadRetry" class="btn btn-outline">Try again</button>
+          </div>
+        </div>
         <div role="status">
           <section id="purchaseBox" class="accounting-save-box" aria-labelledby="purchaseHeading" hidden>
             <h2 id="purchaseHeading"></h2>

@@ -79,25 +79,28 @@
         <p id="booksStatus" class="hint" role="status"></p>
         <p id="booksMessage" class="accounting-message" role="status"></p>
         <p id="booksProblem" class="status-message status-error" role="alert" hidden></p>
-        <p
-          data-i18n="accounting.the-diya-gl-books-in-your-36d8a5"
-          id="accountUnread"
-          class="status-message status-warning"
-          role="alert"
-          hidden
-        >
-          Nid oedd modd darllen y llyfrau DIYA-GL yn eich cyfrif. Ail-lwythwch y dudalen i roi cynnig arall arni.
-        </p>
-        <p
-          data-i18n="accounting.some-of-the-diya-gl-books-b9424d"
-          id="browserUnread"
-          class="status-message status-warning"
-          role="alert"
-          hidden
-        >
-          Nid oedd modd darllen rhai o’r llyfrau DIYA-GL a gedwir yn y porwr hwn, felly efallai fod llyfr ar goll yma. Ail-lwythwch y
-          dudalen i roi cynnig arall arni.
-        </p>
+        <div id="accountUnread" class="status-message status-warning" hidden>
+          <div class="status-message-content">
+            <div role="alert">
+              <h2 id="accountUnreadHeading"></h2>
+              <p id="accountUnreadText"></p>
+            </div>
+            <button data-i18n="accounting.try-again-d8b839" type="button" id="accountUnreadRetry" class="btn btn-outline">
+              Rhoi cynnig arall arni
+            </button>
+          </div>
+        </div>
+        <div id="browserUnread" class="status-message status-warning" hidden>
+          <div class="status-message-content">
+            <div role="alert">
+              <h2 id="browserUnreadHeading"></h2>
+              <p id="browserUnreadText"></p>
+            </div>
+            <button data-i18n="accounting.try-again-d8b839" type="button" id="browserUnreadRetry" class="btn btn-outline">
+              Rhoi cynnig arall arni
+            </button>
+          </div>
+        </div>
         <div role="status">
           <section id="purchaseBox" class="accounting-save-box" aria-labelledby="purchaseHeading" hidden>
             <h2 id="purchaseHeading"></h2>

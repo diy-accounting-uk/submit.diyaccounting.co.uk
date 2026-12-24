@@ -351,6 +351,52 @@ test.describe("a place that cannot be read", () => {
     await expect(page.locator("#browserUnread")).toBeHidden();
   });
 
+  test("Try again reads the account again, and the focus goes to the list", async ({ page }) => {
+    let isDown = true;
+    await openAccounting(page, { account: [CARPENTER_IN_ACCOUNT], diyaGlStore: [TAXI_IN_DIYA_GL_STORE], accountStatus: 500 });
+    await page.route("**/api/v1/diya-gl", (route) =>
+      isDown ? route.abort() : route.fulfill({ json: { entitlement: RESIDENT, books: [CARPENTER_IN_ACCOUNT] } }),
+    );
+    await expect(page.locator("#accountUnreadHeading")).toHaveText("Your account could not be reached");
+    await expect(page.locator("#accountUnreadText")).toHaveText(
+      "This list shows the DIYA-GL books in this browser. One that is only in your account is missing from it.",
+    );
+    const again = page.locator("#accountUnread").getByRole("button", { name: "Try again" });
+    await again.click();
+    await expect(page.locator("#booksStatus")).toBeEmpty({ timeout: 30_000 });
+    await expect(again).toBeFocused();
+
+    isDown = false;
+    await again.click();
+    await expect(row(page, CARPENTER_ID)).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator("#accountUnread")).toBeHidden();
+    await expect(page.locator(".accounting-actions a").first()).toBeFocused();
+  });
+
+  test("Try again reads the browser's books again, with the account's still listed", async ({ page }) => {
+    await openAccounting(page, { account: [CARPENTER_IN_ACCOUNT], diyaGlStore: null });
+    await expect(page.locator("#browserUnreadHeading")).toHaveText("The DIYA-GL books in this browser could not be read");
+    await expect(page.locator("#browserUnreadText")).toHaveText(
+      "This list shows the ones in your account. A private window, or a setting that blocks site data, can cause this.",
+    );
+    await page.route("**/accounting/autosave.js", (route) =>
+      route.fulfill({ contentType: "application/javascript", body: autosaveCopy([TAXI_IN_DIYA_GL_STORE]) }),
+    );
+    await page.locator("#browserUnread").getByRole("button", { name: "Try again" }).click();
+    await expect(row(page, TAXI_ID)).toBeVisible({ timeout: 30_000 });
+    await expect(row(page, CARPENTER_ID)).toBeVisible();
+    await expect(page.locator("#browserUnread")).toBeHidden();
+  });
+
+  test("offline before the account answered, the page claims no save to the account", async ({ page, context }) => {
+    await openAccounting(page, { accountStatus: 500, diyaGlStore: [TAXI_IN_DIYA_GL_STORE] });
+    await context.setOffline(true);
+    await expect(page.locator("#accountUnreadHeading")).toHaveText("You are offline");
+    await expect(page.locator("#accountUnreadText")).toHaveText(
+      "This list shows the DIYA-GL books in this browser. Your changes are saved here.",
+    );
+  });
+
   test("an account that does not answer never reads as no books", async ({ page }) => {
     await openAccounting(page, { accountStatus: 500 });
 
@@ -958,6 +1004,15 @@ test.describe("a save to the account from the list", () => {
     await expect(page.locator("#residentProLine")).toBeHidden();
     expect(puts).toEqual([]);
   });
+
+  for (const [count, words, diyaGlStore] of [
+    ["one book", "To keep a copy, open it and choose File, then Download a copy.", [SHOP_IN_BROWSER]],
+    ["two books", "To keep a copy of one, open it and choose File, then Download a copy.", [SHOP_IN_BROWSER, PHOTO_IN_BROWSER]],
+  ])
+    test(`without Resident Pro the box says how to keep a copy, for ${count}`, async ({ page }) => {
+      await openAccounting(page, { entitlement: NOT_RESIDENT, diyaGlStore });
+      await expect(page.locator("#saveBoxText")).toHaveText(words);
+    });
 
   test("a book under an id that the account does not take offers no save", async ({ page }) => {
     const old = { ...SHOP_IN_BROWSER, bookId: "Zm9vYmFyYmF6cXV4" };

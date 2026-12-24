@@ -150,6 +150,7 @@ async function submitStoreBooks() {
 
 // Rejects when the script does not load, or gives no store, in the time a reader waits for a page.
 function diyaGlStore() {
+  if (window.DiyaGlAutosave) return Promise.resolve(window.DiyaGlAutosave);
   return new Promise((resolve, reject) => {
     const unread = () => reject(new Error(`${DIYA_GL_STORE_SCRIPT} did not load`));
     const script = document.createElement("script");
@@ -506,6 +507,8 @@ function rowElement(row) {
 // Then the DIYA-GL pages' own store.
 const places = { account: undefined, submitStore: undefined, diyaGl: undefined };
 let needsResidentPro = false;
+// The account has answered, and takes saves.
+let isResident = false;
 let hasEnded = false;
 let endedOn = null;
 // Paid for Resident Pro, and the account does not say so yet: nothing here offers it a second time.
@@ -717,10 +720,10 @@ function drawSaveBox(rows) {
   byId("saveBoxButton").textContent = saveAllText(unsaved.length);
   if (needsResidentPro) {
     setWords(byId("saveBoxHeading"), browserOnlyTitle(unsaved.length, rows.length));
-    byId("saveBoxText").textContent = siteText(
-      "accounting.box-browser-text",
-      "To keep a copy of one, open it and choose File, then Download a copy.",
-    );
+    byId("saveBoxText").textContent =
+      unsaved.length === 1
+        ? siteText("accounting.box-browser-text-one", "To keep a copy, open it and choose File, then Download a copy.")
+        : siteText("accounting.box-browser-text", "To keep a copy of one, open it and choose File, then Download a copy.");
     return;
   }
   setWords(
@@ -780,8 +783,51 @@ async function readAccount() {
     return null;
   });
   places.account = account?.copies ?? null;
-  if (account) ({ needsResidentPro, hasEnded, endedOn } = account);
-  byId("accountUnread").hidden = Boolean(places.account);
+  if (account) {
+    ({ needsResidentPro, hasEnded, endedOn } = account);
+    isResident = !needsResidentPro;
+  }
+  drawUnread();
+}
+
+function sayUnread(id, isUnread, heading, sentences) {
+  byId(id).hidden = !isUnread;
+  if (!isUnread) return;
+  setWords(byId(`${id}Heading`), heading);
+  byId(`${id}Text`).textContent = sentences.filter(Boolean).join(" ");
+}
+
+// What this page could not read, and what the list shows without it.
+function drawUnread() {
+  const isAccountUnread = accountState() === "unread";
+  const hasBrowserBooks = Boolean(places.submitStore?.length || places.diyaGl?.length);
+  const isBrowserUnread = places.submitStore === null || places.diyaGl === null;
+  const showsBrowser = isBrowserRead() && siteText("accounting.unread-shows-browser", "This list shows the DIYA-GL books in this browser.");
+  if (navigator.onLine)
+    sayUnread("accountUnread", isAccountUnread, siteText("accounting.account-unread-heading", "Your account could not be reached"), [
+      showsBrowser,
+      isBrowserUnread
+        ? siteText("accounting.account-unread-missing-here", "A DIYA-GL book that is only in your account is missing from this list.")
+        : siteText("accounting.account-unread-missing", "One that is only in your account is missing from it."),
+    ]);
+  else
+    sayUnread("accountUnread", isAccountUnread, siteText("accounting.offline-heading", "You are offline"), [
+      showsBrowser,
+      isResident
+        ? siteText("accounting.offline-saved", "Your changes are saved here, and go to your account when you are online again.")
+        : siteText("accounting.offline-saved-here", "Your changes are saved here."),
+    ]);
+  sayUnread(
+    "browserUnread",
+    isBrowserUnread,
+    hasBrowserBooks
+      ? siteText("accounting.browser-unread-some", "Some of the DIYA-GL books in this browser could not be read")
+      : siteText("accounting.browser-unread-heading", "The DIYA-GL books in this browser could not be read"),
+    [
+      !hasBrowserBooks && places.account && siteText("accounting.unread-shows-account", "This list shows the ones in your account."),
+      siteText("accounting.browser-unread-why", "A private window, or a setting that blocks site data, can cause this."),
+    ],
+  );
 }
 
 // What this site stores goes with the browser's own rules, or stays until the person clears it when the browser said so.
@@ -802,7 +848,7 @@ async function readBrowser() {
   places.submitStore = submitStore.value ?? null;
   places.diyaGl = diyaGl.value ?? null;
   await addFingerprints([...(places.submitStore ?? []), ...(places.diyaGl ?? [])]);
-  byId("browserUnread").hidden = isBrowserRead();
+  drawUnread();
 }
 
 async function showBooks() {
@@ -818,6 +864,36 @@ async function showBooks() {
   drawBooks();
   byId("booksStatus").textContent = "";
   await finishPurchase();
+}
+
+let isReadingAgain = false;
+
+async function readAgain() {
+  if (isReadingAgain) return;
+  isReadingAgain = true;
+  const button = document.activeElement;
+  await showBooks();
+  isReadingAgain = false;
+  // The button goes with its notice when the books were read.
+  if (button?.matches("#accountUnreadRetry, #browserUnreadRetry") && button.closest("[hidden]"))
+    (document.querySelector(".accounting-actions a, .accounting-actions button") ?? byId("noBooksNew")).focus();
+}
+
+const isAtWork = () => Boolean(document.querySelector("dialog[open]")) || saving.size > 0 || isReadingAgain;
+
+function prepareReadAgain() {
+  byId("accountUnreadRetry").addEventListener("click", readAgain);
+  byId("browserUnreadRetry").addEventListener("click", readAgain);
+  // With no network nothing here reaches the account. A save or a dialog that is open says so itself.
+  window.addEventListener("offline", () => {
+    if (isAtWork()) return;
+    places.account = null;
+    drawBooks();
+    drawUnread();
+  });
+  window.addEventListener("online", () => {
+    if (accountState() === "unread" && !isAtWork()) readAgain();
+  });
 }
 
 function showPurchase({ heading, text, open, canRetry = false }) {
@@ -1774,6 +1850,7 @@ if (typeof document !== "undefined" && byId("booksTable")) {
     prepareFile();
     prepareDelete();
     prepareSave();
+    prepareReadAgain();
     showBooks();
   } else countBooksForVisitor();
 }

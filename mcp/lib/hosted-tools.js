@@ -14,6 +14,7 @@
 import { z } from "zod";
 import { TOOLS as DIYA_GL_TOOLS } from "@diy-accounting-uk/diya-gl/dist/app/lib/mcp/diya-gl-tools.js";
 
+import { bookWithRates } from "../../app/services/bookReport.js";
 import { deriveCompanyTaxReturn, HOSTED_ACCOUNTS_OVERRIDES } from "./accounts-tools.js";
 import { openBook } from "./book-tools.js";
 import { deriveItsaAnnualSubmission } from "./itsa-tools.js";
@@ -285,9 +286,9 @@ const HOSTED_TOOL_DEFINITIONS = {
     inputSchema: {
       name: z.enum(["accountant", "compliance", "lender", "insurer", "dueDiligence"]).describe("The pack"),
     },
-    handler: (session, { name } = {}) => {
+    handler: async (session, { name } = {}) => {
       if (!session.book || !session.lines) throw new Error("No book is loaded. Call open_book first.");
-      return DIYA_GL_TOOLS.pack.handler({ book: session.book, lines: session.lines }, { name });
+      return DIYA_GL_TOOLS.pack.handler({ book: await bookWithRates(session.book), lines: session.lines }, { name });
     },
   },
   open_book_link: {

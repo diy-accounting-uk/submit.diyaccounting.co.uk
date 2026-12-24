@@ -30,7 +30,7 @@ export async function goToAccountingPage(page, baseUrl, screenshotPath = default
     await expect(page.getByRole("heading", { level: 1, name: "Your DIYA-GL books" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Start a new DIYA-GL book" })).toBeVisible();
     await expect(page.locator("#booksStatus")).toBeEmpty({ timeout: 30_000 });
-    await expect(page.getByText("The DIYA-GL books in your account could not be read.")).toBeHidden();
+    await expect(page.getByText("Your account could not be reached")).toBeHidden();
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-accounting.png`, readerView: true });
   });
 }

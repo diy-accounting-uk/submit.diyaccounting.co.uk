@@ -236,14 +236,39 @@ test.describe("an account that has not answered", () => {
       await expect(page.locator("#saveBox")).toBeVisible();
     });
 
-    test(`with no network, ${titleOf(screen)}`, async ({ page }) => {
+    test(`that does not answer, ${titleOf(screen)}`, async ({ page }) => {
       await page.setViewportSize({ width: screen.width, height: 900 });
       const prepare = () => page.route("**/api/v1/**", (route) => route.abort("internetdisconnected"));
       await openAccountingSite(page, { now: NOW, browser, welsh: screen.welsh, prepare });
-      await expect(page.locator("#accountUnread")).toBeVisible();
+      await expect(page.locator("#accountUnreadHeading")).toHaveText(
+        screen.welsh ? "Nid oedd modd cyrraedd eich cyfrif" : "Your account could not be reached",
+      );
       await expect(tagOf(page, ID)).toHaveText(screen.welsh ? "Yn y porwr hwn" : "In this browser");
       await noSave(page);
-      await look(page, "no-network", screen);
+      await look(page, "account-unread", screen);
+    });
+
+    test(`with no network, ${titleOf(screen)}`, async ({ page, context }) => {
+      await page.setViewportSize({ width: screen.width, height: 900 });
+      const record = recordOf(ID, "Pennine Cycle Repairs", 2);
+      await openAccountingSite(page, {
+        now: NOW,
+        browser: [record],
+        account: [await accountBook(ID, "Pennine Cycle Repairs", 1)],
+        welsh: screen.welsh,
+      });
+      await context.setOffline(true);
+      await expect(page.locator("#accountUnreadHeading")).toHaveText(screen.welsh ? "Rydych all-lein" : "You are offline");
+      if (!screen.welsh)
+        await expect(page.locator("#accountUnreadText")).toHaveText(
+          "This list shows the DIYA-GL books in this browser. Your changes are saved here, and go to your account when you are online again.",
+        );
+      await expect(tagOf(page, ID)).toHaveText(screen.welsh ? "Yn y porwr hwn" : "In this browser");
+      await noSave(page);
+      await look(page, "offline", screen);
+      await context.setOffline(false);
+      await expect(page.locator("#accountUnread")).toBeHidden({ timeout: 30_000 });
+      await expect(tagOf(page, ID)).toHaveText(screen.welsh ? "Mae dau gopi yn wahanol" : "Two copies differ", { timeout: 30_000 });
     });
   }
 });

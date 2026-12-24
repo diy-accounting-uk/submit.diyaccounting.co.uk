@@ -3,6 +3,7 @@
 
 // web/unit-tests/vat-flat-rate.test.js
 
+import { buildNewBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-new-book.js";
 import { describe, test, expect, vi } from "vitest";
 import { deflateRawSync } from "node:zlib";
 
@@ -78,6 +79,17 @@ describe("a DIYA-GL book on the VAT Flat Rate Scheme", () => {
     await expect(applyVatHandoff(handoff, form)).rejects.toThrow("use the VAT Flat Rate Scheme");
     expect(form.fields).toEqual({});
     expect(saved).toEqual([]);
+  });
+});
+
+describe("an upload to the account", () => {
+  test.each(["bst", "taxi"])("takes a new %s book that states no tax rates, and leaves the book as it is", async (product) => {
+    const bundle = await import("../public/lib/books-bundle.js");
+    const book = buildNewBook({ product, businessName: "Harbour Bakery", yearEnd: "2027-04-05" });
+    const file = new TextEncoder().encode(JSON.stringify({ format: "diya-gl", version: 1, product, book, lines: [] }));
+    const { body } = await bookUploadOf(bundle, file, "book.json");
+    const saved = await bundle.readBookSource(new Uint8Array(Buffer.from(body.zipBase64, "base64")), "saved.zip");
+    expect(saved.book).not.toHaveProperty("tax");
   });
 });
 
