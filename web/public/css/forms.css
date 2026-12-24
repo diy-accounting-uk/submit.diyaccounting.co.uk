@@ -622,6 +622,22 @@ details.form-fold > summary > h4.form-fold__title {
 }
 
 /* The line under the VAT registration number says where it came from; one that differs from the DIYA-GL book's is a note. */
+/* The chosen VAT period in full, where the closed list is too narrow for it (lib/vat-period-choice.js). */
+#obligationChoice {
+  text-overflow: ellipsis;
+}
+
+.period-chosen {
+  display: none;
+  margin: 0.5rem 0 0;
+}
+
+@media (max-width: 640px) {
+  .period-chosen:not(:empty) {
+    display: block;
+  }
+}
+
 .vat-number-note {
   margin: var(--space-2) 0 0;
 }

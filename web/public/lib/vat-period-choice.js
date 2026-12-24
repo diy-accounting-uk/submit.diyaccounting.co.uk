@@ -134,9 +134,20 @@
     another.textContent = siteText("vat.another-period", "Another period");
     select.appendChild(another);
 
+    // A closed list cuts off a label that is wider than the screen, so a narrow screen has the chosen one below it in full.
+    // The list itself says it to a screen reader.
+    let chosenLine = group.querySelector(".period-chosen");
+    if (!chosenLine) {
+      chosenLine = doc.createElement("p");
+      chosenLine.className = "period-chosen";
+      chosenLine.setAttribute("aria-hidden", "true");
+      group.appendChild(chosenLine);
+    }
+
     function showChoice(value) {
       select.value = value;
       freeDates.hidden = value !== ANOTHER_PERIOD;
+      chosenLine.textContent = value === ANOTHER_PERIOD ? "" : obligationLabel(obligations[Number(value)]);
     }
 
     function syncChoiceFromDates() {

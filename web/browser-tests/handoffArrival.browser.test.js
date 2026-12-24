@@ -845,6 +845,36 @@ test.describe("the next step for a VAT return that arrived with its DIYA-GL book
     await expect(page.locator("#vatOpenFilledBookLink")).toBeVisible();
   });
 
+  for (const [language, whole] of [
+    ["en", "1 July 2025 to 30 September 2025, due 7 November 2025"],
+    ["cy", "7 Tachwedd 2025"],
+  ]) {
+    for (const width of [1280, 390, 320]) {
+      test(`the chosen period and its whole due date can be read at ${width} px, ${language}`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await arrive(page, { language, obligation: () => listed(QUARTER, OTHER_QUARTER) });
+        const select = page.locator("#obligationChoice");
+        const line = page.locator(".period-chosen");
+        await expect(line).toContainText(whole);
+        const fits = (element) => element.evaluate((box) => box.scrollWidth <= box.clientWidth);
+        if (width === 1280) {
+          await expect(line).toBeHidden();
+          return;
+        }
+        await expect(line).toBeVisible();
+        expect(await fits(line)).toBe(true);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+        await select.scrollIntoViewIfNeeded();
+        await page.screenshot({ path: `${SCREENSHOT_DIR}/steps/period-${language}-${width}.png` });
+
+        await select.selectOption("1");
+        await expect(line).toContainText(language === "en" ? "due 7 December 2025" : "7 Rhagfyr 2025");
+        await select.selectOption("another");
+        await expect(line).toBeHidden();
+      });
+    }
+  }
+
   const STATES = {
     "v5-no-pass": { setUp: { bundles: () => [], connected: false }, shows: "#handoffArrivalPass" },
     "v7-connect": { setUp: { connected: false }, shows: "#handoffArrivalConnect" },

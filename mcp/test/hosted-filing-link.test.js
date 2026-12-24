@@ -303,7 +303,11 @@ describe("prepare_vat_return on the hosted connector", () => {
 
     it("carries a sample DIYA-GL book with its marker, and says that it files nothing live", async () => {
       const marker = '\n["diya-gl:sample"]\nscenario = "marlow-joinery"\nasOf = 2025-07-01\n';
-      const marked = `${BOOK_TOML.trimEnd()}\n${marker}`;
+      const inItsFormat = BOOK_TOML.replace("[documentInfo]", '[documentInfo]\n"diya-gl:formatVersion" = "diya-gl/4"').replaceAll(
+        "[[members]]",
+        "[[members]]\nnominalValue = 1",
+      );
+      const marked = `${inItsFormat.trimEnd()}\n${marker}`;
       const answer = await prepare(newSession(), { ...attached, bookToml: marked });
 
       expect(answer.instruction).toMatch(/come from a sample DIYA-GL book: .* files nothing live\.$/);
