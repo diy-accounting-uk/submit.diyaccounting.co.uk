@@ -220,9 +220,9 @@
   const TYPED_FILL = Object.freeze({ route: "typed" });
   let vatFill = TYPED_FILL;
   let onVatFill = () => {};
-  function recordVatFill(fillSource, cells = {}, { product, vatNumber } = {}) {
+  function recordVatFill(fillSource, cells = {}, { product, vatNumber, linkCheck } = {}) {
     vatFill = fillSource;
-    onVatFill(fillSource, cells, { product, vatNumber });
+    onVatFill(fillSource, cells, { product, vatNumber, linkCheck });
   }
   const VAT_PAGE = { boxes: VAT_BOX_FIELDS, fieldValue, setField, figureText, withoutFinalStop, refusal: (text) => new Refusal(text) };
   const loadVatFill = () => import("../lib/vat-fill.js");
@@ -236,6 +236,8 @@
 
   async function applyVatHandoff(handoff) {
     const filled = await (await loadVatFill()).applyVatHandoff(handoff, { ...VAT_PAGE, loadBundle });
+    // The line at the top names the amount, so it follows the boxes.
+    if (filled.linkCheck?.differs.length) window.handoffArrival.show("vat", { ...handoff, figures: filled.figures });
     recordVatFill(filled.fillSource, {}, filled);
     return filled.message;
   }

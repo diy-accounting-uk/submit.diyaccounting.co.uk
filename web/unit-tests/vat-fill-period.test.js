@@ -19,7 +19,7 @@ import { declaresFlatRateScheme } from "@app/services/vatFlatRate.js";
 import { validatedVatFillSource } from "@app/services/vatFillSource.js";
 import { prepareVatReturn } from "../../mcp/lib/handoff-tools.js";
 
-vi.mock("../public/lib/book-store.js", async (importOriginal) => ({ ...(await importOriginal()), saveBook: async () => {} }));
+vi.mock("../public/lib/book-store.js", async (importOriginal) => ({ ...(await importOriginal()), keepBook: async () => {} }));
 const { fillVat, applyVatHandoff } = await import("../public/lib/vat-fill.js");
 
 const BOOKS = ["brickwork-pro-ltd-vat", "brickwork-pro-se-vat", "precision-code-ltd-full"];
@@ -46,6 +46,7 @@ function formHolding(fields) {
     figureText: String,
     withoutFinalStop: (text) => text.replace(/\.$/, ""),
     refusal: (text) => new Refusal(text),
+    loadBundle: async () => bundle,
   };
 }
 
@@ -60,7 +61,13 @@ beforeAll(async () => {
   }
 });
 
-const bundle = { declaresFlatRateScheme, deriveVatReturn, stampBook, writeBookJson: () => "{}" };
+const bundle = {
+  declaresFlatRateScheme,
+  deriveVatReturn,
+  stampBook,
+  writeBookJson: () => "{}",
+  readBookSource: (bytes, name) => readBookSource(bytes, name, { products: PRODUCTS }),
+};
 const fill = (name, fields) => fillVat({ bundle, source: sources[name], fileName: `${name}.zip` }, formHolding(fields));
 
 describe.each(BOOKS)("the period of a fill from %s", (name) => {

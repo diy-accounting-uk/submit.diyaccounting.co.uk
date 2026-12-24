@@ -12,7 +12,7 @@ import { savedBookAddress } from "../public/lib/diya-gl-site.js";
 const saved = [];
 vi.mock("../public/lib/book-store.js", async (importOriginal) => ({
   ...(await importOriginal()),
-  saveBook: async (record) => {
+  keepBook: async (record) => {
     saved.push(record);
   },
 }));
@@ -40,6 +40,11 @@ function page() {
       fields[id] = value;
     },
     figureText: (value) => Number(value).toFixed(2),
+    loadBundle: async () => ({
+      declaresFlatRateScheme: () => false,
+      readBookSource: async () => ({ book: {}, lines: [] }),
+      deriveVatReturn: async () => ({ hmrc: { vatDueSales: 100, netVatDue: 100 } }),
+    }),
   };
 }
 

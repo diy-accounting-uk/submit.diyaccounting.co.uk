@@ -8,7 +8,7 @@
 // book's id and product). Each book read or received is kept in lib/book-store.js, so the fill links back to it.
 // The page's own helpers come in as `page`: { boxes, fieldValue, setField, figureText, withoutFinalStop, refusal, loadBundle }.
 
-import { BOOK_PRODUCTS, newBookId, saveBook, validBookFields } from "./book-store.js";
+import { BOOK_PRODUCTS, keepBook, newBookId, validBookFields } from "./book-store.js";
 
 // page-chrome.js gives the text in the reader's language; without it the English stands.
 function siteText(id, english, values) {
@@ -40,7 +40,7 @@ function withoutEmptyFields(record) {
 // (storage turned off) still fills, with no book link.
 async function keep(record) {
   try {
-    await saveBook(record);
+    await keepBook(record);
     return record.bookId;
   } catch (error) {
     console.warn("The DIYA-GL book could not be kept in this browser:", error);
@@ -279,24 +279,48 @@ export async function fillVat({ bundle, source, fileName, fileSha256, bookId, ni
   };
 }
 
+// A figure in pounds and pence that came through a link is the same when it is within half a penny.
+const SAME_FIGURE = 0.005;
+
+// The boxes that the DIYA-GL book of a link gives for the link's period, or null when the book gives no return for it.
+async function boxesOfCarriedBook(bundle, document, { periodStart, periodEnd }) {
+  try {
+    const bytes = new TextEncoder().encode(JSON.stringify(document));
+    const { book, lines } = await bundle.readBookSource(bytes, "book.json");
+    return (await bundle.deriveVatReturn(book, lines, { periodStart, periodEnd })).hmrc;
+  } catch (error) {
+    console.warn("The link's figures could not be checked against its DIYA-GL book:", error);
+    return null;
+  }
+}
+
 /**
  * Fills the boxes, the period and the VAT registration number from what a DIYA-GL page or an assistant's link sent, and
- * keeps the book the hand-off carries.
- * @returns {Promise<{message: string, fillSource: object, vatNumber?: string}>}
+ * keeps the book the hand-off carries. The boxes come from that book where it gives them.
+ * @returns {Promise<{message: string, fillSource: object, vatNumber?: string, figures: object, linkCheck?: {unchecked: boolean, differs: {field: string, link: number, book: number}[]}}>}
+ *   figures: what went in the boxes; linkCheck: how the link's figures compare with the book's, when a book came
  */
 export async function applyVatHandoff(handoff, page) {
   const { bookId, product, book } = await validBookFields(handoff.carried);
-  // Only a book that says something of the scheme is worth the books bundle, which is large, to read what it says.
-  const { flatRateScheme, flatRatePercentage } = book?.book.tax?.vat ?? {};
-  if (flatRateScheme || flatRatePercentage) {
+  let figures = handoff.figures;
+  let linkCheck;
+  if (book) {
     const bundle = await page.loadBundle();
     const flatRate = flatRateRecordsOf(bundle, book.book);
     if (flatRate) throw page.refusal(bundle.flatRateRefusal(flatRate, handoff.period.periodEnd));
+    const worked = await boxesOfCarriedBook(bundle, book, handoff.period);
+    linkCheck = { unchecked: !worked, differs: [] };
+    if (worked) {
+      linkCheck.differs = page.boxes
+        .map((field) => ({ field, link: handoff.figures[field], book: worked[field] }))
+        .filter((box) => Math.abs(box.link - box.book) >= SAME_FIGURE);
+      figures = Object.fromEntries(page.boxes.map((field) => [field, worked[field]]));
+    }
   }
   const keptBookId = book && product ? await keep({ bookId: bookId ?? newBookId(), product, book, source: "handoff" }) : bookId;
   page.setField("periodStart", handoff.period.periodStart);
   page.setField("periodEnd", handoff.period.periodEnd);
-  page.boxes.forEach((id) => page.setField(id, page.figureText(handoff.figures[id])));
+  page.boxes.forEach((id) => page.setField(id, page.figureText(figures[id])));
   const vatNumber = vatNumberOf(book?.book);
   fillVatNumber(vatNumber, page);
   const fillSource = withoutEmptyFields({
@@ -310,5 +334,6 @@ export async function applyVatHandoff(handoff, page) {
     bookId: keptBookId,
     product,
   });
-  return { message: filledMessage(handoff.sourceFileName, handoff.period.periodStart, handoff.period.periodEnd), fillSource, vatNumber };
+  const message = filledMessage(handoff.sourceFileName, handoff.period.periodStart, handoff.period.periodEnd);
+  return { message, fillSource, vatNumber, figures, linkCheck };
 }

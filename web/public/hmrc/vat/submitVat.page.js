@@ -724,8 +724,51 @@ function periodText({ periodStart, periodEnd }) {
 // A link's figures can be for dates a little away from the return's, and nothing on the page can say whether that
 // changes them, so the person reads both periods beside the boxes.
 function showPeriodNote() {
-  const text = [otherDatesText(), nilText()].filter(Boolean).join(" ");
+  const text = [linkCheckText(), otherDatesText(), nilText()].filter(Boolean).join(" ");
   vatStatement().then((statement) => statement.showPeriodNote(text));
+}
+
+// How the figures of the link that filled the form compare with the DIYA-GL book that it carried; null for any other fill.
+let linkCheck = null;
+
+function linkCheckText() {
+  if (!linkCheck || window.booksImport.vatFillSource().route === "typed") return "";
+  if (linkCheck.unchecked) {
+    return siteText(
+      "vat.statement-link-unchecked",
+      "The figures are the link's. They could not be worked out from the DIYA-GL book that came with it, so check them against your records.",
+    );
+  }
+  if (linkCheck.differs.length === 0) return "";
+  const boxes = linkCheck.differs
+    .map(({ field, link, book }) =>
+      siteText("vat.statement-link-box", "box {box} is {book} in the book and was {link} in the link", {
+        box: BOX_NUMBERS[field],
+        book: poundsText(field, book),
+        link: poundsText(field, link),
+      }),
+    )
+    .join("; ");
+  return siteText(
+    "vat.statement-link-differs",
+    "The link's figures were not those of the DIYA-GL book that came with it, so the boxes hold the book's: {boxes}.",
+    { boxes },
+  );
+}
+
+const BOX_NUMBERS = {
+  vatDueSales: 1,
+  vatDueAcquisitions: 2,
+  vatReclaimedCurrPeriod: 4,
+  totalValueSalesExVAT: 6,
+  totalValuePurchasesExVAT: 7,
+  totalValueGoodsSuppliedExVAT: 8,
+  totalAcquisitionsExVAT: 9,
+};
+
+function poundsText(field, value) {
+  const isWhole = BOX_NUMBERS[field] >= 6;
+  return value.toLocaleString("en-GB", { style: "currency", currency: "GBP", minimumFractionDigits: isWhole ? 0 : 2 });
 }
 
 // Figures of a link or of an own spreadsheet can be nil with nobody asked whether there was nothing to declare.
@@ -785,11 +828,10 @@ function sayEmptied(fillTaken) {
 }
 
 function putBackEmptied() {
-  const { fill, cells, boxes } = emptied;
+  const { fill, cells, boxes, vatNumber, linkCheck: check } = emptied;
   for (const id of STATEMENT_BOX_FIELDS) document.getElementById(id).value = boxes[id] ?? "";
   calculateTotalVatDue();
-  window.booksImport.restoreVatFill(fill, cells);
-  showStatement(fill, cells);
+  window.booksImport.restoreVatFill(fill, cells, { vatNumber, linkCheck: check });
   window.saveFormDraft?.();
 }
 
@@ -807,8 +849,9 @@ function emptyBoxesOfAnotherPeriod() {
     return;
   }
   const boxes = Object.fromEntries(STATEMENT_BOX_FIELDS.map((id) => [id, document.getElementById(id).value]));
+  const taken = { fill, cells: filledCells, boxes, vatNumber: bookVatNumber ?? undefined, linkCheck };
   emptyBoxes();
-  sayEmptied({ fill, cells: filledCells, boxes });
+  sayEmptied(taken);
   window.saveFormDraft?.();
 }
 
@@ -1876,7 +1919,13 @@ onDOMReady(async function () {
     }
     const fill = window.booksImport.vatFillSource();
     if (fill.route !== "typed") {
-      draft._fill = { source: fill, cells: filledCells, vatNumber: bookVatNumber, arrived: window.handoffArrival.shownFigures() };
+      draft._fill = {
+        source: fill,
+        cells: filledCells,
+        vatNumber: bookVatNumber,
+        linkCheck,
+        arrived: window.handoffArrival.shownFigures(),
+      };
     }
     const { filledNumber } = document.getElementById("vatNumber").dataset;
     if (draft.vatNumber && draft.vatNumber === filledNumber) draft._numberFilled = true;
@@ -1916,13 +1965,13 @@ onDOMReady(async function () {
         // Trigger recalculation of auto-calculated fields
         calculateTotalVatDue();
         if (fill && window.booksImport.vatFillSource().route === "typed") {
-          window.booksImport.restoreVatFill(fill.source, fill.cells ?? {});
-          bookVatNumber = fill.vatNumber ?? null;
-          showStatement(fill.source, fill.cells ?? {});
+          const { vatNumber, linkCheck: check } = fill;
+          window.booksImport.restoreVatFill(fill.source, fill.cells ?? {}, { vatNumber, linkCheck: check });
           if (fill.arrived) window.handoffArrival.show("vat", fill.arrived);
         }
         if (keptFill && !fill && window.booksImport.vatFillSource().route === "typed") {
-          sayEmptied({ fill: keptFill.source, cells: keptFill.cells ?? {}, boxes: draft });
+          const { source, cells = {}, vatNumber, linkCheck: check } = keptFill;
+          sayEmptied({ fill: source, cells, boxes: draft, vatNumber, linkCheck: check });
         }
         console.log("Restored form draft from", draft._savedAt);
       }
@@ -1990,8 +2039,9 @@ onDOMReady(() => {
     heading: siteText("vat.statement-spreadsheet-heading", "Your DIY Accounting spreadsheet"),
     chooseLabel: siteText("vat.statement-choose-spreadsheet", "Choose your spreadsheet"),
     chooseClass: "btn",
-    onVatFill: (fillSource, cells, { product, vatNumber }) => {
+    onVatFill: (fillSource, cells, { product, vatNumber, linkCheck: check }) => {
       bookVatNumber = vatNumber ?? null;
+      linkCheck = check ?? null;
       if (fillSource.route === "spreadsheet" && product) workbookPicture.then((picture) => picture?.showProductOf(product));
       showStatement(fillSource, cells);
       // The error summary clears a line on its field's change event; a fill is the change for the choose button.

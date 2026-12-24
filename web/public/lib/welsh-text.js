@@ -5532,6 +5532,11 @@ window.WELSH_TEXT = {
   "vat.statement-figures-other-dates":
     "Mae’r ffigurau hyn ar gyfer {filled}, ac mae’r Ffurflen hon ar gyfer {form}. Cyn i chi ei hanfon, gwiriwch fod y ffigurau’n cynnwys popeth sydd wedi’i ddyddio yng nghyfnod y Ffurflen a dim byd y tu allan iddo.",
   "vat.statement-fill-first": "Llenwch y naw blwch o’ch cofnodion: dewiswch eich taenlen, neu rhowch eich ffigurau",
+  "vat.statement-link-box": "blwch {box} yw {book} yn y llyfr ac roedd yn {link} yn y ddolen",
+  "vat.statement-link-differs":
+    "Nid ffigurau’r llyfr DIYA-GL a ddaeth gyda’r ddolen oedd ffigurau’r ddolen, felly mae’r blychau’n dal rhai’r llyfr: {boxes}.",
+  "vat.statement-link-unchecked":
+    "Ffigurau’r ddolen yw’r rhain. Nid oedd modd eu cyfrifo o’r llyfr DIYA-GL a ddaeth gyda hi, felly gwiriwch nhw yn erbyn eich cofnodion.",
   "vat.statement-loaded-file": "Mae’r blychau wedi’u llenwi o {file}.",
   "vat.statement-loaded-totals": "Mae’r blychau wedi’u llenwi o’r cyfansymiau a roesoch ar gyfer y chwarter.",
   "vat.statement-nil":

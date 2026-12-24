@@ -6,8 +6,8 @@
 // and the Accounting page can list it. One record per bookId in the store "books":
 //   { bookId, product, book, receivedAt, source: "handoff" | "package" | "book-file" }
 // where book is the document the diya-gl download writes ({ format: "diya-gl", version,
-// product, book, lines }). A second record with the same bookId replaces the first. The books stay in
-// this browser: nothing here reaches a server.
+// product, book, lines }). A second record with the same bookId replaces the first, except in keepBook. The books stay
+// in this browser: nothing here reaches a server.
 
 import { inflatedJson } from "./diya-gl-link.js";
 
@@ -81,6 +81,21 @@ export function saveBook({ bookId, product, book, source }) {
   const record = { bookId, product, book, receivedAt: new Date().toISOString(), source };
   lastWrite = lastWrite.catch(() => {}).then(() => inStore("readwrite", (store) => store.put(record)));
   return lastWrite;
+}
+
+/**
+ * Keeps a book that arrived, and with it any other book that has the same bookId: the one that arrived takes the id,
+ * which its return and the account name, and the one before it goes under a new id.
+ * @param {{bookId: string, product: string, book: object, source: string}} record
+ * @returns {Promise<void>}
+ */
+export async function keepBook(record) {
+  const before = await readBook(record.bookId);
+  if (before && JSON.stringify(before.book) !== JSON.stringify(record.book)) {
+    const moved = { ...before, bookId: newBookId() };
+    lastWrite = lastWrite.catch(() => {}).then(() => inStore("readwrite", (store) => store.put(moved)));
+  }
+  await saveBook(record);
 }
 
 /**

@@ -39532,3 +39532,15 @@ cy = '''Nid oedd gennyf ddim i’w ddatgan ar gyfer {start} i {end}'''
 [strings."vat.statement-nil"]
 hash = "83bf655c99e6"
 cy = '''Mae pob un o’r naw blwch yn ddim. Anfonwch y Ffurflen hon dim ond os nad oedd gennych ddim i’w ddatgan ar gyfer {period}. Os oedd gennych, llwythwch y cofnodion sy’n ei ddal.'''
+
+[strings."vat.statement-link-unchecked"]
+hash = "71445a24e86b"
+cy = '''Ffigurau’r ddolen yw’r rhain. Nid oedd modd eu cyfrifo o’r llyfr DIYA-GL a ddaeth gyda hi, felly gwiriwch nhw yn erbyn eich cofnodion.'''
+
+[strings."vat.statement-link-box"]
+hash = "9f920349dd3d"
+cy = '''blwch {box} yw {book} yn y llyfr ac roedd yn {link} yn y ddolen'''
+
+[strings."vat.statement-link-differs"]
+hash = "5ebd37d7a466"
+cy = '''Nid ffigurau’r llyfr DIYA-GL a ddaeth gyda’r ddolen oedd ffigurau’r ddolen, felly mae’r blychau’n dal rhai’r llyfr: {boxes}.'''
