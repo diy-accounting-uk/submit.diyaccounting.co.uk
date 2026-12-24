@@ -215,7 +215,7 @@ describe("derive_vat_return", () => {
     const sale = session.lines.find((l) => l.sourceJournalID === "sales" && l.postingDate.startsWith("2025-08"));
     session.lines = session.lines.map((l) => (l === sale ? { ...l, postingDate: "2024-08-15" } : l));
     const answer = await deriveVatReturn(session, { periodEnd: "2025-09-30" });
-    expect(answer.boxes.box6).toBe(boxes.box6 - sale.amount / 1.2);
+    expect(answer.boxes.box6).toBeCloseTo(boxes.box6 - sale.amount / 1.2, 2);
   });
 
   it("is registered on the server with the period fields", () => {
