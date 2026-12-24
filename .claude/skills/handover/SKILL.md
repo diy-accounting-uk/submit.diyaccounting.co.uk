@@ -27,7 +27,7 @@ is stale by the time a new session reads it. This skill finds which parts.
 
 1. Pull the private repository when the script says its origin has a newer file:
    `git -C ../private.diyaccounting.co.uk pull --ff-only`.
-2. Run `.claude/hooks/session-handover.sh` and read its output (the script's report).
+2. Run `.claude/hooks/session-handover.sh </dev/null` (it reads its input to the end, so without the redirect it waits for ever) and read its output (the script's report).
 3. Read the handover file in full, then `NEXT.md` in full, and each `PLAN_*.md` the file names.
 4. Read the inboxes (`~/.claude/inboxes/submit.md`, `~/.claude/inboxes/diyaccounting.md`, the
    workspace `INBOX.md`) and act on each `[unread]` block.
