@@ -39,7 +39,6 @@ import {
   parseTransactionEngineResponse,
   postToTransactionEngine,
   getTransactionEngineSubmissionUrl,
-  redactGatewayCredentials,
   CT600_CLASS,
 } from "../../services/hmrcTransactionEngine.js";
 import { CT_RETURN_KIND } from "../../services/ctReturnKind.js";
@@ -373,7 +372,8 @@ async function fileCtReturn(event, lock) {
     logger.info({
       message: "HMRC Transaction Engine CT600 submission request",
       transactionId,
-      requestXml: redactGatewayCredentials(xml.replace(/<EncodedInlineXBRLDocument[^>]*>[^<]*<\/EncodedInlineXBRLDocument>/g, "")),
+      irmark: irmark.base32,
+      messageLength: xml.length,
     });
 
     const submissionUrl = getTransactionEngineSubmissionUrl({ gatewayTest });

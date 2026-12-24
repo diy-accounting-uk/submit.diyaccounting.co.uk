@@ -386,13 +386,17 @@ describe("hmrcCtReturnPost ingestHandler", () => {
     expect(mockPostToTransactionEngine).not.toHaveBeenCalled();
   });
 
-  test("never logs the Government Gateway user ID or password", async () => {
+  test("logs that a return goes to HMRC, and never the Government Gateway sign-in or anything of the return itself", async () => {
     await hmrcCtReturnPostHandler(buildEvent());
     const logged = mockLogs.join("\n");
     expect(logged).toContain("HMRC Transaction Engine CT600 submission request");
     expect(logged).not.toContain(PASSWORD);
     expect(logged).not.toContain(USER_ID);
-    expect(logged).toContain("***");
+    const sent = mockPostToTransactionEngine.mock.calls[0][1];
+    const values = [...sent.matchAll(/<(?:CompanyName|Reference|Turnover|Name)>([^<]+)</g)].map(([, value]) => value);
+    expect(values).toContain(baseBody.utr);
+    expect(values).toContain(baseBody.declarant.name);
+    for (const value of values) expect(logged).not.toContain(value);
   });
 
   const failureEvents = () =>

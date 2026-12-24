@@ -394,7 +394,8 @@ export async function claimSubmissionLock(userId, lockId, ownerRequestId, tableN
     const held = await executeDynamoDbCommand(
       (module) => new module.GetCommand({ TableName: tableName, Key: { hashedSub, requestId: lockId }, ConsistentRead: true }),
     );
-    logger.warn({ message: "Submission lock held by another request", lockId, heldBy: held?.Item?.ownerRequestId });
+    // The lock id is left out: it names the company's UTR or VAT number.
+    logger.warn({ message: "Submission lock held by another request", heldBy: held?.Item?.ownerRequestId });
     return { claimed: false, heldBy: held?.Item?.ownerRequestId ?? null };
   }
 }
