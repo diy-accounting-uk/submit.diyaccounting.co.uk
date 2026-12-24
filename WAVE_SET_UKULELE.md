@@ -11,11 +11,13 @@
 
 > /wave-set PLAN_PRODUCT_SE_NO_MANUAL_KEYING.md PLAN_PRODUCT_JOURNAL_CODES.md PLAN_GROWTH_ASSISTANT_JOURNEYS.md PLAN_PRODUCT_ACCOUNTING_WORKSPACE.md (operator, 2026-12-23)
 
+The operator's yes to "Shall I add CSF1, CTB1 and BMN10 to ukulele's plan and label them on the board, leaving the set held until you start it?" (2026-12-24).
+
 The operator's answer on property income (2026-12-23): "Yes, add the four (Recommended)". PRA1, PRA2, PRA3 and PRA6 of `../private.diyaccounting.co.uk/strategy/PLAN_PRODUCT_DIYA_GL_PROPERTY_ACCOUNTS.md` are in the set, with that plan's recommended decisions.
 
 ## Status
 
-defined 2026-12-24, from the part that left `thistle`; anvil's review and the refine of 2026-12-24 covered these tasks. Held until the operator starts it. Its order is after `thistle`, whose files it changes further.
+defined 2026-12-24, from the part that left `thistle`; anvil's review and the refine of 2026-12-24 covered its first 18 tasks. CSF1, CTB1 and BMN10 joined on 2026-12-24 (operator), refined the same day. Held until the operator starts it. Its order is after `thistle`, whose files it changes further.
 
 ## The goal
 
@@ -25,13 +27,15 @@ Estimate: about 20 to 22 hours from the start to Submit on prod. The basis is so
 
 ## The set
 
-18 tasks. The briefs are in `PLAN_PRODUCT_SE_NO_MANUAL_KEYING.md` (NMK), `PLAN_PRODUCT_JOURNAL_CODES.md` (JNL3, JNL4), `PLAN_GROWTH_ASSISTANT_JOURNEYS.md` (AFJ) and the private property accounts plan (PRA); NMK26 has its brief on `NEXT.md`.
+21 tasks. The briefs are in `PLAN_PRODUCT_SE_NO_MANUAL_KEYING.md` (NMK), `PLAN_PRODUCT_JOURNAL_CODES.md` (JNL3, JNL4), `PLAN_GROWTH_ASSISTANT_JOURNEYS.md` (AFJ) and the private property accounts plan (PRA); NMK26, CSF1, CTB1 and BMN10 have theirs on `NEXT.md`.
 
 | Where | Whole tasks | Parts of tasks |
 |---|---|---|
-| spreadsheets, one pull request | PRA1, PRA2, PRA3, JNL3 (4) | NMK10, NMK13, AFJ2 |
-| submit, one pull request | JNL4, PRA6, NMK10, NMK11, NMK12, NMK13, NMK15, NMK21, NMK26, AFJ2 (10) | none |
+| spreadsheets, one pull request | PRA1, PRA2, PRA3, JNL3, BMN10 (5) | NMK10, NMK13, AFJ2 |
+| submit, one pull request | JNL4, PRA6, NMK10, NMK11, NMK12, NMK13, NMK15, NMK21, NMK26, AFJ2, CSF1, CTB1 (12) | none |
 | After the deploy | NMK14, AFJ3, AFJ4, AFJ5 (4) | none |
+
+CSF1, CTB1 and BMN10 run beside the chain that sets the time. BMN10 starts when BMN9 has put the video ids in `courses/bookkeeping.index.json`; when BMN9 is still open at the start, BMN10 leaves the set and holds nothing.
 
 Not in the set: PRA4, PRA5, PRA7 and PRA8 (held in their plan). Without PRA4 the package leaves property lines out and does not name them; without PRA5 a landlord starts from the quick entry. JNL1, JNL2 and JNL5 to JNL15 are the later journal set.
 
@@ -70,6 +74,7 @@ A browser test belongs to the batch whose task names it. Batches that append to 
 |---|---|---|---|
 | library | PRA1, then JNL3 | Opus | `app/lib/property-accounts.js`, `account-codes.js`, `journal-codes.js` (all new), `account-classes.js`, `app-resources.js`, `diya-gl-canonical.js`, `diya-gl-loader.js`, `diya-gl-interchange.js`, `diya-gl-roll-forward.js`, `diya-gl-new-book.js`, `xlsx-exporter.js`, `book-checks.js`, the v4 and v5 schemas |
 | journey | AFJ2's DIYA-GL half | Opus | `public/filing-view.js` (new), `shell.js`, `submit-handoff.js`, `diya-gl.css`, `ltd.html`, `se.html` |
+| courses | BMN10 | Sonnet | `app/bin/build-course-pages.js`, the pages of `web/spreadsheets.diyaccounting.co.uk/public/courses/`, the Courses section of the help page |
 
 State: pending.
 
@@ -93,7 +98,7 @@ State: pending.
 
 | Batch | Tasks in order | Model | Files the batch owns |
 |---|---|---|---|
-| look | `visual-review` of the quick entries and the filing view, at 1440, 390 and 320, light and dark; `ui-ux-pro-max` | Sonnet | the fixes that the review finds |
+| look | `visual-review` of the quick entries, the filing view and the course pages, at 1440, 390 and 320, light and dark; `ui-ux-pro-max` | Sonnet | the fixes that the review finds |
 
 State: pending.
 
@@ -104,6 +109,9 @@ State: pending.
 | Batch | Tasks in order | Model | Files the batch owns |
 |---|---|---|---|
 | journey | AFJ2's Submit half: the connector, then the form | Opus | the Submit half of "AFJ2's file list" in `PLAN_GROWTH_ASSISTANT_JOURNEYS.md` |
+| buttons | CSF1, then CTB1 | Sonnet | `index.page.js`, `lib/services/catalog-service.js`, `submit.catalogue.toml`, `scripts/publish-content.mjs`, `companies-house/fileConfirmationStatement.page.js`, the steps of the Company Tax Return suite, the five scene scripts and `videos/publish.json`, `guide.html` |
+
+Both batches change the text that `mcp/lib/help-index.json` is built from: the integrator builds it again (`npm run build:mcp-help-index`).
 
 State: pending.
 
@@ -127,7 +135,7 @@ State: pending.
 
 | Batch | Tasks in order | Model | Files the batch owns |
 |---|---|---|---|
-| look | the guide and site screenshots of the changed pages; `visual-review` of the VAT form's arrival, the Income Tax forms and the check page, English and Welsh; `ui-ux-pro-max` | Sonnet | the pictures, the fixes that the review finds |
+| look | the guide and site screenshots of the changed pages; `visual-review` of the home page's buttons, the VAT form's arrival, the Income Tax forms and the check page, English and Welsh; `ui-ux-pro-max` | Sonnet | the pictures, the fixes that the review finds |
 
 State: pending.
 
@@ -135,13 +143,13 @@ State: pending.
 
 - Each spreadsheets wave branch: `npm test` with a `PASS` verdict, split by tier, and the browser tier by `--shard`.
 - **No workbook differs from `main`**, by a comparison of every file of `app/templates/`. JNL3 writes byte for byte what the release before wrote, the version stamp apart.
-- Each submit wave branch: `scripts/batch-check.sh` without the docker build, the Welsh proof, and the simulator suites that the wave reaches. W2 and W3 run the 14 Income Tax suites.
+- Each submit wave branch: `scripts/batch-check.sh` without the docker build, the Welsh proof, and the simulator suites that the wave reaches. W1 also runs `companyTaxReturnBehaviour` and the confirmation statement suite. W2 and W3 run the 14 Income Tax suites.
 - The submit set branch, on the laptop: the docker build, then the proxy suites `submitVatBehaviour`, `fileMicroEntityAccountsBehaviour` and `postVatReturnBehaviour`, one at a time.
 - `app/lib/provenance-data.js` is stamped on the laptop before the spreadsheets push.
 
 ## The push
 
-1. **spreadsheets.** One pull request. ci proofs: the filing view from a link; each quick entry. `/auto-merge`. Prod proofs: the same, and that no property or Income Tax entry shows.
+1. **spreadsheets.** One pull request. ci proofs: the filing view from a link; each quick entry; a lesson's video plays on each course page. `/auto-merge`. Prod proofs: the same, and that no property or Income Tax entry shows.
 2. All four generators run, because the set changes `app/lib/`. Then a `deploy.yml` dispatch. **The Excel sweep:** first compare each workbook inside the new packages with the one that the last sweep opened (`main` at 0b0ce70bf). The set changes no template, so the workbooks can be the same bytes, and the `excel-sweep` status then names that comparison. A workbook that differs is swept: that needs the operator's Mac unlocked for about 25 minutes and closes every open workbook, so the operator hears of it at the start of the push. Then `publish-diya-gl.yml`. Wait until npm serves the version.
 3. **submit**, with the pin moved from the packed file to npm. ci proofs: `submitVatBehaviour-ci`, `mcpHostedBehaviour-ci`, `diyaGlBehaviour-ci`; the assistant's link from the tool to the receipt; a `diya-gl/5` book opened, saved, handed over by a link and saved from the browser's copy.
 4. `/auto-merge`. Prod proofs: the assistant's link opens the filing view and the filled VAT form; the public file names no Income Tax kind.
@@ -149,6 +157,7 @@ State: pending.
 ## After the deploy
 
 - **NMK14**: the Income Tax scripts and their 14 recordings on the simulator and ci, `visual-review`, and the light publish of `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_OPS_VIDEO_PUBLISHING.md`.
+- **CTB1's videos**: `video-capture-on-deploy.yml` records the five Company Tax Return scripts again; `visual-review`, then the same light publish and the guide's pictures.
 - **AFJ3, AFJ4** with the operator, who signs in to claude.ai and chatgpt.com. Then **AFJ5**. In the same sitting: "Allowed link URIs" of the Claude directory listing gets https://diya-gl.co.uk and Submit's address, so that Claude opens the card's link with no question.
 - The journal set can be defined: Submit on prod reads both forms.
 
