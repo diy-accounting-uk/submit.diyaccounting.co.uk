@@ -356,7 +356,7 @@ export default defineConfig({
     {
       name: "diyaGlBehaviour",
       testDir: "behaviour-tests",
-      testMatch: ["**/diyaGlStorage.behaviour.test.js"],
+      testMatch: ["**/diyaGlStorage.behaviour.test.js", "**/accountingStorage.behaviour.test.js"],
       workers: 1,
       outputDir: "./target/behaviour-test-results/",
       timeout: 300_000,

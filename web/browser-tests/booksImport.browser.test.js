@@ -1268,7 +1268,7 @@ test.describe("books import on the micro-entity accounts page", () => {
     const status = page.locator("#booksImportStatus");
     await expect(status).toContainText("rolled forward.", { timeout: 60_000 });
     expect((await status.innerText()).trim()).toMatch(
-      /^Filled .+ for the period 1 April 2026 to 31 March 2027\. The book's previous year is last year's, rolled forward\. Check them, add the date approved and the statements, then preview\.$/,
+      /^Filled .+ for the period 1 April 2026 to 31 March 2027\. The book's previous year is last year's, rolled forward\. Check them, add the date approved, the going concern answer and the statements, then preview\.$/,
     );
   });
 
@@ -1346,12 +1346,12 @@ test.describe("books import of the small company prior year", () => {
       await chooseFile(page, "precision-code.diya-gl.zip", await zippedFixtureBook("precision-code-ltd"));
       const status = page.locator("#booksImportStatus");
       await expect(status).toContainText("The prior year's balance sheet is filled from the book's opening balances.", { timeout: 60_000 });
-      await expect(status).toContainText("The book holds no prior-year figure for these, so type them: Accruals (due within one year);");
-      await expect(status).toContainText(
-        "Creditors: amounts falling due after more than one year, of which bank loans; Debtors, of which prepayments and accrued income;",
-      );
-      await expect(status).toContainText("Turnover; Cost of sales;");
+      await expect(status).toContainText("The book holds no prior-year figure for these, so type them:");
+      const toType = (await status.getByRole("listitem").allTextContents()).join("; ");
+      expect(toType).toMatch(/^Accruals \(due within one year\); .+, of which bank loans; Debtors, of which prepayments and accrued/);
+      expect(toType).toContain("Turnover; Cost of sales;");
       await expect(status).not.toContainText("Of which,");
+      await expect(status).toContainText("the going concern answer and the statements, then preview.");
       await expect(page.locator("#includeComparatives")).toBeChecked();
       await expect(page.locator("#priorStocks")).toHaveValue("10000");
       await expect(page.locator("#priorCalledUpShareCapital")).toHaveValue("100");

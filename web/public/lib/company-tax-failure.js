@@ -56,6 +56,11 @@ export function companyTaxFailure({
       );
     }
     if (isAlreadyFiled(error)) {
+      if (sending.amendment)
+        return siteText(
+          "ct.already-filed-amended",
+          "HMRC is still checking the amended return that you sent before for this company and period. Nothing more has been sent. Do not send it again: we email you when HMRC answers.",
+        );
       return siteText(
         "ct.already-filed",
         "Submit sent a Company Tax Return for this company and period before, and HMRC has it or may have it. Nothing more has been sent. Check your receipts before you send it again.",
@@ -76,6 +81,11 @@ export function companyTaxFailure({
         "ct.outcome-not-known",
         "Submit does not know yet whether HMRC has the return. Check your filings before you send it again.",
       );
+    }
+    // The gateway's own errors are a refusal before HMRC took the return.
+    if (error.message && (error.body?.errors ?? error.body?.error?.errors)?.length) {
+      const nothingFiled = siteText("ct.refused-nothing-filed", "Nothing was filed. Correct what HMRC names, then send the return again.");
+      return `${error.message.replace(/\.$/, "")}. ${nothingFiled}`;
     }
     return (
       blockedFilingText(error, { accountsToo: false }) || error.message || siteText("ch.ct.hmrc-file-failed", "Failed to file with HMRC.")

@@ -8,7 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="See your DIYA-GL books in one place: the business, the period and where each is kept. Open one, download it as a spreadsheet or start a new one."
+      content="See your DIYA-GL books in one place: the business, the period and where each is kept. Open one, start a new one or start from a file."
     />
     <link rel="canonical" href="https://submit.diyaccounting.co.uk/accounting/" />
     <link rel="alternate" hreflang="en-GB" href="https://submit.diyaccounting.co.uk/accounting/" />
@@ -20,7 +20,7 @@
     <meta property="og:title" content="Accounting: your DIYA-GL books - DIY Accounting Submit" />
     <meta
       property="og:description"
-      content="See your DIYA-GL books in one place: the business, the period and where each is kept. Open one, download it as a spreadsheet or start a new one."
+      content="See your DIYA-GL books in one place: the business, the period and where each is kept. Open one, start a new one or start from a file."
     />
     <meta property="og:image" content="https://submit.diyaccounting.co.uk/images/social/og-submit.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -61,35 +61,67 @@
         class="form-container"
         data-requires-sign-in
         data-sign-in-title="Sign in to see your DIYA-GL books"
-        data-sign-in-text="Sign in to see your DIYA-GL books, download them and start a new one."
+        data-sign-in-text="Sign in to see your DIYA-GL books, open them and start a new one."
       >
         <p id="booksStatus" class="hint" role="status"></p>
-        <p id="accountUnread" class="status-message status-warning" role="alert" hidden>
-          The DIYA-GL books in your account could not be read. Reload the page to try again.
-        </p>
-        <p id="browserUnread" class="status-message status-warning" role="alert" hidden>
-          Some of the DIYA-GL books kept in this browser could not be read, so a book may be missing here. Reload the page to try again.
-        </p>
+        <p id="booksMessage" class="accounting-message" role="status"></p>
+        <p id="booksProblem" class="status-message status-error" role="alert" hidden></p>
+        <div id="accountUnread" class="status-message status-warning" hidden>
+          <div class="status-message-content">
+            <div role="alert">
+              <h2 id="accountUnreadHeading"></h2>
+              <p id="accountUnreadText"></p>
+            </div>
+            <button type="button" id="accountUnreadRetry" class="btn btn-outline">Try again</button>
+          </div>
+        </div>
+        <div id="browserUnread" class="status-message status-warning" hidden>
+          <div class="status-message-content">
+            <div role="alert">
+              <h2 id="browserUnreadHeading"></h2>
+              <p id="browserUnreadText"></p>
+            </div>
+            <button type="button" id="browserUnreadRetry" class="btn btn-outline">Try again</button>
+          </div>
+        </div>
+        <div role="status">
+          <section id="purchaseBox" class="accounting-save-box" aria-labelledby="purchaseHeading" hidden>
+            <h2 id="purchaseHeading"></h2>
+            <p id="purchaseText"></p>
+            <a id="purchaseOpen" class="btn" hidden></a>
+            <button type="button" id="purchaseRetry" class="btn" hidden>Try again</button>
+          </section>
+        </div>
+        <p id="allSaved" class="accounting-all-saved" hidden></p>
+        <section id="saveBox" class="accounting-save-box" aria-labelledby="saveBoxHeading" hidden>
+          <h2 id="saveBoxHeading"></h2>
+          <p id="saveBoxText"></p>
+          <p id="saveBoxOffer"></p>
+          <button type="button" id="saveBoxButton" class="btn"></button>
+        </section>
         <table id="booksTable" class="results-table accounting-books" hidden>
           <thead>
             <tr>
-              <th scope="col">Name and type</th>
-              <th scope="col">Period</th>
-              <th scope="col">Kept in</th>
-              <th scope="col">Last saved</th>
-              <th scope="col">Open or download</th>
+              <th scope="col">DIYA-GL book</th>
+              <th scope="col">Where it is kept</th>
+              <th scope="col">Actions</th>
             </tr>
           </thead>
           <tbody></tbody>
         </table>
-        <p id="noBooks" hidden>
-          You have no DIYA-GL books yet. Start one below, or
-          <a href="../hmrc/vat/submitVat.html">fill a VAT return from your spreadsheet</a>: the spreadsheet's DIYA-GL book then shows here.
-        </p>
+        <div id="noBooks" class="accounting-empty" hidden>
+          <h2>You have no <span class="accounting-address">DIYA-GL</span> books yet.</h2>
+          <p>Start one here, or bring in a spreadsheet, a package zip or a DIYA-GL book file.</p>
+          <div class="accounting-buttons">
+            <button type="button" id="noBooksNew" class="btn">Start a new DIYA-GL book</button>
+            <button type="button" id="noBooksFile" class="btn">Start from a file</button>
+          </div>
+        </div>
         <p id="residentProLine" class="hint" hidden>
           Resident Pro keeps your DIYA-GL books in your account, so you can open them on any device.
           <a href="../bundles.html">Get Resident Pro</a>
         </p>
+        <p id="accountKeepsNote" class="hint" hidden>Your account keeps a DIYA-GL book until you delete it.</p>
         <p id="browserCopyNote" class="hint" hidden></p>
 
         <section class="accounting-new-book" aria-labelledby="newBookHeading">
@@ -125,6 +157,67 @@
             <button type="submit" class="btn">Start the DIYA-GL book</button>
           </form>
         </section>
+
+        <section class="accounting-new-book" aria-labelledby="fromFileHeading">
+          <h2 id="fromFileHeading">Start from a file</h2>
+          <p id="fromFileHint" class="hint">
+            Choose one spreadsheet, a package zip or a DIYA-GL book file. This browser reads the file, and the file is not sent to us.
+          </p>
+          <button type="button" id="fromFileChoose" class="btn" aria-describedby="fromFileHint">Choose a file</button>
+          <input type="file" id="fromFileInput" accept=".xlsx,.zip,.json" aria-label="File to start from" tabindex="-1" hidden />
+          <p id="fromFileStatus" class="hint" role="status"></p>
+          <p id="fromFileProblem" class="status-message status-error" role="alert" hidden></p>
+          <div id="fromFileFound" class="accounting-found" hidden>
+            <h3 id="fromFileName" tabindex="-1"></h3>
+            <p id="fromFileDetails"></p>
+            <p class="hint">It opens as a new DIYA-GL book, kept in this browser.</p>
+            <button type="button" id="fromFileOpen" class="btn">Open this DIYA-GL book</button>
+          </div>
+        </section>
+
+        <dialog id="saveAllDialog" class="accounting-dialog" aria-labelledby="saveAllHeading" aria-describedby="saveAllAbout">
+          <h2 id="saveAllHeading" tabindex="-1"></h2>
+          <p id="saveAllAbout">Each is saved as it is in this browser now.</p>
+          <div id="saveAllBooks" role="group" aria-labelledby="saveAllHeading"></div>
+          <div id="saveAllLeftOut"></div>
+          <p id="saveAllLimit" class="hint" hidden></p>
+          <p id="saveAllProblem" class="status-message status-error" role="alert" hidden></p>
+          <div class="accounting-buttons">
+            <button type="button" id="saveAllConfirm" class="btn"></button>
+            <button type="button" id="saveAllCancel" class="btn btn-outline">Cancel</button>
+          </div>
+        </dialog>
+
+        <dialog id="deleteDialog" class="accounting-dialog" aria-labelledby="deleteHeading" aria-describedby="deleteAbout">
+          <h2 id="deleteHeading" tabindex="-1"></h2>
+          <p id="deleteAbout"></p>
+          <div id="deleteQuestion">
+            <fieldset id="deletePlaces">
+              <legend>Where to delete it from</legend>
+              <div class="accounting-choice">
+                <input type="checkbox" id="deleteFromAccount" />
+                <label for="deleteFromAccount">Your account, with every saved version</label>
+              </div>
+              <div class="accounting-choice">
+                <input type="checkbox" id="deleteFromBrowser" />
+                <label for="deleteFromBrowser">This browser</label>
+              </div>
+            </fieldset>
+            <p id="deleteOnePlace"></p>
+            <p>You cannot undo this.</p>
+          </div>
+          <div id="deleteEarly" class="status-message status-warning" hidden>
+            <div class="status-message-content">
+              <p><strong>Nothing has been deleted.</strong></p>
+              <p id="deleteEarlyWarning" lang="en"></p>
+            </div>
+          </div>
+          <p id="deleteProblem" class="status-message status-error" role="alert" hidden></p>
+          <div class="accounting-buttons">
+            <button type="button" id="deleteConfirm" class="btn btn-danger-outline"></button>
+            <button type="button" id="deleteCancel" class="btn btn-outline"></button>
+          </div>
+        </dialog>
       </div>
     </main>
 
@@ -137,6 +230,7 @@
     <script src="../lib/request-cache.js"></script>
     <script src="../lib/toml-parser.js"></script>
     <script src="../lib/form-errors.js"></script>
+    <script src="../lib/money-format.js"></script>
     <script src="../lib/hmrc-display-format.js"></script>
     <script src="../widgets/entitlement-status.js"></script>
     <script src="../widgets/auth-status.js"></script>

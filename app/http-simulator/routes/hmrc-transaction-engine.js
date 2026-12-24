@@ -18,6 +18,8 @@
 // final response, as on HMRC's Third Party Validation Service. A Gov-Test-Scenario of
 // CT600_REJECT_SECOND_RETURN accepts the first submission that carries it and answers business
 // error 9043 to each later submission that carries it.
+// A Gov-Test-Scenario of CT600_SLOW_REFUSAL keeps the submission processing for SLOW_REFUSAL_POLLS polls,
+// longer than a test stays on the page, and then answers business error 9043.
 // A DATA_REQUEST (Function list) to either path is answered with a DATA_RESPONSE listing the
 // submissions held. A poll or delete sent to the submission path is served as on the poll path.
 // The response shapes copy what HMRC's Third Party Validation Service returned on 2026-10-05.
@@ -36,6 +38,8 @@ export const TRANSIENT_POLL_ERROR_SCENARIO = "CT600_TRANSIENT_POLL_ERROR";
 export const LOST_REPLY_SCENARIO = "CT600_LOST_REPLY";
 export const LOST_REQUEST_SCENARIO = "CT600_LOST_REQUEST";
 export const REJECT_SECOND_RETURN_SCENARIO = "CT600_REJECT_SECOND_RETURN";
+export const SLOW_REFUSAL_SCENARIO = "CT600_SLOW_REFUSAL";
+export const SLOW_REFUSAL_POLLS = 12;
 
 const IRMARK_INCORRECT = { number: "2021", text: "The supplied IRmark is incorrect.", location: "IRmark" };
 const RETURN_PERIOD_TOO_LONG = {
@@ -181,6 +185,7 @@ export function apiEndpoint(app) {
       irmarkMatches: suppliedIrmark === irmark.base64 && req.get("Gov-Test-Scenario") !== REJECT_IRMARK_SCENARIO,
       returnError,
       polls: 0,
+      processingPolls: scenario === SLOW_REFUSAL_SCENARIO ? SLOW_REFUSAL_POLLS : 1,
       transientPollError: req.get("Gov-Test-Scenario") === TRANSIENT_POLL_ERROR_SCENARIO,
       receivedAt: new Date().toISOString().replace("Z", ""),
     });
@@ -213,6 +218,7 @@ function returnBusinessError(document, scenario) {
   const from = periodCovered && firstElementText(periodCovered, "From");
   const to = periodCovered && firstElementText(periodCovered, "To");
   if (from && to && to > lastDayOfTwelveMonths(from)) return RETURN_PERIOD_TOO_LONG;
+  if (scenario === SLOW_REFUSAL_SCENARIO) return MARGINAL_RELIEF_DISAGREES;
   if (scenario !== REJECT_SECOND_RETURN_SCENARIO) return undefined;
   if (!secondReturnScenarioSeen) {
     secondReturnScenarioSeen = true;
@@ -236,7 +242,7 @@ function followOn(res, document) {
   if (firstElementText(document, "Qualifier") !== "poll")
     return sendXml(res, fatalError("A poll is Qualifier poll, Function submit", 1002));
   submission.polls += 1;
-  if (submission.polls === 1) {
+  if (submission.polls <= submission.processingPolls) {
     return sendXml(
       res,
       envelope({

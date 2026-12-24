@@ -153,8 +153,8 @@ describe("publish-content bundles", () => {
   });
 
   test("a bundle description does not repeat the price that its card shows", () => {
-    const html = renderBundlesBlock(CATALOG, "prod");
-    expect(html).toContain("File accounts and confirmation statements to Companies House.");
+    const html = renderBundlesBlock(CATALOG, "ci");
+    expect(html).toContain("Send Income Tax quarterly updates and the year end to HMRC.");
     expect(html).not.toContain("/yr");
     expect(html).not.toContain("cancel anytime");
   });
@@ -263,6 +263,8 @@ describe("publishContent", () => {
       expect(readFileSync(join(webRoot, "cy/index.html"), "utf8")).toContain('href="../auth/login.html?next=');
       expect(readFileSync(join(webRoot, "videos-ch.html"), "utf8")).toContain("VideoObject");
       expect(readFileSync(join(webRoot, "sitemap.xml"), "utf8")).toContain("<video:video>");
+      const filings = JSON.parse(readFileSync(join(webRoot, "diya-gl-filings.json"), "utf8"));
+      expect(filings.kinds).toEqual(["vat", "micro-entity-accounts", "ct600"]);
     } finally {
       rmSync(webRoot, { recursive: true, force: true });
     }

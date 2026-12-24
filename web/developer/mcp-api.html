@@ -34,7 +34,7 @@
         </p>
       </section>
       <section class="panel">
-        <h2>Tools (61)</h2>
+        <h2>Tools (62)</h2>
       <details class="tool" id="tool-add_client">
         <summary><code>add_client</code></summary>
         <p>Adds one client to the practice's list, over the deployed API. Every identifier is optional, but a given one must match its HMRC or Companies House format.</p>
@@ -1239,6 +1239,55 @@
   &quot;required&quot;: [
     &quot;clientId&quot;,
     &quot;bookId&quot;
+  ],
+  &quot;$schema&quot;: &quot;http://json-schema.org/draft-07/schema#&quot;
+}</code></pre>
+        </details>
+      </details>
+      <details class="tool" id="tool-mtd_start_date">
+        <summary><code>mtd_start_date</code> <span class="tag">hosted, production</span></summary>
+        <p>Works out the date Making Tax Digital for Income Tax applies from, for a sole trader, a landlord or both, from one tax year's qualifying income: self-employment and property income before expenses, added together. Answers the date, or why there is none for that income, a partnership or a limited company, with the gov.uk page that states the rule, the day it was read, HMRC's exemptions and a link to the calendar of Making Tax Digital dates. Use this when a sole trader or landlord asks when, or whether, Making Tax Digital applies to them. Ask for the income and its tax year when the person has not given them. It needs no DIYA-GL book, does not contact HMRC and does not send or prepare anything.</p>
+        <table>
+          <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>businessType</code></td><td>&quot;sole-trader&quot; | &quot;landlord&quot; | &quot;sole-trader-and-landlord&quot; | &quot;partnership&quot; | &quot;limited-company&quot;</td><td>yes</td><td>How the person earns the income</td></tr>
+            <tr><td><code>qualifyingIncome</code></td><td>number</td><td>no</td><td>Pounds of self-employment and property income before expenses in taxYear; needed for a sole trader or a landlord</td></tr>
+            <tr><td><code>taxYear</code></td><td>&quot;2024-25&quot; | &quot;2025-26&quot; | &quot;2026-27&quot;</td><td>no</td><td>The tax year of that income; needed for a sole trader or a landlord</td></tr>
+          </tbody>
+        </table>
+        <details>
+          <summary>Input schema (JSON Schema)</summary>
+          <pre><code>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;businessType&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;enum&quot;: [
+        &quot;sole-trader&quot;,
+        &quot;landlord&quot;,
+        &quot;sole-trader-and-landlord&quot;,
+        &quot;partnership&quot;,
+        &quot;limited-company&quot;
+      ],
+      &quot;description&quot;: &quot;How the person earns the income&quot;
+    },
+    &quot;qualifyingIncome&quot;: {
+      &quot;description&quot;: &quot;Pounds of self-employment and property income before expenses in taxYear; needed for a sole trader or a landlord&quot;,
+      &quot;type&quot;: &quot;number&quot;,
+      &quot;minimum&quot;: 0
+    },
+    &quot;taxYear&quot;: {
+      &quot;description&quot;: &quot;The tax year of that income; needed for a sole trader or a landlord&quot;,
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;enum&quot;: [
+        &quot;2024-25&quot;,
+        &quot;2025-26&quot;,
+        &quot;2026-27&quot;
+      ]
+    }
+  },
+  &quot;required&quot;: [
+    &quot;businessType&quot;
   ],
   &quot;$schema&quot;: &quot;http://json-schema.org/draft-07/schema#&quot;
 }</code></pre>

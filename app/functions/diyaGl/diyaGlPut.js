@@ -3,11 +3,11 @@
 
 // @capability BILL-17 Upload a diya-gl book
 // - **Use when:** a ledger package must be validated and stored as a versioned diya-gl book.
-// - **Does:** The diyaGlPut.js ingestHandler validates a ledger package's product id and provenance fields. It uses zipMembers.js's isDiyaGlPackage to check the upload is a well-formed zip carrying the expected members. It checks the caller's retention entitlement, then writes the book and metadata to S3 with versioning. A body carrying diya-gl's versions file in versionsFile (from `diya-gl history import` of a git repository or a .diya-gl-history/ folder) starts a new book from it: each version is checked as a valid book and saved in order as versions 1 to n with its time, author and message; app/functions/diyaGl/diyaGlDownloadGet.js's diya-gl-history format writes the file back out.
+// - **Does:** The diyaGlPut.js ingestHandler validates a ledger package's product id and provenance fields. It uses zipMembers.js's isDiyaGlPackage to check the upload is a well-formed zip carrying the expected members. It checks the caller's retention entitlement, then writes the book and metadata to S3 with versioning. A body carrying diya-gl's versions file in versionsFile (from `diya-gl history import` of a git repository or a .diya-gl-history/ folder) starts a new book from it: each version is checked as a valid book and saved in order as versions 1 to n with its time, author and message; app/functions/diyaGl/diyaGlDownloadGet.js's diya-gl-history format writes the file back out. A body with "automatic": true is a save that the page made by itself: it takes the place of the newest version when that one is automatic too and from the same clock hour (UTC).
 // - **Run:** `PUT /api/v1/diya-gl/books/:bookId`
 // - **Entry:** `app/functions/diyaGl/diyaGlPut.js:ingestHandler`; `app/lib/zipMembers.js:isDiyaGlPackage`
 // - **Files:** app/functions/diyaGl/diyaGlPut.js, app/unit-tests/functions/diyaGlPut.test.js, app/lib/bookHistory.js, app/unit-tests/functions/diyaGlHistory.test.js, app/lib/zipMembers.js, app/unit-tests/lib/zipMembers.test.js, app/lib/diyaGlCors.js, app/unit-tests/functions/diyaGlCorsHeaders.test.js
-// - **Keywords:** diya-gl, ledger book, upload book, zip package, isDiyaGlPackage, versioning, retention, versions file, portable history, git, .diya-gl-history
+// - **Keywords:** diya-gl, ledger book, upload book, zip package, isDiyaGlPackage, versioning, automatic save, autosave, retention, versions file, portable history, git, .diya-gl-history
 // - **Related:** BILL-18, BILL-22, BILL-23, SS-27
 // @end-capability
 
@@ -45,6 +45,7 @@ import {
   readMetadata,
   writeMetadata,
   putVersion,
+  highestStoredVersion,
   deleteVersion,
   listBooks,
   tagObject,
@@ -90,7 +91,30 @@ const MAX_EDITS_PER_CHANGE = 50;
 // tools, "submit" this site. A book saved while diya-gl.co.uk had its own sign-in holds "books".
 const SAVING_PLACES = ["mcp", "submit"];
 
-class WriteRaceError extends Error {}
+class WriteRaceError extends Error {
+  /**
+   * @param {string} message
+   * @param {{version: number, etag: string}} [written] - the zip this attempt wrote before it lost
+   */
+  constructor(message, written) {
+    super(message);
+    this.written = written;
+  }
+}
+
+// "2026-12-24T09" of an ISO time: its clock hour in UTC.
+const clockHourOf = (isoTime) => isoTime?.slice(0, 13);
+
+/**
+ * Whether an automatic save takes the place of a book's newest version: that one is automatic too, and
+ * from the same clock hour (UTC). A version that a person or an assistant saved is never replaced.
+ * @param {{automatic?: boolean, createdAt: string}|undefined} newest
+ * @param {string} now - ISO time of the save
+ * @returns {boolean}
+ */
+export function isReplacedByAutomaticSave(newest, now) {
+  return newest?.automatic === true && clockHourOf(newest.createdAt) === clockHourOf(now);
+}
 
 function savingPlaceOf(appClient) {
   return SAVING_PLACES.includes(appClient) ? appClient : null;
@@ -192,13 +216,13 @@ function normaliseChange(change) {
  *
  * @param {object} body
  * @returns {{title: string, product: string, periodCoveredStart: string|null,
- *   periodCoveredEnd: string|null, provenance: object, zipBase64: string, change?: object} | null}
+ *   periodCoveredEnd: string|null, provenance: object, zipBase64: string, change?: object, automatic?: true} | null}
  */
 function validatePutBody(body) {
   if (!body || typeof body !== "object") {
     return null;
   }
-  const { title, product, periodCoveredStart, periodCoveredEnd, provenance, zipBase64, change } = body;
+  const { title, product, periodCoveredStart, periodCoveredEnd, provenance, zipBase64, change, automatic } = body;
 
   if (typeof zipBase64 !== "string" || zipBase64.length === 0) {
     return null;
@@ -220,6 +244,13 @@ function validatePutBody(body) {
   if (normalisedChange === null) {
     return null;
   }
+  if (automatic !== undefined && typeof automatic !== "boolean") {
+    return null;
+  }
+  // A change that an assistant or an import made is a version of its own, so it is no automatic save.
+  if (automatic && normalisedChange) {
+    return null;
+  }
 
   return {
     title: title.trim(),
@@ -229,26 +260,52 @@ function validatePutBody(body) {
     provenance: normalisedProvenance,
     zipBase64,
     ...(normalisedChange ? { change: normalisedChange } : {}),
+    ...(automatic ? { automatic } : {}),
   };
 }
 
-function isPreconditionFailed(error) {
-  return error?.name === "PreconditionFailed";
+// S3 refuses a conditional write with 412 when its condition does not hold, and with 409 when another
+// write or delete of the same key is under way.
+function isConditionRefused(error) {
+  return error?.name === "PreconditionFailed" || error?.name === "ConditionalRequestConflict";
+}
+
+// The metadata no longer names these versions, so one that does not delete leaves an unused object and no harm.
+async function deleteDroppedVersions(ownerPrefix, bookId, dropped) {
+  for (const { version } of dropped) {
+    try {
+      await deleteVersion(ownerPrefix, bookId, version);
+    } catch (error) {
+      logger.warn({ message: "Version dropped from the metadata was not deleted", bookId, version, error: error.message });
+    }
+  }
 }
 
 /**
- * Writes the next version's zip and metadata in one attempt. Throws WriteRaceError when an S3
- * conditional write loses a race, for the caller to retry once from a fresh metadata read.
+ * Writes the zip under the version number given and then the metadata that names it, in one attempt, and
+ * then deletes the versions the metadata no longer names: the automatic one that this save replaces, and
+ * those over the number kept. Throws WriteRaceError when an S3 conditional write loses a race, for the
+ * caller to retry once from a fresh metadata read.
  */
-async function attemptWrite({ ownerPrefix, bookId, existing, fields, stated, savedFrom, decodedBytes, entitlement, versionsKept }) {
-  const nextVersion = existing ? existing.metadata.latestVersion + 1 : 1;
+async function attemptWrite({
+  ownerPrefix,
+  bookId,
+  existing,
+  nextVersion,
+  fields,
+  stated,
+  savedFrom,
+  decodedBytes,
+  entitlement,
+  versionsKept,
+}) {
   const retention = entitlement.retention;
 
   let zipETag;
   try {
     zipETag = await putVersion({ ownerPrefix, bookId, version: nextVersion, bytes: decodedBytes, retention });
   } catch (error) {
-    if (isPreconditionFailed(error)) {
+    if (isConditionRefused(error)) {
       throw new WriteRaceError("Zip version write raced with another writer");
     }
     throw error;
@@ -256,18 +313,19 @@ async function attemptWrite({ ownerPrefix, bookId, existing, fields, stated, sav
 
   const now = new Date().toISOString();
   const versions = existing ? [...existing.metadata.versions] : [];
+  const dropped = fields.automatic && isReplacedByAutomaticSave(versions.at(-1), now) ? [versions.pop()] : [];
+  const [replaced] = dropped;
   versions.push({
     version: nextVersion,
     etag: zipETag,
     size: decodedBytes.length,
     createdAt: now,
     ...(fields.change ? { change: fields.change } : {}),
+    ...(fields.automatic ? { automatic: true } : {}),
+    // The first number that this version stands for, so a link to a version it replaced still opens the book.
+    ...(replaced ? { replacesFrom: replaced.replacesFrom ?? replaced.version } : {}),
   });
-
-  while (versions.length > versionsKept) {
-    const oldest = versions.shift();
-    await deleteVersion(ownerPrefix, bookId, oldest.version);
-  }
+  dropped.push(...versions.splice(0, Math.max(0, versions.length - versionsKept)));
 
   const metadata = {
     formatVersion: 1,
@@ -299,11 +357,13 @@ async function attemptWrite({ ownerPrefix, bookId, existing, fields, stated, sav
       ...(existing ? { ifMatch: existing.metaETag } : { ifNoneMatch: "*" }),
     });
   } catch (error) {
-    if (isPreconditionFailed(error)) {
-      throw new WriteRaceError("Metadata write raced with another writer");
+    // S3 answers If-Match with 404 when the metadata is gone: the book was deleted during the save.
+    if (isConditionRefused(error) || (existing && error?.name === "NoSuchKey")) {
+      throw new WriteRaceError("Metadata write raced with another writer", { version: nextVersion, etag: zipETag });
     }
     throw error;
   }
+  await deleteDroppedVersions(ownerPrefix, bookId, dropped);
 
   if (existing && existing.metadata.retention && existing.metadata.retention !== retention) {
     for (const savedVersion of versions) {
@@ -312,7 +372,60 @@ async function attemptWrite({ ownerPrefix, bookId, existing, fields, stated, sav
     await tagObject(metadataKey(ownerPrefix, bookId), retention);
   }
 
-  return metadata;
+  return { metadata, isReplacement: Boolean(replaced) };
+}
+
+// The S3 client sends a request again when its answer does not arrive, and the second one then fails its
+// condition although the first was stored. The metadata that names this attempt's own zip shows it.
+function isWriteInMetadata(written, existing) {
+  return Boolean(written && existing?.metadata.versions.some(({ version, etag }) => version === written.version && etag === written.etag));
+}
+
+function etagMismatch({ request, corsHeaders, existing }) {
+  const { latestETag, latestVersion } = existing?.metadata ?? {};
+  return http412PreconditionFailedResponse({
+    request,
+    headers: corsHeaders,
+    message: "etag-mismatch",
+    error: { code: "etag-mismatch", ...(existing ? { latestETag, latestVersion } : {}) },
+  });
+}
+
+function writeConflict({ request, corsHeaders }) {
+  return http409ConflictResponse({ request, headers: corsHeaders, message: "write-conflict", error: { code: "write-conflict" } });
+}
+
+/**
+ * Writes the version, and once more from a fresh metadata read when another write came between. The
+ * second attempt takes a number above every zip stored, so it never waits on a zip that the metadata does
+ * not name: a save that stopped can have left it, or a save that is still running can be about to name it.
+ * Such a zip is never deleted here. Of two running saves, the metadata's own condition lets one through.
+ * An attempt that lost deletes only the zip that it wrote itself.
+ *
+ * An automatic save that lost to another saved version stops there, so that it neither covers nor
+ * replaces it, and no save brings back a book that was deleted during it.
+ * @returns {Promise<{saved?: {metadata: object, isReplacement: boolean}, conflict?: Function}>} conflict makes the refusal
+ */
+async function writeWithOneRetry({ ifMatchHeader, existing, ...write }) {
+  const { ownerPrefix, bookId, fields } = write;
+  let current = existing;
+  let nextVersion = (existing?.metadata.latestVersion ?? 0) + 1;
+  for (const isRetry of [false, true]) {
+    try {
+      return { saved: await attemptWrite({ ...write, existing: current, nextVersion }) };
+    } catch (error) {
+      if (!(error instanceof WriteRaceError)) throw error;
+      logger.warn({ message: "Write race detected", bookId, isRetry, error: error.message });
+      const reread = await readMetadata(ownerPrefix, bookId);
+      if (isWriteInMetadata(error.written, reread)) return { saved: { metadata: reread.metadata, isReplacement: false } };
+      if (error.written) await deleteDroppedVersions(ownerPrefix, bookId, [error.written]);
+      const isOvertaken = fields.automatic && reread?.metadata.latestETag !== ifMatchHeader;
+      if (isOvertaken || (existing && !reread)) return { conflict: (answer) => etagMismatch({ ...answer, existing: reread }) };
+      current = reread;
+    }
+    nextVersion = Math.max(current?.metadata.latestVersion ?? 0, await highestStoredVersion(ownerPrefix, bookId)) + 1;
+  }
+  return { conflict: writeConflict };
 }
 
 /**
@@ -389,8 +502,10 @@ async function importVersionsFile({ event, request, corsHeaders, user, bookId, b
     const appClient = await resolveAppClient(user.appClientId);
     const now = new Date().toISOString();
     const versions = [];
+    // An import that stopped part-way leaves zips that no metadata names; this one starts above them.
+    const firstVersion = (await highestStoredVersion(ownerPrefix, bookId)) + 1;
     for (const [index, version] of stored.entries()) {
-      const number = index + 1;
+      const number = firstVersion + index;
       const etag = await putVersion({ ownerPrefix, bookId, version: number, bytes: version.bytes, retention });
       versions.push({
         version: number,
@@ -408,7 +523,7 @@ async function importVersionsFile({ event, request, corsHeaders, user, bookId, b
       bookId,
       product: latest.product,
       title: body.title.trim(),
-      latestVersion: versions.length,
+      latestVersion: versions.at(-1).version,
       latestETag: versions.at(-1).etag,
       latestSize: versions.at(-1).size,
       versions,
@@ -435,7 +550,7 @@ async function importVersionsFile({ event, request, corsHeaders, user, bookId, b
     });
     return http200OkResponse({ request, headers: { ...corsHeaders, ETag: `"${metadata.latestETag}"` }, data: { metadata } });
   } catch (error) {
-    if (isPreconditionFailed(error)) {
+    if (isConditionRefused(error)) {
       return http409ConflictResponse({ request, headers: corsHeaders, message: "write-conflict", error: { code: "write-conflict" } });
     }
     logger.error({ message: "Failed to import a versions file", error: error.message, stack: error.stack, bookId });
@@ -475,6 +590,17 @@ export async function ingestHandler(event) {
         headers: corsHeaders,
         message: "invalid-request",
         error: { code: "invalid-request" },
+      });
+    }
+
+    // A browser sends the entity tag quoted, as HTTP defines If-Match; the stored tag is unquoted.
+    const ifMatchHeader = getHeader(event.headers, "if-match")?.replace(/^"|"$/g, "") || null;
+    if (fields.automatic && !ifMatchHeader) {
+      return http400BadRequestResponse({
+        request,
+        headers: corsHeaders,
+        message: "if-match-required",
+        error: { code: "if-match-required" },
       });
     }
 
@@ -534,7 +660,7 @@ export async function ingestHandler(event) {
       }
 
       const ownerPrefix = await resolveOwnerPrefix(user.sub, bookId, clientId);
-      let existing = await readMetadata(ownerPrefix, bookId);
+      const existing = await readMetadata(ownerPrefix, bookId);
 
       if (!existing) {
         const currentBooks = (await listBooks(ownerPrefix)).filter((book) => isBookVisible(book));
@@ -549,71 +675,34 @@ export async function ingestHandler(event) {
         }
       }
 
-      // A browser sends the entity tag quoted, as HTTP defines If-Match; the stored tag is unquoted.
-      const ifMatchHeader = getHeader(event.headers, "if-match")?.replace(/^"|"$/g, "") || null;
-      if (existing) {
-        if (ifMatchHeader !== existing.metadata.latestETag) {
-          return http412PreconditionFailedResponse({
-            request,
-            headers: corsHeaders,
-            message: "etag-mismatch",
-            error: {
-              code: "etag-mismatch",
-              latestETag: existing.metadata.latestETag,
-              latestVersion: existing.metadata.latestVersion,
-            },
-          });
-        }
-      } else if (ifMatchHeader) {
-        return http412PreconditionFailedResponse({
-          request,
-          headers: corsHeaders,
-          message: "etag-mismatch",
-          error: { code: "etag-mismatch" },
-        });
+      if ((existing?.metadata.latestETag ?? null) !== ifMatchHeader) {
+        return etagMismatch({ request, corsHeaders, existing });
       }
 
       const versionsKept = Number(process.env.DIYA_GL_VERSIONS_KEPT || 30);
       const stated = await companyAndPeriodOf(bookId, decodedBytes);
       const appClient = await resolveAppClient(user.appClientId);
       const write = { ownerPrefix, bookId, fields, stated, savedFrom: savingPlaceOf(appClient), decodedBytes, entitlement, versionsKept };
-      let metadata;
-      try {
-        metadata = await attemptWrite({ ...write, existing });
-      } catch (error) {
-        if (!(error instanceof WriteRaceError)) {
-          throw error;
-        }
-        logger.warn({ message: "Write race detected, retrying once", bookId, error: error.message });
-        existing = await readMetadata(ownerPrefix, bookId);
-        try {
-          metadata = await attemptWrite({ ...write, existing });
-        } catch (retryError) {
-          if (retryError instanceof WriteRaceError) {
-            return http409ConflictResponse({
-              request,
-              headers: corsHeaders,
-              message: "write-conflict",
-              error: { code: "write-conflict" },
-            });
-          }
-          throw retryError;
-        }
-      }
+      const { saved, conflict } = await writeWithOneRetry({ ...write, existing, ifMatchHeader });
+      if (conflict) return conflict({ request, corsHeaders });
 
-      await publishActivityEvent({
-        event: "book-saved",
-        summary: `Book saved: ${fields.product}`,
-        userSub: user.sub,
-        appClient,
-        clientId,
-        detail: {
-          product: fields.product,
-          retention: metadata.retention,
-          version: metadata.latestVersion,
-          ...(fields.change ? { change: fields.change } : {}),
-        },
-      });
+      const { metadata, isReplacement } = saved;
+      if (!isReplacement) {
+        await publishActivityEvent({
+          event: "book-saved",
+          summary: `Book saved: ${fields.product}`,
+          userSub: user.sub,
+          appClient,
+          clientId,
+          detail: {
+            product: fields.product,
+            retention: metadata.retention,
+            version: metadata.latestVersion,
+            ...(fields.change ? { change: fields.change } : {}),
+            ...(fields.automatic ? { automatic: true } : {}),
+          },
+        });
+      }
 
       return http200OkResponse({
         request,

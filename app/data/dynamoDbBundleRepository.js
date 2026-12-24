@@ -71,13 +71,14 @@ function actorFill(hashedSub) {
 // written with: the filing fee gate counts a subscriber's cooling-off and seasoning from it. A Put
 // cannot read the attribute it replaces, so the old item comes back with the Put and its createdAt
 // is set again only while the item still carries this write's createdAt.
-async function putBundleItemKeepingCreatedAt(tableName, item) {
+async function putBundleItemKeepingCreatedAt(tableName, item, condition = {}) {
   const result = await executeDynamoDbCommand(
     (module) =>
       new module.PutCommand({
         TableName: tableName,
         Item: item,
         ReturnValues: "ALL_OLD",
+        ...condition,
       }),
   );
   const firstCreatedAt = result?.Attributes?.createdAt;
@@ -153,7 +154,7 @@ export async function putBundle(userId, bundle) {
   }
 }
 
-export async function putBundleByHashedSub(hashedSub, bundle) {
+export async function putBundleByHashedSub(hashedSub, bundle, { unlessGrantedBy } = {}) {
   logger.info({ message: `putBundleByHashedSub [table: ${process.env.BUNDLE_DYNAMODB_TABLE_NAME}]` });
 
   try {
@@ -181,10 +182,21 @@ export async function putBundleByHashedSub(hashedSub, bundle) {
     stampBundleRetention(item, now);
 
     logger.info({ message: "Storing bundle in DynamoDB by hashedSub", hashedSub, item });
-    await putBundleItemKeepingCreatedAt(tableName, item);
+    const condition = unlessGrantedBy
+      ? {
+          ConditionExpression: "attribute_not_exists(stripeSubscriptionId) OR stripeSubscriptionId <> :grantedBy",
+          ExpressionAttributeValues: { ":grantedBy": unlessGrantedBy },
+        }
+      : {};
+    await putBundleItemKeepingCreatedAt(tableName, item, condition);
 
     logger.info({ message: "Bundle stored in DynamoDB by hashedSub", hashedSub, item });
+    return { stored: true };
   } catch (error) {
+    if (unlessGrantedBy && error.name === "ConditionalCheckFailedException") {
+      logger.info({ message: "Bundle already granted by this subscription", hashedSub, bundleId: bundle.bundleId });
+      return { stored: false };
+    }
     logger.error({
       message: `Error storing bundle by hashedSub in DynamoDB ${error.message}`,
       error,

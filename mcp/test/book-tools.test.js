@@ -255,6 +255,7 @@ describe("the server", () => {
       "list_vat_receipts",
       "look_up_rule",
       "move_book_to_client",
+      "mtd_start_date",
       "new_book_from_companies_house",
       "open_book",
       "poll_submission",

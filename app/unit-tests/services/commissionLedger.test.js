@@ -107,6 +107,33 @@ beforeEach(() => {
   repo.getAnchor.mockResolvedValue(null);
 });
 
+describe("services/commissionLedger - a change of bundle", () => {
+  const JAN_16 = Date.UTC(2026, 0, 16) / 1000;
+  const prorations = [
+    { type: "invoiceitem", proration: true, amount: -500, period: { start: JAN_16, end: FEB_1 } },
+    { type: "invoiceitem", proration: true, amount: 800, period: { start: JAN_16, end: FEB_1 } },
+  ];
+
+  test("at the same interval pays the share of what was charged for the time that is left", async () => {
+    const invoice = { ...expandedInvoice({ net: 300 }), lines: { data: prorations } };
+    expect((await run(invoice).promise).status).toBe("recorded");
+    expect(repo.putLineWithPointers).toHaveBeenCalledWith(
+      expect.objectContaining({ netPence: 300, amountPence: 99, lineMonths: 1, periodStart: iso(JAN_16), periodEnd: iso(FEB_1) }),
+    );
+  });
+
+  test("to a longer interval counts the new period, not the credit's", async () => {
+    const yearLine = { type: "subscription", proration: false, amount: 3999, period: { start: JAN_16, end: JAN_1_NEXT_YEAR } };
+    await run({ ...expandedInvoice(), lines: { data: [prorations[0], yearLine] } }).promise;
+    expect(repo.putLineWithPointers).toHaveBeenCalledWith(expect.objectContaining({ periodEnd: iso(JAN_1_NEXT_YEAR) }));
+  });
+
+  test("that charges nothing for a period records no line", async () => {
+    const invoice = { ...expandedInvoice(), lines: { data: [prorations[0]] } };
+    expect((await run(invoice).promise).status).toBe("no-period");
+  });
+});
+
 describe("services/commissionLedger - amounts", () => {
   test("wholeMonthsBetween counts nearest whole months", () => {
     expect(wholeMonthsBetween(iso(JAN_1), iso(FEB_1))).toBe(1);

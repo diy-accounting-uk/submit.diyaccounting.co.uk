@@ -33,19 +33,225 @@ window.WELSH_TEXT = {
   "account-activity.where-assistant": "Cynorthwyydd AI",
   "account-activity.where-diya-gl": "DIYA-GL",
   "account-activity.where-website": "Y wefan hon",
+  "accounting.account-unread-heading": "Nid oedd modd cyrraedd eich cyfrif",
+  "accounting.account-unread-missing": "Mae un sydd yn eich cyfrif yn unig ar goll ohoni.",
+  "accounting.account-unread-missing-here": "Mae llyfr DIYA-GL sydd yn eich cyfrif yn unig ar goll o’r rhestr hon.",
+  "accounting.active-heading": "Mae Resident Pro yn weithredol",
+  "accounting.active-not-saved":
+    "Mae Resident Pro yn weithredol, ond nid oedd modd cyrraedd eich cyfrif. Mae’r llyfrau DIYA-GL yn dal yn y porwr hwn.",
+  "accounting.active-not-saved-one":
+    "Mae Resident Pro yn weithredol, ond nid oedd modd cyrraedd eich cyfrif. Mae’r llyfr DIYA-GL yn dal yn y porwr hwn.",
+  "accounting.active-saved":
+    "Mae Resident Pro yn weithredol. O hyn ymlaen, mae newid a wnewch i’r llyfrau DIYA-GL hyn yn cael ei gadw yn eich cyfrif.",
+  "accounting.active-saved-one":
+    "Mae Resident Pro yn weithredol. O hyn ymlaen, mae newid a wnewch i’r llyfr DIYA-GL hwn yn cael ei gadw yn eich cyfrif.",
+  "accounting.active-text": "Mae’ch cyfrif yn cadw llyfr DIYA-GL nes i chi ei ddileu.",
+  "accounting.all-saved": "Mae pob un o’r {count} llyfr DIYA-GL yn eich cyfrif.",
+  "accounting.all-saved-one": "Mae eich llyfr DIYA-GL yn eich cyfrif.",
+  "accounting.all-saved-two": "Mae’r ddau lyfr DIYA-GL yn eich cyfrif.",
+  "accounting.both-places": "eich cyfrif a’r porwr hwn",
+  "accounting.box-browser-all": "Dim ond yn y porwr hwn y mae eich {count} llyfr DIYA-GL",
+  "accounting.box-browser-one": "Dim ond yn y porwr hwn y mae eich llyfr DIYA-GL",
+  "accounting.box-browser-one-of": "Mae 1 o’ch llyfrau DIYA-GL yn y porwr hwn yn unig",
+  "accounting.box-browser-some": "Mae {count} o’ch llyfrau DIYA-GL yn y porwr hwn yn unig",
+  "accounting.box-browser-text": "I gadw copi o un, agorwch ef a dewiswch File, yna Download a copy.",
+  "accounting.box-browser-text-one": "I gadw copi, agorwch ef a dewiswch File, yna Download a copy.",
+  "accounting.box-new-and-changed": "Nid yw {count} llyfr DIYA-GL wedi’u cadw yn eich cyfrif fel y maent yn y porwr hwn",
+  "accounting.box-new-and-changed-text": "{names}. Y porwr hwn sydd â’r copi mwyaf newydd o bob un.",
+  "accounting.box-new-text": "{names}. Nid oes copi yn eich cyfrif.",
+  "accounting.box-offer": "Mae Resident Pro yn eu cadw yn eich cyfrif, am {price}.",
+  "accounting.box-offer-one": "Mae Resident Pro yn ei gadw yn eich cyfrif, am {price}.",
+  "accounting.box-offer-one-unpriced": "Mae Resident Pro yn ei gadw yn eich cyfrif.",
+  "accounting.box-offer-unpriced": "Mae Resident Pro yn eu cadw yn eich cyfrif.",
+  "accounting.box-price": "Pris Resident Pro yw {price}.",
+  "accounting.box-unsaved": "Mae gan {count} llyfr DIYA-GL newidiadau nad ydynt yn eich cyfrif",
+  "accounting.box-unsaved-one": "Mae gan 1 llyfr DIYA-GL newidiadau nad ydynt yn eich cyfrif",
+  "accounting.box-unsaved-text": "{names}. Y porwr hwn sy’n dal y newidiadau.",
+  "accounting.browser-can-delete":
+    "Gall porwr ddileu’r hyn y mae gwefan yn ei gadw ynddo. Mae Safari yn gwneud hynny ar ôl 7 diwrnod o ddefnydd heb ymweliad â’r wefan hon. Mae pob porwr yn gwneud hynny pan fyddwch yn clirio data’r wefan.",
+  "accounting.browser-keeps": "Mae’r porwr hwn yn cadw’r hyn y mae’r wefan hon yn ei storio nes i chi glirio data’r wefan.",
+  "accounting.browser-unread-heading": "Nid oedd modd darllen y llyfrau DIYA-GL yn y porwr hwn",
+  "accounting.browser-unread-some": "Nid oedd modd darllen rhai o’r llyfrau DIYA-GL yn y porwr hwn",
+  "accounting.browser-unread-why": "Gall ffenestr breifat, neu osodiad sy’n rhwystro data gwefannau, achosi hyn.",
+  "accounting.choose-copy": "Dewis copi",
   "accounting.company-number-form": "Rhaid i rif y cwmni fod yn 8 nod, fel 01234567 neu SC123456",
-  "accounting.download-book": "Lawrlwytho’r llyfr DIYA-GL",
-  "accounting.download-spreadsheet": "Lawrlwytho fel taenlen",
+  "accounting.copy-account-kept":
+    "{name}: mae copi eich cyfrif bellach yn y porwr hwn. Mae’r copi arall yn fersiwn gynharach yn eich cyfrif.",
+  "accounting.copy-awaiting": "Gallwch ddewis yma pan fydd Resident Pro yn weithredol.",
+  "accounting.copy-both-changed": "Mae copi’r porwr hwn a chopi eich cyfrif ill dau wedi newid ers iddynt gyfateb ddiwethaf.",
+  "accounting.copy-browser-kept":
+    "{name}: mae copi’r porwr hwn bellach yn eich cyfrif. Mae’r copi arall yn fersiwn gynharach yn eich cyfrif.",
+  "accounting.copy-changed-here": "Ni chadwyd dim, oherwydd bod copi’r porwr hwn o {name} wedi newid ar ôl i ni ofyn i chi. Dewiswch eto.",
+  "accounting.copy-changed-there":
+    "Ni chadwyd dim, oherwydd bod copi eich cyfrif o {name} wedi newid ar ôl i ni ofyn i chi. Mae’r rhestr yn dangos beth sydd yn eich cyfrif nawr.",
+  "accounting.copy-choose":
+    "Dewiswch yr un i barhau ag ef. Mae eich cyfrif yn cadw’r llall fel fersiwn gynharach, fel y gallwch fynd yn ôl ato.",
+  "accounting.copy-heading": "Mae dau gopi o {name} yn wahanol",
+  "accounting.copy-later": "Penderfynu’n ddiweddarach",
+  "accounting.copy-later-change":
+    "Mae’r ddau gopi o {name} yn eich cyfrif fel fersiynau cynharach, a newid diweddarach. Ni newidiwyd dim yn y porwr hwn.",
+  "accounting.copy-later-format":
+    "Gwnaed un copi gyda fersiwn mwy newydd o DIYA-GL nag y mae’r dudalen hon yn ei darllen, felly nid yw’r dudalen hon yn newid y naill gopi na’r llall.",
+  "accounting.copy-needs-pro": "Mae cadw llyfr DIYA-GL yn eich cyfrif yn dod gyda Resident Pro.",
+  "accounting.copy-newer": "Y mwyaf newydd o’r ddau",
+  "accounting.copy-no-save": "Nid yw Resident Pro yn weithredol, felly nid yw eich cyfrif yn cadw newidiadau.",
+  "accounting.copy-not-same": "Nid yw copi’r porwr hwn a chopi eich cyfrif yr un fath.",
+  "accounting.copy-not-taken":
+    "Y copi o {name} a ddewisoch yw’r un mwyaf newydd yn eich cyfrif, ac mae’r llall yn fersiwn gynharach. Ni chymerodd y porwr hwn y copi.",
+  "accounting.copy-open": "Agor y llyfr DIYA-GL (yn Saesneg)",
+  "accounting.copy-open-either":
+    "Agorwch y llyfr DIYA-GL i weld y naill gopi neu’r llall. Mae’r copi nad ydych yn ei agor yn aros lle y mae.",
+  "accounting.copy-restoring": "Wrthi’n gwneud copi eich cyfrif yr un mwyaf newydd eto…",
+  "accounting.copy-saved": "{saved} ar {when}",
+  "accounting.copy-saving": "Wrthi’n cadw copi’r porwr hwn yn eich cyfrif…",
+  "accounting.copy-taking": "Wrthi’n rhoi copi eich cyfrif i’r porwr hwn…",
+  "accounting.copy-unconfirmed":
+    "Ni chadarnhaodd eich cyfrif ei fod wedi cadw {name}. Mae copi’r porwr hwn yn dal yma. Mae’r rhestr yn dangos beth sydd yn eich cyfrif nawr.",
+  "accounting.copy-unfinished":
+    "Mae’r ddau gopi o {name} yn eich cyfrif, a chopi’r porwr hwn yw’r mwyaf newydd. Mae’r copi a ddewisoch yn fersiwn gynharach. Rhowch gynnig arall arni i’w wneud yr un mwyaf newydd.",
+  "accounting.copy-unread": "Nid oedd modd darllen copi eich cyfrif, felly nid yw’r dudalen hon yn newid y naill gopi na’r llall.",
+  "accounting.copy-use": "Defnyddio’r copi hwn",
+  "accounting.day-count": "{days} diwrnod",
+  "accounting.delete": "Dileu",
+  "accounting.delete-account-failed": "Ni chadarnhaodd eich cyfrif ei fod wedi dileu’r llyfr DIYA-GL. Rhowch gynnig arall arni.",
+  "accounting.delete-account-failed-both":
+    "Ni chadarnhaodd eich cyfrif ei fod wedi dileu’r llyfr DIYA-GL. Mae copi’r porwr hwn yn dal yma. Rhowch gynnig arall arni.",
+  "accounting.delete-account-only":
+    "Mae yn eich cyfrif, gyda phob fersiwn a gadwyd. Nid yw’r dudalen hon yn dod o hyd i gopi yn y porwr hwn.",
+  "accounting.delete-account-unread": "Mae yn y porwr hwn. Nid oedd modd darllen eich cyfrif, felly gall fod copi yno hefyd.",
+  "accounting.delete-anyway": "Dileu beth bynnag",
+  "accounting.delete-browser-failed": "Ni allai’r porwr hwn ddileu {name}. Ail-lwythwch y dudalen a rhowch gynnig arall arni.",
+  "accounting.delete-browser-failed-both":
+    "Mae {name} wedi’i ddileu o’ch cyfrif, ond ni allai’r porwr hwn ddileu ei gopi. Ail-lwythwch y dudalen a rhowch gynnig arall arni.",
+  "accounting.delete-browser-only": "Mae yn y porwr hwn. Nid yw’r dudalen hon yn dod o hyd i gopi yn eich cyfrif.",
+  "accounting.delete-browser-unread":
+    "Mae yn eich cyfrif, gyda phob fersiwn a gadwyd. Nid oedd modd darllen y porwr hwn, felly gall fod copi yno hefyd.",
+  "accounting.delete-cancel": "Canslo",
+  "accounting.delete-choose": "Dewiswch o ble i’w ddileu",
+  "accounting.delete-heading": "Dileu {name}",
+  "accounting.delete-keep": "Cadw’r llyfr DIYA-GL",
+  "accounting.deleted": "Mae {name} wedi’i ddileu. Lle: {places}.",
+  "accounting.deleted-soon": "Bydd eich cyfrif yn dileu’r copi hwn yn fuan. Lawrlwythwch gopi i’w gadw.",
+  "accounting.deleting": "Wrthi’n dileu…",
+  "accounting.download-copy": "Lawrlwytho copi",
+  "accounting.ended-all":
+    "Mae’ch cyfrif yn cadw {count} llyfr DIYA-GL tan {date}, yna’n eu dileu. Adnewyddwch Resident Pro i’w cadw, neu lawrlwythwch gopi o bob un cyn y dyddiad hwnnw.",
+  "accounting.ended-changes": "Mae’r newidiadau a wnewch nawr yn cael eu cadw yn y porwr hwn yn unig.",
+  "accounting.ended-dates":
+    "Mae’ch cyfrif yn cadw {count} llyfr DIYA-GL, pob un tan ei ddyddiad isod, yna’n eu dileu. Adnewyddwch Resident Pro i’w cadw, neu lawrlwythwch gopi o bob un cyn ei ddyddiad.",
+  "accounting.ended-heading": "Daeth Resident Pro i ben ar {date}",
+  "accounting.ended-heading-undated": "Nid yw Resident Pro yn weithredol",
+  "accounting.ended-one":
+    "Mae’ch cyfrif yn cadw {name} tan {date}, yna’n ei ddileu. Adnewyddwch Resident Pro i’w gadw, neu lawrlwythwch gopi cyn y dyddiad hwnnw.",
+  "accounting.file-no-book": "Nid yw’r ffeil hon yn dal llyfr DIYA-GL y mae’r wefan hon yn ei agor.",
+  "accounting.file-not-kept":
+    "Ni allai’r porwr hwn gadw’r llyfr DIYA-GL, felly ni all agor. Gall ffenestr breifat, neu osodiad sy’n rhwystro data gwefannau, achosi hyn.",
+  "accounting.file-not-read": "Ni ddarllenwyd {file}: {reason}",
+  "accounting.file-reading": "Wrthi’n darllen {file}…",
   "accounting.kept-until": "Cedwir tan {date}",
+  "accounting.line-account": "Cadwyd {when}.",
+  "accounting.line-account-only": "Cadwyd {when}. Nid yw yn y porwr hwn.",
+  "accounting.line-account-same": "Cadwyd {when}. Mae’r un copi gan y porwr hwn.",
+  "accounting.line-browser": "Newidiwyd ddiwethaf {when}. Nid yw yn eich cyfrif. Os caiff data’r porwr hwn ei glirio, bydd wedi mynd.",
+  "accounting.line-checking": "Yn y porwr hwn, newidiwyd ddiwethaf {when}.",
+  "accounting.line-count": "{count} llinell",
+  "accounting.line-differ": "Newidiwyd yma {when}, ac yn eich cyfrif ar {date}.",
+  "accounting.line-differ-unknown": "Mae copi’r porwr hwn o {when}, ac mae copi eich cyfrif o {date}.",
+  "accounting.line-downloaded": "Newidiwyd ddiwethaf {when}. Lawrlwythoch y copi hwn ar {date}.",
+  "accounting.line-downloaded-before": "Newidiwyd ddiwethaf {when}. Lawrlwythoch gopi ar {date}, cyn y newid diwethaf.",
+  "accounting.line-newer-account": "{saved} ar {date}. Mae copi {copy} gan y porwr hwn. Mae Agor yn rhoi’r copi mwy newydd.",
+  "accounting.line-newer-browser": "Newidiwyd yma {when}. Mae copi {date} yn eich cyfrif.",
+  "accounting.line-own-page":
+    "Ni all y rhestr hon ei gadw yn eich cyfrif. Dewiswch “Agor”, yna “Save to my account” ar y dudalen sy’n agor.",
+  "accounting.line-unknown": "Cadwyd yn eich cyfrif {when}. Ni allai’r dudalen hon ei gymharu â chopi’r porwr hwn.",
   "accounting.loading": "Wrthi’n dod o hyd i’ch llyfrau DIYA-GL…",
+  "accounting.names-and": "{names} a hefyd {last}",
   "accounting.new-period": "Mae’r llyfr yn cwmpasu {period}.",
   "accounting.no-name": "Llyfr DIYA-GL heb enw",
+  "accounting.not-saved": "Ni chadwyd {name} yn eich cyfrif. Mae’n dal yn y porwr hwn. Rhowch gynnig arall arni.",
+  "accounting.not-saved-differ": "Ni chadwyd {name}, oherwydd bod copi eich cyfrif wedi newid hefyd. Mae dau gopi yn wahanol.",
+  "accounting.not-saved-later-format":
+    "Ni chadwyd {name}: gwnaed copi’r porwr hwn gyda fersiwn mwy newydd o DIYA-GL nag y mae’r dudalen hon yn ei darllen. Ail-lwythwch y dudalen a rhowch gynnig arall arni.",
+  "accounting.not-saved-limit":
+    "Ni chadwyd {name}: mae eich cyfrif yn dal {limit} llyfr DIYA-GL, y nifer mwyaf y mae’n ei gadw. Dilëwch un, yna cadwch eto.",
+  "accounting.not-saved-resident-pro": "Ni chadwyd {name}: mae angen Resident Pro i gadw yn eich cyfrif.",
+  "accounting.not-yet": "Nid yw {count} llyfr DIYA-GL yn eich cyfrif eto",
+  "accounting.not-yet-one": "Nid yw {name} yn eich cyfrif eto",
+  "accounting.offer-about":
+    "Mae cadw llyfr DIYA-GL yn eich cyfrif yn dod gyda Resident Pro. Yna gallwch ei agor ar unrhyw ddyfais, a mynd yn ôl i fersiwn a gadwyd yn gynharach.",
+  "accounting.offer-after": "Ar ôl i chi dalu, rydym yn dod â chi yn ôl yma ac yn cadw’r llyfrau DIYA-GL hyn yn eich cyfrif.",
+  "accounting.offer-after-one": "Ar ôl i chi dalu, rydym yn dod â chi yn ôl yma ac yn cadw’r llyfr DIYA-GL hwn yn eich cyfrif.",
+  "accounting.offer-also": "Mae Resident Pro hefyd yn gadael i chi gyflwyno Ffurflenni TAW i CThEF a ffeilio cyfrifon gyda Thŷ’r Cwmnïau.",
+  "accounting.offer-also-income-tax":
+    "Mae Resident Pro hefyd yn gadael i chi gyflwyno Ffurflenni TAW a diweddariadau Treth Incwm i CThEF, a ffeilio cyfrifon gyda Thŷ’r Cwmnïau.",
+  "accounting.offer-download": "I gadw copi, lawrlwythwch ef. Mae “Dechrau o ffeil” ar y dudalen hon yn agor y ffeil a lawrlwythwyd eto.",
+  "accounting.offer-get": "Cael Resident Pro",
+  "accounting.offer-heading": "Cadw’ch {count} llyfr DIYA-GL yn eich cyfrif",
+  "accounting.offer-heading-one": "Cadw {name} yn eich cyfrif",
+  "accounting.offer-if-ends":
+    "Os daw Resident Pro i ben, mae’ch cyfrif yn cadw’ch llyfrau DIYA-GL am 35 diwrnod arall. Gallwch eu lawrlwytho yn yr amser hwnnw.",
+  "accounting.offer-not-now": "Nid nawr",
+  "accounting.offer-price": "{year} y flwyddyn, neu {month} y mis. Canslo unrhyw bryd.",
+  "accounting.offer-price-unread": "Mae’r dudalen Bundles yn rhoi’r pris. Canslo unrhyw bryd.",
+  "accounting.offer-stays": "Mae’r llyfrau DIYA-GL yn aros yn y porwr hwn, a gallwch ddal i weithio ynddynt.",
+  "accounting.offer-stays-one": "Mae’r llyfr DIYA-GL yn aros yn y porwr hwn, a gallwch ddal i weithio ynddo.",
+  "accounting.offer-without": "Heb Resident Pro",
+  "accounting.offline-heading": "Rydych all-lein",
+  "accounting.offline-saved": "Mae eich newidiadau’n cael eu cadw yma, ac yn mynd i’ch cyfrif pan fyddwch ar-lein eto.",
+  "accounting.offline-saved-here": "Mae eich newidiadau’n cael eu cadw yma.",
+  "accounting.one-day": "1 diwrnod",
+  "accounting.one-line": "1 llinell",
   "accounting.open": "Agor (yn Saesneg)",
-  "accounting.place-account": "Eich cyfrif",
-  "accounting.place-browser": "Y porwr hwn",
+  "accounting.open-name": "Agor {name}",
+  "accounting.paid-heading": "Mae’ch taliad yn mynd drwodd",
+  "accounting.paid-pending":
+    "Mae’r dudalen hon yn cadw {names} yn eich cyfrif pan fydd Resident Pro yn weithredol. Tan hynny maent yn aros yn y porwr hwn.",
+  "accounting.paid-pending-none": "Mae’ch cyfrif yn cadw’ch llyfrau DIYA-GL pan fydd Resident Pro yn weithredol.",
+  "accounting.paid-pending-one":
+    "Mae’r dudalen hon yn cadw {names} yn eich cyfrif pan fydd Resident Pro yn weithredol. Tan hynny mae’n aros yn y porwr hwn.",
+  "accounting.price": "{year} y flwyddyn neu {month} y mis",
+  "accounting.renew": "Adnewyddu Resident Pro",
+  "accounting.save": "Cadw yn fy nghyfrif",
+  "accounting.save-all": "Cadw pob un o’r {count} yn fy nghyfrif",
+  "accounting.save-all-heading": "Cadw {count} llyfr DIYA-GL yn eich cyfrif",
+  "accounting.save-both": "Cadw’r ddau yn fy nghyfrif",
+  "accounting.save-choose": "Dewiswch lyfr DIYA-GL i’w gadw",
+  "accounting.save-count": "Cadw {count} yn fy nghyfrif",
+  "accounting.save-earlier-version": "Mae copi {date} yn eich cyfrif, ac mae’n aros fel fersiwn gynharach.",
+  "accounting.save-left-out": "Mae {name} wedi’i adael allan, oherwydd bod ei ddau gopi yn wahanol. Dewiswch rhyngddynt ar ei res.",
+  "accounting.save-left-out-own-page":
+    "Mae {name} wedi’i adael allan, oherwydd na all y rhestr hon ei gadw. Dewiswch Agor ar ei res, yna Cadw yn fy nghyfrif ar y dudalen sy’n agor.",
+  "accounting.save-limit": "Mae eich cyfrif yn dal {held} o’r {limit} llyfr DIYA-GL y mae’n eu cadw.",
+  "accounting.save-not-yet": "Nid yw yn eich cyfrif eto.",
+  "accounting.saved": "Cadwyd",
+  "accounting.saved-count": "Mae {count} llyfr DIYA-GL bellach yn eich cyfrif",
+  "accounting.saved-count-one": "Mae 1 llyfr DIYA-GL bellach yn eich cyfrif",
   "accounting.saved-from-assistant": "Cadwyd gan eich cynorthwyydd",
   "accounting.saved-from-diya-gl": "Cadwyd ar diya-gl.co.uk",
   "accounting.saved-from-submit": "Cadwyd ar DIY Accounting Submit",
+  "accounting.saved-one": "Mae {name} yn eich cyfrif",
+  "accounting.saving": "Wrthi’n cadw…",
+  "accounting.signed-out-count":
+    "Mae’r porwr hwn yn dal {count} llyfr DIYA-GL. Mewngofnodwch i’w hagor, eu lawrlwytho neu eu cadw yn eich cyfrif.",
+  "accounting.signed-out-one": "Mae’r porwr hwn yn dal 1 llyfr DIYA-GL. Mewngofnodwch i’w agor, ei lawrlwytho neu ei gadw yn eich cyfrif.",
+  "accounting.tag-account": "Yn eich cyfrif",
+  "accounting.tag-both": "Yn eich cyfrif a’r porwr hwn",
+  "accounting.tag-browser": "Yn y porwr hwn yn unig",
+  "accounting.tag-checking": "Wrthi’n gwirio eich cyfrif…",
+  "accounting.tag-differ": "Mae dau gopi yn wahanol",
+  "accounting.tag-in-browser": "Yn y porwr hwn",
+  "accounting.tag-newer-account": "Yn fwy newydd yn eich cyfrif",
+  "accounting.tag-newer-browser": "Yn fwy newydd yn y porwr hwn",
+  "accounting.the-account": "eich cyfrif",
+  "accounting.this-browser": "y porwr hwn",
+  "accounting.time-left": "Amser ar ôl cyn dileu",
+  "accounting.time-left-last-day": "Amser ar ôl cyn dileu: llai nag 1 diwrnod.",
+  "accounting.time-left-spoken": "Amser ar ôl cyn dileu: {days}.",
+  "accounting.today-at": "heddiw am {time}",
+  "accounting.try-again": "Rhoi cynnig arall arni",
+  "accounting.two-days": "2 ddiwrnod",
+  "accounting.unread-shows-account": "Mae’r rhestr hon yn dangos y rhai yn eich cyfrif.",
+  "accounting.unread-shows-browser": "Mae’r rhestr hon yn dangos y llyfrau DIYA-GL yn y porwr hwn.",
   "accounting.year-to": "Blwyddyn hyd at {date}",
   "accounts-line.accruals": "Croniadau (yn ddyledus o fewn blwyddyn)",
   "accounts-line.accruals-deferred-income": "Croniadau ac incwm gohiriedig",
@@ -144,7 +350,16 @@ window.WELSH_TEXT = {
   "bundles.bundle-added": "Ychwanegwyd y Bundle “{name}”.",
   "bundles.catalog-failed": "Methu llwytho’r catalog.",
   "bundles.catalog-unavailable": "Nid yw’r catalog ar gael.",
-  "bundles.checkout-canceled": "Cafodd y taliad ei ganslo. Gallwch roi cynnig arall arni pan fyddwch yn barod.",
+  "bundles.change-ends":
+    "Mae {name} yn cynnwys {held}. Pan fydd eich taliad am {name} yn mynd drwodd, bydd {held} yn dod i ben, a chaiff y rhan nas defnyddiwyd ei chredydu tuag at {name}.",
+  "bundles.change-ends-too": "Bydd {held} yn dod i ben hefyd. Caiff y rhan nas defnyddiwyd ei thynnu o’ch taliad nesaf am {name}.",
+  "bundles.change-failed": "Os nad yw’r taliad yn mynd drwodd, bydd eich Bundles yn aros fel y maent.",
+  "bundles.change-payment-first": "Mae taliad am {held} yn ddyledus. Talwch ef yn gyntaf, ac yna gallwch newid i {name}.",
+  "bundles.change-set-to-end":
+    "Mae {held} i fod i ddod i ben ar {date}. Mae’r newid hwn yn adnewyddu’ch tanysgrifiad: bydd {name} yn parhau nes i chi ei ganslo.",
+  "bundles.change-stripe-shows": "Cyn i chi dalu, mae Stripe yn dangos y credyd a’r swm a godir arnoch nawr.",
+  "bundles.change-year": "Newid i {name}, {price} y flwyddyn",
+  "bundles.checkout-canceled": "Cafodd y taliad ei ganslo, ac ni chodwyd tâl. Gallwch roi cynnig arall arni pan fyddwch yn barod.",
   "bundles.checkout-success": "Mae’r tanysgrifiad yn weithredol! Mae eich Bundle wedi’i ychwanegu.",
   "bundles.config-set-note": "Wedi’i osod ar gyfer eich cyfrif gan DIY Accounting",
   "bundles.continue-to-form": "Parhau",
@@ -156,14 +371,14 @@ window.WELSH_TEXT = {
   "bundles.deleted-one": "Dilëwyd 1 tocyn",
   "bundles.deleted-skipped": ", {count} heb eu dileu (wedi’u dileu eisoes neu nid chi biau nhw)",
   "bundles.description-resident-ltd":
-    "Ffeilio cyfrifon a datganiadau cadarnhau gyda Thŷ’r Cwmnïau. £9.99 y flwyddyn / £0.99 y mis, canslo unrhyw bryd.",
+    "Ffeilio cyfrifon a datganiadau cadarnhau gyda Thŷ’r Cwmnïau. {year} y flwyddyn / {month} y mis, canslo unrhyw bryd.",
   "bundles.description-resident-pro":
-    "Cyflwyno Ffurflenni TAW i CThEF a chyfrifon i Dŷ’r Cwmnïau, a lawrlwytho taenlenni heb gam rhoi rhodd, wedi’u cadw mewn rhestr. £39.99 y flwyddyn / £3.99 y mis, canslo unrhyw bryd.",
+    "Cyflwyno Ffurflenni TAW i CThEF a chyfrifon i Dŷ’r Cwmnïau, cadw eich llyfrau DIYA-GL yn eich cyfrif, a lawrlwytho taenlenni heb gam rhoi rhodd, wedi’u cadw mewn rhestr. {year} y flwyddyn / {month} y mis, canslo unrhyw bryd.",
   "bundles.description-resident-se":
-    "Anfon diweddariadau chwarterol Treth Incwm a diwedd y flwyddyn i CThEF. £9.99 y flwyddyn / £0.99 y mis, canslo unrhyw bryd.",
+    "Anfon diweddariadau chwarterol Treth Incwm a diwedd y flwyddyn i CThEF. {year} y flwyddyn / {month} y mis, canslo unrhyw bryd.",
   "bundles.description-resident-tax-agent":
-    "Rheoli cleientiaid practis a ffeilio ar eu rhan, gyda phopeth yn Resident Pro a dim terfyn ar gredyd. £199.99 y flwyddyn / £19.99 y mis, canslo unrhyw bryd.",
-  "bundles.description-resident-vat": "Cyflwyno Ffurflenni TAW i CThEF. £9.99 y flwyddyn / £0.99 y mis, canslo unrhyw bryd.",
+    "Rheoli cleientiaid practis a ffeilio ar eu rhan, gyda phopeth yn Resident Pro a dim terfyn ar gredyd. {year} y flwyddyn / {month} y mis, canslo unrhyw bryd.",
+  "bundles.description-resident-vat": "Cyflwyno Ffurflenni TAW i CThEF. {year} y flwyddyn / {month} y mis, canslo unrhyw bryd.",
   "bundles.earnings-held": "Wedi’i ddal: {amount}",
   "bundles.earnings-paid": "Wedi’i dalu: {amount}",
   "bundles.earnings-payable": "I’w dalu: {amount}",
@@ -181,11 +396,13 @@ window.WELSH_TEXT = {
   "bundles.figure-uses": "Defnyddiau",
   "bundles.group-plan-or-passes": "O’ch cynllun neu’ch tocynnau",
   "bundles.group-set-for-account": "Wedi’u gosod ar gyfer eich cyfrif",
+  "bundles.held-ends": "y tanysgrifiad yn dod i ben {date} ac nid yw’n adnewyddu",
   "bundles.held-expires": "yn dod i ben {date}",
   "bundles.held-expires-at": "yn dod i ben {date} am {time} amser y DU",
   "bundles.held-one-token": "1 credyd wedi’i ddyrannu",
   "bundles.held-refreshes": "yn adnewyddu {date}",
   "bundles.held-remaining": "{count} ar ôl",
+  "bundles.held-renews": "y tanysgrifiad yn adnewyddu {date}",
   "bundles.held-tokens": "{count} credyd wedi’u dyrannu",
   "bundles.included-in": "Wedi’i gynnwys yn {name}",
   "bundles.limit-reached": "Wedi cyrraedd y terfyn — {name}",
@@ -193,12 +410,22 @@ window.WELSH_TEXT = {
   "bundles.manage-subscription": "Rheoli’r tanysgrifiad",
   "bundles.manage-subscription-name": "Rheoli’r tanysgrifiad — {name}",
   "bundles.monthly-via-stripe": "Tanysgrifiad misol drwy Stripe",
+  "bundles.next-books-back": "Mynd yn ôl heb Resident Pro",
+  "bundles.next-books-needs":
+    "Mae Resident Pro yn cadw llyfrau DIYA-GL yn eich cyfrif. Ar ôl i chi dalu, mae’r dudalen hon yn mynd â chi yn ôl at eich llyfrau DIYA-GL, ac maent yn cael eu cadw.",
+  "bundles.next-form-needs":
+    "Mae angen un o’r Bundles hyn ar “{form}”: {bundles}. Mynnwch un isod, a bydd y ffordd yn ôl i’ch ffurflen yn ymddangos yma.",
+  "bundles.next-form-needs-one":
+    "Mae angen y Bundle {bundle} ar “{form}”. Mynnwch ef isod, a bydd y ffordd yn ôl i’ch ffurflen yn ymddangos yma.",
   "bundles.no-bundles": "Nid oes Bundles ar gael.",
   "bundles.no-passes-bundles": "Nid ydych wedi creu unrhyw docynnau eto. Mae tocyn yn cael ei greu o Bundle sy’n caniatáu hynny: {names}.",
   "bundles.no-passes-use": "Nid ydych wedi creu unrhyw docynnau eto. Defnyddiwch {names} yn y rhestr gweithgareddau.",
   "bundles.not-used-yet": "Heb ei ddefnyddio eto",
   "bundles.or": "neu",
   "bundles.or-per-month": "neu {price} y mis",
+  "bundles.paid-remove-confirm":
+    "Dileu {name} o’ch cyfrif? Nid yw hyn yn canslo’ch tanysgrifiad, ac mae’ch taliadau’n parhau. I’w hatal, dewiswch “Rheoli’r tanysgrifiad” a chanslo yno.",
+  "bundles.paid-remove-label": "Cadarnhau dileu {name}",
   "bundles.pass-campaign": "Ymgyrch",
   "bundles.pass-copied": "Wedi copïo!",
   "bundles.pass-copy-link": "Copïo’r ddolen",
@@ -251,8 +478,10 @@ window.WELSH_TEXT = {
   "bundles.pass-window-open": "Defnyddiwch ef o {from}, heb ddyddiad gorffen",
   "bundles.pass-years": "{count} blynedd",
   "bundles.passes-not-deleted": "Ni ddilëwyd y tocynnau ({message})",
+  "bundles.payment-due": "Mae taliad yn ddyledus",
+  "bundles.payment-due-how": "Mae taliad am y Bundle hwn yn ddyledus. Dewiswch “Rheoli’r tanysgrifiad” i’w dalu yn Stripe.",
   "bundles.read-failed":
-    "Nid oedd modd darllen eich bwndeli, felly efallai fod y dudalen hon yn cynnig bwndel sydd gennych yn barod. Ail-lwythwch y dudalen i roi cynnig arall arni.",
+    "Nid oedd modd darllen eich Bundles, felly efallai fod y dudalen hon yn cynnig Bundle sydd gennych yn barod. Ail-lwythwch y dudalen i roi cynnig arall arni.",
   "bundles.remove": "Dileu",
   "bundles.remove-error": "Methu dileu’r Bundle. Rhowch gynnig arall arni.",
   "bundles.remove-failed": "Methu dileu’r Bundle: {reason}",
@@ -268,6 +497,7 @@ window.WELSH_TEXT = {
   "bundles.request-unexpected": "Methodd y cais am y Bundle {id}: ateb annisgwyl",
   "bundles.requesting": "Yn gofyn...",
   "bundles.requesting-bundle": "Yn gofyn am y Bundle “{name}”...",
+  "bundles.resident-pro-income-tax": "Mae hefyd yn anfon diweddariadau chwarterol Treth Incwm a diwedd y flwyddyn i CThEF.",
   "bundles.sign-in-first": "Mewngofnodwch yn gyntaf.",
   "bundles.subscribe": "Tanysgrifio — {name}",
   "bundles.subscribe-month": "Tanysgrifio {price} y mis — {name}",
@@ -294,6 +524,7 @@ window.WELSH_TEXT = {
   "ch.accounts.confirm-477": "Cadarnhewch fod gan y cwmni hawl i eithriad rhag archwiliad o dan adran 477",
   "ch.accounts.confirm-directors": "Cadarnhewch fod y cyfarwyddwyr yn cydnabod eu cyfrifoldebau",
   "ch.accounts.confirm-members": "Cadarnhewch nad yw’r aelodau wedi ei gwneud yn ofynnol i’r cwmni gael archwiliad",
+  "ch.accounts.draft-back": "Mae eich atebion yn ôl yn y ffurflen. Gwiriwch nhw a thiciwch y datganiadau eto, yna ffeiliwch.",
   "ch.accounts.enter-auth-code": "Rhowch god dilysu’r cwmni o 6 i 8 nod",
   "ch.accounts.enter-presenter-code": "Rhowch eich cod dilysu cyflwynydd",
   "ch.accounts.enter-presenter-id": "Rhowch eich ID cyflwynydd",
@@ -341,6 +572,8 @@ window.WELSH_TEXT = {
   "ch.accounts.result-net-assets": "Asedau net",
   "ch.accounts.result-profit": "Elw am y flwyddyn",
   "ch.accounts.result-turnover": "Trosiant",
+  "ch.accounts.statements-again":
+    "Ticiwch bob datganiad eto. Rydych yn eu gwneud ar gyfer y ffeiliad hwn, felly nid ydynt yn dod yn ôl gyda’ch atebion eraill.",
   "ch.accounts.status-line": "Statws: {status}. Rhif cyflwyno {number}.",
   "ch.accounts.unknown-error": "gwall anhysbys",
   "ch.address.country": "Gwlad",
@@ -534,17 +767,32 @@ window.WELSH_TEXT = {
   "ch.ard.shortened-to": "Wedi’i fyrhau i orffen ar {date}",
   "ch.ard.too-long":
     "Mae hyn yn gwneud y cyfnod yn hwy na 18 mis. Mae Tŷ’r Cwmnïau yn dweud na allwch ymestyn cyfnod y tu hwnt i 18 mis oni bai bod y cwmni yn nwylo gweinyddwyr, felly disgwyliwch iddo wrthod y ffeilio hwn.",
-  "ch.books-advice-ct": "Gwiriwch y ffigurau, ychwanegwch yr UTR, datganiadau’r cyfrifon a’r datganiad, yna ewch i’r rhagolwg.",
+  "ch.books-advice-ct":
+    "Gwiriwch y ffigurau, ychwanegwch yr UTR, yr ateb am fusnes gweithredol, datganiadau’r cyfrifon a’r datganiad, yna ewch i’r rhagolwg.",
   "ch.books-advice-dormant":
     "Mae’r ddogfen ar gyfer cwmni segur, felly mae’r blwch segur wedi’i dicio: cadarnhewch yr hanes masnachu, y dosbarth cyfranddaliadau a’r gwerth enwol.",
   "ch.books-advice-micro": "Gwiriwch nhw, ychwanegwch y dyddiad cymeradwyo a’r datganiadau, yna ewch i’r rhagolwg.",
+  "ch.books-advice-micro-asked":
+    "Gwiriwch nhw, ychwanegwch y dyddiad cymeradwyo, yr ateb am fusnes gweithredol a’r datganiadau, yna ewch i’r rhagolwg.",
   "ch.books-advice-small":
     "Gwiriwch y ffigurau, ychwanegwch y polisïau cyfrifyddu, y dyddiad cymeradwyo a’r datganiadau, yna ewch i’r rhagolwg.",
+  "ch.books-advice-small-asked":
+    "Gwiriwch y ffigurau, ychwanegwch y polisïau cyfrifyddu, y dyddiad cymeradwyo, yr ateb am fusnes gweithredol a’r datganiadau, yna ewch i’r rhagolwg.",
+  "ch.books-ct-no-number":
+    "Nid yw’r llyfr DIYA-GL yn rhoi rhif cwmni. Mae’n enwi {name}: gwiriwch mai dyma’r cwmni y gwnaethoch chwilio amdano.",
+  "ch.books-dormant":
+    "Nid yw’r llyfr yn dangos unrhyw drosiant, unrhyw gostau nac unrhyw newid yn y cronfeydd wrth gefn, felly mae’r blwch segur wedi’i dicio: cadarnhewch fod y cwmni’n segur, yna dewiswch ei hanes masnachu, y dosbarth cyfranddaliadau a’r gwerth enwol.",
   "ch.books-filled-ct-book":
-    "Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}. Gwiriwch nhw, ychwanegwch yr UTR, datganiadau’r cyfrifon a’r datganiad, yna ewch i’r rhagolwg.",
+    "Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}. Gwiriwch nhw, ychwanegwch yr UTR, yr ateb am fusnes gweithredol, datganiadau’r cyfrifon a’r datganiad, yna ewch i’r rhagolwg.",
   "ch.books-filled-ct-figures":
     "Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}. Dim ond y cyfrif elw a cholled sydd yn y ffeil: llenwch y fantolen a gweddill y cyfrifon, yna ewch i’r rhagolwg.",
   "ch.books-filled-micro": "Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}.",
+  "ch.books-larger-company":
+    "Mae’r cwmni yn {file} dros y terfynau ar gyfer cwmni bach, ac mae Submit yn ffeilio cyfrifon micro-endidau a chwmnïau bach yn unig. Ni lenwyd dim. Yn y flwyddyn gyntaf dros y terfynau, mae cwmni a oedd yn fach y llynedd yn dal yn fach: os yw eich cwmni chi felly, teipiwch ei ffigurau yn y ffurflen.",
+  "ch.books-larger-company-accounts":
+    "Mae’r cwmni yn {file} dros y terfynau ar gyfer cwmni bach, ac mae Submit yn ffeilio cyfrifon micro-endidau a chwmnïau bach yn unig. Ni lenwyd dim. Yn y flwyddyn gyntaf dros y terfynau, mae cwmni a oedd yn fach y llynedd yn dal yn fach: os yw eich cwmni chi felly, teipiwch ei ffigurau yn y ffurflen cyfrifon cwmni bach.",
+  "ch.books-over-micro-file":
+    "Mae’r cwmni yn {file} dros y terfynau ar gyfer micro-endid eleni, neu roedd drostynt y llynedd. Ffeiliwch gyfrifon cwmni bach, oni bai ei fod yn ficro-endid y llynedd ac mai dyma ei flwyddyn gyntaf dros y terfynau.",
   "ch.books.add-capital": "Ychwanegu’r cyfranddalwyr a’r cyfalaf",
   "ch.books.auth-code": "Cod dilysu’r cwmni (dewisol)",
   "ch.books.auth-code-hint":
@@ -866,6 +1114,8 @@ window.WELSH_TEXT = {
   "ch.ct.amount-released-hint": "Gadewch hwn yn wag pan na ryddhawyd na dileu dim",
   "ch.ct.amount-repaid": "Y swm a ad-dalwyd",
   "ch.ct.amount-repaid-hint": "Gadewch hwn yn wag pan na ad-dalwyd dim",
+  "ch.ct.back-from-bundles":
+    "Mae eich atebion yn ôl. Gwiriwch nhw, ticiwch bob datganiad, gan gynnwys yr un o dan “Datganiad”, yna gwelwch ragolwg o’r Ffurflen.",
   "ch.ct.balance-sheet": "Mantolen",
   "ch.ct.box-4-none": "Nid yw’n un o’r mathau a restrir",
   "ch.ct.box-label": "Blwch {box}: {label}",
@@ -896,6 +1146,7 @@ window.WELSH_TEXT = {
   "ch.ct.change-company": " y cwmni",
   "ch.ct.check-accounts":
     "Gwiriwch y cyfrifon, newidiwch nhw yn yr adolygiad, ac anfonwch eto. Nid yw Ffurflen Dreth y Cwmni wedi’i hanfon.",
+  "ch.ct.check-and-try-again": "Gwiriwch y Ffurflen a rhowch gynnig arall arni",
   "ch.ct.check-errors": "Gwiriwch yr atebion y mae’r gwallau hyn yn eu henwi, newidiwch nhw yn yr adolygiad, ac anfonwch y Ffurflen eto.",
   "ch.ct.check-errors-part":
     "Gwiriwch yr atebion y mae’r gwallau hyn yn eu henwi, newidiwch nhw yn yr adolygiad, ac anfonwch Ffurflen {part} o 2 eto.",
@@ -942,7 +1193,6 @@ window.WELSH_TEXT = {
   "ch.ct.draft-none-kept": "Nid yw’ch atebion yn cael eu cadw yn y porwr hwn.",
   "ch.ct.draft-period": "ar gyfer y cyfnod {start} i {end}",
   "ch.ct.draft-restore": "Adfer fy atebion",
-  "ch.ct.draft-restored": "Mae’ch atebion a gadwyd yn ôl yn y ffurflen.",
   "ch.ct.draft-saved-at": "{date} am {time}",
   "ch.ct.enter-gateway": "Rhowch Ddynodydd Defnyddiwr (ID) a chyfrinair Porth y Llywodraeth.",
   "ch.ct.enter-practice": "Rhowch enw’r practis ar gyfer cofnodion CThEF.",
@@ -1070,6 +1320,8 @@ window.WELSH_TEXT = {
   "ch.ct.micro-note": "Mae Tŷ’r Cwmnïau yn cael mantolen a nodiadau’r micro-endid. Mae’r cyfrif elw a cholled yn mynd i CThEF yn unig.",
   "ch.ct.micro-profit-hint": "Mae’r elw cyn treth a’r elw am y flwyddyn yn cael eu cyfrifo o’r llinellau hyn.",
   "ch.ct.no": "Na",
+  "ch.ct.no-answer-part":
+    "Ni roddodd CThEF ateb terfynol i Ffurflen {part} o 2, ag ID cydberthyniad {id}, yn ystod y 30 diwrnod ar ôl ei hanfon, felly mae Submit wedi rhoi’r gorau i ofyn. Cyn i chi ei hanfon eto, gofynnwch i Ddesg Gymorth Gwasanaethau Ar-lein CThEF a yw’r Ffurflen ganddi.",
   "ch.ct.no-tokens-hmrc":
     "Dim credydau (tokens) ar ôl. Mae eich lwfans credydau wedi’i ddefnyddio, felly ni anfonwyd dim at CThEF. Mae credydau’n adnewyddu ar ddechrau’r cyfnod nesaf. Ewch i’r dudalen Bundles am fwy o ddewisiadau.",
   "ch.ct.no-tokens-none":
@@ -1185,6 +1437,7 @@ window.WELSH_TEXT = {
   "ch.ct.say-amendments": "Dywedwch beth mae’r cyfrifon diwygiedig yn ei newid",
   "ch.ct.say-non-compliance": "Dywedwch beth oedd o’i le ar y cyfrifon gwreiddiol",
   "ch.ct.see-copy": "Gweld eich copi",
+  "ch.ct.send-again-no-answer": "Nid yw hi gan CThEF: gwirio’r Ffurflen a’i hanfon eto",
   "ch.ct.send-amended-heading": "Anfon y Ffurflen ddiwygiedig i CThEF",
   "ch.ct.send-amended-returns": "Anfon y Ffurflenni diwygiedig i CThEF",
   "ch.ct.send-both-heading": "Anfon i Dŷ’r Cwmnïau a CThEF",
@@ -1202,6 +1455,14 @@ window.WELSH_TEXT = {
   "ch.ct.sending-both": "Tŷ’r Cwmnïau yn gyntaf, yna CThEF gyda Ffurflen Dreth y Cwmni",
   "ch.ct.sending-hmrc": "CThEF gyda Ffurflen Dreth y Cwmni",
   "ch.ct.sending-to": "Anfon y cyfrifon i",
+  "ch.ct.sent-accepted": "Derbyniodd CThEF y Ffurflen hon, felly nid oes dim arall i’w anfon.",
+  "ch.ct.sent-may-have":
+    "Rydych wedi anfon y Ffurflen hon, ac mae hi gan CThEF neu gallai fod ganddo. Peidiwch â’i hanfon eto ar hyn o bryd.",
+  "ch.ct.sent-no-answer":
+    "Rydych wedi anfon y Ffurflen hon, ac ni roddodd CThEF ateb terfynol iddi. Anfonwch hi eto dim ond pan fydd Desg Gymorth Gwasanaethau Ar-lein CThEF yn dweud nad yw’r Ffurflen gydag ID cydberthyniad {id} ganddo.",
+  "ch.ct.sent-one-of-two": "Derbyniodd CThEF Ffurflen 1 o 2. Nid yw Ffurflen 2 o 2 wedi’i hanfon eto.",
+  "ch.ct.sent-with-hmrc":
+    "Mae’r Ffurflen hon gan CThEF, gydag ID cydberthyniad {id}, ac nid yw wedi rhoi ei ateb terfynol. Peidiwch â’i hanfon eto. Byddwn yn anfon e-bost atoch pan fydd CThEF yn ateb.",
   "ch.ct.start-again-pending":
     "Nid yw Tŷ’r Cwmnïau wedi penderfynu ar y cyfrifon eto (cyflwyniad {number}). Mae ffeilio newydd ar gyfer y cwmni a’r cyfnod hwn yn aros nes iddo wneud, fel nad yw’r cyfrifon yn cael eu ffeilio ddwywaith.",
   "ch.ct.statements": "Datganiadau",
@@ -1218,12 +1479,21 @@ window.WELSH_TEXT = {
   "ch.ct.then": " yna ",
   "ch.ct.this-year": "eleni",
   "ch.ct.this-year-title": "Eleni",
+  "ch.ct.wait-has-return": "Mae eich Ffurflen gan CThEF. Peidiwch â’i hanfon eto.",
+  "ch.ct.wait-has-return-one": "Mae Ffurflen 1 o 2 gan CThEF. Peidiwch â’i hanfon eto.",
+  "ch.ct.wait-may-close": "Gallwch gau’r dudalen hon.",
+  "ch.ct.wait-see-return": "Gweld ble mae’r Ffurflen",
+  "ch.ct.wait-stopped": "Mae’r dudalen hon wedi rhoi’r gorau i wirio.",
+  "ch.ct.wait-submit-asks":
+    "Mae Submit yn gofyn i CThEF am ei ateb bob 15 munud, am hyd at 30 diwrnod. Byddwn yn anfon y dderbynneb atoch drwy e-bost pan fydd CThEF yn derbyn y Ffurflen, neu’r rheswm os bydd CThEF yn ei gwrthod.",
+  "ch.ct.wait-two": "Cadwch y dudalen hon ar agor. Bydd Ffurflen 2 o 2 yn mynd i CThEF pan fydd CThEF yn derbyn Ffurflen 1 o 2.",
+  "ch.ct.wait-two-stopped": "Nid yw Ffurflen 2 o 2 wedi’i hanfon. Byddwch yn ei hanfon ar ôl i CThEF dderbyn Ffurflen 1 o 2.",
   "ch.ct.warning": "Rhybudd",
   "ch.ct.where-accounts-go": "Ble mae’r cyfrifon yn mynd",
   "ch.ct.where-sending": "I ble rydych yn anfon y cyfrifon hyn?",
   "ch.ct.which-accounts": "Pa gyfrifon y mae’r cwmni yn eu paratoi?",
   "ch.ct.which-accounts-hint":
-    "Mae micro-endid yn bodloni dau o’r rhain: trosiant hyd at £1 miliwn, cyfanswm mantolen hyd at £500,000, a 10 o weithwyr neu lai. Mae’r llenwi o’ch cofnodion yn dewis hyn i chi.",
+    "Mae micro-endid yn bodloni dau o’r rhain: trosiant hyd at £1 miliwn, cyfanswm mantolen (yr holl asedau) hyd at £500,000, a 10 o weithwyr neu lai. Ar gyfer blwyddyn sy’n dechrau cyn 6 Ebrill 2025, y ddau gyntaf yw £632,000 a £316,000. Mae’r llenwi o’ch cofnodion yn dewis hyn i chi.",
   "ch.ct.which-copy": "Pa gopi sy’n mynd i Dŷ’r Cwmnïau?",
   "ch.ct.which-copy-hint":
     "Mae Tŷ’r Cwmnïau yn cyhoeddi’r hyn y mae’n ei gael. Mae cyfrifon wedi’u ffiledu (filleted) yn gadael y cyfrif elw a cholled ac adroddiad y cyfarwyddwyr allan o’r copi cyhoeddus. Mae CThEF yn cael y cyfrifon llawn y naill ffordd neu’r llall.",
@@ -2762,6 +3032,8 @@ window.WELSH_TEXT = {
   "ch.small.net-book-value": "Gwerth llyfr net: {amount}. {verdict}",
   "ch.small.notes-must-equal": "Rhaid i werth llyfr net nodiadau’r asedau sefydlog fod yn hafal i’r asedau sefydlog cyn gweld y rhagolwg.",
   "ch.small.outcome": "Statws cyflwyniad {number}: {status}.",
+  "ch.small.prior-profit-and-loss-empty":
+    "Mae’r cyfrifon hyn yn nodi trosiant, costau ac elw’r llynedd fel 0. Os oedd y cwmni’n masnachu y llynedd, ewch yn ôl i’r ffurflen a theipiwch nhw o gyfrifon y llynedd cyn i chi ffeilio.",
   "ch.small.profit-totals": "Elw gweithredol: {operating}. Elw cyn treth: {pretax}. Elw am y flwyddyn: {profit}.",
   "ch.small.remove-advance": "Tynnu’r blaenswm hwn",
   "ch.status.active": "Gweithredol",
@@ -2928,6 +3200,8 @@ window.WELSH_TEXT = {
     "Rydym yn defnyddio cwcis i fesur sut mae’r wefan hon yn perfformio ac yn cael ei defnyddio, dim ond os byddwch yn derbyn. Gweler ein",
   "ct.already-filed":
     "Anfonodd Submit Ffurflen Dreth y Cwmni ar gyfer y cwmni a’r cyfnod hwn o’r blaen, ac mae gan CThEF neu gall fod ganddo. Nid oes dim mwy wedi’i anfon. Gwiriwch eich derbynebau cyn i chi ei hanfon eto.",
+  "ct.already-filed-amended":
+    "Mae CThEF yn dal i wirio’r Ffurflen ddiwygiedig a anfonoch o’r blaen ar gyfer y cwmni a’r cyfnod hwn. Ni anfonwyd dim byd arall. Peidiwch â’i hanfon eto: byddwn yn anfon e-bost atoch pan fydd CThEF yn ateb.",
   "ct.check-failed":
     "Mae Ffurflen Dreth y Cwmni gan CThEF, ID cydberthyniad {id}. Methodd y gwiriad o’i chanlyniad. Peidiwch â’i hanfon eto: mae eich derbynebau yn ei dangos hi a’i chanlyniad.",
   "ct.failure-answers-in-form": "Mae eich atebion yn dal yn y ffurflen hon.",
@@ -2970,6 +3244,7 @@ window.WELSH_TEXT = {
   "ct.outcome-not-known": "Nid yw Submit yn gwybod eto a yw’r Ffurflen gan CThEF. Gwiriwch eich ffeiliadau cyn i chi ei hanfon eto.",
   "ct.outcome-not-known-accounts":
     "Nid yw Submit yn gwybod eto a yw’r cyfrifon gan Dŷ’r Cwmnïau, ac ni anfonwyd y Ffurflen at CThEF. Gwiriwch eich ffeiliadau cyn i chi eu hanfon eto.",
+  "ct.refused-nothing-filed": "Ni ffeiliwyd dim. Cywirwch yr hyn y mae CThEF yn ei enwi, yna anfonwch y Ffurflen eto.",
   "ct.section-video-link": "Gwyliwch o {time}",
   "ct.section-video-summary": "Gwyliwch y rhan hon",
   "ct.send-unconfirmed":
@@ -4680,9 +4955,15 @@ window.WELSH_TEXT = {
   "stripe.failure-after-bundle": "Nid yw eich Bundles wedi newid.",
   "stripe.failure-after-portal": "Nid yw eich tanysgrifiad na’ch Bundles wedi newid.",
   "stripe.failure-already-paid": "Mae’r ffi ar gyfer y ffeilio hwn eisoes wedi’i thalu. Ewch yn ôl i’r ffeilio a’i anfon.",
+  "stripe.failure-already-subscribed":
+    "Mae gennych danysgrifiad ar gyfer y Bundle hwn yn barod. Llwythwch y dudalen hon eto, yna dewiswch “Rheoli’r tanysgrifiad”.",
   "stripe.failure-connection": "Ni atebodd Submit, felly ni ofynnwyd i Stripe. Gwiriwch eich cysylltiad a rhowch gynnig arall arni.",
   "stripe.failure-firewall":
     "Gwnaeth mur gwarchod y wefan rwystro’r cais hwn cyn iddo gyrraedd Stripe. Rhowch gynnig arall arni yn nes ymlaen.",
+  "stripe.failure-included-returned":
+    "Cafodd y taliad diwethaf am y Bundle sydd gennych nawr ei ad-dalu, neu mae anghydfod yn ei gylch, felly ni ellir newid y Bundle hwnnw eto. Gallwch ei newid ar ôl eich taliad nesaf amdano. I’w newid yn gynt, ysgrifennwch at y tîm cymorth.",
+  "stripe.failure-included-unpaid":
+    "Mae taliad am y Bundle sydd gennych nawr yn dal yn ddyledus. Dewiswch “Rheoli’r tanysgrifiad” ar gyfer y Bundle hwnnw, talwch ef yn Stripe, yna newidiwch eich Bundle.",
   "stripe.failure-no-answer":
     "Ni chafodd Submit dudalen i’w hagor gan Stripe. Nam yn Submit neu yn Stripe yw hwn, nid yn eich cyfrif. Rhowch gynnig arall arni yn nes ymlaen.",
   "stripe.failure-no-subscription":
@@ -5066,6 +5347,7 @@ window.WELSH_TEXT = {
   "widget.add-a-bundle": "Ychwanegu Bundle",
   "widget.answer-not-json":
     "Ni roddodd y gwasanaeth ateb y gall y dudalen hon ei ddarllen (statws {status}). Rhowch gynnig arall arni ymhen ychydig funudau.",
+  "widget.arrival-accounts": "Cyfrifon ar gyfer {period}.",
   "widget.arrival-annual": "Ffigurau blynyddol Treth Incwm ar gyfer blwyddyn dreth {year}.",
   "widget.arrival-check-it": "Gwiriwch hi yn y ffurflen isod, yna ffeiliwch hi.",
   "widget.arrival-check-them": "Gwiriwch nhw yn y ffurflen isod, yna ffeiliwch nhw.",
@@ -5079,12 +5361,16 @@ window.WELSH_TEXT = {
   "widget.arrival-link-other-period":
     "Mae’r ddolen a agorodd y ffurflen hon yn enwi un cyfnod, ac mae ei ffigurau ar gyfer cyfnod arall. Ni lenwyd dim. Gwnewch ddolen newydd ar gyfer y cyfnod yr ydych am ei ffeilio.",
   "widget.arrival-load-again": "Llwythwch y dudalen eto i’w rhoi i mewn.",
+  "widget.arrival-look-up": "Bydd y ffigurau’n mynd i’r ffurflen ar ôl chwilio am ei chwmni isod.",
   "widget.arrival-micro": "Cyfrifon micro-endid ar gyfer {period}{company}.",
+  "widget.arrival-no-bundle":
+    "Nid oes gan eich cyfrif fwndel sy’n ffeilio hyn. Mae’r hyn sydd yn y ffurflen yn aros yma nes i chi ddod yn ôl.",
   "widget.arrival-not-put-in": "Nid oedd modd rhoi’r ffigurau yn y ffurflen hon.",
   "widget.arrival-nothing-filled": "Ni lenwodd y ffigurau a anfonwyd i’r ffurflen hon ddim.",
   "widget.arrival-period": "{start} hyd at {end}",
   "widget.arrival-quarterly": "Diweddariad chwarterol Treth Incwm ar gyfer {period}: incwm {income}, treuliau {expenses}.",
   "widget.arrival-sample": "Sampl yw hwn, felly ni ellir ei ffeilio.",
+  "widget.arrival-see-bundles": "Gweld y bwndel sy’n ffeilio hyn",
   "widget.arrival-see-why": "Gweld pam, a beth i’w wneud nesaf",
   "widget.arrival-sign-in-it": "Mewngofnodwch i’w gwirio a’i ffeilio.",
   "widget.arrival-sign-in-them": "Mewngofnodwch i’w gwirio a’u ffeilio.",
@@ -5146,8 +5432,15 @@ window.WELSH_TEXT = {
   "widget.books-ixbrl-unplaced-names": "Y ffeithiau nad oes gan y ffurflen hon faes ar eu cyfer",
   "widget.books-ixbrl-unplaced-one": "Mae’r ddogfen hefyd yn cynnwys 1 ffaith nad oes gan y ffurflen hon faes ar ei chyfer.",
   "widget.books-line-part": "{line}, ac o hynny {part}",
+  "widget.books-link-not-found":
+    "Mae’r ddolen yn enwi llyfr DIYA-GL nad yw yn y porwr hwn nac yn eich cyfrif. Ni lenwyd dim. Agorwch y llyfr yn DIYA-GL, cadwch ef yn eich cyfrif, a’i anfon eto.",
+  "widget.books-link-not-read":
+    "Ni all y ffurflen hon ddarllen y llyfr DIYA-GL yn {file}. Efallai ei fod yn dod o fersiwn mwy newydd o DIYA-GL. Ni lenwyd dim. Llwythwch y dudalen hon eto, neu agorwch y llyfr yn DIYA-GL a’i anfon eto.",
   "widget.books-nothing-filled": "Ni lenwyd dim.",
+  "widget.books-other-company": "Mae {file} ar gyfer cwmni {book}; mae’r ffurflen hon ar gyfer cwmni {form}. Ni lenwyd dim.",
   "widget.books-other-period": "Mae {file} ar gyfer y cyfnod {from} i {to}; mae’r cyfrifon sy’n cael eu diwygio ar gyfer {start} i {end}.",
+  "widget.books-over-micro":
+    "Mae’r cwmni dros y terfynau ar gyfer micro-endid eleni, neu roedd drostynt y llynedd, felly dyma’r ffurflen cyfrifon cwmni bach. Os oedd yn ficro-endid y llynedd ac mai dyma ei flwyddyn gyntaf dros y terfynau, gall ffeilio cyfrifon micro-endid o hyd: teipiwch ei ffigurau yn y ffurflen cyfrifon micro-endid.",
   "widget.books-prior-entered": "Mae blwyddyn flaenorol y llyfr yn dal y ffigurau a gofnodwyd ar ei chyfer.",
   "widget.books-prior-filed": "Blwyddyn flaenorol y llyfr yw ei gopi o’r cyfrifon a ffeiliwyd yn Nhŷ’r Cwmnïau.",
   "widget.books-prior-none": "Nid yw {file} yn rhoi blwyddyn flaenorol, felly mae’r flwyddyn flaenorol ar y ffurflen yn aros fel yr oedd.",
@@ -5162,10 +5455,10 @@ window.WELSH_TEXT = {
   "widget.books-small-filled": "Llenwyd {count} maes o {file} ar gyfer y cyfnod {start} i {end}.",
   "widget.books-small-first-accounts": "Dyma gyfrifon cyntaf y cwmni, felly nid oes blwyddyn flaenorol i’w llenwi.",
   "widget.books-small-next":
-    "Gwiriwch y ffigurau, ychwanegwch y prif weithgaredd, y polisïau cyfrifyddu, y dyddiad cymeradwyo a’r datganiadau, yna gweld y rhagolwg.",
+    "Gwiriwch y ffigurau, ychwanegwch y prif weithgaredd, y polisïau cyfrifyddu, y dyddiad cymeradwyo, yr ateb am fusnes gweithredol a’r datganiadau, yna ewch i’r rhagolwg.",
   "widget.books-small-prior-cleared-lines": "Mae ffigurau’r flwyddyn flaenorol a oedd yn y rhain o’r blaen wedi’u clirio: {fields}.",
   "widget.books-small-prior-filled": "Mae mantolen y flwyddyn flaenorol wedi’i llenwi o falansau agoriadol y llyfr.",
-  "widget.books-small-prior-type-lines": "Nid oes gan y llyfr ffigur blwyddyn flaenorol ar gyfer y rhain, felly teipiwch nhw: {fields}.",
+  "widget.books-small-prior-type-these": "Nid oes gan y llyfr ffigur blwyddyn flaenorol ar gyfer y rhain, felly teipiwch nhw:",
   "widget.books-taxonomy": "tacsonomeg {family} {year}",
   "widget.callback-back": "Yn ôl i {activity}",
   "widget.callback-bad-state": "Cyflwr OAuth annilys. Rhowch gynnig arall arni.",

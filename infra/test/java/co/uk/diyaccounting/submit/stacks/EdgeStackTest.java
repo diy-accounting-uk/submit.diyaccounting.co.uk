@@ -814,6 +814,46 @@ class EdgeStackTest {
                 < EdgeStack.PUBLIC_DEADLINES_RATE_LIMIT_PER_FIVE_MINUTES);
     }
 
+    @SuppressWarnings("unchecked")
+    private static List<Map<String, Object>> cacheBehaviours(Template template) {
+        var distribution = template.findResources("AWS::CloudFront::Distribution")
+                .values()
+                .iterator()
+                .next();
+        var properties = (Map<String, Object>) distribution.get("Properties");
+        var config = (Map<String, Object>) properties.get("DistributionConfig");
+        return (List<Map<String, Object>>) config.get("CacheBehaviors");
+    }
+
+    @Test
+    void theDiyaGlFilingsFileComesFromTheWebOriginAndAnswersTheSitesThatReadThePublicLookups() {
+        Template template = Template.fromStack(synthEdgeStack());
+        Map<String, Object> publicLookupsPolicy = Map.of(
+                "ResponseHeadersPolicyConfig",
+                Match.objectLike(Map.of("Name", Match.stringLikeRegexp("-public-deadlines-whp$"))));
+        String policyId = template.findResources(
+                        "AWS::CloudFront::ResponseHeadersPolicy",
+                        Match.objectLike(Map.of("Properties", publicLookupsPolicy)))
+                .keySet()
+                .iterator()
+                .next();
+        List<Map<String, Object>> behaviours = cacheBehaviours(template);
+        Map<String, Object> filings = behaviours.stream()
+                .filter(behaviour -> "/diya-gl-filings.json".equals(behaviour.get("PathPattern")))
+                .findFirst()
+                .orElseThrow();
+        Map<String, Object> embed = behaviours.stream()
+                .filter(behaviour -> "/embed/*".equals(behaviour.get("PathPattern")))
+                .findFirst()
+                .orElseThrow();
+        assertEquals(Map.of("Ref", policyId), filings.get("ResponseHeadersPolicyId"));
+        assertEquals(embed.get("TargetOriginId"), filings.get("TargetOriginId"));
+        assertEquals(List.of("GET", "HEAD"), filings.get("AllowedMethods"));
+        // AWS's managed CachingOptimized policy keeps an answer for the time its Cache-Control names.
+        assertEquals("658327ea-f89d-4fab-a63d-7e88639e58f6", filings.get("CachePolicyId"));
+        assertFalse(filings.containsKey("FunctionAssociations"));
+    }
+
     @Test
     void markdownCopiesAreServedWithNoindexAndTheSecurityHeadersWhileOtherPathsKeepTheirPolicies() {
         Template template = Template.fromStack(synthEdgeStack());
@@ -1017,7 +1057,7 @@ class EdgeStackTest {
                                         0)))));
         Map<String, Object> rateStatement = Map.of(
                 "Limit",
-                (int) EdgeStack.MCP_ANONYMOUS_RATE_LIMIT_PER_FIVE_MINUTES,
+                (int) McpAnonymousRateRules.REQUESTS_PER_FIVE_MINUTES,
                 "EvaluationWindowSec",
                 300,
                 "AggregateKeyType",
@@ -1037,6 +1077,70 @@ class EdgeStackTest {
                 Match.objectLike(Map.of("Block", Match.anyValue())),
                 "Statement",
                 Map.of("RateBasedStatement", Match.objectLike(rateStatement)));
+        template.hasResourceProperties(
+                "AWS::WAFv2::WebACL",
+                Match.objectLike(Map.of("Rules", Match.arrayWith(List.of(Match.objectLike(rule))))));
+    }
+
+    @Test
+    void mcpToolCallsWithNoAuthorizationHeaderHoweverEscapedAreBlockedPastThreeHundredInFiveMinutesPerAddress() {
+        Template template = Template.fromStack(synthEdgeStack());
+        Map<String, Object> mcpEndpointOnly = Map.of(
+                "ByteMatchStatement",
+                Match.objectLike(Map.of(
+                        "FieldToMatch",
+                        Map.of("UriPath", Match.anyValue()),
+                        "PositionalConstraint",
+                        "EXACTLY",
+                        "SearchString",
+                        "/mcp")));
+        Map<String, Object> noAuthorizationHeader = Map.of(
+                "NotStatement",
+                Map.of(
+                        "Statement",
+                        Map.of(
+                                "SizeConstraintStatement",
+                                Match.objectLike(Map.of(
+                                        "FieldToMatch",
+                                        Map.of("SingleHeader", Map.of("Name", "authorization")),
+                                        "ComparisonOperator",
+                                        "GT",
+                                        "Size",
+                                        0)))));
+        Map<String, Object> toolCallOrOversizedBody = Map.of(
+                "ByteMatchStatement",
+                Match.objectLike(Map.of(
+                        "FieldToMatch",
+                        Map.of("Body", Map.of("OversizeHandling", "MATCH")),
+                        "PositionalConstraint",
+                        "CONTAINS",
+                        "SearchString",
+                        "\"tools/call\"",
+                        "TextTransformations",
+                        List.of(Map.of("Priority", 0, "Type", "JS_DECODE_EXT")))));
+        Map<String, Object> rateStatement = Map.of(
+                "Limit",
+                300,
+                "EvaluationWindowSec",
+                300,
+                "AggregateKeyType",
+                "IP",
+                "ScopeDownStatement",
+                Map.of(
+                        "AndStatement",
+                        Map.of(
+                                "Statements",
+                                List.of(
+                                        Match.objectLike(mcpEndpointOnly),
+                                        Match.objectLike(noAuthorizationHeader),
+                                        Match.objectLike(toolCallOrOversizedBody)))));
+        Map<String, Object> rule = Map.of(
+                "Name",
+                "McpAnonymousToolCallRateLimitRule",
+                "Action",
+                Match.objectLike(Map.of("Block", Match.anyValue())),
+                "Statement",
+                Map.of("RateBasedStatement", rateStatement));
         template.hasResourceProperties(
                 "AWS::WAFv2::WebACL",
                 Match.objectLike(Map.of("Rules", Match.arrayWith(List.of(Match.objectLike(rule))))));

@@ -53,10 +53,11 @@ const DATA_LAKE_TABLES = {
   "hmrc-api-requests": { source: "dynamo_hmrc_api_requests", alias: true, keys: ["hashed_sub", "request_record_id"], owner: "hashed_sub" },
   "practice-clients": { source: "dynamo_practice_clients", alias: true, keys: ["hashed_sub", "client_id"], owner: "hashed_sub" },
   "activity-charges": { source: "dynamo_activity_charges", alias: true, keys: ["hashed_sub", "charge_hash"], owner: "hashed_sub" },
+  // A counter of the tool calls with no sign-in has no session_hash, so the columns that name it are keys too.
   "mcp-sessions": {
     source: "dynamo_mcp_sessions",
     alias: true,
-    keys: ["session_hash"],
+    keys: ["session_hash", "anonymous_day", "tool", "client", "outcome"],
     owner: "hashed_sub",
     actor: "CAST(NULL AS varchar)",
     exists: "from_unixtime(ttl) > current_timestamp",

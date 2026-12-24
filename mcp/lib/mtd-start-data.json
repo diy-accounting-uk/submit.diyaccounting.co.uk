@@ -1,0 +1,68 @@
+{
+  "thresholds": [
+    {
+      "taxYear": "2024-25",
+      "over": 50000,
+      "startDate": "2026-04-06",
+      "calendarAnchor": "itsa-mtd-over-50k-2026-04",
+      "source": {
+        "title": "Find out if and when you need to use Making Tax Digital for Income Tax",
+        "url": "https://www.gov.uk/guidance/find-out-if-and-when-you-need-to-use-making-tax-digital-for-income-tax",
+        "retrieved": "2026-11-24"
+      }
+    },
+    {
+      "taxYear": "2025-26",
+      "over": 30000,
+      "startDate": "2027-04-06",
+      "calendarAnchor": "itsa-mtd-over-30k-2027-04",
+      "source": {
+        "title": "Find out if and when you need to use Making Tax Digital for Income Tax",
+        "url": "https://www.gov.uk/guidance/find-out-if-and-when-you-need-to-use-making-tax-digital-for-income-tax",
+        "retrieved": "2026-11-24"
+      }
+    },
+    {
+      "taxYear": "2026-27",
+      "over": 20000,
+      "startDate": "2028-04-06",
+      "calendarAnchor": "itsa-mtd-over-20k-2028-04",
+      "source": {
+        "title": "Find out if and when you need to use Making Tax Digital for Income Tax",
+        "url": "https://www.gov.uk/guidance/find-out-if-and-when-you-need-to-use-making-tax-digital-for-income-tax",
+        "retrieved": "2026-11-24"
+      }
+    }
+  ],
+  "partnership": {
+    "calendarAnchor": "itsa-mtd-partnerships-date-unset",
+    "source": {
+      "title": "Find out if and when you need to use Making Tax Digital for Income Tax",
+      "url": "https://www.gov.uk/guidance/find-out-if-and-when-you-need-to-use-making-tax-digital-for-income-tax",
+      "retrieved": "2026-11-24"
+    }
+  },
+  "limitedCompany": {
+    "source": {
+      "title": "Find out if and when you need to use Making Tax Digital for Income Tax",
+      "url": "https://www.gov.uk/guidance/find-out-if-and-when-you-need-to-use-making-tax-digital-for-income-tax",
+      "retrieved": "2026-11-24"
+    }
+  },
+  "combinedIncome": {
+    "text": "Self-employment income and property income are added together to make qualifying income.",
+    "source": {
+      "title": "Work out your qualifying income for Making Tax Digital for Income Tax",
+      "url": "https://www.gov.uk/guidance/work-out-your-qualifying-income-for-making-tax-digital-for-income-tax",
+      "retrieved": "2026-12-24"
+    }
+  },
+  "exemptions": {
+    "text": "Some people are exempt from Making Tax Digital for Income Tax, such as people who are digitally excluded. HMRC gives some exemptions automatically and others need an application. Some are permanent and some last until April 2027 at the earliest. A person who is exempt still sends a Self Assessment tax return.",
+    "source": {
+      "title": "Find out if you can get an exemption from Making Tax Digital for Income Tax",
+      "url": "https://www.gov.uk/guidance/find-out-if-you-can-get-an-exemption-from-making-tax-digital-for-income-tax",
+      "retrieved": "2026-12-24"
+    }
+  }
+}

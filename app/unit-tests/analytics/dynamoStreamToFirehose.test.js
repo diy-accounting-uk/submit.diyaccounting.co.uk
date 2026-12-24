@@ -564,7 +564,16 @@ describe("projectors of the customer tables new to the lake", () => {
       { sessionId: "session-1", hashedSub: "h1", cloud: { bookId: "b" }, ttl: 5 },
       "REMOVE",
     );
-    expect(session).toEqual({ hashed_sub: "h1", session_hash: hashSub("session-1"), ttl: 5, client: null });
+    expect(session).toEqual({
+      hashed_sub: "h1",
+      session_hash: hashSub("session-1"),
+      ttl: 5,
+      client: null,
+      anonymous_day: null,
+      tool: null,
+      outcome: null,
+      calls: null,
+    });
   });
 
   test("an MCP session carries the assistant's kind, and a user's open-book item carries none", () => {
@@ -574,7 +583,16 @@ describe("projectors of the customer tables new to the lake", () => {
       null,
       "INSERT",
     );
-    expect(session).toEqual({ hashed_sub: "h1", session_hash: hashSub("session-2"), ttl: 9, client: "claude" });
+    expect(session).toEqual({
+      hashed_sub: "h1",
+      session_hash: hashSub("session-2"),
+      ttl: 9,
+      client: "claude",
+      anonymous_day: null,
+      tool: null,
+      outcome: null,
+      calls: null,
+    });
     const userBook = projectFields(
       "mcp_sessions",
       { sessionId: "book:h1", hashedSub: "h1", cloud: { bookId: "b" }, ttl: 9 },
@@ -582,6 +600,33 @@ describe("projectors of the customer tables new to the lake", () => {
       "INSERT",
     );
     expect(userBook.client).toBeNull();
+  });
+
+  test("a counter of MCP calls with no sign-in carries its day, tool, client, outcome and calls, and no session hash", () => {
+    const counter = projectFields(
+      "mcp_sessions",
+      {
+        sessionId: "anon#2026-12-24#mtd_start_date#claude#answered",
+        anonymousDay: "2026-12-24",
+        tool: "mtd_start_date",
+        client: "claude",
+        outcome: "answered",
+        calls: 3,
+        ttl: 9,
+      },
+      { calls: 2 },
+      "MODIFY",
+    );
+    expect(counter).toEqual({
+      hashed_sub: null,
+      session_hash: null,
+      ttl: 9,
+      client: "claude",
+      anonymous_day: "2026-12-24",
+      tool: "mtd_start_date",
+      outcome: "answered",
+      calls: 3,
+    });
   });
 });
 

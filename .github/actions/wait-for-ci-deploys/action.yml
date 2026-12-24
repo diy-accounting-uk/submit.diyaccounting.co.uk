@@ -6,7 +6,8 @@ description: >
   Waits for other workflow runs that could race this one, polling the GitHub API instead of a
   concurrency group. Default mode: every deploy.yml, destroy-ci.yml and video-capture.yml run
   on a non-main branch that was created before this run, so ci runs queue in creation order
-  instead of overlapping or having an older one dropped by a concurrency group.
+  instead of overlapping or having an older one dropped by a concurrency group. A
+  video-capture.yml run that records the simulator or prod uses no ci set and is left out.
   Set match-mode to 'environment' to instead wait for any unfinished run of the named workflow(s)
   resolved to the same environment as target-environment, regardless of creation order.
 inputs:

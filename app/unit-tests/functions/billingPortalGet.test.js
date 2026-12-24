@@ -93,6 +93,45 @@ describe("billingPortalGet", () => {
     expect(body.portalUrl).toBe("https://billing.stripe.com/p/session/test_portal_session");
   });
 
+  describe("a person with two subscriptions, each with its own Stripe customer", () => {
+    const portalFor = (bundleId) =>
+      ingestHandler(buildEventWithToken(validToken, {}, { queryStringParameters: bundleId ? { bundleId } : {} }));
+
+    beforeEach(() => {
+      mockGetUserBundles.mockResolvedValue([
+        { bundleId: "resident-vat", stripeCustomerId: "cus_vat" },
+        { bundleId: "resident-se", stripeCustomerId: "cus_se", qualifiers: { stripeTestMode: true } },
+        { bundleId: "resident-ltd" },
+      ]);
+    });
+
+    test("opens the page of the bundle that the call names, in that bundle's Stripe mode", async () => {
+      expect((await portalFor("resident-se")).statusCode).toBe(200);
+      expect(mockBillingPortalSessionsCreate.mock.calls[0][0].customer).toBe("cus_se");
+      expect(mockGetStripeClient).toHaveBeenCalledWith({ test: true });
+    });
+
+    test.each(["resident-pro", "resident-ltd"])("answers 404 for %s, which the person does not pay for", async (bundleId) => {
+      expect((await portalFor(bundleId)).statusCode).toBe(404);
+      expect(mockBillingPortalSessionsCreate).not.toHaveBeenCalled();
+    });
+
+    test("refuses a call that names no bundle", async () => {
+      const result = await portalFor(null);
+      expect(result.statusCode).toBe(400);
+      expect(JSON.parse(result.body).code).toBe("bundle-not-named");
+      expect(mockBillingPortalSessionsCreate).not.toHaveBeenCalled();
+    });
+  });
+
+  test("opens the page with no bundle named when two bundles share one customer", async () => {
+    mockGetUserBundles.mockResolvedValue([
+      { bundleId: "resident-vat", stripeCustomerId: "cus_one" },
+      { bundleId: "resident-se", stripeCustomerId: "cus_one" },
+    ]);
+    expect((await ingestHandler(buildEventWithToken(validToken))).statusCode).toBe(200);
+  });
+
   test("creates portal session with correct parameters", async () => {
     mockGetUserBundles.mockResolvedValue([{ bundleId: "resident-pro", stripeCustomerId: "cus_test_789" }]);
 

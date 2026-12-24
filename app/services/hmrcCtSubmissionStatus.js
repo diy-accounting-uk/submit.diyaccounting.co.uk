@@ -42,15 +42,51 @@ import {
 } from "../data/dynamoDbAsyncRequestRepository.js";
 import { getUnrecordedCtReturn } from "../data/ctPendingReturnMarker.js";
 import { recordFiledReceipt } from "./filedReceipt.js";
-import { publishActivityEvent, resolveActorClass } from "../lib/activityAlert.js";
+import { publishActivityEvent, publishActivityFailureEvent, resolveActorClass } from "../lib/activityAlert.js";
 import { jointFilingFields, longPeriodFields, amendedFields, formRequestFields } from "./jointFiling.js";
 import { chargeTokenOnSuccess } from "./tokenEnforcement.js";
 import { clientAuthorisationMessage } from "./ctClientScope.js";
+import { emailReasons, outcomeEmailField, outcomeWasRead, withoutOutcomeEmail } from "./filingEmails.js";
 
 const logger = createLogger({ source: "app/services/hmrcCtSubmissionStatus.js" });
 
 const DEFAULT_POLL_INTERVAL_SECONDS = 10;
 export const CT_RETURN_ACTIVITY_ID = "file-company-tax-return";
+
+// HMRC's number for a Government Gateway user ID or password it did not accept.
+const GATEWAY_DETAILS_REFUSED = "1046";
+const REFUSAL_TEXT_LIMIT = 120;
+
+/**
+ * What HMRC's errors on a return say about whose fault the refusal is, and the reason in HMRC's words.
+ * @param {{number?: string, text?: string}[]} errors - the Transaction Engine's own errors, which quote no figure of the return
+ * @returns {{filersOwnDetails: boolean, reason: string}} filersOwnDetails is true when HMRC did not accept the
+ *   Government Gateway details that the filer typed
+ */
+export function describeCtRefusal(errors) {
+  const refused = errors.find((error) => error.number === GATEWAY_DETAILS_REFUSED);
+  const { number, text } = refused ?? errors[0] ?? {};
+  const words = String(text ?? "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, REFUSAL_TEXT_LIMIT);
+  const reason = [number && `error ${number}`, words].filter(Boolean).join(": ") || "no reason given";
+  return { filersOwnDetails: Boolean(refused), reason };
+}
+
+/** The activity event's failure class and line for a return that HMRC refused. */
+export function ctRefusalEvent(errors) {
+  const { filersOwnDetails, reason } = describeCtRefusal(errors);
+  return filersOwnDetails
+    ? {
+        failure: "government-gateway-details-refused",
+        summary: `HMRC refused the filer's Government Gateway details for a Company Tax Return (${reason})`,
+      }
+    : {
+        failure: "transaction-engine-rejected-submission",
+        summary: `HMRC Company Tax Return rejected by the Transaction Engine (${reason})`,
+      };
+}
 
 function secondsUntil(isoTime, now) {
   return Math.max(Math.ceil((Date.parse(isoTime) - now) / 1000), 0);
@@ -108,9 +144,13 @@ async function settleDelete({ userSub, correlationId, status, data, gatewayTest,
   }
 }
 
-// What the caller sees of a settled request: the delete bookkeeping stays server side.
 function withoutDeleteOwed({ deleteOwed: _owed, ...data }) {
   return data;
+}
+
+// What the caller sees of a settled request: the delete it owes and the email it owes stay server side.
+function forTheReader(data) {
+  return withoutOutcomeEmail(withoutDeleteOwed(data));
 }
 
 const DATA_REQUEST_ATTEMPTS = 2;
@@ -147,8 +187,8 @@ export function ctPendingLockUntil(sentAt) {
 
 function returnLockIdOf(pending) {
   const boxes = pending.filed?.boxes;
-  if (pending.amended || !pending.utr || !boxes?.[30] || !boxes?.[35]) return null;
-  return ctReturnLockId({ utr: pending.utr, periodStart: boxes[30], periodEnd: boxes[35] });
+  if (!pending.utr || !boxes?.[30] || !boxes?.[35]) return null;
+  return ctReturnLockId({ utr: pending.utr, periodStart: boxes[30], periodEnd: boxes[35], amended: pending.amended === true });
 }
 
 // The hold that could not be stored when the return was sent, taken from the send's claim, which runs out in minutes. Once
@@ -173,14 +213,15 @@ async function holdUnheldLock({ userSub, correlationId, pending, sentAt, asyncRe
  * Settle the lock a pending return holds once HMRC's answer is final: an accepted return keeps it
  * for good, so no second return for the company and period follows it (one sent to the test
  * gateway gives it back, so the test company can file again); a refused or unanswered return gives
- * it back, so the corrected return can go. A return sent before the lock existed, or an amendment,
+ * it back, so the corrected return can go. An amended return gives back the lock of its own on every
+ * answer, because a company may amend a return more than once. A return sent before its lock was held
  * holds none, and nothing changes.
  * @param {{userSub: string, correlationId: string, pending: object, accepted: boolean, asyncRequestsTableName: string}} params
  */
 async function settleReturnLock({ userSub, correlationId, pending, accepted, asyncRequestsTableName }) {
   const lockId = returnLockIdOf(pending);
   if (!lockId) return;
-  if (accepted && pending.gatewayTest !== true) {
+  if (accepted && pending.gatewayTest !== true && pending.amended !== true) {
     await holdSubmissionLock(
       userSub,
       lockId,
@@ -259,7 +300,15 @@ export async function findHeldCtSubmission({
 }
 
 // Called once the Transaction Engine has answered a poll, so lastCheckedAt is when Submit last asked.
-async function pendingAgain({ userSub, correlationId, pending, sentAt, pollIntervalSeconds: hmrcInterval, asyncRequestsTableName }) {
+async function pendingAgain({
+  userSub,
+  correlationId,
+  pending,
+  sentAt,
+  pollIntervalSeconds: hmrcInterval,
+  onSchedule,
+  asyncRequestsTableName,
+}) {
   const pollIntervalSeconds = hmrcInterval ?? pending.pollIntervalSeconds ?? DEFAULT_POLL_INTERVAL_SECONDS;
   const checkedAt = new Date();
   const nextPollAt = new Date(checkedAt.getTime() + pollIntervalSeconds * 1000).toISOString();
@@ -268,9 +317,11 @@ async function pendingAgain({ userSub, correlationId, pending, sentAt, pollInter
     userSub,
     correlationId,
     "pending",
-    { ...pending, nextPollAt, pollIntervalSeconds, lastCheckedAt },
+    { ...pending, nextPollAt, pollIntervalSeconds, lastCheckedAt, ...(onSchedule ? {} : { pageAskedAt: lastCheckedAt }) },
     asyncRequestsTableName,
     ctPendingRetention(sentAt),
+    // Another poll can have recorded the final answer since this one read the request.
+    { onlyIfPending: true },
   );
   return { data: { statusCode: "PENDING", correlationId, irmark: pending.irmark, pollIntervalSeconds } };
 }
@@ -280,8 +331,52 @@ function recordingIsStale(persistedRequest) {
   return Number.isNaN(since) || since <= Date.now() - RECORDING_CLAIM_STALE_MINUTES * 60 * 1000;
 }
 
+/** What an email about a return names: whose it is, its period, when it went and HMRC's reference. No figure of the return. */
+export function ctEmailData({ pending, correlationId, sentAt }) {
+  const company = pending.formRequest?.company;
+  return {
+    regulator: "hmrc",
+    reference: correlationId,
+    sentAt,
+    ...(company?.companyName ? { companyName: company.companyName } : {}),
+    ...(company?.companyNumber ? { companyNumber: company.companyNumber } : {}),
+    ...(pending.filed?.boxes?.[35] ? { periodEnd: pending.filed.boxes[35] } : {}),
+    ...(pending.amended === true ? { amended: true } : {}),
+    ...(pending.clientId ? { clientId: pending.clientId } : {}),
+    ...(pending.language === "cy" ? { language: "cy" } : {}),
+  };
+}
+
+// The email a return owes when the scheduled check settles it: a page that settles it shows the answer.
+function ctOutcomeEmail({ kind, onSchedule, pending, correlationId, sentAt, reasons }) {
+  if (!onSchedule) return {};
+  return outcomeEmailField({
+    kind,
+    synthetic: pending.gatewayTest,
+    data: { ...ctEmailData({ pending, correlationId, sentAt }), ...(reasons ? { reasons: emailReasons(reasons) } : {}) },
+    pageAskedAt: pending.pageAskedAt,
+  });
+}
+
+// The page's poll and the scheduled check can read the same final answer: only the one that takes
+// the claim records it, so what the record causes (the receipt, an email, the event, the token charge)
+// happens once. The other answers what is stored by then.
+async function recordFinalAnswer({ userSub, correlationId, irmark, asyncRequestsTableName, record }) {
+  if (!(await claimRecording(userSub, correlationId, asyncRequestsTableName))) {
+    const stored = await getAsyncRequest(userSub, correlationId, asyncRequestsTableName);
+    if (stored?.status === "completed" || stored?.status === "failed") return { data: forTheReader(stored.data) };
+    return { data: { statusCode: "PENDING", correlationId, irmark } };
+  }
+  try {
+    return { data: forTheReader(await record()) };
+  } catch (error) {
+    await releaseRecording(userSub, correlationId, asyncRequestsTableName);
+    throw error;
+  }
+}
+
 // HMRC gave no final answer in CT_ANSWER_WAIT_DAYS: the request records that, and nothing more is asked.
-async function recordNoAnswer({ userSub, correlationId, pending, jointFiling, sentAt, asyncRequestsTableName }) {
+async function recordNoAnswer({ userSub, correlationId, pending, jointFiling, sentAt, onSchedule, asyncRequestsTableName }) {
   const noAnswer = {
     kind: CT_RETURN_KIND,
     statusCode: CT_NO_ANSWER_STATUS_CODE,
@@ -293,6 +388,7 @@ async function recordNoAnswer({ userSub, correlationId, pending, jointFiling, se
     ...(pending.lastCheckedAt ? { lastCheckedAt: pending.lastCheckedAt } : {}),
     ...formRequestFields(pending.formRequest),
     ...(pending.filed?.boxes ? { filed: { boxes: pending.filed.boxes } } : {}),
+    ...ctOutcomeEmail({ kind: "filing-no-answer", onSchedule, pending, correlationId, sentAt }),
   };
   logger.warn({
     message: "HMRC gave no final answer to the Company Tax Return in time; Submit stops asking",
@@ -301,7 +397,67 @@ async function recordNoAnswer({ userSub, correlationId, pending, jointFiling, se
   });
   await putAsyncRequest(userSub, correlationId, "failed", noAnswer, asyncRequestsTableName, CT_NO_ANSWER_RETENTION);
   await settleReturnLock({ userSub, correlationId, pending, accepted: false, asyncRequestsTableName });
-  return { data: noAnswer };
+  return noAnswer;
+}
+
+// Stores a refused return with HMRC's errors, reports it, gives its lock back and tells the Transaction Engine to drop its
+// copy. Only the poll that holds the claim runs it.
+async function recordRefusal({
+  userSub,
+  correlationId,
+  pending,
+  jointFiling,
+  parsed,
+  sentAt,
+  onSchedule,
+  gatewayTest,
+  messageClass,
+  extraHeaders,
+  asyncRequestsTableName,
+}) {
+  const failure = {
+    kind: CT_RETURN_KIND,
+    statusCode: "REJECT",
+    ...(pending.clientId ? { clientId: pending.clientId } : {}),
+    ...(pending.clientId && clientAuthorisationMessage(parsed.errors) ? { message: clientAuthorisationMessage(parsed.errors) } : {}),
+    ...jointFiling,
+    correlationId,
+    irmark: pending.irmark,
+    errors: parsed.errors,
+    businessErrors: parsed.businessErrors,
+    ...ctOutcomeEmail({
+      kind: "filing-refused",
+      onSchedule,
+      pending,
+      correlationId,
+      sentAt,
+      // The Transaction Engine's own error says only that the business errors follow it.
+      reasons: (parsed.businessErrors.length ? parsed.businessErrors : parsed.errors).map(({ number, text }) => ({ code: number, text })),
+    }),
+  };
+  const refusal = ctRefusalEvent(parsed.errors);
+  logger.warn({ message: "HMRC refused a Company Tax Return", hmrcCorrelationId: correlationId, failure: refusal.failure });
+  await putAsyncRequest(userSub, correlationId, "failed", failure, asyncRequestsTableName);
+  await publishActivityFailureEvent({
+    event: "hmrc-ct-return-failed",
+    ...refusal,
+    userSub,
+    clientId: pending.clientId,
+    actor: resolveActorClass(),
+    detail: { activityId: CT_RETURN_ACTIVITY_ID, correlationId, errorNumbers: parsed.errors.map((error) => error.number) },
+  });
+  await settleReturnLock({ userSub, correlationId, pending, accepted: false, asyncRequestsTableName });
+  await settleDelete({
+    userSub,
+    correlationId,
+    status: "failed",
+    data: failure,
+    gatewayTest,
+    messageClass,
+    extraHeaders,
+    asyncRequestsTableName,
+  });
+  return failure;
 }
 
 // The pending request of a return that HMRC acknowledged and whose request could not be stored then: made from the one
@@ -328,9 +484,11 @@ async function recordUnrecordedReturn({ userSub, correlationId, asyncRequestsTab
  * @param {string} input.userSub
  * @param {string} input.correlationId - the Transaction Engine CorrelationID, the async request id
  * @param {string} [input.govTestScenario] - forwarded to the Transaction Engine as Gov-Test-Scenario
+ * @param {boolean} [input.onSchedule] - true for the scheduled check, whose refusal or missing answer owes the filer an
+ *   email; any other poll is a person's, who reads the answer it returns
  * @returns {Promise<{data: object}|{errors: object[], correlationId: string}|{notFound: true, correlationId: string}>}
  */
-export async function pollCtSubmission({ userSub, correlationId, govTestScenario }) {
+export async function pollCtSubmission({ userSub, correlationId, govTestScenario, onSchedule = false }) {
   context.set("hmrcCorrelationId", correlationId);
   const asyncRequestsTableName = process.env.COMPANIES_HOUSE_ACCOUNTS_ASYNC_REQUESTS_TABLE_NAME;
   const persistedRequest =
@@ -356,7 +514,10 @@ export async function pollCtSubmission({ userSub, correlationId, govTestScenario
         asyncRequestsTableName,
       });
     }
-    return { data: withoutDeleteOwed(settled) };
+    if (!onSchedule) {
+      await outcomeWasRead({ userSub, requestId: correlationId, request: persistedRequest, tableName: asyncRequestsTableName });
+    }
+    return { data: forTheReader(settled) };
   }
 
   const pending = persistedRequest.data;
@@ -373,7 +534,13 @@ export async function pollCtSubmission({ userSub, correlationId, govTestScenario
   };
   const now = Date.now();
   if (now >= Date.parse(sentAt) + CT_ANSWER_WAIT_DAYS * DAY_MS) {
-    return recordNoAnswer({ userSub, correlationId, pending, jointFiling, sentAt, asyncRequestsTableName });
+    return recordFinalAnswer({
+      userSub,
+      correlationId,
+      irmark: pending.irmark,
+      asyncRequestsTableName,
+      record: () => recordNoAnswer({ userSub, correlationId, pending, jointFiling, sentAt, onSchedule, asyncRequestsTableName }),
+    });
   }
   if (pending.nextPollAt && Date.parse(pending.nextPollAt) > now) {
     return {
@@ -398,35 +565,32 @@ export async function pollCtSubmission({ userSub, correlationId, govTestScenario
       pending,
       sentAt,
       pollIntervalSeconds: parsed.pollIntervalSeconds,
+      onSchedule,
       asyncRequestsTableName,
     });
   }
 
   if (parsed.qualifier === "error" || parsed.errors.length > 0) {
-    const failure = {
-      kind: CT_RETURN_KIND,
-      statusCode: "REJECT",
-      ...(pending.clientId ? { clientId: pending.clientId } : {}),
-      ...(pending.clientId && clientAuthorisationMessage(parsed.errors) ? { message: clientAuthorisationMessage(parsed.errors) } : {}),
-      ...jointFiling,
-      correlationId,
-      irmark: pending.irmark,
-      errors: parsed.errors,
-      businessErrors: parsed.businessErrors,
-    };
-    await putAsyncRequest(userSub, correlationId, "failed", failure, asyncRequestsTableName);
-    await settleReturnLock({ userSub, correlationId, pending, accepted: false, asyncRequestsTableName });
-    await settleDelete({
+    return recordFinalAnswer({
       userSub,
       correlationId,
-      status: "failed",
-      data: failure,
-      gatewayTest,
-      messageClass,
-      extraHeaders,
+      irmark: pending.irmark,
       asyncRequestsTableName,
+      record: () =>
+        recordRefusal({
+          userSub,
+          correlationId,
+          pending,
+          jointFiling,
+          parsed,
+          sentAt,
+          onSchedule,
+          gatewayTest,
+          messageClass,
+          extraHeaders,
+          asyncRequestsTableName,
+        }),
     });
-    return { data: failure };
   }
 
   if (parsed.qualifier === "acknowledgement") {
@@ -436,6 +600,7 @@ export async function pollCtSubmission({ userSub, correlationId, govTestScenario
       pending,
       sentAt,
       pollIntervalSeconds: parsed.pollIntervalSeconds,
+      onSchedule,
       asyncRequestsTableName,
     });
   }
@@ -465,31 +630,26 @@ export async function pollCtSubmission({ userSub, correlationId, govTestScenario
     ...signatureDetail,
   });
 
-  // The page's poll and the scheduled check can read the same final answer: only the one that takes
-  // the claim records it, so the receipt, its email, the accepted event and the token charge happen once.
-  if (!(await claimRecording(userSub, correlationId, asyncRequestsTableName))) {
-    const stored = await getAsyncRequest(userSub, correlationId, asyncRequestsTableName);
-    if (stored?.status === "completed") return { data: withoutDeleteOwed(stored.data) };
-    return { data: { statusCode: "PENDING", correlationId, irmark: pending.irmark } };
-  }
-  try {
-    return await recordAcceptance({
-      userSub,
-      correlationId,
-      pending,
-      jointFiling,
-      parsed,
-      irmarkReceiptMismatch,
-      receiptSignature,
-      gatewayTest,
-      messageClass,
-      extraHeaders,
-      asyncRequestsTableName,
-    });
-  } catch (error) {
-    await releaseRecording(userSub, correlationId, asyncRequestsTableName);
-    throw error;
-  }
+  return recordFinalAnswer({
+    userSub,
+    correlationId,
+    irmark: pending.irmark,
+    asyncRequestsTableName,
+    record: () =>
+      recordAcceptance({
+        userSub,
+        correlationId,
+        pending,
+        jointFiling,
+        parsed,
+        irmarkReceiptMismatch,
+        receiptSignature,
+        gatewayTest,
+        messageClass,
+        extraHeaders,
+        asyncRequestsTableName,
+      }),
+  });
 }
 
 // Writes an accepted return's receipt and settled record, tells the Transaction Engine to drop its
@@ -532,6 +692,7 @@ async function recordAcceptance({
     clientId: pending.clientId,
     receiptKind: "ct-return",
     synthetic: pending.gatewayTest,
+    ...(pending.language === "cy" ? { language: "cy" } : {}),
   });
   const data = { ...accepted, receiptId };
   await putAsyncRequest(userSub, correlationId, "completed", data, asyncRequestsTableName);
@@ -563,5 +724,5 @@ async function recordAcceptance({
   // Each accepted return costs its own token, alone or as half of a pair; the pair costs two. The two
   // returns of a long period of account cost one token between them: part 1 takes it and part 2 takes none.
   if (pending.longPeriod?.part !== 2) await chargeTokenOnSuccess(userSub, CT_RETURN_ACTIVITY_ID);
-  return { data };
+  return data;
 }

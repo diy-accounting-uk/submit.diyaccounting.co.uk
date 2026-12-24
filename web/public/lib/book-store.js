@@ -84,6 +84,28 @@ export function saveBook({ bookId, product, book, source }) {
 }
 
 /**
+ * Removes the book kept under bookId; a book that is not kept needs nothing.
+ * @param {string} bookId
+ * @returns {Promise<void>}
+ */
+export function deleteBook(bookId) {
+  lastWrite = lastWrite.catch(() => {}).then(() => inStore("readwrite", (store) => store.delete(bookId)));
+  return lastWrite;
+}
+
+/**
+ * The book that a file holds, read in this browser: a workbook, a package zip or a DIYA-GL book.
+ * @param {{readBookSource: Function, flatRateWorkbookOf: Function, withFlatRateScheme: Function}} bundle - the books bundle
+ * @param {Uint8Array} bytes
+ * @param {string} name - the file's name
+ * @returns {Promise<{kind: string, product?: string, book: object, lines: object[]}>} no product: a book that this site does not read
+ */
+export async function readBookFile(bundle, bytes, name) {
+  const { kind, product, book, lines } = await bundle.readBookSource(bytes, name);
+  return { kind, product, lines, book: (await bundle.flatRateWorkbookOf(bytes)) ? bundle.withFlatRateScheme(book) : book };
+}
+
+/**
  * The book kept under bookId, or undefined.
  * @param {string} bookId
  * @returns {Promise<object|undefined>}

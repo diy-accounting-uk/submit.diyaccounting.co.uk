@@ -18,6 +18,8 @@ const manageSubscriptionText = () => siteText("bundles.manage-subscription", "Ma
 // opens it. lib/next-form.js checks the path against the catalogue, so nothing uses next before that has loaded.
 const NEXT_FORM_KEY = "bundlesNextForm";
 const nextFromAddress = readNextFromAddress();
+const checkoutAnswer = new URLSearchParams(window.location.search).get("checkout");
+let __purchaseRecorded = Promise.resolve();
 let __nextFormRules = null; // lib/next-form.js, loaded with the catalogue
 let __nextForm = "";
 
@@ -51,16 +53,73 @@ async function initNextForm() {
   __nextFormRules = await import("/lib/next-form.js");
   __nextForm = __nextFormRules.formPathFrom(nextFromAddress, __catalogueData);
   if (!__nextForm) return;
+  // The quarter's totals fill the VAT form only.
+  if (totalsHelp && /\/hmrc\/vat\/submitVat\.html$/.test(__nextForm)) totalsHelp.open = true;
   // The pass form sends the reader to the pass page, which reads next too.
   document.getElementById("passEntryForm")?.append(domEl("input", { type: "hidden", name: "next", value: __nextForm }));
+  if (__nextFormRules.isBookList(__nextForm) && checkoutAnswer === "success") {
+    await goBackToBookList();
+    return;
+  }
   await offerNextForm(__fullBundleData.filter((b) => b.allocated));
+  if (__nextFormRules.isBookList(__nextForm)) sayWhatBookListNeeds();
+  else await sayWhatNextFormNeeds();
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) lookForNextFormBundle();
   });
   watchForPaidBundle();
 }
 
+// The list of DIYA-GL books waits for the bundle itself, and then saves the books that the person asked it to.
+async function goBackToBookList() {
+  if (!window.__submitReady__) await new Promise((resolve) => document.addEventListener("submit-ready", resolve, { once: true }));
+  await Promise.race([__purchaseRecorded, new Promise((resolve) => setTimeout(resolve, 2000))]);
+  window.location.replace(`${__nextForm}?checkout=success`);
+}
+
+function sayWhatBookListNeeds() {
+  if (nextFormOffered()) return;
+  const text = siteText(
+    "bundles.next-books-needs",
+    "Resident Pro saves DIYA-GL books to your account. After you pay, you go back to your DIYA-GL books, and they are saved.",
+  );
+  const back = domEl("a", { href: __nextForm }, siteText("bundles.next-books-back", "Go back without Resident Pro"));
+  // The format's name does not break at its hyphen.
+  const words = text
+    .split(/(DIYA-GL)/)
+    .map((part) => (part === "DIYA-GL" ? domEl("span", { class: "next-form-needs__name" }, part) : part));
+  document.getElementById("continueToForm").before(domEl("p", { id: "nextFormNeeds", class: "next-form-needs" }, ...words, " ", back));
+  document
+    .querySelector('button[data-subscribe][data-bundle-id="resident-pro"], [data-bundle-change="resident-pro"]')
+    ?.closest(".service-item")
+    .scrollIntoView({ block: "center" });
+}
+
 const nextFormOffered = () => document.getElementById("continueToForm")?.hidden === false;
+
+// Until the account holds a bundle that opens the form, the page names the form and the bundles that do.
+async function sayWhatNextFormNeeds() {
+  const bundles = __nextFormRules.namesOfBundlesThatOpen(__catalogueData, __nextForm, ({ name }) => name);
+  const form = await __nextFormRules.formName(__nextForm);
+  if (nextFormOffered() || !form || bundles.length === 0) return;
+  const text =
+    bundles.length === 1
+      ? siteText(
+          "bundles.next-form-needs-one",
+          "“{form}” needs the {bundle} bundle. Get it below, and the way back to your form shows here.",
+          {
+            form,
+            bundle: bundles[0],
+          },
+        )
+      : siteText(
+          "bundles.next-form-needs",
+          "“{form}” needs one of these bundles: {bundles}. Get one below, and the way back to your form shows here.",
+          { form, bundles: bundles.join(", ") },
+        );
+  const holder = document.getElementById("continueToForm");
+  holder.before(domEl("p", { id: "nextFormNeeds", class: "next-form-needs" }, text));
+}
 
 async function offerNextForm(heldBundles, { focus = false } = {}) {
   if (!__nextForm || nextFormOffered() || !__nextFormRules.bundlesOpenForm(__catalogueData, __nextForm, heldBundles)) return;
@@ -73,6 +132,7 @@ async function offerNextForm(heldBundles, { focus = false } = {}) {
   const holder = document.getElementById("continueToForm");
   holder.replaceChildren(link);
   holder.hidden = false;
+  document.getElementById("nextFormNeeds")?.remove();
   if (focus) link.focus();
 }
 
@@ -124,39 +184,7 @@ function watchForPaidBundle() {
   );
 }
 
-// The Welsh of each listed bundle's catalogue description, keyed by the catalogue's English. A
-// description the catalogue has since changed is not in this map and shows as the catalogue writes it.
-const BUNDLE_DESCRIPTIONS = {
-  "Submit VAT returns to HMRC. £9.99/yr / £0.99/mo, cancel anytime.": () =>
-    siteText("bundles.description-resident-vat", "Submit VAT returns to HMRC. £9.99/yr / £0.99/mo, cancel anytime."),
-  "File accounts and confirmation statements to Companies House. £9.99/yr / £0.99/mo, cancel anytime.": () =>
-    siteText(
-      "bundles.description-resident-ltd",
-      "File accounts and confirmation statements to Companies House. £9.99/yr / £0.99/mo, cancel anytime.",
-    ),
-  "Send Income Tax quarterly updates and the year end to HMRC. £9.99/yr / £0.99/mo, cancel anytime.": () =>
-    siteText(
-      "bundles.description-resident-se",
-      "Send Income Tax quarterly updates and the year end to HMRC. £9.99/yr / £0.99/mo, cancel anytime.",
-    ),
-  "Submit VAT returns to HMRC and Accounts to Companies House, and download spreadsheets with no donation step, kept in a list. £39.99/yr / £3.99/mo, cancel anytime.":
-    () =>
-      siteText(
-        "bundles.description-resident-pro",
-        "Submit VAT returns to HMRC and Accounts to Companies House, and download spreadsheets with no donation step, kept in a list. £39.99/yr / £3.99/mo, cancel anytime.",
-      ),
-  "Manage a practice's clients and file for them, with everything in Resident Pro and no token limit. £199.99/yr / £19.99/mo, cancel anytime.":
-    () =>
-      siteText(
-        "bundles.description-resident-tax-agent",
-        "Manage a practice's clients and file for them, with everything in Resident Pro and no token limit. £199.99/yr / £19.99/mo, cancel anytime.",
-      ),
-};
-
-const bundleDescription = (b, fallback) => {
-  if (!b.description) return fallback;
-  return Object.hasOwn(BUNDLE_DESCRIPTIONS, b.description) ? BUNDLE_DESCRIPTIONS[b.description]() : b.description;
-};
+const bundleDescription = (b, fallback) => __descriptions?.bundleDescription(b) || b.description || fallback;
 
 // The token note in the reader's language: the English sentence the catalogue gives, matched by its shape.
 const tokenSentenceText = (sentence) => {
@@ -232,7 +260,15 @@ let __currentEnv = null; // Current environment name
 let __affiliateApplication = null; // The caller's own affiliate state from GET /api/v1/affiliate/application
 let __viewer = null; // What this person has chosen to see: preview features, operator features, account settings
 let __catalogService = null; // lib/services/catalog-service.js, read once the catalogue loads
+let __descriptions = null; // lib/bundle-description.js, read once the catalogue loads
+let __changeNotes = null; // lib/bundle-change-notes.js, read with the held bundles
 let __aggregates = null; // lib/services/catalogue-aggregates.js, read once the catalogue loads
+
+// A bundle whose subscription is cancelled and whose paid time is over: a bundle that includes it can have replaced it.
+const isEndedSubscription = (b) => b.subscriptionStatus === "canceled" && Boolean(b.expiry) && Date.parse(b.expiry) <= Date.now();
+
+const isOwed = (b) => Boolean(__changeNotes?.isPaymentOwed(b));
+const isRenewing = (b) => Boolean(b?.stripeSubscriptionId) && ["active", "trialing"].includes(b.subscriptionStatus) && !b.cancelAtPeriodEnd;
 
 const parseUserBundles = () => (Array.isArray(__userBundles) ? __userBundles : []);
 
@@ -274,7 +310,9 @@ const fetchUserBundles = async () => {
     });
     if (bundlesData && bundlesData.bundles && Array.isArray(bundlesData.bundles)) {
       const operatorFeaturesOn = (await import("/lib/services/viewer-settings.js")).isOperatorFeaturesOn();
-      __fullBundleData = bundlesData.bundles.filter((b) => operatorFeaturesOn || b.bundleId !== "operator");
+      __fullBundleData = bundlesData.bundles
+        .filter((b) => operatorFeaturesOn || b.bundleId !== "operator")
+        .map((b) => (isEndedSubscription(b) ? { ...b, allocated: false } : b));
       __userBundles = __fullBundleData.filter((b) => b.allocated).map((b) => b.bundleId);
       if (userId) {
         await window.bundleCache.setBundles(userId, __userBundles, 5 * 60 * 1000); // 5 minutes TTL
@@ -426,6 +464,21 @@ const tokenNoteEl = (b) => {
 
 const serviceItemEl = (...children) => domEl("div", { class: "service-item" }, ...children);
 
+function manageButtonEl(bundleId) {
+  const name = __catalogueData?.bundles?.find((cb) => cb.id === bundleId)?.name || bundleId;
+  return domEl(
+    "button",
+    {
+      "type": "button",
+      "class": "btn btn-outline service-btn",
+      "data-bundle-id": bundleId,
+      "data-bundle-name": name,
+      "data-manage-subscription": "true",
+    },
+    siteText("bundles.manage-subscription-name", "Manage Subscription — {name}", { name }),
+  );
+}
+
 // --- render one catalog card
 const cardEl = (b) => {
   const name = String((b && (b.name || b.id)) || "");
@@ -463,12 +516,10 @@ const cardEl = (b) => {
   const allocation = b.allocation || "";
   const manageCard = () =>
     serviceItemEl(
-      bundleButton(
-        "btn btn-outline service-btn",
-        { "data-manage-subscription": "true" },
-        siteText("bundles.manage-subscription-name", "Manage Subscription — {name}", { name }),
-      ),
-      noteEl("ok", siteText("bundles.active-subscription", "Active subscription")),
+      manageButtonEl(b.id),
+      isOwed(fullEntry)
+        ? noteEl("warn", siteText("bundles.payment-due", "A payment is due"))
+        : noteEl("ok", siteText("bundles.active-subscription", "Active subscription")),
     );
   const hasActiveSubscription = () => __fullBundleData.some((fb) => fb.bundleId === b.id && fb.allocated && fb.stripeSubscriptionId);
   const holdsThisBundle = () => __fullBundleData.some((fb) => fb.bundleId === b.id && fb.allocated);
@@ -481,6 +532,13 @@ const cardEl = (b) => {
       .find((id) => __aggregates.includedBundleIds(__catalogueData, id).includes(b.id));
     if (!heldId) return null;
     return __catalogueData.bundles.find((cb) => cb.id === heldId)?.name || heldId;
+  };
+  const replacedBundleNotes = () => {
+    if (!__changeNotes || !__catalogueData) return null;
+    const dateText = (date) => dateInReaderLanguage(new Date(date));
+    const notes = __changeNotes.bundleChangeNotes({ catalogue: __catalogueData, bundles: __fullBundleData, bundleId: b.id, dateText });
+    if (notes.length === 0) return null;
+    return domEl("div", { "class": "bundle-change", "data-bundle-change": b.id }, ...notes.map((text) => noteEl("info", text)));
   };
   const heldCard = () => {
     if (hasActiveSubscription()) return manageCard();
@@ -526,17 +584,34 @@ const cardEl = (b) => {
     const held = heldCard();
     if (held) return held;
 
+    const changeNotes = replacedBundleNotes();
+    const about = [
+      noteEl("plain", bundleDescription(b, siteText("bundles.via-stripe", "Subscription via Stripe"))),
+      b.id === "resident-pro" && __descriptions?.residentProSendsIncomeTax(__catalogueData, __currentEnv)
+        ? noteEl(
+            "plain",
+            siteText("bundles.resident-pro-income-tax", "It also sends Income Tax quarterly updates and the year end to HMRC."),
+          )
+        : null,
+      tokenNoteEl(b),
+    ];
+    const owed = __changeNotes.owedIncludedBundle({ catalogue: __catalogueData, bundles: __fullBundleData, bundleId: b.id });
+    if (owed) return serviceItemEl(domEl("strong", {}, name), changeNotes, manageButtonEl(owed.bundleId), ...about);
     // Two prices per bundle (annual and monthly): the annual (default) price is the
     // main Subscribe button, the monthly price is a text link beneath it.
     const prices = Array.isArray(b.prices) ? b.prices : [];
     if (prices.length > 1) {
       const annual = prices.find((p) => p.interval === "year") || prices.find((p) => p.default) || prices[0];
       const monthly = prices.find((p) => p !== annual && p.interval === "month") || prices.find((p) => p !== annual);
+      const annualPrice = formatGbp(annual.amount / 100);
       return serviceItemEl(
+        changeNotes,
         bundleButton(
           "btn service-btn",
           { "data-subscribe": "true", "data-interval": "annual" },
-          siteText("bundles.subscribe-year", "Subscribe {price}/yr — {name}", { price: formatGbp(annual.amount / 100), name }),
+          changeNotes
+            ? siteText("bundles.change-year", "Change to {name}, {price}/yr", { price: annualPrice, name })
+            : siteText("bundles.subscribe-year", "Subscribe {price}/yr — {name}", { price: annualPrice, name }),
         ),
         monthly
           ? domEl(
@@ -552,8 +627,7 @@ const cardEl = (b) => {
               ),
             )
           : null,
-        noteEl("plain", bundleDescription(b, siteText("bundles.via-stripe", "Subscription via Stripe"))),
-        tokenNoteEl(b),
+        ...about,
       );
     }
 
@@ -705,7 +779,7 @@ document.addEventListener("click", async (e) => {
 
   btn.disabled = true;
   const { goToStripe } = await import("/lib/stripe-checkout.js");
-  if (!(await goToStripe("subscriptionPage"))) btn.disabled = false;
+  if (!(await goToStripe("subscriptionPage", { query: { bundleId: btn.getAttribute("data-bundle-id") } }))) btn.disabled = false;
 });
 
 // --- reflect previously granted
@@ -787,7 +861,7 @@ function releaseReservedHeight() {
 const __catalogueReady = (async function () {
   const container = document.getElementById("catalogBundles");
   try {
-    await fetchUserBundles();
+    [__changeNotes] = await Promise.all([import("/lib/bundle-change-notes.js"), fetchUserBundles()]);
     __userBundlesLoaded = true;
     // Rows take their place now with a blank name; the catalogue supplies the names.
     renderCurrentBundles();
@@ -811,6 +885,7 @@ const __catalogueReady = (async function () {
     __catalogService = await import("/lib/services/catalog-service.js");
     __bundleListing = await import("/lib/bundle-listing.js");
     __aggregates = await import("/lib/services/catalogue-aggregates.js");
+    __descriptions = await import("/lib/bundle-description.js");
     renderCatalogueBundles();
     __catalogueSettled = true;
     renderCurrentBundles();
@@ -846,6 +921,14 @@ function groupedBundleRows(rows) {
   return groups.flatMap(([title, members]) =>
     members.length === 0 ? [] : [domEl("h3", { class: "bundle-group-heading" }, title), ...members.map((entry) => entry.row)],
   );
+}
+
+// The date means a payment to a person whose subscription goes on, and an end to any other.
+function heldEndText(held, date) {
+  if (isRenewing(held)) return siteText("bundles.held-renews", "subscription renews {date}", { date });
+  if (held.stripeSubscriptionId && held.cancelAtPeriodEnd)
+    return siteText("bundles.held-ends", "subscription ends {date} and does not renew", { date });
+  return siteText("bundles.held-expires", "expires {date}", { date });
 }
 
 // --- render current user bundles with remove buttons
@@ -886,7 +969,7 @@ function renderCurrentBundles() {
       }
     }
     const expiryStr = fullData?.expiry;
-    if (expiryStr) {
+    if (expiryStr && !isOwed(fullData)) {
       const expiryDate = new Date(expiryStr);
       if (!isNaN(expiryDate.getTime())) {
         const shortLived = /^P[01]D$/.test(catBundle?.timeout || "");
@@ -896,7 +979,7 @@ function renderCurrentBundles() {
                 date: dateInReaderLanguage(expiryDate, { timeZone: window.passCard.UK_TIME_ZONE }),
                 time: window.passCard.ukClockTime(expiryDate),
               })
-            : siteText("bundles.held-expires", "expires {date}", { date: dateInReaderLanguage(expiryDate) }),
+            : heldEndText(fullData, dateInReaderLanguage(expiryDate)),
         );
       }
     }
@@ -910,6 +993,13 @@ function renderCurrentBundles() {
         : "";
     const summaryLine = summary ? domEl("div", { class: "bundle-note bundle-summary" }, summary) : null;
     const infoLine = fragments.length > 0 ? domEl("div", { class: "bundle-note" }, fragments.join(" · ")) : null;
+
+    const owedLine = isOwed(fullData)
+      ? noteEl(
+          "warn",
+          siteText("bundles.payment-due-how", "A payment for this bundle is due. Choose Manage Subscription to pay it at Stripe."),
+        )
+      : null;
 
     // Show Manage Subscription button if bundle has an active subscription
     const manageBtn = fullData?.stripeSubscriptionId
@@ -938,6 +1028,7 @@ function renderCurrentBundles() {
               siteText("bundles.remove", "Remove"),
             ),
       ),
+      owedLine,
       summaryLine,
       infoLine,
     );
@@ -1071,7 +1162,12 @@ document.addEventListener("click", async (e) => {
   if (e.target.closest("button[data-remove-bundle-id]")) {
     const btn = e.target.closest("button[data-remove-bundle-id]");
     const bundleId = btn.getAttribute("data-remove-bundle-id");
-    await removeBundle(bundleId);
+    const held = __fullBundleData.find((b) => b.bundleId === bundleId && b.allocated);
+    if (isRenewing(held) || isOwed(held)) {
+      const name = __catalogueData?.bundles?.find((cb) => cb.id === bundleId)?.name || bundleId;
+      const { showPaidRemoveConfirm } = await import("/widgets/paid-remove-confirm.js");
+      showPaidRemoveConfirm({ removeButton: btn, name, onRemove: () => removeBundle(bundleId) });
+    } else await removeBundle(bundleId);
   }
 });
 
@@ -1856,7 +1952,7 @@ function initPage() {
 
     // GA4 ecommerce: purchase, once, for this completed Stripe checkout session
     if (sessionId && typeof gtag === "function") {
-      (async () => {
+      __purchaseRecorded = (async () => {
         try {
           const response = await window.fetchWithIdToken(`/api/v1/billing/checkout/${encodeURIComponent(sessionId)}`);
           const body = await response.json().catch(() => ({}));
@@ -1877,7 +1973,10 @@ function initPage() {
     // First attempt immediately, then retry after 3s if bundle not yet granted by webhook
     refreshBundles().then(() => setTimeout(refreshBundles, 3000));
   } else if (checkoutResult === "canceled") {
-    showStatus(siteText("bundles.checkout-canceled", "Checkout was canceled. You can try again when you're ready."), "info");
+    showStatus(
+      siteText("bundles.checkout-canceled", "The checkout was cancelled, and nothing was charged. You can try again when you're ready."),
+      "info",
+    );
     const url = new URL(window.location);
     url.searchParams.delete("checkout");
     window.history.replaceState({}, "", url);

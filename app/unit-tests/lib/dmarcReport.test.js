@@ -200,6 +200,32 @@ describe("dmarcReport alert rules", () => {
     expect(totals.alarmRows[0].sender).toBe("other");
   });
 
+  it.each([
+    ["our Google mail", "diyaccounting.co.uk", { google: 1, ses: 0, other: 0 }, 0],
+    ["our SES mail", "bounce.diyaccounting.co.uk", { google: 0, ses: 1, other: 0 }, 0],
+    ["an unknown sender, when SPF passes for another domain", "example.net", { google: 0, ses: 0, other: 1 }, 1],
+  ])("takes a passing signature with no selector for %s", async (_name, envelopeDomain, messages, newPassingSource) => {
+    const row = record({
+      policyDkim: "pass",
+      policySpf: "pass",
+      dkim: [{ domain: "diyaccounting.co.uk", selector: "unnamed", result: "pass" }],
+      spf: [{ domain: envelopeDomain, result: "pass" }],
+    }).replace("<selector>unnamed</selector>", "");
+    const totals = await totalsOf(onlyRecord(row));
+    expect(totals.messages).toEqual(messages);
+    expect(totals.newPassingSource).toBe(newPassingSource);
+  });
+
+  it("names no sender for a failing signature with no selector", async () => {
+    const row = record({
+      policyDkim: "fail",
+      policySpf: "pass",
+      dkim: [{ domain: "diyaccounting.co.uk", selector: "unnamed", result: "fail" }],
+      spf: [{ domain: "diyaccounting.co.uk", result: "pass" }],
+    }).replace("<selector>unnamed</selector>", "");
+    expect((await totalsOf(onlyRecord(row))).messages).toEqual({ google: 0, ses: 0, other: 1 });
+  });
+
   it("raises nothing for a forged smtp selector that fails", async () => {
     const totals = await totalsOf(
       onlyRecord(

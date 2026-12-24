@@ -5,7 +5,7 @@
   "app/unit-tests/functions/companiesHouseAccountsPost.test.js": 2045,
   "behaviour-tests/steps/behaviour-hmrc-vat-steps.js": 2072,
   "infra/main/java/co/uk/diyaccounting/submit/stacks/AccountStack.java": 3134,
-  "infra/main/java/co/uk/diyaccounting/submit/stacks/CompaniesHouseStack.java": 3807,
+  "infra/main/java/co/uk/diyaccounting/submit/stacks/CompaniesHouseStack.java": 3735,
   "infra/main/java/co/uk/diyaccounting/submit/stacks/DataStack.java": 2658,
   "infra/main/java/co/uk/diyaccounting/submit/stacks/EdgeStack.java": 2192,
   "infra/main/java/co/uk/diyaccounting/submit/stacks/HmrcItsaStack.java": 3077,

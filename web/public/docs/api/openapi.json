@@ -115,8 +115,18 @@
     "/billing/portal" : {
       "get" : {
         "summary" : "Get billing portal URL",
-        "description" : "Creates a Stripe billing portal session URL",
-        "operationId" : "getBillingPortal"
+        "description" : "Creates a Stripe billing portal session URL for the subscription of one bundle",
+        "operationId" : "getBillingPortal",
+        "parameters" : [ {
+          "name" : "bundleId",
+          "in" : "query",
+          "required" : false,
+          "description" : "The bundle whose subscription to manage; required for a caller with more than one subscription",
+          "schema" : {
+            "type" : "string",
+            "example" : "test"
+          }
+        } ]
       }
     },
     "/billing/recover" : {
@@ -1093,7 +1103,7 @@
     "/diya-gl/{bookId}" : {
       "put" : {
         "summary" : "Store a book version",
-        "description" : "Writes the next version of a book with optimistic concurrency via If-Match, or, given diya-gl's versions file in versionsFile, saves its versions as a new book's versions 1 to n",
+        "description" : "Writes the next version of a book with optimistic concurrency via If-Match, or, given diya-gl's versions file in versionsFile, saves its versions as a new book's versions 1 to n. A body with \"automatic\": true is a save the page made by itself: it needs If-Match, and it takes the place of the newest version when that one is automatic too and from the same clock hour (UTC)",
         "operationId" : "putBook",
         "parameters" : [ {
           "name" : "bookId",

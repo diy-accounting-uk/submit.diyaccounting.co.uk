@@ -543,7 +543,8 @@ export async function renderMtdCalendar(sources = loadSources()) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   writeFileSync(PAGE_PATH, await renderMtdCalendar());
-  // The rules data reads this module and the other page builder, so it runs as its own process.
+  // The rules data and the start dates read this module, so each builder runs as its own process.
   execFileSync(process.execPath, [join(ROOT, "scripts", "build-rules-data.mjs")], { stdio: "inherit" });
+  execFileSync(process.execPath, [join(ROOT, "scripts", "build-mtd-start-data.mjs")], { stdio: "inherit" });
   console.log(`wrote ${PAGE_PATH}`);
 }

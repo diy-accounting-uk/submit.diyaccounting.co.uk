@@ -15,7 +15,8 @@ vi.mock("@app/services/companiesHouseXmlGateway.js", async (importOriginal) => (
   postToGateway: (...args) => mockPostToGateway(...args),
 }));
 
-vi.mock("@app/data/dynamoDbCompaniesHouseFilingStateRepository.js", () => ({
+vi.mock("@app/data/dynamoDbCompaniesHouseFilingStateRepository.js", async (importOriginal) => ({
+  ...(await importOriginal()),
   FILING_STATE_RETENTION: { days: 100 },
   NO_STATUS_AFTER_MS: 90 * 24 * 60 * 60 * 1000,
   claimPresenterPollSlot: async () => true,
@@ -49,6 +50,7 @@ vi.mock("@app/services/filedReceipt.js", () => ({
 vi.mock("@app/lib/activityAlert.js", () => ({
   publishActivityEvent: vi.fn(),
   resolveActorClass: () => "customer",
+  resolveActivityBusRegion: () => "eu-west-2",
 }));
 
 const mockListCacheKeys = vi.fn();

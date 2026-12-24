@@ -10,6 +10,7 @@ import { generateBackSvg, generateFrontSvg } from "./passMedia.js";
 import { companiesHouseReceiptTitles } from "../../web/public/lib/companies-house-forms.js";
 import { savedBookAddress } from "../../web/public/lib/diya-gl-site.js";
 import { registerDescription } from "./filingDescriptions.js";
+import { filingEmailModel } from "./filingEmailTemplates.js";
 
 const SUPPORT_ADDRESS = "support@diyaccounting.co.uk";
 const COMPANY_NAME = "DIY Accounting Limited";
@@ -135,6 +136,7 @@ function assertHttps(href) {
  * @param {string} [model.preheader]
  * @param {string} model.heading
  * @param {string} [model.intro]
+ * @param {string[]} [model.paragraphs] - what follows the intro
  * @param {{heading: string, paragraphs: string[]}} [model.section] - a sub-heading and its paragraphs, before the rows
  * @param {{label: string, value: string}[]} [model.rows]
  * @param {{href: string, text: string}[]} [model.actions]
@@ -149,6 +151,7 @@ export function renderEmail({
   preheader = "",
   heading,
   intro = "",
+  paragraphs = [],
   section = null,
   rows = [],
   actions = [],
@@ -167,6 +170,7 @@ export function renderEmail({
 
   const textLines = [heading, ""];
   if (intro) textLines.push(intro, "");
+  for (const paragraph of paragraphs) textLines.push(paragraph, "");
   if (section) textLines.push(section.heading, "", ...section.paragraphs.flatMap((paragraph) => [paragraph, ""]));
   for (const row of rows) textLines.push(`${row.label}: ${row.value}`);
   if (rows.length) textLines.push("");
@@ -211,7 +215,10 @@ export function renderEmail({
     `<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;">` +
     `<tr><td style="padding-bottom:16px;font-size:14px;font-weight:bold;color:${SECONDARY_COLOUR};">DIY Accounting Submit</td></tr>` +
     `<tr><td><h1 style="margin:0 0 12px 0;font-size:22px;line-height:1.3;color:${TEXT_COLOUR};">${e(heading)}</h1>` +
-    (intro ? `<p style="margin:0 0 12px 0;font-size:16px;line-height:1.5;">${e(intro)}</p>` : "") +
+    [intro, ...paragraphs]
+      .filter(Boolean)
+      .map((paragraph) => `<p style="margin:0 0 12px 0;font-size:16px;line-height:1.5;">${e(paragraph)}</p>`)
+      .join("") +
     sectionHtml +
     (rows.length ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rowsHtml}</table>` : "") +
     actionsHtml +
@@ -769,6 +776,25 @@ export function buildCustomerEmail({ kind, data = {}, baseUrl, catalog, receipt 
           actions: [{ href: siteUrl(baseUrl, "hmrc/receipt/receipts.html"), text: "See your receipts" }, ...book.actions],
           notes: receiptNotes(receipt),
           reason,
+        }),
+        passQr: null,
+      };
+    }
+    case "filing-waiting":
+    case "filing-refused":
+    case "filing-no-answer": {
+      const welsh = data.language === "cy";
+      const locale = welsh ? "cy-GB" : "en-GB";
+      return {
+        ...renderEmail({
+          ...filingEmailModel({
+            kind,
+            data,
+            link: (path) => siteUrl(baseUrl, welsh ? `cy/${path}` : path),
+            formatDate: (value) => formatDate(value, locale),
+            formatDateTime: (value) => formatDateTime(value, locale),
+          }),
+          reason: welsh ? WELSH_REASON : reason,
         }),
         passQr: null,
       };

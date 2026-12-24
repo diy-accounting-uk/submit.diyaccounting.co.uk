@@ -137,6 +137,19 @@ async function discoverRegisterAndConsent(page) {
   expect(anonymousTools.length).toBeGreaterThan(0);
   expect(HOSTED_TOOL_NAMES).toEqual(expect.arrayContaining(anonymousTools));
 
+  const withNoSignIn = await fetch(mcpUrl, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Accept": "application/json, text/event-stream" },
+    body: JSON.stringify({
+      jsonrpc: "2.0",
+      id: 3,
+      method: "tools/call",
+      params: { name: "mtd_start_date", arguments: { businessType: "landlord", qualifyingIncome: 31000, taxYear: "2025-26" } },
+    }),
+  });
+  expect(withNoSignIn.status).toBe(200);
+  expect((await withNoSignIn.json()).result.structuredContent.startDate).toBe("2027-04-06");
+
   const unauthenticated = await fetch(mcpUrl, {
     method: "POST",
     headers: { "Content-Type": "application/json", "Accept": "application/json, text/event-stream" },

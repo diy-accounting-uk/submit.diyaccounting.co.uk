@@ -171,7 +171,7 @@
             <li>Google asks you to link your Google Account and the Diyaccounting account. Choose Continue.</li>
             <li>Sign in to your account on the DIY Accounting Submit page.</li>
             <li>
-              In &ldquo;Save your custom app&rdquo;, keep the name <code>DIY Accounting Submit</code>. It lists the sixty tools under
+              In &ldquo;Save your custom app&rdquo;, keep the name <code>DIY Accounting Submit</code>. It lists the sixty-one tools under
               Available actions. Choose Connect.
             </li>
           </ol>
@@ -180,7 +180,10 @@
             2025.&rdquo; Gemini asks which DIYA-GL book to use, then shows the nine boxes.
           </p>
           <h3>Tools</h3>
-          <p>The connector has sixty tools. It does not reach HMRC and it files nothing.</p>
+          <p>
+            The connector has sixty-one tools. It does not reach HMRC and it files nothing. A company's filing deadlines and the Making Tax
+            Digital start date answer with no sign-in. Every other tool needs your account.
+          </p>
           <dl>
             <dt><code>list_books</code></dt>
             <dd>List the DIYA-GL books saved in your account, most recently updated first.</dd>
@@ -308,6 +311,11 @@
             <dd>A link that opens a saved DIYA-GL book in the DIYA-GL app on diya-gl.co.uk. It stops working after fifteen minutes.</dd>
             <dt><code>look_up_rule</code></dt>
             <dd>A tax rule, rate or deadline with the gov.uk page that states it.</dd>
+            <dt><code>mtd_start_date</code></dt>
+            <dd>
+              The date Making Tax Digital for Income Tax applies from, for a sole trader's or landlord's income in one tax year, with the
+              gov.uk page that states the rule. It takes the income you give and saves nothing.
+            </dd>
             <dt><code>find_help</code>, <code>book_format</code></dt>
             <dd>
               The page of the guide, this page or the knowledge base that answers a question; and the fields of a DIYA-GL book or the CT600

@@ -83,7 +83,7 @@ const KINDS = [
     handoff: handoffOf("ct600", COMPANY_PERIOD, { ...COMPANY_PERIOD, companyNumber: "00000007", profitAndLoss: { turnover: 120000 } }),
     summary: "Company Tax Return for 1 April 2025 to 31 March 2026, company 00000007.",
     signedOut: "Sign in to check and file it.",
-    signedIn: "Check it in the form below, then file it.",
+    signedIn: "The figures go in the form once its company is looked up below.",
   },
   {
     name: "micro-entity accounts",
@@ -96,7 +96,7 @@ const KINDS = [
     }),
     summary: "Micro-entity accounts for 1 April 2025 to 31 March 2026, company 00000007.",
     signedOut: "Sign in to check and file them.",
-    signedIn: "Check them in the form below, then file them.",
+    signedIn: "The figures go in the form once its company is looked up below.",
   },
   {
     name: "small company accounts",
@@ -110,7 +110,7 @@ const KINDS = [
     }),
     summary: "Small company accounts for 1 April 2025 to 31 March 2026, company 00000007.",
     signedOut: "Sign in to check and file them.",
-    signedIn: "Check them in the form below, then file them.",
+    signedIn: "The figures go in the form once its company is looked up below.",
   },
 ];
 

@@ -13,10 +13,11 @@ import {
   versionOf,
   writeHistoryFile,
 } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-portable-history.js";
-import { buildFileReportDocument, calculatedResultsFor } from "@diy-accounting-uk/diya-gl/dist/app/bin/export.js";
+import { calculatedResultsFor } from "@diy-accounting-uk/diya-gl/dist/app/bin/export.js";
 import { runBookChecks, bookChecksJson } from "@diy-accounting-uk/diya-gl/dist/app/lib/book-checks.js";
 import { loadTaxDataForBook, productOf } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
-import { PRODUCTS, productModule } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
+import { PRODUCTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
+import { reportOfBook } from "../services/bookReport.js";
 
 /**
  * The versions file of a book's saved versions, oldest first. A version keeps the time, author
@@ -53,11 +54,10 @@ export async function versionsFileOf(metadata, readVersion) {
  * @returns {Promise<Buffer>}
  */
 async function storedZipOf(book, lines) {
-  const product = productOf(book);
   const taxData = await loadTaxDataForBook(book);
   const results = calculatedResultsFor(book, lines, taxData);
   const { results: checks } = runBookChecks({ book, lines, taxData, results });
-  const report = buildFileReportDocument(book, lines, product, productModule(product));
+  const report = await reportOfBook(book, lines);
   return Buffer.from(await writeDiyaGlZip({ book, lines, report, bookchecks: JSON.parse(bookChecksJson(checks)) }));
 }
 

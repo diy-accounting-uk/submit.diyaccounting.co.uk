@@ -183,8 +183,9 @@ runs this check on prod. To see what it would upload, run
 
 Run the check after every publish. It lists
 the channel's public uploads, loads `videos.html` and its area pages, and fails when a public
-video is embedded nowhere, a manifest group has no area page, or oEmbed does not answer 200. The earlier recording of a video, with
-its title and another id, is a NOTE line until it is unlisted.
+video is embedded nowhere, a manifest group has no area page, or oEmbed does not answer 200. An earlier recording of a
+video is a NOTE line until it is unlisted. The check knows one from the git history of
+`videos/publish.json`, so it needs a full clone and fails in a shallow one.
 It applies the pages' listing rule: a video whose catalogue activity the site's environment does
 not list is held back from the pages on purpose, and a public one is printed as a NOTE line, not
 a failure. Fix a failure before the run is called done.

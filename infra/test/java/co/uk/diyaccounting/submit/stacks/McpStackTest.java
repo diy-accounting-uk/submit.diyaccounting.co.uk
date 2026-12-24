@@ -29,6 +29,9 @@ class McpStackTest {
     private static final String HMRC_SANDBOX_SECRET_ARN =
             "arn:aws:secretsmanager:eu-west-2:111111111111:secret:docs/hmrc-sandbox-client-secret";
 
+    private static final String COMPANIES_HOUSE_SECRET_ARN =
+            "arn:aws:secretsmanager:eu-west-2:111111111111:secret:docs/companies-house-api-key";
+
     private static McpStack synthMcpStack() {
         App app = new App();
         SubmitSharedNames sharedNames = SubmitSharedNames.forDocs();
@@ -56,6 +59,8 @@ class McpStackTest {
                         .hmrcSandboxBaseUri("https://test-api.service.hmrc.gov.uk")
                         .hmrcSandboxClientId("hmrc-sandbox-client")
                         .hmrcSandboxClientSecretArn(HMRC_SANDBOX_SECRET_ARN)
+                        .companiesHouseBaseUri("https://api.company-information.service.gov.uk")
+                        .companiesHouseApiKeyArn(COMPANIES_HOUSE_SECRET_ARN)
                         .build());
     }
 
@@ -168,6 +173,65 @@ class McpStackTest {
         assertTrue(variables.get("MCP_ALLOWED_ORIGINS").toString().contains("https://claude.ai"));
         assertTrue(variables.get("MCP_ALLOWED_ORIGINS").toString().contains("https://claude.com"));
         assertTrue(variables.get("MCP_ALLOWED_ORIGINS").toString().contains("https://chatgpt.com"));
+    }
+
+    @Test
+    void onlyTheHttpFunctionReadsCompaniesHouseAndTheLookupLimits() {
+        McpStack stack = synthMcpStack();
+        Template template = Template.fromStack(stack);
+
+        var variables = environmentVariables(template, stack.mcpHttpLambdaProps.ingestFunctionName());
+        assertEquals("https://api.company-information.service.gov.uk", variables.get("COMPANIES_HOUSE_BASE_URI"));
+        assertEquals(COMPANIES_HOUSE_SECRET_ARN, variables.get("COMPANIES_HOUSE_API_KEY_ARN"));
+        assertEquals("docs-env-security-state", variables.get("SECURITY_STATE_DYNAMODB_TABLE_NAME"));
+
+        var statements = iamStatementsForFunction(template, stack.mcpHttpLambdaProps.ingestFunctionName());
+        assertTrue(statements.stream()
+                .anyMatch(statement -> actionsOf(statement).contains("secretsmanager:GetSecretValue")
+                        && (COMPANIES_HOUSE_SECRET_ARN + "-*").equals(statement.get("Resource"))));
+        var limitStatements = statements.stream()
+                .filter(statement -> String.valueOf(statement.get("Resource")).contains("security-state"))
+                .toList();
+        assertEquals(1, limitStatements.size());
+        assertEquals(
+                List.of("dynamodb:UpdateItem", "dynamodb:GetItem", "dynamodb:PutItem"),
+                List.copyOf(actionsOf(limitStatements.get(0))));
+
+        for (var other : List.of(
+                stack.mcpOauthLambdaProps,
+                stack.mcpCodesEntryLambdaProps,
+                stack.mcpHarnessCallLambdaProps,
+                stack.mcpHmrcGrantLambdaProps)) {
+            assertTrue(iamStatementsForFunction(template, other.ingestFunctionName()).stream()
+                    .map(statement -> String.valueOf(statement.get("Resource")))
+                    .noneMatch(resource ->
+                            resource.contains("companies-house-api-key") || resource.contains("security-state")));
+        }
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void aSignedInLookupRefusedByTheBudgetInTheHttpFunctionCountsForTheAlarm() {
+        McpStack stack = synthMcpStack();
+        Template template = Template.fromStack(stack);
+
+        var logGroups = template.findResources(
+                "AWS::Logs::LogGroup",
+                Map.of(
+                        "Properties",
+                        Map.of("LogGroupName", "/aws/lambda/" + stack.mcpHttpLambdaProps.ingestFunctionName())));
+        assertEquals(1, logGroups.size());
+        var filters = template.findResources(
+                "AWS::Logs::MetricFilter",
+                Map.of("Properties", Map.of("FilterPattern", "{ $.event = \"CompaniesHouseLookupBudgetRefused\" }")));
+        assertEquals(1, filters.size());
+        var properties =
+                (Map<String, Object>) filters.values().iterator().next().get("Properties");
+        assertEquals(Map.of("Ref", logGroups.keySet().iterator().next()), properties.get("LogGroupName"));
+        var transformation = ((List<Map<String, Object>>) properties.get("MetricTransformations")).get(0);
+        assertEquals("Submit/Business", transformation.get("MetricNamespace"));
+        assertEquals("CompaniesHouseLookupBudgetRefused", transformation.get("MetricName"));
+        assertEquals("1", transformation.get("MetricValue"));
     }
 
     @Test

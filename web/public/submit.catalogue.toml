@@ -3,6 +3,12 @@
 
 version = "1.1.0"
 
+# The Stripe portal configuration that shows and takes a change to a bundle that includes one the
+# person pays for, by Stripe mode. infra/stripe/portal-config.js --apply makes it and writes its id here.
+[stripePortal]
+test = "bpc_1Uq0vMFdFHdRoTOjyme8IXEB"
+live = "bpc_1Uq2yKCD0Ld2ukzInALV599u"
+
 # BUNDLE → PASS MAPPING SUMMARY
 # ==============================
 # Bundle ID          → Unlocked by pass types                                      → Payment required?
@@ -183,6 +189,8 @@ currency = "gbp"
 [[bundles]]
 id = "resident-ltd"
 name = "Resident Ltd"
+passSummary = "file accounts and confirmation statements to Companies House"
+passSummaryCy = "ffeilio cyfrifon a datganiadau cadarnhau i Dŷ’r Cwmnïau"
 description = "File accounts and confirmation statements to Companies House. £9.99/yr / £0.99/mo, cancel anytime."
 levelName = "Resident"
 enable = "always"
@@ -241,7 +249,7 @@ id = "resident-pro"
 name = "Resident Pro"
 passSummary = "submit VAT returns to HMRC, file accounts with Companies House, and make pass links for other people"
 passSummaryCy = "cyflwyno Ffurflenni TAW i CThEF, ffeilio cyfrifon gyda Thŷ’r Cwmnïau, a gwneud dolenni tocyn i bobl eraill"
-description = "Submit VAT returns to HMRC and Accounts to Companies House, and download spreadsheets with no donation step, kept in a list. £39.99/yr / £3.99/mo, cancel anytime."
+description = "Submit VAT returns to HMRC and Accounts to Companies House, save your DIYA-GL books to your account, and download spreadsheets with no donation step, kept in a list. £39.99/yr / £3.99/mo, cancel anytime."
 includes = ["resident-vat", "resident-ltd"]
 levelName = "Pro"
 enable = "always"

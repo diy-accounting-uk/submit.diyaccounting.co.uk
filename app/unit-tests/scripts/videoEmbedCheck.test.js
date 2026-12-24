@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
-import { describe, it, expect } from "vitest";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, it, expect } from "vitest";
 import {
   compareEmbeds,
   extractEmbedId,
@@ -10,6 +14,7 @@ import {
   formatReport,
   groupAreaPageMatches,
   parseArgs,
+  readRecordedIds,
 } from "../../../scripts/video-embed-check.js";
 
 const areaPages = ["videos-hmrc-vat.html", "videos-hmrc-itsa.html", "videos-account.html", "videos-ch.html", "videos-accounting.html"];
@@ -35,6 +40,7 @@ function scenario(overrides = {}) {
       ["bbb", 200],
     ]),
     environmentName: "prod",
+    recordedIds: new Map(),
     ...overrides,
   };
   return { listedIds: new Set(input.manifestVideos.map((video) => video.id)), ...input };
@@ -104,17 +110,29 @@ describe("compareEmbeds", () => {
     expect(notes).toEqual(["public channel video fff (itsa-one) is held back: prod does not list self-employed"]);
   });
 
-  it("notes the earlier recording of a listed video, which has its title and another id, until it is unlisted", () => {
+  describe("a public video that the list names no more", () => {
     const base = scenario();
-    const [entry] = base.manifestVideos;
-    const { problems, notes } = compareEmbeds(
-      scenario({
-        manifestVideos: [{ ...entry, title: "VAT one" }, ...base.manifestVideos.slice(1)],
-        channelVideos: [...base.channelVideos, { videoId: "old", title: "VAT one", privacyStatus: "public" }],
-      }),
-    );
-    expect(problems).toEqual([]);
-    expect(notes).toEqual([`public channel video old is an earlier recording of ${entry.id}: make it unlisted`]);
+    const withPublic = (title, overrides = {}) =>
+      compareEmbeds(scenario({ channelVideos: [...base.channelVideos, { videoId: "old", title, privacyStatus: "public" }], ...overrides }));
+
+    it.each(["VAT", "Another title altogether"])("is a note that names its successor, whatever its title: %s", (title) => {
+      const { problems, notes } = withPublic(title, { recordedIds: new Map([["old", "vat-one"]]) });
+      expect(problems).toEqual([]);
+      expect(notes).toEqual(["public channel video old is an earlier recording of vat-one, now aaa: make it unlisted"]);
+    });
+
+    it("is a problem when no version of the list held it, even with the title of a listed video", () => {
+      const manifestVideos = base.manifestVideos.map((video) => ({ ...video, title: "VAT one" }));
+      const { problems, notes } = withPublic("VAT one", { manifestVideos });
+      expect(problems).toEqual(["public channel video old (VAT one) is embedded on no page"]);
+      expect(notes).toEqual([]);
+    });
+
+    it("is a problem while its entry has no new recording, or when the list has dropped the entry", () => {
+      const cleared = [...base.manifestVideos, { id: "vat-two", group: "vat", videoId: null }];
+      expect(withPublic("Two", { manifestVideos: cleared, recordedIds: new Map([["old", "vat-two"]]) }).problems).toHaveLength(1);
+      expect(withPublic("Gone", { recordedIds: new Map([["old", "vat-dropped"]]) }).problems).toHaveLength(1);
+    });
   });
 
   it("fails a listed manifest video that is embedded nowhere even when another video of its group is held back", () => {
@@ -147,6 +165,68 @@ describe("compareEmbeds", () => {
     );
     expect(problems).toHaveLength(1);
     expect(problems[0]).toContain("404");
+  });
+});
+
+describe("readRecordedIds", () => {
+  let directory;
+  let repository;
+
+  const git = (...args) =>
+    execFileSync("git", ["-C", repository, "-c", "user.name=test", "-c", "user.email=test@example.com", ...args], { stdio: "pipe" });
+
+  function commit(videos) {
+    writeFileSync(join(repository, "videos", "publish.json"), JSON.stringify({ videos }, null, 2));
+    git("add", ".");
+    git("commit", "--no-verify", "-m", "list");
+  }
+
+  beforeEach(() => {
+    directory = mkdtempSync(join(tmpdir(), "video-embed-check-"));
+    repository = join(directory, "repository");
+    mkdirSync(join(repository, "videos"), { recursive: true });
+    git("init", "-q");
+  });
+
+  afterEach(() => rmSync(directory, { recursive: true, force: true }));
+
+  it("gives each video that a commit of the list named its manifest id, through a new title and a cleared id", () => {
+    commit([
+      { id: "vat-one", title: "First", videoId: "old" },
+      { id: "tour", title: "Tour", videoId: "ttt" },
+    ]);
+    commit([
+      { id: "vat-one", title: "First", videoId: null },
+      { id: "tour", title: "Tour", videoId: "ttt" },
+    ]);
+    commit([{ id: "vat-one", title: "Second", videoId: "new" }]);
+    expect([...readRecordedIds(repository)].sort()).toEqual([
+      ["new", "vat-one"],
+      ["old", "vat-one"],
+      ["ttt", "tour"],
+    ]);
+  });
+
+  it("reads the list as the commits hold it and not a change that is not committed", () => {
+    commit([{ id: "vat-one", videoId: "old" }]);
+    writeFileSync(join(repository, "videos", "publish.json"), "not json");
+    expect([...readRecordedIds(repository)]).toEqual([["old", "vat-one"]]);
+  });
+
+  it("fails in a shallow clone, where there is no history of the list, and outside a repository", () => {
+    writeFileSync(join(repository, "other.txt"), "");
+    git("add", "other.txt");
+    git("commit", "--no-verify", "-m", "other");
+    expect(() => readRecordedIds(repository)).toThrow(/^Could not read the history of videos\/publish\.json.*no commit holds it/);
+
+    commit([{ id: "vat-one", videoId: "old" }]);
+    const shallow = join(directory, "shallow");
+    execFileSync("git", ["clone", "-q", "--depth", "1", `file://${repository}`, shallow], { stdio: "pipe" });
+    expect(() => readRecordedIds(shallow)).toThrow(/this clone is shallow/);
+
+    const outside = join(directory, "outside");
+    mkdirSync(outside);
+    expect(() => readRecordedIds(outside)).toThrow(/^Could not read the history/);
   });
 });
 

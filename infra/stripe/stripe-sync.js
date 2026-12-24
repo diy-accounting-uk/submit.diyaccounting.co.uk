@@ -293,7 +293,7 @@ export function computeEnvUpdates(mode, results) {
 
 // --- Network calls. Not covered by the unit tests (decision logic only, no network). ---
 
-async function getSecretValue(secretId) {
+export async function getSecretValue(secretId) {
   const client = new SecretsManagerClient({});
   const { SecretString } = await client.send(new GetSecretValueCommand({ SecretId: secretId }));
   return SecretString;

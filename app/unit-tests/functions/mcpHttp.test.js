@@ -35,6 +35,18 @@ vi.mock("@app/data/dynamoDbMcpSessionRepository.js", () => ({
   putMcpUserBook: (...args) => mockPutMcpUserBook(...args),
 }));
 
+// .env.test names the tables of the lookup limits and of the call records, so a lookup would call DynamoDB.
+const mockIncrementRateCounter = vi.fn();
+vi.mock("@app/data/dynamoDbSecurityStateRepository.js", () => ({
+  incrementRateCounter: (...args) => mockIncrementRateCounter(...args),
+  getCachedValue: async () => null,
+  putCachedValue: async () => {},
+}));
+const mockPutIntegrationCall = vi.fn();
+vi.mock("@app/data/dynamoDbIntegrationCallRepository.js", () => ({
+  putIntegrationCall: (...args) => mockPutIntegrationCall(...args),
+}));
+
 const mockHandleMcpRequest = vi.fn();
 vi.mock("../../../mcp/lib/http.js", () => ({
   handleMcpRequest: (...args) => mockHandleMcpRequest(...args),
@@ -76,6 +88,7 @@ const INITIALIZE = {
   params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "1" } },
 };
 const TOOLS_CALL = { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "derive_vat_return", arguments: {} } };
+const ANONYMOUS_CALL = { jsonrpc: "2.0", id: 10, method: "tools/call", params: { name: "mtd_start_date", arguments: {} } };
 const TOOLS_LIST = { jsonrpc: "2.0", id: 3, method: "tools/list", params: {} };
 const PING = { jsonrpc: "2.0", id: 4, method: "ping" };
 const INITIALIZED = { jsonrpc: "2.0", method: "notifications/initialized" };
@@ -148,6 +161,38 @@ describe("mcpHttp ingestHandler", () => {
     expect(caller.source).toBe("github");
   });
 
+  it("gives the tools a company lookup that reads Companies House and never the public route", async () => {
+    mockCreateMcpSession.mockResolvedValue({ sessionId: "s-1", hashedSub: OWN_HASH(), client: "unknown", cloud: null });
+    mockIncrementRateCounter.mockResolvedValue(1);
+    vi.stubEnv("COMPANIES_HOUSE_BASE_URI", "https://companies-house.test.example");
+    vi.stubEnv("COMPANIES_HOUSE_API_KEY", "test-key");
+    const answer = (status, body) => ({ ok: status < 400, status, headers: new Headers(), json: async () => body });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(answer(200, { company_number: "00000008", company_name: "EXAMPLE LIMITED" }))
+      .mockResolvedValueOnce(answer(404, {}));
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      await ingestHandler(mcpEvent({ body: TOOLS_CALL }));
+      const { session } = mockHandleMcpRequest.mock.calls[0][1];
+      expect(await session.companyDeadlines("00000008")).toMatchObject({ companyNumber: "00000008", companyName: "EXAMPLE LIMITED" });
+      await expect(session.companyDeadlines("00000009")).rejects.toThrow("No company with that number");
+      expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual([
+        "https://companies-house.test.example/company/00000008",
+        "https://companies-house.test.example/company/00000009",
+      ]);
+      const charged = [OWN_HASH(), "all-signed-in-lookups"];
+      expect(mockIncrementRateCounter.mock.calls.map(([{ identifier }]) => identifier)).toEqual([...charged, ...charged]);
+      expect(mockPutIntegrationCall.mock.calls.map(([{ status, source }]) => [status, source])).toEqual([
+        [200, "submit"],
+        [404, "submit"],
+      ]);
+    } finally {
+      vi.unstubAllGlobals();
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("carries no caller of an earlier request into the next one", async () => {
     mockVerify.mockResolvedValueOnce({
       sub: USER_SUB,
@@ -165,7 +210,19 @@ describe("mcpHttp ingestHandler", () => {
     const result = await ingestHandler(mcpEvent({ headers: NO_TOKEN, body: TOOLS_CALL }));
     expect(result.statusCode).toBe(401);
     expect(result.headers["WWW-Authenticate"]).toBe(WWW_AUTHENTICATE_NO_TOKEN);
-    expect(JSON.parse(result.body)).toMatchObject({ jsonrpc: "2.0", id: null });
+    expect(JSON.parse(result.body)).toEqual({
+      jsonrpc: "2.0",
+      id: TOOLS_CALL.id,
+      result: {
+        isError: true,
+        content: [{ type: "text", text: "Sign in to DIY Accounting Submit to use this tool." }],
+        _meta: {
+          "mcp/www_authenticate": [
+            `${WWW_AUTHENTICATE_NO_TOKEN}, error="invalid_token", error_description="Sign in to DIY Accounting Submit to use this tool."`,
+          ],
+        },
+      },
+    });
     expect(mockHandleMcpRequest).not.toHaveBeenCalled();
     expectNoAccountRead();
   });
@@ -175,6 +232,9 @@ describe("mcpHttp ingestHandler", () => {
     ["notifications/initialized", INITIALIZED],
     ["ping", PING],
     ["tools/list", TOOLS_LIST],
+    ["resources/list", { jsonrpc: "2.0", id: 5, method: "resources/list" }],
+    ["prompts/list", { jsonrpc: "2.0", id: 7, method: "prompts/list" }],
+    ["server/discover", { jsonrpc: "2.0", id: 10, method: "server/discover" }],
   ])("answers %s with no token, without a stored session and without reading an account", async (_name, body) => {
     const result = await ingestHandler(mcpEvent({ headers: NO_TOKEN, body }));
     expect(result.statusCode).toBe(200);
@@ -208,11 +268,11 @@ describe("mcpHttp ingestHandler", () => {
   });
 
   it.each([
-    ["resources/list", { jsonrpc: "2.0", id: 5, method: "resources/list" }],
     ["resources/read", { jsonrpc: "2.0", id: 6, method: "resources/read", params: { uri: "ui://widget/vat-review-card.html" } }],
-    ["prompts/list", { jsonrpc: "2.0", id: 7, method: "prompts/list" }],
     ["a batch that hides a tools/call behind a tools/list", [TOOLS_LIST, TOOLS_CALL]],
     ["a batch of tools/list alone", [TOOLS_LIST]],
+    ["a batch of a call that needs no sign-in", [ANONYMOUS_CALL]],
+    ["a call with no tool name", { jsonrpc: "2.0", id: 9, method: "tools/call" }],
     ["a body that is not JSON", "{not json"],
     ["a body with no method", { jsonrpc: "2.0", id: 8 }],
   ])("answers 401 with the challenge to %s with no token", async (_name, body) => {

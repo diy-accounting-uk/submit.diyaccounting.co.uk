@@ -35,6 +35,7 @@ const REAL_MODULES = [
   "lib/long-period.js",
   "lib/first-accounts.js",
   "lib/balance-sheet-headings.js",
+  "lib/company-size.js",
   "lib/itsa-field-detail.js",
   "lib/self-employment-fields.js",
   "lib/self-employment-field-detail.js",

@@ -30,7 +30,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [SITE-41](#site-41-send-the-due-lists-reminder-emails) Send the due list's reminder emails: use when an account must get an email before a filing or payment on its due list is due.
     - [SITE-42](#site-42-send-the-watched-company-alert-emails) Send the watched company alert emails: use when an account must learn by email what the companies on its watch list filed at Companies House.
     - [SITE-43](#site-43-send-the-month-end-alert-emails) Send the month-end alert emails: use when an account must learn by email that a saved DIYA-GL book is not ready to close the month before.
-    - [SITE-27](#site-27-email-the-customer-after-a-key-event) Email the customer after a key event: use when a handler must send the customer an email after a subscription, a filed receipt, or a pass generated or redeemed.
+    - [SITE-27](#site-27-email-the-customer-after-a-key-event) Email the customer after a key event: use when a handler must send the customer an email after a subscription, a filed receipt, a filing that waits, is refused or gets no answer, or a pass generated or redeemed.
     - [SITE-28](#site-28-store-a-filed-receipt-and-email-a-copy) Store a filed receipt and email a copy: use when a handler records the receipt of a filing that HMRC or Companies House accepted.
     - [SITE-29](#site-29-render-the-customer-emails-to-files-for-a-visual-check) Render the customer emails to files for a visual check: use when a customer email template changed and a person or a browser test must see each message as a reader does.
     - [SITE-30](#site-30-build-the-welsh-pages) Build the Welsh pages: use when a page needs a Welsh copy at /cy/, an English string on a Welsh page changed, or a Welsh string needs a fix.
@@ -225,6 +225,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [BILL-53](#bill-53-read-the-callers-affiliate-application) Read the caller's affiliate application: use when a signed-in user returns from Stripe onboarding, or opens the affiliate section, and must see where the application stands.
     - [BILL-54](#bill-54-pay-referral-commission-in-cash-through-stripe-connect) Pay referral commission in cash through Stripe Connect: use when an approved affiliate on a tier with `payout = "connect"` has payable cash commission lines that must reach their Stripe Connect account, or a paid line was reversed and must come off the next payout.
     - [BILL-55](#bill-55-run-the-commission-journeys-on-ci-with-stripe-test-mode-events) Run the commission journeys on ci with Stripe test-mode events: use when the commission ledger must be proved against real Stripe test-mode invoices, renewals, refunds, disputes and cancels on ci.
+    - [BILL-60](#bill-60-configure-the-stripe-portal-for-a-change-of-bundle) Configure the Stripe portal for a change of bundle: use when a bundle that includes another gets a new price, or a new bundle includes one that people pay for.
 - **[Operations and CI](#operations-and-ci-ops)**
   - [Deploy pipeline](#deploy-pipeline-ops)
     - [OPS-01](#ops-01-cancel-superseded-push-triggered-deploys) Cancel superseded push-triggered deploys: use when a workflow_dispatch redeploy might race a push-triggered deploy.yml run on the same commit.
@@ -826,7 +827,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 
 #### SITE-27 Email the customer after a key event
 
-- **Use when:** a handler must send the customer an email after a subscription, a filed receipt, or a pass generated or redeemed.
+- **Use when:** a handler must send the customer an email after a subscription, a filed receipt, a filing that waits, is refused or gets no answer, or a pass generated or redeemed.
 - **Does:** requestCustomerEmail puts one CustomerEmailRequest on the activity bus and never throws. The customerEmailSend worker renders the message and sends it through SES. The customerEmailEvent function records bounces and complaints.
 - **Run:** `import { requestCustomerEmail } from "app/lib/customerEmailRequest.js"`
 - **Entry:** `app/lib/customerEmailRequest.js:requestCustomerEmail`; `app/functions/email/customerEmailSend.js:handler`; `app/functions/email/customerEmailEvent.js:handler`
@@ -1821,10 +1822,10 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### CH-20 Look up a company's filing deadlines with no sign-in
 
 - **Use when:** a director with no account wants to know when a company's accounts and confirmation statement are next due.
-- **Does:** companiesHousePublicDeadlinesGet.js answers GET /api/v1/public/company-deadlines with no authorizer. `number` returns one company's name, status, type, accounts due date and period, confirmation statement due date and last accounts type. `q` returns up to five matches by name or number. Every field is copied by name from the Companies House answer. It uses the one Companies House API key, writes the PublicCompanyDeadlines metrics, and sets Cache-Control on a found answer so CloudFront keeps it for ten minutes.
+- **Does:** companiesHousePublicDeadlinesGet.js answers GET /api/v1/public/company-deadlines with no authorizer, through app/services/companiesHousePublicDeadlines.js, which the hosted company_filing_deadlines tool also calls. `number` returns one company's name, status, type, accounts due date and period, confirmation statement due date and last accounts type. `q` returns up to five matches by name or number. Every field is copied by name from the Companies House answer. It uses the one Companies House API key, writes the PublicCompanyDeadlines metrics, and sets Cache-Control on a found answer so CloudFront keeps it for ten minutes.
 - **Run:** `curl 'https://submit.diyaccounting.co.uk/api/v1/public/company-deadlines?number=00000006'`
 - **Entry:** `app/functions/companies-house/companiesHousePublicDeadlinesGet.js:ingestHandler`
-- **Files:** app/functions/companies-house/companiesHousePublicDeadlinesGet.js, app/unit-tests/functions/companiesHousePublicDeadlinesGet.test.js, web/public/company-filing-deadlines.html, web/public/lib/company/deadline-rules.js, web/public/lib/company/deadline-lookup.js, web/unit-tests/companyDeadlineRules.test.js, web/browser-tests/filingPages.browser.test.js, scripts/build-filing-pages.mjs, scripts/filing-pages.toml, infra/main/java/co/uk/diyaccounting/submit/stacks/EdgeStack.java
+- **Files:** app/functions/companies-house/companiesHousePublicDeadlinesGet.js, app/services/companiesHousePublicDeadlines.js, app/unit-tests/functions/companiesHousePublicDeadlinesGet.test.js, app/unit-tests/services/companiesHousePublicDeadlines.test.js, web/public/company-filing-deadlines.html, web/public/lib/company/deadline-rules.js, web/public/lib/company/deadline-lookup.js, web/unit-tests/companyDeadlineRules.test.js, web/browser-tests/filingPages.browser.test.js, scripts/build-filing-pages.mjs, scripts/filing-pages.toml, infra/main/java/co/uk/diyaccounting/submit/stacks/EdgeStack.java
 - **Keywords:** company filing deadlines, accounts due, confirmation statement due, public lookup, no sign-in, companies house, cache, rate limit
 - **Related:** CH-03, CH-04
 
@@ -2110,7 +2111,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - **Does:** CompaniesHouseStack.java creates all thirteen Companies House Lambda functions as ApiLambda origins. It wires each function's API Gateway route.
 - **Run:** no command; see Does and Entry
 - **Entry:** `infra/main/java/co/uk/diyaccounting/submit/stacks/CompaniesHouseStack.java`
-- **Files:** infra/main/java/co/uk/diyaccounting/submit/stacks/CompaniesHouseStack.java, infra/test/java/co/uk/diyaccounting/submit/stacks/CompaniesHouseStackTest.java
+- **Files:** infra/main/java/co/uk/diyaccounting/submit/stacks/CompaniesHouseStack.java, infra/main/java/co/uk/diyaccounting/submit/stacks/CompaniesHouseSubmissionStatusPoll.java, infra/test/java/co/uk/diyaccounting/submit/stacks/CompaniesHouseStackTest.java
 - **Keywords:** cdk, companies house, lambda, api gateway, infrastructure, stack, ApiLambda
 - **Related:** CH-08, CH-09
 
@@ -2124,7 +2125,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - [Stripe billing](#stripe-billing-bill): [BILL-24](#bill-24-create-a-stripe-checkout-session) Create a Stripe checkout session · [BILL-25](#bill-25-retrieve-a-stripe-checkout-sessions-status) Retrieve a Stripe checkout session's status · [BILL-26](#bill-26-open-the-stripe-customer-billing-portal) Open the Stripe customer billing portal · [BILL-27](#bill-27-recover-an-abandoned-checkout) Recover an abandoned checkout · [BILL-28](#bill-28-process-stripe-webhook-events) Process Stripe webhook events · [BILL-29](#bill-29-assert-the-paypal-donate-button-configuration) Assert the PayPal donate button configuration · [BILL-30](#bill-30-sync-the-stripe-productprice-catalogue) Sync the Stripe product/price catalogue · [BILL-31](#bill-31-configure-stripe-account-policies) Configure Stripe account policies
 - [Tokens and catalogue](#tokens-and-catalogue-bill): [BILL-33](#bill-33-enforce-and-consume-activity-tokens) Enforce and consume activity tokens · [BILL-34](#bill-34-prefetch-and-retry-a-cognito-token-refresh) Prefetch and retry a Cognito token refresh · [BILL-35](#bill-35-load-and-query-the-productactivity-catalogue) Load and query the product/activity catalogue
 - [CDK infrastructure](#cdk-infrastructure-bill): [BILL-36](#bill-36-cdk-account-stack) CDK: account stack · [BILL-37](#bill-37-cdk-billing-app-stack) CDK: billing app stack · [BILL-38](#bill-38-cdk-billing-webhook-stack) CDK: billing webhook stack · [BILL-39](#bill-39-cdk-diya-gl-stack) CDK: diya-gl stack
-- [Migrations and shared utilities](#migrations-and-shared-utilities-bill): [BILL-40](#bill-40-migrate-the-hashed-sub-salt) Migrate the hashed-sub salt · [BILL-41](#bill-41-backfill-the-stripe-test-mode-qualifier) Backfill the Stripe test-mode qualifier · [BILL-42](#bill-42-parse-iso-8601-durations-for-expiry) Parse ISO 8601 durations for expiry · [BILL-43](#bill-43-build-the-frontend-test-bundle) Build the frontend test bundle · [BILL-44](#bill-44-document-the-price-update-project) Document the price-update project · [BILL-46](#bill-46-accrue-and-reverse-referral-commission-lines) Accrue and reverse referral commission lines · [BILL-47](#bill-47-release-held-commission-lines-daily) Release held commission lines daily · [BILL-57](#bill-57-show-a-referrer-the-callers-own-commission-totals) Show a referrer the caller's own commission totals · [BILL-51](#bill-51-pay-referral-commission-as-stripe-balance-credit) Pay referral commission as Stripe balance credit · [BILL-52](#bill-52-start-an-affiliate-application-through-stripe-connect) Start an affiliate application through Stripe Connect · [BILL-53](#bill-53-read-the-callers-affiliate-application) Read the caller's affiliate application · [BILL-54](#bill-54-pay-referral-commission-in-cash-through-stripe-connect) Pay referral commission in cash through Stripe Connect · [BILL-55](#bill-55-run-the-commission-journeys-on-ci-with-stripe-test-mode-events) Run the commission journeys on ci with Stripe test-mode events
+- [Migrations and shared utilities](#migrations-and-shared-utilities-bill): [BILL-40](#bill-40-migrate-the-hashed-sub-salt) Migrate the hashed-sub salt · [BILL-41](#bill-41-backfill-the-stripe-test-mode-qualifier) Backfill the Stripe test-mode qualifier · [BILL-42](#bill-42-parse-iso-8601-durations-for-expiry) Parse ISO 8601 durations for expiry · [BILL-43](#bill-43-build-the-frontend-test-bundle) Build the frontend test bundle · [BILL-44](#bill-44-document-the-price-update-project) Document the price-update project · [BILL-46](#bill-46-accrue-and-reverse-referral-commission-lines) Accrue and reverse referral commission lines · [BILL-47](#bill-47-release-held-commission-lines-daily) Release held commission lines daily · [BILL-57](#bill-57-show-a-referrer-the-callers-own-commission-totals) Show a referrer the caller's own commission totals · [BILL-51](#bill-51-pay-referral-commission-as-stripe-balance-credit) Pay referral commission as Stripe balance credit · [BILL-52](#bill-52-start-an-affiliate-application-through-stripe-connect) Start an affiliate application through Stripe Connect · [BILL-53](#bill-53-read-the-callers-affiliate-application) Read the caller's affiliate application · [BILL-54](#bill-54-pay-referral-commission-in-cash-through-stripe-connect) Pay referral commission in cash through Stripe Connect · [BILL-55](#bill-55-run-the-commission-journeys-on-ci-with-stripe-test-mode-events) Run the commission journeys on ci with Stripe test-mode events · [BILL-60](#bill-60-configure-the-stripe-portal-for-a-change-of-bundle) Configure the Stripe portal for a change of bundle
 <!-- /generated:area BILL -->
 
 ### Bundle grants and entitlements (BILL)
@@ -2410,11 +2411,11 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### BILL-17 Upload a diya-gl book
 
 - **Use when:** a ledger package must be validated and stored as a versioned diya-gl book.
-- **Does:** The diyaGlPut.js ingestHandler validates a ledger package's product id and provenance fields. It uses zipMembers.js's isDiyaGlPackage to check the upload is a well-formed zip carrying the expected members. It checks the caller's retention entitlement, then writes the book and metadata to S3 with versioning. A body carrying diya-gl's versions file in versionsFile (from `diya-gl history import` of a git repository or a .diya-gl-history/ folder) starts a new book from it: each version is checked as a valid book and saved in order as versions 1 to n with its time, author and message; app/functions/diyaGl/diyaGlDownloadGet.js's diya-gl-history format writes the file back out.
+- **Does:** The diyaGlPut.js ingestHandler validates a ledger package's product id and provenance fields. It uses zipMembers.js's isDiyaGlPackage to check the upload is a well-formed zip carrying the expected members. It checks the caller's retention entitlement, then writes the book and metadata to S3 with versioning. A body carrying diya-gl's versions file in versionsFile (from `diya-gl history import` of a git repository or a .diya-gl-history/ folder) starts a new book from it: each version is checked as a valid book and saved in order as versions 1 to n with its time, author and message; app/functions/diyaGl/diyaGlDownloadGet.js's diya-gl-history format writes the file back out. A body with "automatic": true is a save that the page made by itself: it takes the place of the newest version when that one is automatic too and from the same clock hour (UTC).
 - **Run:** `PUT /api/v1/diya-gl/books/:bookId`
 - **Entry:** `app/functions/diyaGl/diyaGlPut.js:ingestHandler`; `app/lib/zipMembers.js:isDiyaGlPackage`
 - **Files:** app/functions/diyaGl/diyaGlPut.js, app/unit-tests/functions/diyaGlPut.test.js, app/lib/bookHistory.js, app/unit-tests/functions/diyaGlHistory.test.js, app/lib/zipMembers.js, app/unit-tests/lib/zipMembers.test.js, app/lib/diyaGlCors.js, app/unit-tests/functions/diyaGlCorsHeaders.test.js
-- **Keywords:** diya-gl, ledger book, upload book, zip package, isDiyaGlPackage, versioning, retention, versions file, portable history, git, .diya-gl-history
+- **Keywords:** diya-gl, ledger book, upload book, zip package, isDiyaGlPackage, versioning, automatic save, autosave, retention, versions file, portable history, git, .diya-gl-history
 - **Related:** BILL-18, BILL-22, BILL-23, SS-27
 
 #### BILL-18 Delete a diya-gl book
@@ -2513,8 +2514,8 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### BILL-26 Open the Stripe customer billing portal
 
 - **Use when:** a subscriber must manage or cancel their subscription in the Stripe-hosted portal.
-- **Does:** The billingPortalGet.js ingestHandler creates a Stripe billing-portal session for the caller's Stripe customer id, read from their stored bundle. It redirects to it, using the same allow-listed return URL as checkout.
-- **Run:** `GET /api/v1/billing/portal`
+- **Does:** The billingPortalGet.js ingestHandler creates a Stripe billing-portal session for the caller's Stripe customer id, read from the stored bundle that the bundleId parameter names. A call that names none works only for a caller with one customer id. It redirects to it, using the same allow-listed return URL as checkout.
+- **Run:** `GET /api/v1/billing/portal?bundleId=resident-vat`
 - **Entry:** `app/functions/billing/billingPortalGet.js:ingestHandler`
 - **Files:** app/functions/billing/billingPortalGet.js, app/unit-tests/functions/billingPortalGet.test.js
 - **Keywords:** stripe, billing portal, manage subscription, customer portal, cancel subscription
@@ -2673,6 +2674,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - [BILL-53](#bill-53-read-the-callers-affiliate-application) Read the caller's affiliate application
 - [BILL-54](#bill-54-pay-referral-commission-in-cash-through-stripe-connect) Pay referral commission in cash through Stripe Connect
 - [BILL-55](#bill-55-run-the-commission-journeys-on-ci-with-stripe-test-mode-events) Run the commission journeys on ci with Stripe test-mode events
+- [BILL-60](#bill-60-configure-the-stripe-portal-for-a-change-of-bundle) Configure the Stripe portal for a change of bundle
 <!-- /generated:group migrations-and-shared-utilities-bill -->
 
 #### BILL-40 Migrate the hashed-sub salt
@@ -2803,6 +2805,16 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - **Files:** behaviour-tests/commissionJourneysStripe.behaviour.test.js, behaviour-tests/helpers/commissionCi.js, app/unit-tests/behaviour-helpers/commissionCi.test.js, playwright.config.js
 - **Keywords:** commission, stripe test clock, ledger, release, as-of, referral, affiliate, ci journeys
 - **Related:** BILL-46, BILL-47, BILL-52
+
+#### BILL-60 Configure the Stripe portal for a change of bundle
+
+- **Use when:** a bundle that includes another gets a new price, or a new bundle includes one that people pay for.
+- **Does:** The portal-config.js script plans by default. With --apply it creates or updates one Stripe portal configuration per mode, which allows a subscription to change to the prices of the bundles that include others, prorated and invoiced at once. It writes the configuration's id to the catalogue's stripePortal table. The account's default configuration is not touched.
+- **Run:** `node infra/stripe/portal-config.js --environment ci --mode test --dry-run`; `node infra/stripe/portal-config.js --environment ci --mode test --apply`; `node infra/stripe/portal-config.js --environment prod --mode live --apply`
+- **Entry:** `infra/stripe/portal-config.js`
+- **Files:** infra/stripe/portal-config.js, infra/stripe/prove-bundle-change.js, web/public/submit.catalogue.toml, app/functions/billing/bundleChange.js, app/unit-tests/scripts/stripePortalConfig.test.js
+- **Keywords:** stripe, customer portal, billing portal configuration, upgrade, change bundle, proration, subscription_update_confirm
+- **Related:** BILL-24, BILL-28, BILL-30
 
 ## Operations and CI (OPS)
 
@@ -3055,11 +3067,11 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### OPS-213 Write the videos, the bundles and the home activity list into the deployed pages for the environment
 
 - **Use when:** the deployed videos pages and the bundles page must hold, in their HTML, only the videos and bundles that the environment lists, for a crawler or an assistant that runs no JavaScript.
-- **Does:** publish-content.mjs fills the marked block of videos.html, the five videos-*.html pages, bundles.html, index.html and cy/index.html in a built web root. The home block holds one link for each activity that a signed-out visitor sees, grouped by area, by the rule of catalog-service.js. A video page block holds each listed video's title, description, thumbnail and one VideoObject JSON-LD block. The bundles block holds each listed bundle's name, price and the activities it files. It adds a video:video entry per listed video to the pages' sitemap.xml entries. The listing rule is the rule of the page scripts: an item that names a catalogue activity shows where the activity lists the environment, a bundle where its listedInEnvironments lists it. The page scripts replace the block when they run. It is a pure function of the web root's files and the environment name. deploy-stacks.yml and deploy-app.js run it after publish-sitemap.mjs.
+- **Does:** publish-content.mjs fills the marked block of videos.html, the five videos-*.html pages, bundles.html, index.html and cy/index.html in a built web root. The home block holds one link for each activity that a signed-out visitor sees, grouped by area, by the rule of catalog-service.js. A video page block holds each listed video's title, description, thumbnail and one VideoObject JSON-LD block. The bundles block holds each listed bundle's name, price and the activities it files. It adds a video:video entry per listed video to the pages' sitemap.xml entries. It writes diya-gl-filings.json with diya-gl-filings.mjs: the kinds of filing that the environment lists and takes from a DIYA-GL book. The listing rule is the rule of the page scripts: an item that names a catalogue activity shows where the activity lists the environment, a bundle where its listedInEnvironments lists it. The page scripts replace the block when they run. It is a pure function of the web root's files and the environment name. deploy-stacks.yml and deploy-app.js run it after publish-sitemap.mjs.
 - **Run:** `node scripts/publish-content.mjs <web-root> <environment-name>`
 - **Entry:** `scripts/publish-content.mjs:renderVideoPageBlock`; `scripts/publish-content.mjs:renderBundlesBlock`
-- **Files:** scripts/publish-content.mjs, scripts/page-markers.mjs, app/unit-tests/scripts/publishContent.test.js, scripts/deploy-app.js, .github/workflows/deploy-stacks.yml, web/public/videos.html, web/public/bundles.html, web/public/index.html, web/public/cy/index.html
-- **Keywords:** home page, activities, videos, bundles, prices, video object, video sitemap, json-ld, no javascript, crawler, catalogue environments
+- **Files:** scripts/publish-content.mjs, scripts/diya-gl-filings.mjs, web/public/lib/book-filing-kinds.js, web/public/diya-gl-filings.json, app/unit-tests/scripts/diyaGlFilings.test.js, scripts/page-markers.mjs, app/unit-tests/scripts/publishContent.test.js, scripts/deploy-app.js, .github/workflows/deploy-stacks.yml, web/public/videos.html, web/public/bundles.html, web/public/index.html, web/public/cy/index.html
+- **Keywords:** home page, activities, videos, bundles, prices, video object, video sitemap, json-ld, no javascript, crawler, catalogue environments, diya-gl-filings.json, book hand-off kinds
 - **Related:** OPS-143, SITE-31
 
 #### OPS-144 Set up Node, npm dependencies and optionally Java for a job
@@ -4244,7 +4256,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### OPS-138 Check every public video is embedded on the site
 
 - **Use when:** a video was published, replaced or deleted, or a new `publish.json` shipped, and every public channel video must still play from a page linked off videos.html.
-- **Does:** video-embed-check.js lists the YouTube channel's public uploads, loads the site's videos.html with Playwright, follows its area-page links and collects the embedded video ids. It reads the site's catalogue and environment name and applies the pages' listing rule, so a video whose activity the environment does not list is not expected on its pages. It fails, one line per problem, when a public channel video or a listed publish.json video is embedded nowhere, a group with a listed video has no linked area page, or oEmbed does not answer 200 for an embedded id. A public channel video that the environment holds back is a note, not a problem.
+- **Does:** video-embed-check.js lists the YouTube channel's public uploads, loads the site's videos.html with Playwright, follows its area-page links and collects the embedded video ids. It reads the site's catalogue and environment name and applies the pages' listing rule, so a video whose activity the environment does not list is not expected on its pages. It fails, one line per problem, when a public channel video or a listed publish.json video is embedded nowhere, a group with a listed video has no linked area page, or oEmbed does not answer 200 for an embedded id. A public channel video that the environment holds back is a note, not a problem. So is an earlier recording: a video that an older commit of videos/publish.json gives to an entry that now names another one. The check reads that history from the clone it runs in, and fails when the clone is shallow.
 - **Run:** `AWS_PROFILE=diya-submit-prod npm run video:embed-check`; `AWS_PROFILE=diya-submit-prod npm run video:embed-check -- --base <url>`
 - **Entry:** `scripts/video-embed-check.js`
 - **Files:** scripts/video-embed-check.js, app/unit-tests/scripts/videoEmbedCheck.test.js, scripts/youtube-upload.js, web/public/videos.html
@@ -7768,7 +7780,8 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - auto-merge skill: [SS-51](#ss-51-merge-every-pr-that-is-ready)
 - auto-remediate: [OPS-79](#ops-79-track-an-alarm-familys-daily-remedy-budget)
 - auto-tagging: [DATA-32](#data-32-sync-the-google-ads-account)
-- autosave: [SS-27](#ss-27-save-and-load-books-locally-and-via-submits-cloud-store)
+- automatic save: [BILL-17](#bill-17-upload-a-diya-gl-book)
+- autosave: [BILL-17](#bill-17-upload-a-diya-gl-book), [SS-27](#ss-27-save-and-load-books-locally-and-via-submits-cloud-store)
 - availability sli: [DATA-31](#data-31-sql-views-dora-and-operations)
 - aws budgets: [DATA-16](#data-16-alert-on-cost-budget-and-anomaly-thresholds)
 - aws cli: [DEV-73](#dev-73-pick-the-aws-credentials-and-profile-for-a-local-aws-call)
@@ -7841,6 +7854,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - billing budgets: [DATA-43](#data-43-read-the-google-cloud-and-ga4-inventory)
 - billing endpoints: [OPS-112](#ops-112-provision-the-api-gateway-stack)
 - billing portal: [BILL-26](#bill-26-open-the-stripe-customer-billing-portal)
+- billing portal configuration: [BILL-60](#bill-60-configure-the-stripe-portal-for-a-change-of-bundle)
 - billing stack: [BILL-37](#bill-37-cdk-billing-app-stack)
 - billion laughs: [CH-11](#ch-11-parse-xml-safely)
 - bing ads: [DATA-62](#data-62-read-and-forecast-the-microsoft-advertising-account)
@@ -7873,6 +7887,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - book figures: [SS-01](#ss-01-run-the-diya-gl-calculation-engine)
 - book format: [MCP-29](#mcp-29-answer-help-questions-and-the-diya-gl-book-format-from-the-hosted-connector)
 - book from workbook: [MCP-11](#mcp-11-seed-a-book-from-a-workbook-set)
+- book hand-off kinds: [OPS-213](#ops-213-write-the-videos-the-bundles-and-the-home-activity-list-into-the-deployed-pages-for-the-environment)
 - book keys: [BILL-23](#bill-23-store-diya-gl-books-in-s3)
 - book ownership: [BILL-15](#bill-15-move-a-book-to-a-client)
 - book page: [SS-26](#ss-26-serve-the-diya-gl-product-pages-and-shell)
@@ -8006,6 +8021,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - certificate expiry: [OPS-37](#ops-37-check-https-certificate-expiry), [OPS-130](#ops-130-track-runtime-and-dependency-lifecycle)
 - certificate renewal: [OPS-171](#ops-171-renew-the-local-tls-certificate-by-github-oidc), [OPS-49](#ops-49-request-a-site-or-holding-page-certificate)
 - cfnnamedquery: [DATA-10](#data-10-create-or-replace-athena-business-views)
+- change bundle: [BILL-60](#bill-60-configure-the-stripe-portal-for-a-change-of-bundle)
 - change of address: [CH-05](#ch-05-file-a-change-of-registered-office-address)
 - change of email: [CH-06](#ch-06-file-a-change-of-registered-email-address)
 - change sequence: [DATA-04](#data-04-stream-dynamodb-table-changes-into-the-lake)
@@ -8331,7 +8347,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - customer id hashing: [DATA-09](#data-09-reconcile-stripe-payments-into-the-lake)
 - customer lookup: [OPS-141](#ops-141-look-up-the-customer-behind-a-submission-failure-alarm), [DEV-42](#dev-42-look-up-a-vat-submission-failure-alarms-customer)
 - customer paid no bundle: [DEV-53](#dev-53-repair-a-paid-stripe-charge-that-has-no-activation)
-- customer portal: [BILL-26](#bill-26-open-the-stripe-customer-billing-portal)
+- customer portal: [BILL-26](#bill-26-open-the-stripe-customer-billing-portal), [BILL-60](#bill-60-configure-the-stripe-portal-for-a-change-of-bundle)
 - cut: [OPS-223](#ops-223-cut-a-course-video-into-one-video-for-each-lesson), [SS-18](#ss-18-archive-a-cut-of-packages-to-diy-accounting-archive)
 - cutover: [OPS-169](#ops-169-rotate-the-user-sub-hash-salt-and-re-key-every-store)
 - cy: [SITE-30](#site-30-build-the-welsh-pages)
@@ -8487,6 +8503,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - diya-gl stack: [BILL-39](#bill-39-cdk-diya-gl-stack)
 - diya-gl zip: [SS-03](#ss-03-read-and-write-diya-gl-interchange-formats)
 - diya-gl-cert: [SS-37](#ss-37-request-acm-certificates)
+- diya-gl-filings.json: [OPS-213](#ops-213-write-the-videos-the-bundles-and-the-home-activity-list-into-the-deployed-pages-for-the-environment)
 - diya-submit-ci: [OPS-69](#ops-69-assume-and-clear-local-aws-deployment-credentials)
 - diya-submit-ci-session: [DEV-69](#dev-69-make-the-sessions-own-one-hour-ci-aws-credentials)
 - diya-submit-mcp: [MCP-01](#mcp-01-expose-the-submission-mcp-server-and-tools)
@@ -9766,6 +9783,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - proof: [OPS-78](#ops-78-verify-an-alarm-issues-claimed-transition)
 - property id: [HMRC-39](#hmrc-39-submit-and-manage-foreign-property-periodic-updates-and-property-details)
 - property income allowance: [HMRC-15](#hmrc-15-submit-and-manage-the-uk-property-annual-summary)
+- proration: [BILL-60](#bill-60-configure-the-stripe-portal-for-a-change-of-bundle)
 - protected resource: [MCP-18](#mcp-18-serve-the-submission-mcp-over-http-behind-cloudfront)
 - provision test user: [OPS-68](#ops-68-provision-and-assume-roles-for-test-user-provisioning)
 - provisional lines: [SITE-43](#site-43-send-the-month-end-alert-emails)
@@ -10334,7 +10352,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - strategy: [SITE-20](#site-20-document-business-governance-and-positioning)
 - stray project: [DATA-41](#data-41-assert-gcp-billing-budget-and-stray-project)
 - streamable http: [MCP-18](#mcp-18-serve-the-submission-mcp-over-http-behind-cloudfront)
-- stripe: [BILL-24](#bill-24-create-a-stripe-checkout-session), [BILL-25](#bill-25-retrieve-a-stripe-checkout-sessions-status), [BILL-26](#bill-26-open-the-stripe-customer-billing-portal), [BILL-27](#bill-27-recover-an-abandoned-checkout), [BILL-28](#bill-28-process-stripe-webhook-events), [BILL-30](#bill-30-sync-the-stripe-productprice-catalogue), [BILL-31](#bill-31-configure-stripe-account-policies), [OPS-35](#ops-35-verify-third-party-console-configuration-against-declared-state)
+- stripe: [BILL-24](#bill-24-create-a-stripe-checkout-session), [BILL-25](#bill-25-retrieve-a-stripe-checkout-sessions-status), [BILL-26](#bill-26-open-the-stripe-customer-billing-portal), [BILL-27](#bill-27-recover-an-abandoned-checkout), [BILL-28](#bill-28-process-stripe-webhook-events), [BILL-30](#bill-30-sync-the-stripe-productprice-catalogue), [BILL-31](#bill-31-configure-stripe-account-policies), [BILL-60](#bill-60-configure-the-stripe-portal-for-a-change-of-bundle), [OPS-35](#ops-35-verify-third-party-console-configuration-against-declared-state)
 - stripe balance transactions: [DATA-49](#data-49-stage-stripe-transactions-for-reconciliation)
 - stripe connect: [BILL-52](#bill-52-start-an-affiliate-application-through-stripe-connect), [BILL-53](#bill-53-read-the-callers-affiliate-application), [BILL-54](#bill-54-pay-referral-commission-in-cash-through-stripe-connect)
 - stripe donor: [DEV-45](#dev-45-match-donors-to-submit-accounts-and-their-submissions)
@@ -10393,6 +10411,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - subscription payment: [BILL-24](#bill-24-create-a-stripe-checkout-session)
 - subscription renewals: [DATA-28](#data-28-sql-views-revenue-and-subscription)
 - subscription updated: [BILL-28](#bill-28-process-stripe-webhook-events)
+- subscription_update_confirm: [BILL-60](#bill-60-configure-the-stripe-portal-for-a-change-of-bundle)
 - subscriptions: [DATA-04](#data-04-stream-dynamodb-table-changes-into-the-lake)
 - subscriptions snapshot: [DATA-09](#data-09-reconcile-stripe-payments-into-the-lake)
 - suite: [DEV-54](#dev-54-run-a-behaviour-suite-with-synthetic-account-or-report)
@@ -10586,6 +10605,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - unverified issue: [SITE-05](#site-05-submit-support-tickets)
 - update workflow: [SS-41](#ss-41-run-the-scheduled-dependency-and-tax-data-update-workflow)
 - updateuserbundles: [BILL-03](#bill-03-delete-a-bundle)
+- upgrade: [BILL-60](#bill-60-configure-the-stripe-portal-for-a-change-of-bundle)
 - upload book: [BILL-17](#bill-17-upload-a-diya-gl-book)
 - upsert record: [OPS-127](#ops-127-upsert-route53-alias-and-plain-records-via-custom-resource)
 - url inspection: [DATA-69](#data-69-report-search-console-search-analytics-and-url-inspection)

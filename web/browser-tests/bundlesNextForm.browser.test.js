@@ -265,9 +265,21 @@ test.describe("from the VAT form to a bundle and back", () => {
 });
 
 test.describe("the help for a person who has only the quarter's totals", () => {
-  test("is open under the first VAT bundle and names the four rows of the quick entry", async ({ page }) => {
+  for (const next of ["", "?next=/companies-house/fileMicroEntityAccounts.html", "?next=/hmrc/vat/vatPayments.html"]) {
+    test(`is closed for a person who did not come from the VAT form (${next || "no form"})`, async ({ page }) => {
+      await serveAccount(page);
+      await page.goto(`${SITE_ORIGIN}/bundles.html${next}`, { waitUntil: "load" });
+      await expect(dayPassButton(page)).toBeEnabled();
+      if (next) await expect(page.locator("#nextFormNeeds")).toBeVisible();
+      await expect(page.locator("#totalsHelp")).not.toHaveAttribute("open");
+    });
+  }
+
+  test("is open for a person from the VAT form, under the first VAT bundle, and names the four rows of the quick entry", async ({
+    page,
+  }) => {
     await serveAccount(page);
-    await page.goto(`${SITE_ORIGIN}/bundles.html`, { waitUntil: "load" });
+    await page.goto(bundlesUrl(FORM), { waitUntil: "load" });
     await expect(dayPassButton(page)).toBeEnabled();
     const help = page.locator("#totalsHelp");
     await expect(help).toHaveAttribute("open", "");

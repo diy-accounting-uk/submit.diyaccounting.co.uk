@@ -158,10 +158,24 @@
     throw new HandoffProblem(`${label} hold something that is not a figure`);
   }
 
-  // The figures of a company's accounts or Company Tax Return, for the period the link names.
-  function parseCompanyFiguresHandoff(period, figures, required) {
+  const BOOK_ID = /^[A-Za-z0-9_-]{8,64}$/;
+
+  // A link that holds no figures holds the DIYA-GL book, or the id of a book that is too long for an address.
+  function requireBook({ bookId, bookDeflated }) {
+    if (typeof bookDeflated === "string" && bookDeflated) return;
+    if (bookDeflated === undefined && typeof bookId === "string" && BOOK_ID.test(bookId)) return;
+    throw new HandoffProblem("the link carries no figures and no DIYA-GL book");
+  }
+
+  // The figures of a company's accounts or Company Tax Return, for the period the link names, or null for a link that
+  // holds the book: the form works the figures out from it.
+  function parseCompanyFiguresHandoff(period, figures, required, carried) {
     const periodStart = requireDate(period.periodStart, "the period start");
     const periodEnd = requireDate(period.periodEnd, "the period end");
+    if (figures === undefined) {
+      requireBook(carried);
+      return { period: { periodStart, periodEnd }, figures: null };
+    }
     if (!isPlainObject(figures)) throw new HandoffProblem("the figures are missing");
     const copy = requireFiguresTree(figures, "the figures");
     if (copy.periodStart !== periodStart || copy.periodEnd !== periodEnd) {
@@ -178,15 +192,16 @@
     "vat": parseVatHandoff,
     "itsa-quarterly": parseQuarterlyHandoff,
     "itsa-annual": parseAnnualHandoff,
-    "ct600": (period, figures) => parseCompanyFiguresHandoff(period, figures, ["profitAndLoss"]),
-    "micro-entity-accounts": (period, figures) =>
-      parseCompanyFiguresHandoff(period, figures, ["profitAndLoss", "balanceSheet.currentYear", "balanceSheet.priorYear"]),
-    "small-company-accounts": (period, figures) =>
-      parseCompanyFiguresHandoff(period, figures, [
-        "profitAndLoss.currentYear",
-        "profitAndLossFormat2.currentYear",
-        "balanceSheet.currentYear",
-      ]),
+    "ct600": (period, figures, carried) => parseCompanyFiguresHandoff(period, figures, ["profitAndLoss"], carried),
+    "micro-entity-accounts": (period, figures, carried) =>
+      parseCompanyFiguresHandoff(period, figures, ["profitAndLoss", "balanceSheet.currentYear", "balanceSheet.priorYear"], carried),
+    "small-company-accounts": (period, figures, carried) =>
+      parseCompanyFiguresHandoff(
+        period,
+        figures,
+        ["profitAndLoss.currentYear", "profitAndLossFormat2.currentYear", "balanceSheet.currentYear"],
+        carried,
+      ),
   };
 
   // The fill route a hand-off names: an assistant's form link says "mcp-link", a DIYA-GL page's summary
@@ -216,14 +231,15 @@
         "not-known",
       );
     if (!isPlainObject(parsed.period)) throw new HandoffProblem("the period is missing");
+    const carried = { bookId: parsed.bookId, product: parsed.product, bookDeflated: parsed.bookDeflated };
     return {
       kind: parsed.kind,
       sourceFileName: requireText(parsed.sourceFileName, "the source file name"),
       packageVersion: requireText(parsed.packageVersion, "the package version"),
       route: handoffRoute(parsed.route),
       sample: SAMPLE_MARKER in parsed && parsed[SAMPLE_MARKER] !== null,
-      carried: { bookId: parsed.bookId, product: parsed.product, bookDeflated: parsed.bookDeflated },
-      ...parser(parsed.period, parsed.figures),
+      carried,
+      ...parser(parsed.period, parsed.figures, carried),
     };
   }
 
@@ -269,7 +285,7 @@
   }
 
   function companyPart(figures) {
-    return typeof figures.companyNumber === "string" && figures.companyNumber
+    return typeof figures?.companyNumber === "string" && figures.companyNumber
       ? siteText("widget.arrival-company", ", company {number}", { number: figures.companyNumber })
       : "";
   }
@@ -281,6 +297,12 @@
     if (net > 0) return siteText("widget.arrival-vat-pay", "VAT return for {period}, {amount} to pay.", values);
     if (net < 0) return siteText("widget.arrival-vat-reclaim", "VAT return for {period}, {amount} to reclaim.", values);
     return siteText("widget.arrival-vat-nil", "VAT return for {period}, nothing to pay or reclaim.", values);
+  }
+
+  function isOverTwelveMonths({ periodStart, periodEnd }) {
+    const yearLater = new Date(periodStart);
+    yearLater.setUTCFullYear(yearLater.getUTCFullYear() + 1);
+    return new Date(periodEnd) >= yearLater;
   }
 
   const SUMMARIES = {
@@ -296,16 +318,23 @@
       siteText("widget.arrival-annual", "Income Tax annual figures for the {year} tax year.", {
         year: String(period.taxYear).replace("-", "\u2011"),
       }),
-    "ct600": ({ period, figures }) =>
-      siteText("widget.arrival-ct600", "Company Tax Return for {period}{company}.", {
+    "ct600": ({ period, figures }) => {
+      const summary = siteText("widget.arrival-ct600", "Company Tax Return for {period}{company}.", {
         period: periodText(period.periodStart, period.periodEnd),
         company: companyPart(figures),
-      }),
-    "micro-entity-accounts": ({ period, figures }) =>
-      siteText("widget.arrival-micro", "Micro-entity accounts for {period}{company}.", {
+      });
+      if (!isOverTwelveMonths(period)) return summary;
+      return `${summary} ${siteText("ch.ct.long-heading", "This period of account files as two returns")}.`;
+    },
+    // A link that holds the book is for the accounts that the company's size takes, which only the book says.
+    "micro-entity-accounts": ({ period, figures }) => {
+      if (!figures)
+        return siteText("widget.arrival-accounts", "Accounts for {period}.", { period: periodText(period.periodStart, period.periodEnd) });
+      return siteText("widget.arrival-micro", "Micro-entity accounts for {period}{company}.", {
         period: periodText(period.periodStart, period.periodEnd),
         company: companyPart(figures),
-      }),
+      });
+    },
     "small-company-accounts": ({ period, figures }) =>
       siteText("widget.arrival-small", "Small company accounts for {period}{company}.", {
         period: periodText(period.periodStart, period.periodEnd),
@@ -315,6 +344,11 @@
 
   const ACCOUNTS_KINDS = new Set(["micro-entity-accounts", "small-company-accounts"]);
 
+  // A company's form fills once its company is looked up: until then it is not on the screen.
+  const COMPANY_KINDS = new Set(["ct600", ...ACCOUNTS_KINDS]);
+  const formCompany = () => document.getElementById("formCompanyNumber");
+  const waitsForCompany = (kind) => COMPANY_KINDS.has(kind) && isSignedIn() && formCompany()?.textContent.trim() === "";
+
   function nextStep(kind) {
     const accounts = ACCOUNTS_KINDS.has(kind);
     if (!isSignedIn()) {
@@ -322,6 +356,7 @@
         ? siteText("widget.arrival-sign-in-them", "Sign in to check and file them.")
         : siteText("widget.arrival-sign-in-it", "Sign in to check and file it.");
     }
+    if (waitsForCompany(kind)) return siteText("widget.arrival-look-up", "The figures go in the form once its company is looked up below.");
     return accounts
       ? siteText("widget.arrival-check-them", "Check them in the form below, then file them.")
       : siteText("widget.arrival-check-it", "Check it in the form below, then file it.");
@@ -355,6 +390,11 @@
     if (sampleRefused) panel.classList.add("handoff-arrival--sample");
     panel.append(line, next);
     anchor().before(panel);
+    if (!sampleRefused && waitsForCompany(kind))
+      new MutationObserver((_changes, observer) => {
+        next.textContent = nextStep(kind);
+        observer.disconnect();
+      }).observe(formCompany(), { childList: true });
   }
 
   // The panel for figures that did not go in: one line with a warning, and what to do about it.
@@ -402,13 +442,22 @@
     return link;
   }
 
+  // The panel's first line says that nothing filled, so the reason under it does not say it again.
+  function withoutNothingFilled(reason) {
+    return reason
+      .replace(siteText("widget.books-nothing-filled", "Nothing filled."), "")
+      .replace("Nothing filled.", "")
+      .replace(/ {2,}/g, " ")
+      .trim();
+  }
+
   /**
    * Says at the top of the page that the figures filled nothing, with a link to the line that says why, or with the
    * reason itself where that line cannot be seen: a form waits for the sign-in, its company or its tax year.
    * @param {HTMLElement} reasonLine - the card's line, which holds the reason
    */
   function showNothingFilled(reasonLine) {
-    const reason = reasonLine.checkVisibility() ? linkTo(reasonLine) : reasonLine.textContent;
+    const reason = reasonLine.checkVisibility() ? linkTo(reasonLine) : withoutNothingFilled(reasonLine.textContent);
     showWarning(siteText("widget.arrival-nothing-filled", "The figures sent to this form filled nothing."), reason);
   }
 
@@ -417,6 +466,27 @@
     showWarning(
       siteText("widget.arrival-not-put-in", "The figures could not be put in this form."),
       siteText("widget.arrival-load-again", "Load the page again to put them in."),
+    );
+  }
+
+  /**
+   * Says in the panel that the account has no bundle that files this form, with the way to the Bundles page.
+   * @param {string} href - the Bundles page's address, with the way back to this form
+   */
+  function showBundleNeeded(href) {
+    const next = document.querySelector("#handoffArrival .handoff-arrival-next");
+    if (!next) return;
+    const link = document.createElement("a");
+    link.id = "handoffArrivalBundles";
+    link.href = href;
+    link.textContent = siteText("widget.arrival-see-bundles", "See the bundle that files this");
+    next.replaceChildren(
+      siteText(
+        "widget.arrival-no-bundle",
+        "Your account has no bundle that files this. What is in the form stays here for when you come back.",
+      ),
+      " ",
+      link,
     );
   }
 
@@ -429,6 +499,7 @@
     show,
     showNothingFilled,
     showNotPutIn,
+    showBundleNeeded,
     bringIntoView,
     clear,
     parseHandoff,

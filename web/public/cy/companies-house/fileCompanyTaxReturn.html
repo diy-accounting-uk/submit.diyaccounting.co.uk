@@ -241,7 +241,8 @@
       <div id="previewView" class="results-container" style="display: none">
         <h2 data-i18n="ch-tax-return.review-aff076">Adolygu</h2>
         <p id="amendingReviewNotice" class="status-message status-info" role="status" style="display: none"></p>
-        <p data-i18n="ch-tax-return.check-your-answers-these-are-the-a1a220">
+        <p id="alreadySent" class="status-message status-warning" style="display: none"></p>
+        <p data-i18n="ch-tax-return.check-your-answers-these-are-the-a1a220" id="reviewIntro">
           Gwiriwch eich atebion. Dyma’r ffigurau y bydd CThEF yn eu cael. Nid oes dim wedi’i anfon i CThEF eto.
         </p>
         <p data-i18n="ch-tax-return.the-company-tax-return-guide-explains-1164a1">
@@ -392,6 +393,7 @@
             <label data-i18n="ch-tax-return.gov-test-scenario-dab532" for="govTestScenario">Gov-Test-Scenario</label>
             <input type="text" id="govTestScenario" name="govTestScenario" spellcheck="false" />
           </div>
+          <p id="alreadySentAtSend" class="status-message status-warning" style="display: none"></p>
           <div id="heldFiling" role="status" aria-live="polite" hidden></div>
           <div id="submissionCost" class="submission-cost" data-submit-button="submitReturnBtn"></div>
           <div class="button-group">
@@ -440,6 +442,7 @@
         </section>
         <div id="returnOutcome" class="outcome">
           <div id="returnResult"></div>
+          <div id="returnWait" role="status"></div>
           <div id="returnIrmark" style="display: none"></div>
           <div id="returnErrors" style="display: none"></div>
         </div>

@@ -92,7 +92,7 @@ test.afterAll(async () => {
 test("a DIYA-GL book is refused a place in the account until the person has Resident Pro", async ({ page }) => {
   test.skip(
     runTestServer === "run",
-    "the local server has no DIYA-GL storage routes, so the books API exists only on a deployed environment; skipping.",
+    "this suite starts the local server with no bucket for DIYA-GL books, so it runs on a deployed environment only; skipping.",
   );
 
   addOnPageLogging(page);
@@ -125,12 +125,12 @@ test("a DIYA-GL book is refused a place in the account until the person has Resi
     await goToAccountingPage(page, baseUrl, screenshotPath);
     await expect(page.getByRole("link", { name: "Get Resident Pro" })).toBeHidden();
     const row = accountingRow(page, businessName);
-    await expect(row).toContainText("This browser");
+    await expect(row).toContainText("Only in this browser");
     await row.getByRole("link", { name: `Open: ${businessName}` }).click();
     await saveBookToAccount(page, businessName, screenshotPath);
 
     await goToAccountingPage(page, baseUrl, screenshotPath);
-    await expect(accountingRow(page, businessName)).toContainText("Your account");
+    await expect(accountingRow(page, businessName)).toContainText("In your account");
   } finally {
     await deleteEveryAccountBook(page);
   }

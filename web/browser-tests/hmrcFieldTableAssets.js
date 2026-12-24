@@ -36,6 +36,7 @@ export async function serveFilingResultRecord(page) {
     "review-links",
     "ct600-fields",
     "balance-sheet-headings",
+    "company-size",
     "long-period",
     "companies-house-lane",
   ]) {
@@ -56,6 +57,7 @@ export async function serveRegisteredChange(page) {
     "ct600-source-cells",
     "accounts-page-lines",
     "balance-sheet-headings",
+    "company-size",
     "long-period",
     "first-accounts",
   ]) {
@@ -87,6 +89,7 @@ export async function serveHmrcWrite(page) {
     "ct600-source-cells",
     "accounts-page-lines",
     "balance-sheet-headings",
+    "company-size",
     "long-period",
     "first-accounts",
   ]) {
@@ -154,6 +157,7 @@ const FOREIGN_PROPERTY_REGISTER_MODULES = [
   "long-period.js",
   "first-accounts.js",
   "balance-sheet-headings.js",
+  "company-size.js",
   "ct600-source-cells.js",
   "accounts-page-lines.js",
 ];
@@ -214,6 +218,8 @@ export async function servePageScripts(page) {
   await serveFile(page, "**/lib/services/catalog-service.js", "lib/services/catalog-service.js", "application/javascript");
   await serveFile(page, "**/lib/services/catalogue-aggregates.js", "lib/services/catalogue-aggregates.js", "application/javascript");
   await serveFile(page, "**/lib/bundle-listing.js", "lib/bundle-listing.js", "application/javascript");
+  await serveFile(page, "**/lib/bundle-description.js", "lib/bundle-description.js", "application/javascript");
+  await serveFile(page, "**/lib/bundle-change-notes.js", "lib/bundle-change-notes.js", "application/javascript");
   await serveFile(page, "**/lib/ct600-agent.js", "lib/ct600-agent.js", "application/javascript");
   await serveFile(page, "**/lib/stripe-checkout.js", "lib/stripe-checkout.js", "application/javascript");
   await serveFile(page, "**/lib/filing-failure.js", "lib/filing-failure.js", "application/javascript");

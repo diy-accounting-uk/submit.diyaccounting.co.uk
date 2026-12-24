@@ -384,6 +384,7 @@ test.describe("the period the VAT boxes were filled for", () => {
     await openVatForm(page);
     await enterPeriod(page, JANUARY_TO_MARCH);
     await loadOwnCsv(page);
+    await expect(page.locator("#vatDueSales")).toHaveValue("1,200.50");
     await page.fill("#periodEnd", "");
     await expectEmptied(page, "1 January 2026 to 31 March 2026", "choose the period");
     await page.fill("#periodEnd", "2026-02-28");

@@ -5,12 +5,14 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { buildNewBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-new-book.js";
 import { readBookSource } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
 import { TOOLS as DIYA_GL_TOOLS } from "@diy-accounting-uk/diya-gl/dist/app/lib/mcp/diya-gl-tools.js";
 import { PRODUCTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
 
 import { declaresFlatRateScheme, withFlatRateScheme } from "../../app/services/vatFlatRate.js";
 import { createSession, openBook, saveBook } from "../lib/book-tools.js";
+import { BOOK_READ_TOOLS } from "../lib/book-read-tools.js";
 import { HOSTED_OVERRIDES, HOSTED_TOOL_NAMES, hostedToolNames, REVIEWER_GROUP } from "../lib/hosted-tools.js";
 import { z } from "zod";
 
@@ -719,6 +721,39 @@ describe("the hosted write tools", () => {
     expect(answer.movedFigures.length).toBeGreaterThan(0);
     const restored = await readBookSource(Buffer.from(put.body.zipBase64, "base64"), "b.zip", { products: PRODUCTS });
     expect(restored.lines).toHaveLength(original);
+  });
+
+  it.each(["bst", "taxi"])("a new %s book that states no tax rates is saved, changed and taken back", async (product) => {
+    const book = buildNewBook({ product, businessName: "Harbour Bakery", yearEnd: "2027-04-05" });
+    const [account] = Object.keys(book.accounts.sales);
+    const sale = (entryNumber, amount) => ({
+      entryNumber,
+      postingDate: "2026-05-04",
+      sourceJournalID: "sales",
+      accountMainID: account,
+      amount,
+    });
+    const line = { ...sale("S1", 210), amountCurrency: "GBP" };
+    const session = createSession({ credentials: { accessToken: async () => "bearer", idToken: async () => null } });
+    const bytes = Buffer.from(JSON.stringify({ format: "diya-gl", version: 1, product, book, lines: [line] }));
+    Object.assign(session, await readBookSource(bytes, "book.json", { products: PRODUCTS }));
+    const bookId = "22222222-2222-4333-8444-555555555555";
+    await saveBook(session, { cloud: true, bookId, newBook: true });
+    await addSale(session, sale("S2", 48));
+
+    const answer = await HOSTED_WRITE_OVERRIDES.undo_book_change.handler(session, {});
+
+    expect(answer).toMatchObject({ version: 3, restoredVersion: 1, lineCount: 1 });
+    expect(answer.movedFigures.length).toBeGreaterThan(0);
+    const saved = await readBookSource(Buffer.from(store.books.get(bookId).zips.get(3), "base64"), "b.zip", { products: PRODUCTS });
+    const changed = await readBookSource(Buffer.from(store.books.get(bookId).zips.get(2), "base64"), "b.zip", { products: PRODUCTS });
+    for (const { book: kept } of [changed, saved]) expect(kept).not.toHaveProperty("tax");
+
+    for (const [name, params] of [["report"], ["chart"], ["pack", { name: "accountant" }]])
+      await expect((BOOK_READ_TOOLS[name] ?? HOSTED_OVERRIDES[name]).handler(session, params ?? {}), name).resolves.toBeTruthy();
+    expect(session.book).not.toHaveProperty("tax");
+    const rolled = await HOSTED_WRITE_OVERRIDES.roll_forward.handler(session);
+    expect(rolled.priorBookId).toBe(bookId);
   });
 
   it("undo_book_change refuses a version no longer kept, naming the oldest kept and each version's change", async () => {

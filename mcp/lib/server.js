@@ -45,6 +45,7 @@ import { deriveVatReturn } from "./vat-tools.js";
 import { registerVatReviewCard, VAT_REVIEW_CARD_TOOLS, VAT_REVIEW_CARD_TOOL_META } from "./vat-review-card.js";
 import { ITSA_TOOLS } from "./itsa-tools.js";
 import { BOOK_READ_TOOLS } from "./book-read-tools.js";
+import { BUSINESS_TYPES, TAX_YEARS, mtdStartDate } from "./mtd-start-tools.js";
 import { lookUpRule, RULE_FACTS_BY_TOOL, withRuleSources } from "./rules-tools.js";
 import { runForClients, RUN_FOR_CLIENTS_TOOLS } from "./batch-tools.js";
 import { moveBookToClient, listClients, addClient, inviteClient, clientAuthorisationStatus } from "./practice-tools.js";
@@ -1291,6 +1292,28 @@ export const TOOLS = {
     },
     handler: lookUpRule,
   },
+  mtd_start_date: {
+    title: "Find when Making Tax Digital for Income Tax starts",
+    annotations: READS,
+    description:
+      "Works out the date Making Tax Digital for Income Tax applies from, for a sole trader, a landlord or both, from one " +
+      "tax year's qualifying income: self-employment and property income before expenses, added together. Answers the " +
+      "date, or why there is none for that income, a partnership or a limited company, with the gov.uk page that states " +
+      "the rule, the day it was read, HMRC's exemptions and a link to the calendar of Making Tax Digital dates. Use this " +
+      "when a sole trader or landlord asks when, or whether, Making Tax Digital applies to them. Ask for the income and " +
+      "its tax year when the person has not given them. It needs no DIYA-GL book, does not contact HMRC and does not " +
+      "send or prepare anything.",
+    inputSchema: {
+      businessType: z.enum(BUSINESS_TYPES).describe("How the person earns the income"),
+      qualifyingIncome: z
+        .number()
+        .min(0)
+        .optional()
+        .describe("Pounds of self-employment and property income before expenses in taxYear; needed for a sole trader or a landlord"),
+      taxYear: z.enum(TAX_YEARS).optional().describe("The tax year of that income; needed for a sole trader or a landlord"),
+    },
+    handler: mtdStartDate,
+  },
   prepare_micro_entity_accounts: {
     title: "Prepare micro-entity accounts to file in the browser",
     annotations: READS,
@@ -1386,11 +1409,12 @@ export const TOOLS = {
  * those names; overrides replaces a named tool's description, inputSchema and
  * handler. With look_up_rule among the names, each derivation's answer carries ruleSources.
  * @param {Object} [session] - defaults to a fresh, empty session
- * @param {{toolNames?: string[], overrides?: Object, instructions?: string}} [options] - instructions,
- *   when given, go to the client in the initialize result
+ * @param {{toolNames?: string[], overrides?: Object, instructions?: string,
+ *   securitySchemesOf?: (name: string) => Array<Object>}} [options] - instructions, when given, go to the
+ *   client in the initialize result; securitySchemesOf, when given, answers each tool's _meta.securitySchemes
  * @returns {McpServer}
  */
-export function createServer(session = createSession(), { toolNames, overrides = {}, instructions } = {}) {
+export function createServer(session = createSession(), { toolNames, overrides = {}, instructions, securitySchemesOf } = {}) {
   const server = new McpServer(SERVER_INFO, instructions ? { instructions } : undefined);
   const known = { ...TOOLS, ...ITSA_TOOLS, ...BOOK_READ_TOOLS };
   const names = toolNames ?? Object.keys(known);
@@ -1407,7 +1431,7 @@ export function createServer(session = createSession(), { toolNames, overrides =
         description: tool.description,
         inputSchema: tool.inputSchema,
         annotations: { title: tool.title, ...tool.annotations },
-        _meta: tool._meta,
+        _meta: securitySchemesOf ? { ...tool._meta, securitySchemes: securitySchemesOf(name) } : tool._meta,
       },
       async (params) => {
         try {

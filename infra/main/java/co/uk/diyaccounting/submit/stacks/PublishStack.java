@@ -55,7 +55,10 @@ public class PublishStack extends Stack {
     /** The list of videos, which scripts/publish-videos.mjs also uploads, with the same Cache-Control. */
     static final String VIDEO_LIST_FILE = "videos/publish.json";
 
-    static final String VIDEO_LIST_CACHE_CONTROL = "max-age=300";
+    /** The kinds of filing that the DIYA-GL pages can send, which scripts/diya-gl-filings.mjs writes. */
+    static final String DIYA_GL_FILINGS_FILE = "diya-gl-filings.json";
+
+    static final String SHORT_LIVED_CACHE_CONTROL = "max-age=300";
 
     public final BucketDeployment webDeployment;
 
@@ -229,18 +232,21 @@ public class PublishStack extends Stack {
                                 "auth/loginWithMockCallback.html",
                                 "auth/login-mock-addon.js",
                                 "auth/login-native-addon.js",
-                                VIDEO_LIST_FILE))
+                                VIDEO_LIST_FILE,
+                                DIYA_GL_FILINGS_FILE))
                         .build());
 
-        // The list of videos gets its own deployment, because a deployment gives every file of its
-        // source one Cache-Control. The two share one Lambda: its memory and storage are the same.
-        BucketDeployment videoListDeployment = BucketDeployment.Builder.create(
-                        this, props.resourceNamePrefix() + "-VideoListToWebOriginDeployment")
-                .sources(List.of(Source.data(VIDEO_LIST_FILE, readFile(publicDir.resolve(VIDEO_LIST_FILE)))))
+        // The files that a browser keeps for five minutes get their own deployment, because a deployment
+        // gives every file one Cache-Control. The two share one Lambda: its memory and storage are the same.
+        BucketDeployment shortLivedFilesDeployment = BucketDeployment.Builder.create(
+                        this, props.resourceNamePrefix() + "-ShortLivedFilesToWebOriginDeployment")
+                .sources(List.of(
+                        Source.data(VIDEO_LIST_FILE, readFile(publicDir.resolve(VIDEO_LIST_FILE))),
+                        Source.data(DIYA_GL_FILINGS_FILE, readFile(publicDir.resolve(DIYA_GL_FILINGS_FILE)))))
                 .destinationBucket(originBucket)
                 .retainOnDelete(true)
                 .logGroup(webDeploymentLogGroup)
-                .cacheControl(List.of(CacheControl.fromString(VIDEO_LIST_CACHE_CONTROL)))
+                .cacheControl(List.of(CacheControl.fromString(SHORT_LIVED_CACHE_CONTROL)))
                 .prune(false)
                 .memoryLimit(1024)
                 .ephemeralStorageSize(Size.gibibytes(2))
@@ -268,8 +274,8 @@ public class PublishStack extends Stack {
             webDeploymentBuilder.distribution(distribution).distributionPaths(List.of("/*"));
         }
         this.webDeployment = webDeploymentBuilder.build();
-        // The web deployment invalidates the distribution when it ends, so the list goes first.
-        this.webDeployment.getNode().addDependency(videoListDeployment);
+        // The web deployment invalidates the distribution when it ends, so these files go first.
+        this.webDeployment.getNode().addDependency(shortLivedFilesDeployment);
 
         // Outputs
         cfnOutput(this, "BaseUrl", props.sharedNames().baseUrl);

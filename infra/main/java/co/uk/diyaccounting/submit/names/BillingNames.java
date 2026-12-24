@@ -182,12 +182,19 @@ public class BillingNames {
                 "%s-%s".formatted(root.appLambdaArnPrefix, billingPortalGetLambdaHandlerDashed);
         this.billingPortalGetIngestProvisionedConcurrencyLambdaAliasArn =
                 "%s:%s".formatted(this.billingPortalGetIngestLambdaArn, root.provisionedConcurrencyAliasName);
-        root.publishedApiLambdas.add(new PublishedLambda(
-                this.billingPortalGetLambdaHttpMethod,
-                this.billingPortalGetLambdaUrlPath,
-                "Get billing portal URL",
-                "Creates a Stripe billing portal session URL",
-                "getBillingPortal"));
+        root.publishedApiLambdas.add(
+                new PublishedLambda(
+                        this.billingPortalGetLambdaHttpMethod,
+                        this.billingPortalGetLambdaUrlPath,
+                        "Get billing portal URL",
+                        "Creates a Stripe billing portal session URL for the subscription of one bundle",
+                        "getBillingPortal",
+                        List.of(
+                                new ApiParameter(
+                                        "bundleId",
+                                        "query",
+                                        false,
+                                        "The bundle whose subscription to manage; required for a caller with more than one subscription"))));
 
         // Billing Recover POST Lambda (JWT auth)
         this.billingRecoverPostLambdaHttpMethod = HttpMethod.POST;

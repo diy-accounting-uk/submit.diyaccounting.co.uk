@@ -7,6 +7,9 @@
 // their requests.
 export const REQUEST_SOURCE_HEADER = "x-diya-source";
 
+// A tool call that the hosted MCP endpoint answers with no sign-in. The endpoint sets it; no header does.
+export const ANONYMOUS_MCP_SOURCE = "mcp-anonymous";
+
 const HEADER_SOURCES = new Set(["github", "workstation", "submit"]);
 
 // A browser call carries the page's host in Origin or Referer.

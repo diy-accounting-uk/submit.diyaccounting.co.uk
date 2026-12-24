@@ -35,6 +35,7 @@ import { markChargeUsed, recordChargeAcceptance, refundCharge } from "./activity
 import { COMPANIES_HOUSE_FORMS } from "../../web/public/lib/companies-house-forms.js";
 import { dropCompanyCacheAfterAcceptedFiling } from "./companiesHouseCacheDrop.js";
 import { statusWithoutEchoedValues } from "./companiesHouseEchoedValues.js";
+import { emailReasons, outcomeEmailField, outcomeWasRead, withoutOutcomeEmail } from "./filingEmails.js";
 
 const ACCOUNTS_RECEIPT_KIND = "companies-house-accounts";
 
@@ -83,6 +84,7 @@ export async function pollSubmission({ userSub, submissionNumber, govTestScenari
   // which the presenter poll never asks about.
   const stillAsking = isNeverReceived(persistedRequest.data) && withinStatusWindow(persistedRequest, now);
   if ((persistedRequest.status === "completed" || persistedRequest.status === "failed") && !stillAsking) {
+    await outcomeWasRead({ userSub, requestId: submissionNumber, request: persistedRequest, tableName: asyncRequestsTableName });
     return { data: withoutPendingRequest(persistedRequest.data) };
   }
 
@@ -215,8 +217,9 @@ export function hasStoredFinalStatus(request) {
   return request?.status === "failed" && request.data?.statusCode === "REJECT" && !isNeverReceived(request.data);
 }
 
-// The page answer of a stored outcome leaves out the fields the request was sent with.
-function withoutPendingRequest(data) {
+// The page answer of a stored outcome leaves out the fields the request was sent with, and the email it owes.
+function withoutPendingRequest(stored) {
+  const data = withoutOutcomeEmail(stored);
   if (!data?.pendingRequest) return data;
   const answer = { ...data };
   delete answer.pendingRequest;
@@ -231,6 +234,30 @@ function withoutPendingRequest(data) {
  */
 function sentRequestData(persistedRequest) {
   return persistedRequest.data?.pendingRequest ?? persistedRequest.data ?? {};
+}
+
+/**
+ * What an email about a filing names: its form, its company and period, when it went and its submission number. No figure
+ * of the filing.
+ * @param {{persistedRequest: object, submissionNumber: string, kind: string}} filing
+ * @returns {object}
+ */
+export function companiesHouseEmailData({ persistedRequest, submissionNumber, kind }) {
+  const sent = sentRequestData(persistedRequest);
+  const periodEnd = sent.periodEnd ?? sent.madeUpDate;
+  return {
+    regulator: "companies-house",
+    filingKind: kind,
+    reference: submissionNumber,
+    sentAt: persistedRequest.createdAt,
+    ...(sent.companyNumber ? { companyNumber: sent.companyNumber } : {}),
+    ...(periodEnd ? { periodEnd } : {}),
+    ...(sent.chargeActivityId ? { activityId: sent.chargeActivityId } : {}),
+    ...(sent.amended === true ? { amended: true } : {}),
+    ...(sent.outcomeUnknown === true ? { outcomeUnknown: true } : {}),
+    ...(sent.clientId ? { clientId: sent.clientId } : {}),
+    ...(sent.language === "cy" ? { language: "cy" } : {}),
+  };
 }
 
 /**
@@ -250,9 +277,18 @@ function sentRequestData(persistedRequest) {
  * @param {object} input.persistedRequest - the filer's async request item, as the submit Lambda wrote it
  * @param {{statusCode: string, submissionNumber: string, companyNumber?: string, rejections: Array}} input.status
  * @param {string} input.kind - a key of COMPANIES_HOUSE_FORMS
+ * @param {boolean} [input.onSchedule] - true for the presenter poll, whose rejection owes the filer an email; a page's
+ *   poll shows the rejection itself
  * @returns {Promise<{data: object, recorded: boolean}>} recorded is false when nothing was written
  */
-export async function recordSubmissionStatus({ userSub, submissionNumber, persistedRequest, status: gatewayStatus, kind }) {
+export async function recordSubmissionStatus({
+  userSub,
+  submissionNumber,
+  persistedRequest,
+  status: gatewayStatus,
+  kind,
+  onSchedule = false,
+}) {
   // A rejection's reason can repeat what the filing sent; those words go before it is stored or shown.
   const status = statusWithoutEchoedValues(gatewayStatus, sentRequestData(persistedRequest).echoedValues, userSub);
   if (status.statusCode !== "REJECT" && status.statusCode !== "ACCEPT") {
@@ -270,13 +306,13 @@ export async function recordSubmissionStatus({ userSub, submissionNumber, persis
     // Until it has stored the outcome, the filing is still pending for the reader.
     const stored = await getAsyncRequest(userSub, submissionNumber, process.env.COMPANIES_HOUSE_ACCOUNTS_ASYNC_REQUESTS_TABLE_NAME);
     return {
-      data: hasStoredFinalStatus(stored) ? stored.data : { submissionNumber, statusCode: "PENDING", rejections: [] },
+      data: hasStoredFinalStatus(stored) ? withoutOutcomeEmail(stored.data) : { submissionNumber, statusCode: "PENDING", rejections: [] },
       recorded: false,
     };
   }
   let data;
   try {
-    data = await writeFinalStatus({ userSub, submissionNumber, persistedRequest, status, kind });
+    data = await writeFinalStatus({ userSub, submissionNumber, persistedRequest, status, kind, onSchedule });
   } catch (error) {
     await releaseFinalStatus(submissionNumber);
     throw error;
@@ -291,7 +327,7 @@ export async function recordSubmissionStatus({ userSub, submissionNumber, persis
   return { data, recorded: true };
 }
 
-async function writeFinalStatus({ userSub, submissionNumber, persistedRequest, status, kind }) {
+async function writeFinalStatus({ userSub, submissionNumber, persistedRequest, status, kind, onSchedule }) {
   const asyncRequestsTableName = process.env.COMPANIES_HOUSE_ACCOUNTS_ASYNC_REQUESTS_TABLE_NAME;
   const requestData = sentRequestData(persistedRequest);
   const jointFiling = {
@@ -311,11 +347,30 @@ async function writeFinalStatus({ userSub, submissionNumber, persistedRequest, s
     if (requestData.feeCharge?.refundOnReject && !isNeverReceived(status)) {
       await refundCharge(userSub, requestData.feeCharge.activityId, requestData.feeCharge.subjectKey);
     }
+    const outcomeEmail = onSchedule
+      ? outcomeEmailField({
+          kind: "filing-refused",
+          synthetic: isGatewayTest(),
+          data: {
+            ...companiesHouseEmailData({ persistedRequest, submissionNumber, kind }),
+            reasons: emailReasons(status.rejections.map(({ rejectCode, description }) => ({ code: rejectCode, text: description }))),
+          },
+          // Only a page's own poll of the filing moves this; the presenter poll keeps its time apart.
+          pageAskedAt: requestData.lastCheckedAt,
+        })
+      : {};
     await putAsyncRequest(
       userSub,
       submissionNumber,
       "failed",
-      { ...status, kind, ...jointFiling, ...(requestData.clientId ? { clientId: requestData.clientId } : {}), ...pendingRequest },
+      {
+        ...status,
+        kind,
+        ...jointFiling,
+        ...(requestData.clientId ? { clientId: requestData.clientId } : {}),
+        ...pendingRequest,
+        ...outcomeEmail,
+      },
       asyncRequestsTableName,
       FILING_STATE_RETENTION,
     );

@@ -583,7 +583,7 @@ public class OpsStack extends Stack {
         // ============================================================================
         // app/services/companiesHouseLookupLimit.js logs event CompaniesHouseLookupBudgetRefused
         // each time the budget of all signed-in lookups on the shared Companies House key refuses
-        // a lookup. One metric filter per lookup route's log group counts those lines into one
+        // a lookup. One metric filter per log group of a route that can log it counts those lines into one
         // Submit/Business metric; the alarm on it lives in ObservabilityStack, env-scoped, as the
         // token charge alarm does.
         record LookupBudgetSource(String label, String functionName) {}
@@ -604,7 +604,14 @@ public class OpsStack extends Stack {
                 new LookupBudgetSource(
                         "FiledDocument", companiesHouseNames.companiesHouseFiledDocumentGetIngestLambdaFunctionName),
                 new LookupBudgetSource(
-                        "LastAccounts", companiesHouseNames.companiesHouseLastAccountsGetIngestLambdaFunctionName));
+                        "LastAccounts", companiesHouseNames.companiesHouseLastAccountsGetIngestLambdaFunctionName),
+                new LookupBudgetSource(
+                        "CompanyReport", companiesHouseNames.companiesHouseCompanyReportGetIngestLambdaFunctionName),
+                new LookupBudgetSource(
+                        "AccountsPost", companiesHouseNames.companiesHouseAccountsPostIngestLambdaFunctionName),
+                new LookupBudgetSource(
+                        "AllotmentOfSharesPost",
+                        companiesHouseNames.companiesHouseAllotmentOfSharesPostIngestLambdaFunctionName));
         for (LookupBudgetSource source : lookupBudgetSources) {
             ILogGroup lambdaLogGroup = LogGroup.fromLogGroupName(
                     this, "LookupBudgetRefused" + source.label() + "LogGroup", "/aws/lambda/" + source.functionName());

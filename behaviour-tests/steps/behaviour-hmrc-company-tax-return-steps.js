@@ -46,9 +46,11 @@ export async function goToFileCompanyTaxReturn(page, screenshotPath = defaultScr
   });
 }
 
-async function zippedFixtureBook(bookDirectory) {
+// The fixture book with the number of the company the form is for in place of its own, as the form takes no other company's.
+async function zippedFixtureBook(bookDirectory, companyNumber) {
   const zip = new JSZip();
-  zip.file("book.toml", fs.readFileSync(path.join(bookDirectory, "book.toml")));
+  const bookToml = fs.readFileSync(path.join(bookDirectory, "book.toml"), "utf8");
+  zip.file("book.toml", bookToml.replace(/("diya-gl:companyNumber" = ")\d+(")/, `$1${companyNumber}$2`));
   zip.file("lines.jsonl", fs.readFileSync(path.join(bookDirectory, "lines.jsonl")));
   return zip.generateAsync({ type: "nodebuffer" });
 }
@@ -67,7 +69,7 @@ export async function fillInCompanyTaxReturnForm(
     await page.locator("#booksImportFile").setInputFiles({
       name: "precision-code.diya-gl.zip",
       mimeType: "application/zip",
-      buffer: await zippedFixtureBook(bookDirectory),
+      buffer: await zippedFixtureBook(bookDirectory, await page.locator("#formCompanyNumber").innerText()),
     });
     await expect(page.locator("#booksImportStatus")).toContainText("Filled", { timeout: 60000 });
     await expect(page.locator("#regimeMicro")).toBeChecked();
@@ -317,6 +319,13 @@ export async function enterGatewayCredentialsAndSubmit(
     await loggedClick(page, "#submitReturnBtn", "Submitting the Company Tax Return", { screenshotPath });
     await expect(page.locator("#resultView")).toBeVisible({ timeout: 30000 });
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-02-submitted.png`, readerView: true });
+  });
+}
+
+export async function verifyReturnStillWaiting(page, screenshotPath = defaultScreenshotPath) {
+  await test.step("The user sees that the return waits for HMRC", async () => {
+    await expect(page.locator("#returnResult")).toContainText("waiting to be checked", { timeout: 30000 });
+    await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-02-waiting.png`, readerView: true });
   });
 }
 

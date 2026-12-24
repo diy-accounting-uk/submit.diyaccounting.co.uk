@@ -162,6 +162,49 @@ export async function putVersion({ ownerPrefix, bookId, version, bytes, retentio
 }
 
 /**
+ * The highest version number that a zip is stored under, or 0 for none. A save that stopped before it
+ * wrote the metadata leaves a zip that the metadata does not name, so this can be above latestVersion.
+ *
+ * @param {string} ownerPrefix
+ * @param {string} bookId
+ * @returns {Promise<number>}
+ */
+export async function highestStoredVersion(ownerPrefix, bookId) {
+  const client = await getS3Client();
+  const { ListObjectsV2Command } = await import("@aws-sdk/client-s3");
+  const prefix = `${bookPrefix(ownerPrefix, bookId)}v`;
+  let highest = 0;
+  let continuationToken;
+  do {
+    const listResponse = await client.send(
+      new ListObjectsV2Command({
+        Bucket: getResourceName("DIYA_GL_BUCKET_NAME", true),
+        Prefix: prefix,
+        ContinuationToken: continuationToken,
+      }),
+    );
+    for (const { Key } of listResponse.Contents || []) {
+      const number = /^(\d+)\.zip$/.exec(Key.slice(prefix.length))?.[1];
+      highest = Math.max(highest, Number(number ?? 0));
+    }
+    continuationToken = listResponse.NextContinuationToken;
+  } while (continuationToken);
+  return highest;
+}
+
+/**
+ * The version that stands for a number: the version itself, or the automatic one that took its place.
+ *
+ * @param {object} metadata
+ * @param {number} number
+ * @returns {number|null} null for a number that no version stands for
+ */
+export function standingVersionOf(metadata, number) {
+  const entry = metadata.versions?.find(({ version, replacesFrom }) => version === number || (replacesFrom <= number && number < version));
+  return entry?.version ?? null;
+}
+
+/**
  * Re-tags an existing object's `retention` tag, for when a book's retention changes at a save and
  * its already-written version objects and sidecar need to carry the new value.
  *

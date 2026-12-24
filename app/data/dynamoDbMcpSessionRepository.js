@@ -11,12 +11,16 @@
 // The table also holds one open-book item per user, keyed "book:<hashedSub>", with the pointer to
 // the cloud book that user opened or saved last in any session. A client that does not send back
 // the Mcp-Session-Id starts a new session on each call, and finds its book through this item.
+//
+// The table also holds a counter for each UTC day, tool, client kind and outcome of the tool calls
+// that carry no sign-in, keyed "anon#<day>#<tool>#<client>#<outcome>". It names no caller.
 
 import { randomUUID } from "node:crypto";
 import { executeDynamoDbCommand, getResourceName } from "../lib/dynamoDbClient.js";
 import { calculateTtl } from "../lib/dateUtils.js";
 
 const SESSION_LIFETIME = { hours: 24 };
+const ANONYMOUS_COUNTER_LIFETIME = { days: 35 };
 
 function tableName() {
   return getResourceName("MCP_SESSIONS_DYNAMODB_TABLE_NAME", true);
@@ -49,14 +53,14 @@ export async function createMcpSession(hashedSub, client) {
 
 /**
  * Reads a session. An item whose ttl has passed answers null even if DynamoDB has not yet
- * removed it. A session id is a UUID; every other item in the table has a "<kind>:" key, so an id
- * with a colon answers null and a caller cannot use another kind of item as its session.
+ * removed it. A session id is a UUID; every other item in the table has a "<kind>:" or "<kind>#" key,
+ * so an id with either answers null and a caller cannot use another kind of item as its session.
  *
  * @param {string} sessionId
  * @returns {Promise<{sessionId: string, hashedSub: string, cloud: Object|null, ttl: number}|null>}
  */
 export async function getMcpSession(sessionId) {
-  if (sessionId.includes(":")) return null;
+  if (/[:#]/.test(sessionId)) return null;
   const result = await executeDynamoDbCommand(
     (module) => new module.GetCommand({ TableName: tableName(), Key: { sessionId }, ConsistentRead: true }),
   );
@@ -131,6 +135,35 @@ export async function updateMcpSessionHmrcGrant(sessionId, hmrcGrant) {
         ConditionExpression: "attribute_exists(sessionId)",
         ExpressionAttributeNames: { "#ttl": "ttl" },
         ExpressionAttributeValues: { ":hmrcGrant": hmrcGrant, ":ttl": newTtl() },
+      }),
+  );
+}
+
+/**
+ * Adds one to the counter of the tool calls that carry no sign-in, for this UTC day.
+ *
+ * @param {{tool: string, client: string, outcome: string}} call - the tool's name, the assistant's kind
+ *   from mcp/lib/client-kind.js and how the call ended
+ * @returns {Promise<void>}
+ */
+export async function countAnonymousMcpCall({ tool, client, outcome }) {
+  const now = new Date();
+  const day = now.toISOString().slice(0, 10);
+  await executeDynamoDbCommand(
+    (module) =>
+      new module.UpdateCommand({
+        TableName: tableName(),
+        Key: { sessionId: `anon#${day}#${tool}#${client}#${outcome}` },
+        UpdateExpression: "SET anonymousDay = :day, tool = :tool, client = :client, outcome = :outcome, #ttl = :ttl ADD calls :one",
+        ExpressionAttributeNames: { "#ttl": "ttl" },
+        ExpressionAttributeValues: {
+          ":day": day,
+          ":tool": tool,
+          ":client": client,
+          ":outcome": outcome,
+          ":ttl": calculateTtl(now, ANONYMOUS_COUNTER_LIFETIME).ttl,
+          ":one": 1,
+        },
       }),
   );
 }

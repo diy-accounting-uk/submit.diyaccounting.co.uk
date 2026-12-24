@@ -134,13 +134,6 @@ public class EdgeStack extends Stack {
      */
     static final long PUBLIC_DEADLINES_RATE_LIMIT_PER_FIVE_MINUTES = 60L;
 
-    /**
-     * Requests in five minutes from one address to the MCP paths with no Authorization header: the
-     * tool list, the discovery documents and the OAuth facade before a token exists. Every Claude
-     * user reaches these from the same address block, so the allowance equals the site-wide rule.
-     */
-    static final long MCP_ANONYMOUS_RATE_LIMIT_PER_FIVE_MINUTES = 2000L;
-
     /** The longest CloudFront keeps a public lookup answer, whatever the origin's Cache-Control asks. */
     static final int PUBLIC_DEADLINES_CACHE_MAX_TTL_SECONDS = 600;
 
@@ -999,6 +992,19 @@ public class EdgeStack extends Stack {
                         .build());
         infof("Added /embed/* behavior with the framing-allowed response headers policy");
 
+        // The DIYA-GL sites' pages read what this environment takes from a book, so the file has the
+        // CORS policy of the public lookups. PublishStack gives it its Cache-Control.
+        additionalBehaviors.put(
+                "/" + PublishStack.DIYA_GL_FILINGS_FILE,
+                BehaviorOptions.builder()
+                        .origin(localOrigin)
+                        .allowedMethods(AllowedMethods.ALLOW_GET_HEAD)
+                        .cachePolicy(CachePolicy.CACHING_OPTIMIZED)
+                        .viewerProtocolPolicy(ViewerProtocolPolicy.REDIRECT_TO_HTTPS)
+                        .responseHeadersPolicy(publicDeadlinesResponseHeadersPolicy)
+                        .compress(true)
+                        .build());
+
         // Add behaviour for /tests/* and /docs/* with short TTL cache policy
         additionalBehaviors.put("/tests/*", testsAndDocsBehaviorOptions);
         infof("Added /tests/* behavior with short TTL cache policy");
@@ -1217,68 +1223,16 @@ public class EdgeStack extends Stack {
     }
 
     /** Matches the hosted MCP endpoint's own path exactly, and no path under or beside it. */
-    private static CfnWebACL.StatementProperty mcpEndpointUriStatement() {
+    static CfnWebACL.StatementProperty mcpEndpointUriStatement() {
         return uriPathExactlyStatement("/mcp");
     }
 
     /** Matches the hosted MCP endpoint, its OAuth facade and the OAuth discovery documents. */
-    private static CfnWebACL.StatementProperty mcpRouteUriPrefixStatement() {
+    static CfnWebACL.StatementProperty mcpRouteUriPrefixStatement() {
         return CfnWebACL.StatementProperty.builder()
                 .orStatement(CfnWebACL.OrStatementProperty.builder()
                         .statements(List.of(
                                 uriPathStartsWithStatement("/mcp"), uriPathStartsWithStatement("/.well-known/oauth-")))
-                        .build())
-                .build();
-    }
-
-    /**
-     * Counts the requests to the MCP paths that carry no Authorization header, per address. The
-     * bearer-keyed McpRateLimitRule cannot count a request without its key, and the per-IP
-     * RateLimitRule leaves the MCP paths out, so without this rule the tool list, the discovery
-     * documents and the OAuth facade answer an anonymous caller with no limit.
-     */
-    private static CfnWebACL.RuleProperty mcpAnonymousRateLimitRule() {
-        CfnWebACL.StatementProperty hasAuthorizationHeader = CfnWebACL.StatementProperty.builder()
-                .sizeConstraintStatement(CfnWebACL.SizeConstraintStatementProperty.builder()
-                        .fieldToMatch(CfnWebACL.FieldToMatchProperty.builder()
-                                .singleHeader(Map.of("Name", "authorization"))
-                                .build())
-                        .comparisonOperator("GT")
-                        .size(0)
-                        .textTransformations(List.of(CfnWebACL.TextTransformationProperty.builder()
-                                .priority(0)
-                                .type("NONE")
-                                .build()))
-                        .build())
-                .build();
-        return CfnWebACL.RuleProperty.builder()
-                .name("McpAnonymousRateLimitRule")
-                .priority(10)
-                .statement(CfnWebACL.StatementProperty.builder()
-                        .rateBasedStatement(CfnWebACL.RateBasedStatementProperty.builder()
-                                .limit(MCP_ANONYMOUS_RATE_LIMIT_PER_FIVE_MINUTES)
-                                .evaluationWindowSec(300)
-                                .aggregateKeyType("IP")
-                                .scopeDownStatement(CfnWebACL.StatementProperty.builder()
-                                        .andStatement(CfnWebACL.AndStatementProperty.builder()
-                                                .statements(List.of(
-                                                        mcpRouteUriPrefixStatement(),
-                                                        CfnWebACL.StatementProperty.builder()
-                                                                .notStatement(CfnWebACL.NotStatementProperty.builder()
-                                                                        .statement(hasAuthorizationHeader)
-                                                                        .build())
-                                                                .build()))
-                                                .build())
-                                        .build())
-                                .build())
-                        .build())
-                .action(CfnWebACL.RuleActionProperty.builder()
-                        .block(CfnWebACL.BlockActionProperty.builder().build())
-                        .build())
-                .visibilityConfig(CfnWebACL.VisibilityConfigProperty.builder()
-                        .cloudWatchMetricsEnabled(true)
-                        .metricName("McpAnonymousRateLimitRule")
-                        .sampledRequestsEnabled(true)
                         .build())
                 .build();
     }
@@ -1559,7 +1513,7 @@ public class EdgeStack extends Stack {
                                                 .name("AWSManagedRulesCommonRuleSet")
                                                 .vendorName("AWS")
                                                 // SizeRestrictions_BODY counts instead of blocking, because it
-                                                // blocks any body CloudFront cannot fully inspect - 8KB - and a
+                                                // blocks any body over 8KB, and a
                                                 // DIYA-GL book write carries a zip up to DIYA_GL_MAX_BYTES (2MB).
                                                 // Every other route keeps the same 8KB block through
                                                 // OversizedBodyOutsideBookWrite below; a book write's real size
@@ -1659,14 +1613,14 @@ public class EdgeStack extends Stack {
                                 .build(),
                         // Replaces SizeRestrictions_BODY everywhere except a DIYA-GL book write, a large
                         // form and a hosted MCP call.
-                        // oversizeHandling MATCH means "the body is larger than CloudFront let WAF
-                        // see", which is the same 8KB the managed rule enforced, so no other route
-                        // loses that protection. A PUT under /api/v1/diya-gl/* or its permanent
+                        // The size is the same 8KB the managed rule enforced, so no other route loses that
+                        // protection. oversizeHandling MATCH blocks a body past the first 16KB, which is all
+                        // that CloudFront lets WAF see. A PUT under /api/v1/diya-gl/* or its permanent
                         // second path /api/v1/books/* is the one request shape that legitimately
                         // carries megabytes, and it is authenticated by the books JWT authoriser
                         // before diyaGlPut.js checks the decoded size against DIYA_GL_MAX_BYTES.
                         // The forms that LargeFormRoutes names carry lists, notes or a letter past 8KB. The managed
-                        // rules still inspect the first 8KB of each.
+                        // rules still inspect the first 16KB of each.
                         // A POST to /mcp is a JSON-RPC message, and a tool call that attaches a
                         // person's records (book.toml with lines.jsonl, or a file in base64) carries
                         // them in its body, past 8KB for any real book. mcpHttp.js refuses a body over
@@ -1904,7 +1858,8 @@ public class EdgeStack extends Stack {
                                         .sampledRequestsEnabled(true)
                                         .build())
                                 .build(),
-                        mcpAnonymousRateLimitRule(),
+                        McpAnonymousRateRules.everyRequest(),
+                        McpAnonymousRateRules.toolCalls(),
                         // The public company register read is the dearest public read, so each
                         // address gets a smaller allowance than the deadlines lookup.
                         CfnWebACL.RuleProperty.builder()

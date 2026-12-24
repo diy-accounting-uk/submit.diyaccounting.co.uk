@@ -110,12 +110,17 @@ vi.mock("@app/services/productCatalog.js", async (importOriginal) => {
 });
 
 const mockLogs = [];
+const mockErrorLogs = [];
 vi.mock("@app/lib/logger.js", async (importOriginal) => {
   const actual = await importOriginal();
   const record = (obj) => mockLogs.push(JSON.stringify(obj));
+  const recordError = (obj) => {
+    record(obj);
+    mockErrorLogs.push(JSON.stringify(obj));
+  };
   return {
     ...actual,
-    createLogger: () => ({ info: record, warn: record, error: record, debug: record, trace: record, fatal: record }),
+    createLogger: () => ({ info: record, warn: record, error: recordError, debug: record, trace: record, fatal: recordError }),
   };
 });
 
@@ -184,6 +189,7 @@ describe("hmrcCtReturnPost ingestHandler", () => {
     delete process.env.HMRC_TRANSACTION_ENGINE_URL;
     vi.clearAllMocks();
     mockLogs.length = 0;
+    mockErrorLogs.length = 0;
     jointActivityOverride = undefined;
     revisedActivityOverride = undefined;
     mockEventBridgeSend.mockResolvedValue({});
@@ -389,13 +395,41 @@ describe("hmrcCtReturnPost ingestHandler", () => {
     expect(logged).toContain("***");
   });
 
-  test("answers 502 with HMRC's errors when the Transaction Engine does not acknowledge", async () => {
+  const failureEvents = () =>
+    mockEventBridgeSend.mock.calls
+      .flatMap(([command]) => command.input.Entries.map((entry) => JSON.parse(entry.Detail)))
+      .filter((detail) => detail.event === "hmrc-ct-return-failed");
+
+  test("answers 422 with HMRC's number and text, and logs no error, when HMRC refuses the filer's Government Gateway details", async () => {
     mockPostToTransactionEngine.mockResolvedValue({ ok: true, status: 200, data: GATEWAY_ERROR_XML, headers: {}, duration: 1 });
     const response = await hmrcCtReturnPostHandler(buildEvent());
-    expect(response.statusCode).toBe(502);
+    expect(response.statusCode).toBe(422);
     expect(parseResponseBody(response).errors[0]).toMatchObject({ number: "1046", text: "Authentication Failure" });
+    expect(mockErrorLogs).toEqual([]);
+    expect(failureEvents()).toHaveLength(1);
+    expect(failureEvents()[0]).toMatchObject({
+      failure: "government-gateway-details-refused",
+      summary: "HMRC refused the filer's Government Gateway details for a Company Tax Return (error 1046: Authentication Failure)",
+    });
+    expect(JSON.stringify(failureEvents())).not.toContain(PASSWORD);
+    expect(JSON.stringify(failureEvents())).not.toContain(USER_ID);
     const lib = await import("@aws-sdk/lib-dynamodb");
     expect(requestUpdates(lib).length > 0).toBe(false);
+  });
+
+  test("answers 502 and logs an error when HMRC refuses Submit's own vendor ID", async () => {
+    const xml = GATEWAY_ERROR_XML.replace("<Number>1046</Number>", "<Number>1020</Number>").replace(
+      "Authentication Failure",
+      "The vendor ID is not recognised",
+    );
+    mockPostToTransactionEngine.mockResolvedValue({ ok: true, status: 200, data: xml, headers: {}, duration: 1 });
+    const response = await hmrcCtReturnPostHandler(buildEvent());
+    expect(response.statusCode).toBe(502);
+    expect(mockErrorLogs.join("\n")).toContain("Responding");
+    expect(failureEvents()[0]).toMatchObject({
+      failure: "transaction-engine-rejected-submission",
+      summary: "HMRC Company Tax Return rejected by the Transaction Engine (error 1020: The vendor ID is not recognised)",
+    });
   });
 
   describe("when the submission reply never comes", () => {
@@ -527,6 +561,17 @@ describe("hmrcCtReturnPost ingestHandler", () => {
       expect(JSON.stringify(data)).not.toContain("leaked");
       expect(JSON.stringify(data)).not.toContain("ABC123");
       expect(JSON.stringify(data)).not.toContain(PASSWORD);
+    });
+
+    test("stores the reader's Welsh choice, so the emails about the return are in it, and never the credentials", async () => {
+      const event = buildEvent();
+      event.headers = { ...event.headers, "X-Site-Language": "cy" };
+      await hmrcCtReturnPostHandler(event);
+      const lib = await import("@aws-sdk/lib-dynamodb");
+      const data = requestUpdates(lib)[0].input.ExpressionAttributeValues[":data"];
+      expect(data.language).toBe("cy");
+      expect(JSON.stringify(data)).not.toContain(PASSWORD);
+      expect(JSON.stringify(data)).not.toContain(USER_ID);
     });
 
     test("stores no form request when the page sent no answers", async () => {
@@ -1002,26 +1047,66 @@ describe("hmrcCtReturnPost ingestHandler", () => {
 
     test("a send HMRC does not acknowledge gives the lock back, so the corrected return can go", async () => {
       mockPostToTransactionEngine.mockResolvedValueOnce({ ok: true, status: 200, data: GATEWAY_ERROR_XML, headers: {}, duration: 1 });
-      expect((await hmrcCtReturnPostHandler(buildEvent())).statusCode).toBe(502);
+      expect((await hmrcCtReturnPostHandler(buildEvent())).statusCode).toBe(422);
       expect(lockOf().lockedUntil).toBe("1970-01-01T00:00:00.000Z");
 
       expect((await hmrcCtReturnPostHandler(buildEvent())).statusCode).toBe(201);
       expect(mockPostToTransactionEngine).toHaveBeenCalledTimes(2);
     });
 
-    test("an amended return takes a lock of its own and gives it back once sent", async () => {
-      const { jointFilingId, ...amended } = {
-        ...baseBody,
-        gatewayUserId: USER_ID,
-        gatewayPassword: PASSWORD,
-        jointFilingId: "x",
-        amended: true,
-      };
-      expect(jointFilingId).toBe("x");
-      expect((await hmrcCtReturnPostHandler(buildEvent({ body: amended }))).statusCode).toBe(201);
+    describe("an amended return, which has a lock of its own", () => {
+      const amendment = (requestId) =>
+        buildEvent({
+          body: { ...baseBody, gatewayUserId: USER_ID, gatewayPassword: PASSWORD, amended: true },
+          headers: { "x-request-id": requestId },
+        });
 
-      expect(lockOf().requestId).toMatch(/^lock#ct600-amended#/);
-      expect(lockOf().lockedUntil).toBe("1970-01-01T00:00:00.000Z");
+      test("holds it under its correlation ID while HMRC checks the return, so the same amendment does not go twice", async () => {
+        const sentAt = Date.now();
+        expect((await hmrcCtReturnPostHandler(amendment("first-request"))).statusCode).toBe(201);
+        expect(lockOf()).toMatchObject({ requestId: expect.stringMatching(/^lock#ct600-amended#/), ownerRequestId: CORRELATION_ID });
+        expect(Date.parse(lockOf().lockedUntil) - sentAt).toBeGreaterThan(30 * 24 * 60 * 60 * 1000);
+
+        const again = await hmrcCtReturnPostHandler(amendment("second-request"));
+        expect(again.statusCode).toBe(409);
+        expect(parseResponseBody(again)).toMatchObject({ code: "CT_RETURN_IN_PROGRESS", reference: CORRELATION_ID });
+        expect(mockPostToTransactionEngine).toHaveBeenCalledTimes(1);
+        expect(locks.size).toBe(1);
+      });
+
+      test("refuses the second one before it looks at the tokens", async () => {
+        const table = mockSend.getMockImplementation();
+        expect((await hmrcCtReturnPostHandler(amendment("first-request"))).statusCode).toBe(201);
+        mockSend.mockImplementation(async (cmd) => {
+          const lib = await import("@aws-sdk/lib-dynamodb");
+          if (!(cmd instanceof lib.QueryCommand)) return table(cmd);
+          return { Items: [{ bundleId: "resident-pro", subscriptionStatus: "active", tokensGranted: 100, tokensConsumed: 100 }], Count: 1 };
+        });
+        expect((await hmrcCtReturnPostHandler(amendment("second-request"))).statusCode).toBe(409);
+      });
+
+      test("leaves the claim, and names it in the pending request, when the hold cannot be stored", async () => {
+        const table = mockSend.getMockImplementation();
+        mockSend.mockImplementation(async (cmd) => {
+          if (cmd.input?.ExpressionAttributeValues?.[":holder"]) throw new Error("The table could not be written");
+          return table(cmd);
+        });
+        expect((await hmrcCtReturnPostHandler(amendment("first-request"))).statusCode).toBe(201);
+        expect(lockOf().ownerRequestId).toBe("first-request");
+        const lib = await import("@aws-sdk/lib-dynamodb");
+        const pending = requestUpdates(lib).find((update) => update.input.ExpressionAttributeValues?.[":status"] === "pending");
+        expect(pending.input.ExpressionAttributeValues[":data"]).toMatchObject({ amended: true, lockClaimedBy: "first-request" });
+
+        mockSend.mockImplementation(table);
+        expect((await hmrcCtReturnPostHandler(amendment("second-request"))).statusCode).toBe(409);
+        expect(mockPostToTransactionEngine).toHaveBeenCalledTimes(1);
+      });
+
+      test("does not refuse, and is not refused by, an original for the same period", async () => {
+        expect((await hmrcCtReturnPostHandler(buildEvent())).statusCode).toBe(201);
+        expect((await hmrcCtReturnPostHandler(amendment("amendment"))).statusCode).toBe(201);
+        expect(locks.size).toBe(2);
+      });
     });
   });
 
@@ -1176,7 +1261,7 @@ describe("hmrcCtReturnPost ingestHandler", () => {
     test("explains error 1046 as a missing company authorisation", async () => {
       mockPostToTransactionEngine.mockResolvedValue({ ok: true, status: 200, data: GATEWAY_ERROR_XML, headers: {}, duration: 1 });
       const response = await hmrcCtReturnPostHandler(clientEvent());
-      expect(response.statusCode).toBe(502);
+      expect(response.statusCode).toBe(422);
       expect(parseResponseBody(response).message).toContain("form 64-8 or online");
       expect(parseResponseBody(response).message).toContain("72 hours");
     });

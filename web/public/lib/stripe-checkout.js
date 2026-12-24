@@ -66,17 +66,17 @@ export function stripeAnswerError(response, body) {
 /**
  * Ask a billing route for a Stripe page and go there.
  * @param {keyof STRIPE_JOURNEYS} journey
- * @param {{body?: object, headers?: object, beforeRedirect?: () => void}} [options] - the request's JSON body and extra headers; beforeRedirect runs once Stripe has given the page
+ * @param {{query?: Record<string, string>, body?: object, headers?: object, beforeRedirect?: () => void}} [options] - the request's query, JSON body and extra headers; beforeRedirect runs once Stripe has given the page
  * @returns {Promise<boolean>} true once the browser is on its way to Stripe; false after a failure, with the panel shown
  */
-export async function goToStripe(journey, { body, headers, beforeRedirect } = {}) {
+export async function goToStripe(journey, { query, body, headers, beforeRedirect } = {}) {
   const { path, method, link, text } = STRIPE_JOURNEYS[journey];
   const words = text();
   window.narrateStage(words.asking);
   let response;
   let answer = {};
   try {
-    response = await window.fetchWithIdToken(path, {
+    response = await window.fetchWithIdToken(query ? `${path}?${new URLSearchParams(query)}` : path, {
       method,
       headers: { "Content-Type": "application/json", ...headers },
       ...(body ? { body: JSON.stringify(body) } : {}),

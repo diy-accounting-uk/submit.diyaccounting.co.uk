@@ -1633,6 +1633,22 @@
       ]
     },
     {
+      "id": "itsa-mtd-exemptions",
+      "kind": "rule",
+      "title": "Making Tax Digital for Income Tax: exemptions",
+      "value": "Some people are exempt from Making Tax Digital for Income Tax, such as people who are digitally excluded. HMRC gives some exemptions automatically and others need an application. Some are permanent and some last until April 2027 at the earliest. A person who is exempt still sends a Self Assessment tax return.",
+      "display": "Some people are exempt from Making Tax Digital for Income Tax, such as people who are digitally excluded. HMRC gives some exemptions automatically and others need an application. Some are permanent and some last until April 2027 at the earliest. A person who is exempt still sends a Self Assessment tax return.",
+      "sources": [
+        {
+          "title": "Find out if you can get an exemption from Making Tax Digital for Income Tax",
+          "publisher": "GOV.UK",
+          "url": "https://www.gov.uk/guidance/find-out-if-you-can-get-an-exemption-from-making-tax-digital-for-income-tax",
+          "retrieved": "2026-12-24",
+          "quote": "There are different reasons why you may be exempt from Making Tax Digital for Income Tax. For example, you could be exempt if you are digitally excluded. If you are exempt, you will not have to use Making Tax Digital for Income Tax but you must continue to report your income and gains in a Self Assessment tax return as normal. Types of exemptions Exemptions for Making Tax Digital for Income Tax can either be: automatic exemptions — these are given by HMRC based on the information we hold so you do not need to contact HMRC or submit an application exemptions you need to apply for — you should provide additional information with your application to tell us why you are exempt These exemptions can either be: permanent — unless your circumstances change temporary — lasting until April 2027 at the earliest"
+        }
+      ]
+    },
+    {
       "id": "itsa-qualifying-income",
       "kind": "rule",
       "title": "Making Tax Digital for Income Tax: qualifying income",
@@ -1645,6 +1661,22 @@
           "url": "https://www.gov.uk/guidance/work-out-your-qualifying-income-for-making-tax-digital-for-income-tax",
           "retrieved": "2026-11-24",
           "quote": "This is the amount before expenses (also known as turnover), based on the tax return you submitted in the previous tax year."
+        }
+      ]
+    },
+    {
+      "id": "itsa-qualifying-income-combined",
+      "kind": "rule",
+      "title": "Making Tax Digital for Income Tax: self-employment and property income together",
+      "value": "Self-employment income and property income are added together to make qualifying income.",
+      "display": "Self-employment income and property income are added together to make qualifying income.",
+      "sources": [
+        {
+          "title": "Work out your qualifying income for Making Tax Digital for Income Tax",
+          "publisher": "GOV.UK",
+          "url": "https://www.gov.uk/guidance/work-out-your-qualifying-income-for-making-tax-digital-for-income-tax",
+          "retrieved": "2026-12-24",
+          "quote": "Qualifying income is your total income from self‑employment and property."
         }
       ]
     },

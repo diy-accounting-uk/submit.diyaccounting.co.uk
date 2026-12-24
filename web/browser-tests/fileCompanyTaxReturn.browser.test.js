@@ -164,6 +164,13 @@ test.describe("File Company Tax Return entry form", () => {
     const result = page.locator("#returnResult");
     await expect(result).toContainText("Return CORRPEND is waiting to be checked. Checking again...", { timeout: 30_000 });
     await expect(result).not.toContainText("PENDING");
+    const wait = page.locator("#returnWait");
+    await expect(wait).toHaveRole("status");
+    await expect(wait.locator("p")).toHaveText([
+      "HMRC has your return. Do not send it again.",
+      "Submit asks HMRC for its answer every 15 minutes, for up to 30 days. We email you the receipt when HMRC accepts the return, or the reason if HMRC refuses it.",
+      "You can close this page.",
+    ]);
   });
 
   test("a double press of Send files one Company Tax Return", async ({ page }) => {
@@ -1070,6 +1077,13 @@ test.describe("File Company Tax Return entry form", () => {
     await expect(result).toHaveText("HMRC has not settled the return yet. Return CORRPEND is still waiting to be checked.", {
       timeout: 30_000,
     });
+    const wait = page.locator("#returnWait");
+    await expect(wait.locator("p")).toHaveText([
+      "This page has stopped checking. HMRC has your return. Do not send it again.",
+      "Submit asks HMRC for its answer every 15 minutes, for up to 30 days. We email you the receipt when HMRC accepts the return, or the reason if HMRC refuses it.",
+      "See where the return is",
+    ]);
+    await expect(wait.locator("a")).toHaveAttribute("href", "filings.html?filing=CORRPEND&kind=ct600");
   });
 
   for (const [statusCode, word] of [
@@ -1177,7 +1191,7 @@ test.describe("File Company Tax Return entry form", () => {
     await expect(notice).toHaveCount(0);
   });
 
-  test("Restore my answers brings back the accounts statements and leaves the declaration unticked", async ({ page }) => {
+  test("Restore my answers asks for the accounts statements and the declaration again, and says why", async ({ page }) => {
     await openForm(page);
     await dropBook(page);
     await completeTheAnswersTheBookLeaves(page);
@@ -1186,9 +1200,14 @@ test.describe("File Company Tax Return entry form", () => {
     await lookUpAgain(page);
     await page.getByRole("button", { name: "Restore my answers" }).click();
     await expect(page.locator("#utr")).toHaveValue("8596148860");
-    await expect(page.locator("#statementSection477Exemption")).toBeChecked();
-    await expect(page.locator("#statementSmallCompaniesRegime")).toBeChecked();
-    await expect(page.locator("#declarationAccepted")).not.toBeChecked();
+    for (const id of ["statementSection477Exemption", "statementSmallCompaniesRegime", "declarationAccepted"])
+      await expect(page.locator(`#${id}`), id).not.toBeChecked();
+    const why = "Tick each statement again. You make them for this filing, so they do not come back with your other answers.";
+    await expect(page.locator("#statementsAgain")).toHaveText(why);
+    await expect(page.locator("#statementSection477Exemption")).toHaveAccessibleDescription(why);
+    await expect(page.locator("#statusMessagesContainer")).toContainText(
+      "Your answers are back. Check them, tick the statements and the declaration, then preview.",
+    );
   });
 
   test("Restore my answers opens the fold that holds a restored answer", async ({ page }) => {
@@ -1476,6 +1495,51 @@ test.describe("File Company Tax Return entry form", () => {
     expect(submission.requests[0].formValues).toEqual(expect.objectContaining({ currentTurnover: "341283", utr: "8596148860" }));
     expect(JSON.stringify(submission.requests[0].formValues)).not.toContain("gateway-password");
   });
+
+  for (const [language, words] of [
+    [
+      "en",
+      "HMRC is still checking the amended return that you sent before for this company and period. Nothing more has been sent. Do not send it again: we email you when HMRC answers.",
+    ],
+    ["cy", "Mae CThEF yn dal i wirio’r Ffurflen ddiwygiedig a anfonoch o’r blaen ar gyfer y cwmni a’r cyfnod hwn."],
+  ])
+    test(`an amended return sent again after a reload, while HMRC checks the first, is refused in its own words (${language})`, async ({
+      page,
+    }) => {
+      const values = await filledFormValues(page);
+      const receipt = {
+        kind: "company-tax-return",
+        statusCode: "ACCEPT",
+        correlationId: "ABCDEF0123456789",
+        formRequest: { company: { companyNumber: "00000007", companyName: "Precision Code Ltd" }, values },
+      };
+      const submission = await openAmendment(page, receipt);
+      submission.pollBody = { statusCode: "PENDING", correlationId: "NEW", pollIntervalSeconds: 30 };
+      submission.reply = () =>
+        submission.requests.length === 1
+          ? { status: 201, body: { correlationId: "NEW", pollIntervalSeconds: 1 } }
+          : { status: 409, body: { message: "Already with HMRC", code: "CT_RETURN_IN_PROGRESS", reference: "NEW" } };
+      const amendAndSend = async () => {
+        await expect(page.locator("#formView")).toBeVisible();
+        await page.locator("#declarationAccepted").check();
+        await page.locator("#previewBtn").click();
+        await expect(page.locator("#previewView")).toBeVisible();
+        await page.locator("#gatewayUserId").fill("gateway-user");
+        await page.locator("#gatewayPassword").fill("gateway-password");
+        await page.locator("#submitReturnBtn").click();
+      };
+      await page.evaluate((choice) => localStorage.setItem("siteLanguage", choice), language);
+      const formUrl = language === "cy" ? PAGE_URL.replace("/companies-house/", "/cy/companies-house/") : PAGE_URL;
+      await page.goto(`${formUrl}?amend=${encodeURIComponent(AMEND_RECEIPT_NAME)}`, { waitUntil: "domcontentloaded" });
+      await amendAndSend();
+      await expect(page.locator("#returnWait")).not.toBeEmpty({ timeout: 30_000 });
+
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await amendAndSend();
+      await expect(page.locator("#statusMessagesContainer")).toContainText(words, { timeout: 30_000 });
+      await expect(page.locator("#failureDetail")).toContainText(words);
+      expect(submission.requests.map(({ amended }) => amended)).toEqual([true, true]);
+    });
 
   test("?amend= on a joint filing keeps its jointFilingId and asks for the revised accounts first", async ({ page }) => {
     const values = { ...(await filledFormValues(page)), sendTo: "both" };
@@ -1799,6 +1863,37 @@ test.describe("File Company Tax Return entry form", () => {
     const result = page.locator("#returnResult");
     await expect(result).toContainText("Return 1 of 2 CORR0001 is waiting to be checked. Checking again...", { timeout: 30_000 });
     await expect(result).not.toContainText("PENDING");
+    const wait = page.locator("#returnWait");
+    await expect(wait).toContainText("HMRC has return 1 of 2. Do not send it again.");
+    await expect(wait).toContainText("Keep this page open. Return 2 of 2 goes to HMRC when HMRC accepts return 1 of 2.");
+    await expect(wait).not.toContainText("You can close this page");
+  });
+
+  test("return 1 of 2 that the page stopped checking is not said to be checked again, and its review sends nothing", async ({ page }) => {
+    await page.addInitScript(() => {
+      const setTimeoutAsAsked = window.setTimeout;
+      window.setTimeout = (callback, delay, ...rest) => setTimeoutAsAsked(callback, Math.min(delay ?? 0, 5), ...rest);
+    });
+    const submission = longSubmission();
+    submission.poll = (correlationId) => ({ statusCode: "PENDING", correlationId, pollIntervalSeconds: 1 });
+    await reachLongReview(page, submission);
+    await sendBoth(page);
+    await expect(page.locator("#returnWaitLink")).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator("#returnResult")).toHaveText("Return 1 of 2 CORR0001 is waiting to be checked.");
+
+    await page.goBack();
+    await expect(page.locator("#alreadySent")).toContainText("HMRC has this return, with correlation ID CORR0001");
+    await sendBoth(page);
+    await expect(page.locator("#statusMessagesContainer")).toContainText("Do not send it again.");
+    expect(submission.requests).toHaveLength(1);
+  });
+
+  test("the review of return 2 of 2 says that HMRC accepted return 1", async ({ page }) => {
+    await reachLongReview(page, longSubmission({ secondOutcome: "REJECT" }));
+    await sendBoth(page);
+    await expect(page.locator("#tryAgainBtn")).toBeVisible({ timeout: 30_000 });
+    await page.locator("#tryAgainBtn").click();
+    await expect(page.locator("#alreadySent")).toHaveText("HMRC accepted return 1 of 2. Return 2 of 2 has not been sent yet.");
   });
 
   test("the long period panel shows at 12 months and a day and not at 12 months", async ({ page }) => {
@@ -2032,6 +2127,52 @@ test.describe("File Company Tax Return entry form", () => {
     await expect(page.locator("#mainPoolAllowancesAp2")).toHaveValue("363");
     await expect(page.locator("#returnResult")).toContainText("HMRC accepted the Company Tax Return 1 of 2");
   });
+
+  for (const [part, reload] of [
+    [1, true],
+    [2, true],
+    [1, false],
+  ]) {
+    test(`HMRC's silence on return ${part} of 2 ends the wait${reload ? " when the filing is opened again" : ""}, and says what to do`, async ({
+      page,
+    }) => {
+      const submission = longSubmission();
+      const accepted = submission.poll;
+      const polls = [];
+      let answer = reload ? "PENDING" : "NO_ANSWER";
+      submission.poll = (correlationId) => {
+        polls.push(correlationId);
+        return correlationId === `CORR000${part}` ? { statusCode: answer, correlationId, pollIntervalSeconds: 1 } : accepted(correlationId);
+      };
+      await reachLongReview(page, submission);
+      await sendBoth(page);
+      const result = page.locator("#returnResult");
+      if (reload) {
+        await expect(result).toContainText(`CORR000${part} is waiting to be checked.`, { timeout: 30_000 });
+        answer = "NO_ANSWER";
+        await page.reload({ waitUntil: "domcontentloaded" });
+      }
+      const words = `HMRC gave no final answer to return ${part} of 2, with correlation ID CORR000${part}, in the 30 days after it was sent, so Submit has stopped asking. Before you send it again, ask HMRC's Online Services Helpdesk whether it has the return.`;
+      await expect(result).toContainText(words, { timeout: 30_000 });
+      await expect(result).not.toContainText("waiting to be checked");
+      await expect(page.locator("#returnWait")).toBeEmpty();
+      const second = "Return 2 of 2 has not been sent. You send it after HMRC accepts return 1 of 2.";
+      if (part === 1) await expect(result).toContainText(second);
+      else await expect(result).toContainText("HMRC accepted the Company Tax Return 1 of 2");
+      await expect(page.locator("#tryAgainBtn")).toBeVisible();
+      const asked = polls.length;
+      await page.waitForTimeout(2500);
+      expect(polls).toHaveLength(asked);
+
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await expect(result).toContainText(words, { timeout: 30_000 });
+      await expect(page.locator("#tryAgainBtn")).toBeVisible();
+      expect(polls).toHaveLength(asked);
+      expect(submission.requests).toHaveLength(part);
+      await page.locator("#tryAgainBtn").click();
+      await expect(page.locator("#submitReturnBtn")).toHaveText(part === 1 ? /1 of 2, then .*2 of 2/ : /2 of 2 to HMRC/);
+    });
+  }
 
   test("after a reload between the sends, return 2 waits for the declaration to be ticked again", async ({ page }) => {
     const submission = longSubmission({ secondPostStatus: 502 });

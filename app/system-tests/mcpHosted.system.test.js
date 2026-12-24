@@ -144,7 +144,7 @@ describe("System: hosted MCP endpoint through Express", () => {
     await client.close();
   });
 
-  it("lists prod's sixty tools on prod", async () => {
+  it("lists prod's sixty-one tools on prod", async () => {
     const environmentName = process.env.ENVIRONMENT_NAME;
     process.env.ENVIRONMENT_NAME = "prod";
     try {
@@ -175,6 +175,7 @@ describe("System: hosted MCP endpoint through Express", () => {
           "month_end_status",
           "pack",
           "look_up_rule",
+          "mtd_start_date",
           "prepare_micro_entity_accounts",
           "prepare_small_company_accounts",
           "prepare_company_tax_return",
@@ -256,6 +257,18 @@ describe("System: hosted MCP endpoint through Express", () => {
     expect(response.headers.get("www-authenticate")).toContain(
       `resource_metadata="https://${new URL(mcpUrl).host}/.well-known/oauth-protected-resource/mcp"`,
     );
+  });
+
+  it("answers a tool that needs no sign-in to a client with no token, and stores no session for it", async () => {
+    const response = await rawPost({
+      jsonrpc: "2.0",
+      id: 1,
+      method: "tools/call",
+      params: { name: "mtd_start_date", arguments: { businessType: "sole-trader", qualifyingIncome: 60000, taxYear: "2024-25" } },
+    });
+    expect(response.status).toBe(200);
+    expect(response.headers.get("mcp-session-id")).toBeNull();
+    expect((await response.json()).result.structuredContent.startDate).toBe("2026-04-06");
   });
 
   it("starts the session on the signed-in tools/call that follows a 401, and keeps its book for the next call", async () => {

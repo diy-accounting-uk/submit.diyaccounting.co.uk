@@ -48,6 +48,19 @@ describe("hmrc-ct-return-service return refusals", () => {
     expect(error.reason).toBe("boxes_differ");
   });
 
+  test("a return sent from the Welsh site names the language, and one from the English site does not", async () => {
+    const siteLanguage = (language) => vi.stubGlobal("window", { siteLanguage: { current: () => language } });
+    fetchWithIdToken.mockResolvedValue({ ok: true, status: 201, json: () => Promise.resolve({ correlationId: "A" }) });
+    siteLanguage("cy");
+    await submitCtReturn({});
+    siteLanguage("en");
+    await submitCtReturn({});
+    vi.unstubAllGlobals();
+    const [welsh, english] = fetchWithIdToken.mock.calls.map(([, init]) => init.headers);
+    expect(welsh["X-Site-Language"]).toBe("cy");
+    expect(english).not.toHaveProperty("X-Site-Language");
+  });
+
   test("a check that is refused or gets no answer says that HMRC took the return, and names it", async () => {
     fetchWithIdToken.mockResolvedValueOnce({ ok: false, status: 429, json: () => Promise.resolve({ message: "Too Many Requests" }) });
     fetchWithIdToken.mockRejectedValueOnce(new TypeError("Failed to fetch"));

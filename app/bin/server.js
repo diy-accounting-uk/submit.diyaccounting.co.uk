@@ -55,6 +55,10 @@ import { apiEndpoint as practiceClientBookMovePostApiEndpoint } from "../functio
 import { apiEndpoint as diyaGlLinkPostApiEndpoint } from "../functions/diyaGl/diyaGlLinkPost.js";
 import { apiEndpoint as diyaGlBookLinkGetApiEndpoint } from "../functions/diyaGl/diyaGlBookLinkGet.js";
 import { apiEndpoint as diyaGlDocumentsApiEndpoint } from "../functions/diyaGl/diyaGlDocuments.js";
+import { apiEndpoint as diyaGlListGetApiEndpoint } from "../functions/diyaGl/diyaGlListGet.js";
+import { apiEndpoint as diyaGlVersionGetApiEndpoint } from "../functions/diyaGl/diyaGlVersionGet.js";
+import { apiEndpoint as diyaGlPutApiEndpoint } from "../functions/diyaGl/diyaGlPut.js";
+import { apiEndpoint as diyaGlDeleteApiEndpoint } from "../functions/diyaGl/diyaGlDelete.js";
 import { apiEndpoint as hmrcTokenPostApiEndpoint } from "../functions/hmrc/hmrcTokenPost.js";
 import { apiEndpoint as hmrcVatReturnPostApiEndpoint } from "../functions/hmrc/hmrcVatReturnPost.js";
 import { apiEndpoint as hmrcVatObligationGetApiEndpoint } from "../functions/hmrc/hmrcVatObligationGet.js";
@@ -92,6 +96,8 @@ import { apiEndpoint as hmrcItsaBsasTriggerPostApiEndpoint } from "../functions/
 import { apiEndpoint as hmrcItsaBsasSelfEmploymentGetApiEndpoint } from "../functions/hmrc/hmrcItsaBsasSelfEmploymentGet.js";
 import { apiEndpoint as hmrcItsaBsasSelfEmploymentAdjustPostApiEndpoint } from "../functions/hmrc/hmrcItsaBsasSelfEmploymentAdjustPost.js";
 import { loggedQueryOf, routePatternOf } from "../lib/loggedPath.js";
+import { loadCatalogFromRoot } from "../services/productCatalog.js";
+import { diyaGlFilings, DIYA_GL_FILINGS_CACHE_CONTROL, DIYA_GL_FILINGS_FILE } from "../../scripts/diya-gl-filings.mjs";
 import { apiEndpoint as hmrcItsaBsasUkPropertyGetApiEndpoint } from "../functions/hmrc/hmrcItsaBsasUkPropertyGet.js";
 import { apiEndpoint as hmrcItsaBsasUkPropertyAdjustPostApiEndpoint } from "../functions/hmrc/hmrcItsaBsasUkPropertyAdjustPost.js";
 import { apiEndpoint as hmrcItsaBsasForeignPropertyGetApiEndpoint } from "../functions/hmrc/hmrcItsaBsasForeignPropertyGet.js";
@@ -475,6 +481,12 @@ app.get(/^\/accounting\/(?!(?:index\.html)?$)/, async (req, res) => {
   res.status(response.status).send(Buffer.from(await response.arrayBuffer()));
 });
 
+// What this environment takes from a DIYA-GL book. The committed file is prod's.
+app.get(`/${DIYA_GL_FILINGS_FILE}`, (req, res) => {
+  res.setHeader("Cache-Control", DIYA_GL_FILINGS_CACHE_CONTROL);
+  res.json(diyaGlFilings(loadCatalogFromRoot(), process.env.ENVIRONMENT_NAME));
+});
+
 app.use(express.static(path.join(__dirname, "../../web/public"), { dotfiles: "allow" }));
 
 // Register mock OAuth routes in mock/simulator auth environments
@@ -513,6 +525,13 @@ practiceClientBookMovePostApiEndpoint(app);
 diyaGlLinkPostApiEndpoint(app);
 diyaGlBookLinkGetApiEndpoint(app);
 diyaGlDocumentsApiEndpoint(app);
+// A local server stores DIYA-GL books only when it is started with a bucket for them.
+if (process.env.DIYA_GL_BUCKET_NAME) {
+  diyaGlListGetApiEndpoint(app);
+  diyaGlVersionGetApiEndpoint(app);
+  diyaGlPutApiEndpoint(app);
+  diyaGlDeleteApiEndpoint(app);
+}
 hmrcTokenPostApiEndpoint(app);
 hmrcVatReturnPostApiEndpoint(app);
 hmrcVatObligationGetApiEndpoint(app);

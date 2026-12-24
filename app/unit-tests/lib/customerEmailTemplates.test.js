@@ -4,6 +4,8 @@
 // app/unit-tests/lib/customerEmailTemplates.test.js
 
 import { describe, test, expect } from "vitest";
+import fs from "node:fs";
+import { COMPANIES_HOUSE_FORMS } from "../../../web/public/lib/companies-house-forms.js";
 import {
   renderEmail,
   buildCustomerEmail,
@@ -74,6 +76,21 @@ describe("lib/customerEmailTemplates", () => {
         kind: "due-reminder",
         data: { rows: [{ business: hostile, type: hostile, dueDate: hostile, source: "hmrc", readAt: hostile, stale: true }] },
       },
+      ...["filing-waiting", "filing-refused", "filing-no-answer"].flatMap((kind) =>
+        ["hmrc", "companies-house"].map((regulator) => ({
+          kind,
+          data: {
+            regulator,
+            filingKind: hostile,
+            reference: hostile,
+            sentAt: hostile,
+            companyName: hostile,
+            companyNumber: hostile,
+            periodEnd: hostile,
+            reasons: [{ code: hostile, text: hostile }],
+          },
+        })),
+      ),
     ];
     for (const input of cases) {
       const message = buildCustomerEmail({ ...input, baseUrl, catalog });
@@ -1112,5 +1129,135 @@ describe("lib/customerEmailTemplates", () => {
       });
       expect(message.text).toContain("failed DKIM, 29 November to 1 December\n");
     });
+  });
+
+  describe("the emails about a filing that is not accepted", () => {
+    const ctReturn = {
+      regulator: "hmrc",
+      reference: "ABC123",
+      sentAt: "2026-06-01T10:30:00.000Z",
+      companyName: "Example Limited",
+      companyNumber: "01234567",
+      periodEnd: "2026-03-31",
+    };
+    const accounts = {
+      regulator: "companies-house",
+      filingKind: "accounts",
+      activityId: "file-small-company-accounts",
+      reference: "00001A",
+      sentAt: "2026-06-01T10:30:00.000Z",
+      companyNumber: "01234567",
+      periodEnd: "2026-03-31",
+    };
+    const build = (kind, data) => buildCustomerEmail({ kind, data, baseUrl, catalog });
+
+    test("a waiting return says who has it, not to send it again, and that Submit still asks", () => {
+      const { subject, text } = build("filing-waiting", ctReturn);
+      expect(subject).toBe("HMRC is still checking your Company Tax Return");
+      expect(text).toContain("HMRC has your Company Tax Return");
+      expect(text).toContain("Do not send the return again.");
+      expect(text).toContain("Submit asks HMRC for the answer every 15 minutes, for up to 30 days");
+      expect(text).toContain("Company: Example Limited, 01234567");
+      expect(text).toContain("Period end: 31 March 2026");
+      expect(text).toContain("Sent: 1 June 2026, 10:30 UTC");
+      expect(text).toContain(`${baseUrl}companies-house/filings.html?filing=ABC123&kind=ct600`);
+    });
+
+    test("a refused return gives HMRC's reason, says it is not filed and links the return", () => {
+      const { text, html } = build("filing-refused", { ...ctReturn, reasons: [{ code: "9043", text: "Box 145 holds […]" }] });
+      expect(text).toContain("HMRC refused the return, so it is not filed.");
+      expect(text).toContain("9043: Box 145 holds […]");
+      const hidden =
+        "[…] is a number that we leave out of emails. The number is in your answers: choose Correct the return, then Restore my answers";
+      expect(text.indexOf(hidden)).toBeGreaterThan(text.indexOf("9043: Box 145 holds […]"));
+      expect(text.indexOf(hidden)).toBeLessThan(text.indexOf("Company: Example Limited"));
+      expect(build("filing-refused", { ...ctReturn, reasons: [{ code: "9043", text: "Box 145 is empty" }] }).text).not.toContain("[…]");
+      expect(text).toContain(`Correct the return: ${baseUrl}companies-house/fileCompanyTaxReturn.html`);
+      expect(html).toContain("9043: Box 145 holds […]");
+    });
+
+    test("a refused amendment says the return accepted before still stands", () => {
+      const { subject, text } = build("filing-refused", { ...ctReturn, amended: true });
+      expect(subject).toBe("HMRC refused your amended Company Tax Return");
+      expect(text).toContain("The return that HMRC accepted before still stands.");
+      expect(text).not.toContain("so it is not filed");
+    });
+
+    test("a return with no answer says Submit has stopped asking and whom to ask", () => {
+      const { text } = build("filing-no-answer", ctReturn);
+      expect(text).toContain("Submit has stopped asking");
+      expect(text).toContain("ask HMRC’s Online Services Helpdesk whether it has the return");
+      expect(text).toContain("https://www.gov.uk/government/organisations/hm-revenue-customs/contact/online-services-helpdesk");
+    });
+
+    test("a Companies House filing's emails name the form, and link its own page and its status", () => {
+      const waiting = build("filing-waiting", accounts);
+      expect(waiting.subject).toBe("Companies House has not decided your filing yet: Annual accounts");
+      expect(waiting.text).toContain("Do not file it again.");
+      const refused = build("filing-refused", { ...accounts, reasons: [{ code: "3", text: "The signature is missing" }] });
+      expect(refused.text).toContain("Companies House rejected the filing, so nothing is filed.");
+      expect(refused.text).toContain(`${baseUrl}companies-house/fileSmallCompanyAccounts.html`);
+      expect(refused.text).toContain(`${baseUrl}companies-house/filings.html?filing=00001A&kind=accounts`);
+      const noAnswer = build("filing-no-answer", accounts);
+      expect(noAnswer.text).toContain("30 working days");
+      expect(noAnswer.text).toContain(`${baseUrl}companies-house/company/01234567/filing-history`);
+    });
+
+    test("a rejected revision is headed as one, in each language", () => {
+      expect(build("filing-refused", { ...accounts, amended: true }).subject).toBe(
+        "Companies House rejected your revised filing: Annual accounts",
+      );
+      expect(build("filing-refused", { ...accounts, amended: true, language: "cy" }).subject).toBe(
+        "Gwrthododd Tŷ’r Cwmnïau eich ffeilio diwygiedig: Cyfrifon blynyddol",
+      );
+      expect(build("filing-refused", { ...ctReturn, amended: true, language: "cy" }).subject).toBe(
+        "Gwrthododd CThEF eich Ffurflen Dreth y Cwmni ddiwygiedig",
+      );
+    });
+
+    test("a number left out of a Companies House reason is on the filing's page, which the email links", () => {
+      const { text } = build("filing-refused", { ...accounts, reasons: [{ code: "3", text: "Total […] differs" }] });
+      expect(text).toContain("Choose See the filing to read the reason with the number.");
+      expect(text).toContain("See the filing: ");
+    });
+
+    test("a filing whose envelope got no reply is not said to be with Companies House", () => {
+      const { subject, text } = build("filing-waiting", { ...accounts, outcomeUnknown: true });
+      expect(subject).toBe("Your filing may not have reached Companies House: Annual accounts");
+      expect(text).toContain("got no reply, so it may not have arrived");
+      expect(text).not.toContain("Companies House has your filing");
+      expect(text).not.toContain("has not decided");
+      const welsh = build("filing-waiting", { ...accounts, outcomeUnknown: true, language: "cy" });
+      expect(welsh.subject).toBe("Mae’n bosibl nad yw eich ffeilio wedi cyrraedd Tŷ’r Cwmnïau: Cyfrifon blynyddol");
+    });
+
+    test("every refused Companies House form links a page of the site", () => {
+      for (const filingKind of Object.keys(COMPANIES_HOUSE_FORMS).filter((kind) => kind !== "accounts")) {
+        const { text } = build("filing-refused", {
+          regulator: "companies-house",
+          filingKind,
+          reference: "00001A",
+          sentAt: accounts.sentAt,
+        });
+        const [, page] = /Correct the filing: \S+\/(companies-house\/\w+\.html)/.exec(text);
+        expect(page, filingKind).not.toBe("companies-house/companySearch.html");
+        expect(fs.existsSync(`web/public/${page}`), page).toBe(true);
+        expect(fs.existsSync(`web/public/cy/${page}`), page).toBe(true);
+      }
+    });
+
+    test.each(["filing-waiting", "filing-refused", "filing-no-answer"])(
+      "%s is in Welsh for a Welsh choice and links the Welsh pages",
+      (kind) => {
+        for (const data of [ctReturn, accounts]) {
+          const { text, html, subject } = build(kind, { ...data, language: "cy", reasons: [{ code: "9043", text: "As HMRC wrote it" }] });
+          expect(html).toContain('<html lang="cy">');
+          expect(subject).toMatch(/CThEF|Cwmnïau/);
+          expect(text).toContain("Diwedd y cyfnod: 31 Mawrth 2026");
+          expect(text).toContain(`${baseUrl}cy/companies-house/`);
+          expect(text).not.toMatch(/HMRC has|Companies House has|Do not/);
+        }
+      },
+    );
   });
 });

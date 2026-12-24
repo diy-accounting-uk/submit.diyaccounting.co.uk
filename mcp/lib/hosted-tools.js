@@ -14,6 +14,7 @@
 import { z } from "zod";
 import { TOOLS as DIYA_GL_TOOLS } from "@diy-accounting-uk/diya-gl/dist/app/lib/mcp/diya-gl-tools.js";
 
+import { bookWithRates } from "../../app/services/bookReport.js";
 import { deriveCompanyTaxReturn, HOSTED_ACCOUNTS_OVERRIDES } from "./accounts-tools.js";
 import { openBook } from "./book-tools.js";
 import { deriveItsaAnnualSubmission } from "./itsa-tools.js";
@@ -86,6 +87,7 @@ export const HOSTED_TOOL_NAMES = [
   "month_end_status",
   "pack",
   "look_up_rule",
+  "mtd_start_date",
   "prepare_micro_entity_accounts",
   "prepare_small_company_accounts",
   "prepare_company_tax_return",
@@ -138,6 +140,7 @@ const PROD_HOSTED_TOOL_NAMES = [
   "month_end_status",
   "pack",
   "look_up_rule",
+  "mtd_start_date",
   "prepare_micro_entity_accounts",
   "prepare_small_company_accounts",
   "prepare_company_tax_return",
@@ -159,6 +162,23 @@ const PROD_HOSTED_TOOL_NAMES = [
   ...HOSTED_BANK_LINES_TOOL_NAMES,
   ...HOSTED_TUTORIAL_TOOL_NAMES,
 ];
+
+// The tools a caller may use with no sign-in: each reads public facts and no account. The security
+// schemes below and the endpoint's gate both read this list.
+export const ANONYMOUS_TOOL_NAMES = ["company_filing_deadlines", "mtd_start_date"];
+
+// The scopes the sign-in asks for, which the 401 challenge names too.
+export const OAUTH_SCOPES = ["openid", "email", "profile"];
+
+/**
+ * How a hosted tool may be called: by anyone or with a sign-in, or with a sign-in alone.
+ * @param {string} name
+ * @returns {Array<{type: string, scopes?: string[]}>}
+ */
+export function securitySchemesOf(name) {
+  const signedIn = { type: "oauth2", scopes: OAUTH_SCOPES };
+  return ANONYMOUS_TOOL_NAMES.includes(name) ? [{ type: "noauth" }, signedIn] : [signedIn];
+}
 
 // The demo user that directory reviewers sign in as belongs to this Cognito group. Its token sees
 // the prod tool set in every environment, so a reviewer on ci sees what a reviewer on prod sees.
@@ -182,7 +202,8 @@ const PROD_HOSTED_INSTRUCTIONS =
   "A book is one DIYA-GL file: one business's sales, purchases and bank lines for a year. " +
   'Call it "your DIYA-GL book" or "your records". ' +
   "This connector keeps and reads the person's records, works out figures from them, and answers links to the forms on " +
-  "submit.diyaccounting.co.uk with the figures filled in. No tool files a return or accounts, or pays HMRC or anyone " +
+  "submit.diyaccounting.co.uk with the figures filled in. company_filing_deadlines and mtd_start_date need no sign-in; " +
+  "every other tool does. No tool files a return or accounts, or pays HMRC or anyone " +
   "else: the person checks the figures and files in their browser, so after a form link, say that nothing has been " +
   "filed. After derive_vat_return, show the nine boxes and the largest lines behind boxes 1 and 4. Records attached to a " +
   "tool that takes them are worked out and not saved; a saved DIYA-GL book needs Resident Pro. When list_books answers " +
@@ -265,9 +286,9 @@ const HOSTED_TOOL_DEFINITIONS = {
     inputSchema: {
       name: z.enum(["accountant", "compliance", "lender", "insurer", "dueDiligence"]).describe("The pack"),
     },
-    handler: (session, { name } = {}) => {
+    handler: async (session, { name } = {}) => {
       if (!session.book || !session.lines) throw new Error("No book is loaded. Call open_book first.");
-      return DIYA_GL_TOOLS.pack.handler({ book: session.book, lines: session.lines }, { name });
+      return DIYA_GL_TOOLS.pack.handler({ book: await bookWithRates(session.book), lines: session.lines }, { name });
     },
   },
   open_book_link: {

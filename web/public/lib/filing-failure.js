@@ -6,7 +6,7 @@
 // person does next. Six kinds: a fault in Submit; Submit's own HMRC or Companies House credentials
 // refused; the person's own credentials or account refused; a business error HMRC or Companies
 // House answered; HMRC unable to take the request; Companies House not answering when Submit read
-// the company, before anything was sent. A 502 that carries their errors is their answer and takes
+// the company, before anything was sent. An answer that carries their errors is their answer and takes
 // its kind by its error numbers; an MTD API's answer takes it by HMRC's status and codes. A request
 // that the site's firewall blocked is a kind of its own. A Stripe journey adds no answer from Submit at all.
 
@@ -539,6 +539,42 @@ export function classifyStripeFailure(error) {
       ),
       bundlesNext(),
     );
+  }
+  if (error.reason === "already-subscribed") {
+    return {
+      kind: FAILURE_KINDS.businessError,
+      service: "stripe",
+      cause: siteText(
+        "stripe.failure-already-subscribed",
+        "You already have a subscription for this bundle. Load this page again, then choose Manage Subscription.",
+      ),
+      next: null,
+      ...reference,
+    };
+  }
+  if (error.reason === "included-payment-returned") {
+    return {
+      kind: FAILURE_KINDS.businessError,
+      service: "stripe",
+      cause: siteText(
+        "stripe.failure-included-returned",
+        "The last payment for the bundle that you have now was refunded or is disputed, so that bundle cannot be changed yet. You can change it after your next payment for it. To change it sooner, write to support.",
+      ),
+      next: helpNext(),
+      ...reference,
+    };
+  }
+  if (error.reason === "included-subscription-unpaid") {
+    return {
+      kind: FAILURE_KINDS.businessError,
+      service: "stripe",
+      cause: siteText(
+        "stripe.failure-included-unpaid",
+        "A payment for the bundle that you have now is still due. Choose Manage Subscription for that bundle, pay it at Stripe, then change your bundle.",
+      ),
+      next: null,
+      ...reference,
+    };
   }
   if (status === 409 || error.reason === "already-paid") {
     return {

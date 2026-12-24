@@ -11,7 +11,8 @@
 -- job). A record written before the column existed has none: the scheduled jobs read system by
 -- function_name and every other record reads unknown, which is never counted as a customer.
 -- source is where the request that made the call came from: submit, spreadsheets, diya-gl,
--- github, workstation, scheduled (no inbound request) or other. A record written before the
+-- github, workstation, mcp-anonymous (an MCP tool call with no sign-in), scheduled (no inbound
+-- request) or other. A record written before the
 -- column existed reads scheduled for the scheduled jobs by function_name, and unknown otherwise.
 -- The raw request and response skeletons stay in the table and never reach the lake.
 CREATE OR REPLACE VIEW v_integration_calls AS

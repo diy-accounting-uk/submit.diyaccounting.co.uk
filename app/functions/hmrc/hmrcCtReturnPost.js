@@ -16,6 +16,7 @@ import {
   http200OkResponse,
   http201CreatedResponse,
   http409ConflictResponse,
+  http422UnprocessableEntityResponse,
   http500ServerErrorResponse,
   http502BadGatewayResponse,
   getHeader,
@@ -46,6 +47,8 @@ import {
   findHeldCtSubmission,
   ctPendingRetention,
   ctPendingLockUntil,
+  ctRefusalEvent,
+  describeCtRefusal,
   CT_RETURN_ACTIVITY_ID,
 } from "../../services/hmrcCtSubmissionStatus.js";
 import {
@@ -148,6 +151,27 @@ async function recordSubmissionFailure({ failure, summary, userSub, detail = {},
   });
 }
 
+// HMRC answered the send with its errors. The filer's own Government Gateway details are theirs to correct, so their
+// refusal is a 422; any other refusal is a 502.
+async function answerRefusedSubmission({ parsed, transactionId, userSub, clientId, request, responseHeaders }) {
+  const errors = [...parsed.errors, ...parsed.businessErrors];
+  await recordSubmissionFailure({ ...ctRefusalEvent(parsed.errors), userSub, clientId, detail: { errors } });
+  const message = (clientId && clientAuthorisationMessage(errors)) || "HMRC did not acknowledge the Company Tax Return";
+  if (describeCtRefusal(parsed.errors).filersOwnDetails) {
+    return http422UnprocessableEntityResponse({
+      request,
+      headers: { ...responseHeaders },
+      data: { message, transactionId, errors },
+    });
+  }
+  return http502BadGatewayResponse({
+    request,
+    headers: { ...responseHeaders },
+    message,
+    error: { transactionId, errors },
+  });
+}
+
 // Part 2 of a long period of account files only after part 1 of the same filing and period of
 // account is accepted: a receipt exists only for an accepted return, and the user's receipts are
 // the ones their own sub filed, so part 1 was charged to this account.
@@ -186,7 +210,7 @@ async function refuseSecondReturnBeforeFirst({ userSub, clientId, returnRequest,
 
 // One Company Tax Return per company and period at a time: a second request while one is being
 // sent, is pending at HMRC or has been accepted is refused with 409 before it takes a token, so
-// HMRC never gets the twin. Answers the refusal, or null when this request now holds the lock.
+// HMRC never gets the twin. An amended return is refused so by another amended one that is being sent or is pending. Answers the refusal, or null when this request now holds the lock.
 async function refuseWhileReturnInProgress({ lock, request, responseHeaders }) {
   const claim = await claimSubmissionLock(lock.userSub, lock.lockId, lock.requestId, lock.tableName);
   if (claim.claimed) {
@@ -203,12 +227,8 @@ async function refuseWhileReturnInProgress({ lock, request, responseHeaders }) {
 
 // HMRC has the return, so its lock holds while the answer is pending, under the reference the status checks know. The
 // claim is given up only once the hold is stored: when it cannot be, the claim stands and the next status poll takes the
-// hold from it. An amendment's lock covers only its send.
-async function holdLockWhilePending({ lock, amended, correlationId, sentAt }) {
-  if (amended) {
-    lock.outcomeUnknown = false;
-    return;
-  }
+// hold from it.
+async function holdLockWhilePending({ lock, correlationId, sentAt }) {
   try {
     lock.kept = await holdSubmissionLock(
       lock.userSub,
@@ -228,9 +248,8 @@ async function holdLockWhilePending({ lock, amended, correlationId, sentAt }) {
 }
 
 // HTTP request/response, aware Lambda ingestHandler function. A lock the filing claimed and did
-// not keep is given back when nothing reached HMRC, or the return is an amendment HMRC has. A send
-// whose outcome is unknown keeps its claim until the claim's hold runs out, so a resend cannot
-// follow at once a return HMRC may hold.
+// not keep is given back when nothing reached HMRC. A send whose outcome is unknown keeps its claim
+// until the claim's hold runs out, so a resend cannot follow at once a return HMRC may hold.
 export async function ingestHandler(event) {
   const lock = { claimed: false, kept: false, outcomeUnknown: false };
   try {
@@ -365,6 +384,8 @@ async function fileCtReturn(event, lock) {
       irmark: irmark.base32,
       utr: returnRequest.utr,
       ...(clientId ? { clientId } : {}),
+      // The reader's language choice, so the emails about the return are in it.
+      ...(getHeader(event.headers, "X-Site-Language") === "cy" ? { language: "cy" } : {}),
       gatewayTest,
       messageClass: CT600_CLASS,
       ...jointFilingFields(jointFilingId),
@@ -438,27 +459,14 @@ async function fileCtReturn(event, lock) {
       pollUrl = submissionUrl;
     } else if (!acknowledged) {
       lock.outcomeUnknown = false;
-      const errors = [...parsed.errors, ...parsed.businessErrors];
-      await recordSubmissionFailure({
-        failure: "transaction-engine-rejected-submission",
-        summary: "HMRC Company Tax Return rejected by the Transaction Engine",
-        userSub,
-        clientId,
-        detail: { errors },
-      });
-      return http502BadGatewayResponse({
-        request,
-        headers: { ...responseHeaders },
-        message: (clientId && clientAuthorisationMessage(errors)) || "HMRC did not acknowledge the Company Tax Return",
-        error: { transactionId, errors },
-      });
+      return answerRefusedSubmission({ parsed, transactionId, userSub, clientId, request, responseHeaders });
     }
 
     context.set("hmrcCorrelationId", correlationId);
     Object.assign(sentReference, { correlationId, transactionId });
     const sentAt = new Date();
     // Before anything below can fail and give the lock back.
-    await holdLockWhilePending({ lock, amended: returnRequest.amended, correlationId, sentAt });
+    await holdLockWhilePending({ lock, correlationId, sentAt });
     await recordPendingReturn({
       userSub,
       clientId,

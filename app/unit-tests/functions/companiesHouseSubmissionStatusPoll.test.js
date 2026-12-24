@@ -6,7 +6,7 @@
 // simulator's real answers out. The DynamoDB repositories and the activity charges are in-memory
 // stand-ins, and the receipt email request is recorded.
 
-import { describe, test, beforeEach, expect, vi } from "vitest";
+import { describe, test, beforeEach, afterEach, expect, vi } from "vitest";
 import express from "express";
 import request from "supertest";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
@@ -46,7 +46,7 @@ vi.mock("@app/data/dynamoDbAsyncRequestRepository.js", () => ({
     }
     const existing = asyncRequests.get(`${userSub}/${requestId}`);
     const createdAt = existing?.createdAt ?? new Date().toISOString();
-    asyncRequests.set(`${userSub}/${requestId}`, { requestId, status, data, retention, createdAt });
+    asyncRequests.set(`${userSub}/${requestId}`, { ...existing, requestId, status, data, retention, createdAt });
   },
   getAsyncRequest: async (userSub, requestId) => asyncRequests.get(`${userSub}/${requestId}`) ?? null,
   recordStatusCheck: async (userSub, requestId, checkedAt) => {
@@ -56,10 +56,42 @@ vi.mock("@app/data/dynamoDbAsyncRequestRepository.js", () => ({
   },
 }));
 
+// The marks of the emails asked for, on the in-memory request: taken once, and a wait's only while the filing is pending.
+vi.mock("@app/data/dynamoDbFilingEmailRepository.js", async (importOriginal) => {
+  const { FILING_EMAIL_MARKS } = await importOriginal();
+  return {
+    FILING_EMAIL_MARKS,
+    claimFilingEmail: async (userSub, requestId, kind, tableName, { whilePending = false } = {}) => {
+      const item = asyncRequests.get(`${userSub}/${requestId}`);
+      if (!item || item[FILING_EMAIL_MARKS[kind]] || (whilePending && item.status !== "pending")) return false;
+      asyncRequests.set(`${userSub}/${requestId}`, { ...item, [FILING_EMAIL_MARKS[kind]]: "asked" });
+      return true;
+    },
+    releaseFilingEmail: async (userSub, requestId, kind) => {
+      const { [FILING_EMAIL_MARKS[kind]]: _mark, ...item } = asyncRequests.get(`${userSub}/${requestId}`);
+      asyncRequests.set(`${userSub}/${requestId}`, item);
+    },
+  };
+});
+
 const filingStates = new Map();
 let pollState = {};
 vi.mock("@app/data/dynamoDbCompaniesHousePendingFilerRepository.js", () => ({
-  putPendingFiling: async ({ submissionNumber, userSub, kind }) => filingStates.set(submissionNumber, { userSub, kind }),
+  putPendingFiling: async ({ submissionNumber, userSub, kind }) =>
+    filingStates.set(submissionNumber, { userSub, kind, createdAt: new Date().toISOString() }),
+  listFilingsToEmail: async () =>
+    [...filingStates]
+      .filter(([, { userSub, emailsEndedAt }]) => userSub && !emailsEndedAt)
+      .map(([submissionNumber, { userSub, kind, createdAt, claimedAt }]) => ({
+        submissionNumber,
+        kind,
+        createdAt,
+        sealedFiler: userSub,
+        decided: claimedAt !== undefined,
+      })),
+  openPendingFiler: async ({ sealedFiler }) => sealedFiler,
+  stopEmailingAbout: async (submissionNumber) =>
+    filingStates.set(submissionNumber, { ...filingStates.get(submissionNumber), emailsEndedAt: "ended" }),
   getPendingFiling: async (submissionNumber) => {
     if (!filingStates.has(submissionNumber)) return null;
     const { userSub, kind } = filingStates.get(submissionNumber);
@@ -256,6 +288,7 @@ describe("companiesHouseSubmissionStatusPoll handler", () => {
     gatewayRequests.length = 0;
     rewriteGatewayAnswer = (xml) => xml;
     vi.clearAllMocks();
+    mockRequestCustomerEmail.mockResolvedValue({ requested: true });
   });
 
   test("an accepted filing the reader left pending gets its receipt and email, then the poll is acknowledged", async () => {
@@ -301,6 +334,105 @@ describe("companiesHouseSubmissionStatusPoll handler", () => {
     expect(stored.data.rejections[0]).toMatchObject({ rejectCode: "1", description: "Random Test mode rejection" });
     expect(storedReceipts()).toEqual([]);
     expect(mockChargeTokenOnSuccess).not.toHaveBeenCalled();
+  });
+
+  describe("the emails about a filing that is not accepted", () => {
+    const emailKinds = () => receiptEmails().map(({ kind }) => kind);
+    const sentAt = (submissionNumber, iso) => {
+      filingStates.get(submissionNumber).createdAt = iso;
+      asyncRequests.get(`${USER_SUB}/${submissionNumber}`).createdAt = iso;
+    };
+    afterEach(() => vi.useRealTimers());
+
+    test("a rejection the poll finds tells the filer once, and the filing is not looked at again", async () => {
+      await fileAccounts("EML001", { scenario: "ACCOUNTS_REJECTED" });
+      await handler();
+      allowNextPoll();
+      await handler();
+      expect(receiptEmails()).toEqual([
+        expect.objectContaining({
+          kind: "filing-refused",
+          userSub: USER_SUB,
+          data: expect.objectContaining({
+            regulator: "companies-house",
+            filingKind: "accounts",
+            reference: "EML001",
+            activityId: "file-micro-entity-accounts",
+            reasons: [{ code: "1", text: "Random Test mode rejection" }],
+          }),
+        }),
+      ]);
+      expect(filingStates.get("EML001").emailsEndedAt).toBe("ended");
+      const page = await pollSubmission({ userSub: USER_SUB, submissionNumber: "EML001", kind: "accounts" });
+      expect(page.data).not.toHaveProperty("outcomeEmail");
+    });
+
+    test("a rejection the page finds sends nothing", async () => {
+      await fileAccounts("EML002", { scenario: "ACCOUNTS_REJECTED" });
+      let polled;
+      for (let asked = 0; asked < 3 && polled?.data.statusCode !== "REJECT"; asked += 1) {
+        polled = await pollSubmission({
+          userSub: USER_SUB,
+          submissionNumber: "EML002",
+          kind: "accounts",
+          govTestScenario: "ACCOUNTS_REJECTED",
+        });
+      }
+      expect(polled.data.statusCode).toBe("REJECT");
+      await handler();
+      expect(emailKinds()).toEqual([]);
+    });
+
+    test("a rejection whose email could not be asked for is sent by the next run, though Companies House answers it no more", async () => {
+      await fileAccounts("EML003", { scenario: "ACCOUNTS_REJECTED" });
+      mockRequestCustomerEmail.mockResolvedValueOnce({ requested: false });
+      expect(await handler()).toMatchObject({ acknowledged: true });
+      allowNextPoll();
+      expect(await handler()).toMatchObject({ outcomes: [] });
+      allowNextPoll();
+      await handler();
+      expect(emailKinds()).toEqual(["filing-refused", "filing-refused"]);
+    });
+
+    test("a filing sent on a Friday is said to wait on the Monday, once, and to have no answer after 30 working days, once", async () => {
+      vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-06-05T10:00:00.000Z") });
+      await fileAccounts("EML004", { scenario: "PENDING_FOREVER" });
+      sentAt("EML004", "2026-06-05T10:00:00.000Z");
+      const runs = [
+        ["2026-06-07T12:00:00.000Z", []],
+        ["2026-06-08T09:45:00.000Z", []],
+        ["2026-06-08T10:00:00.000Z", ["filing-waiting"]],
+        ["2026-06-08T10:15:00.000Z", ["filing-waiting"]],
+        ["2026-07-17T09:45:00.000Z", ["filing-waiting"]],
+        ["2026-07-17T10:00:00.000Z", ["filing-waiting", "filing-no-answer"]],
+        ["2026-07-17T10:15:00.000Z", ["filing-waiting", "filing-no-answer"]],
+      ];
+      for (const [at, expected] of runs) {
+        vi.setSystemTime(new Date(at));
+        allowNextPoll();
+        await handler();
+        expect(emailKinds(), at).toEqual(expected);
+      }
+    });
+
+    test("a filing Companies House accepts sends its receipt and nothing else", async () => {
+      await fileAccounts("EML005");
+      await handler();
+      allowNextPoll();
+      await handler();
+      expect(emailKinds()).toEqual(["submission-receipt"]);
+      expect(filingStates.get("EML005").emailsEndedAt).toBe("ended");
+    });
+
+    test("the emails owed still go when the gateway does not answer the poll", async () => {
+      await fileAccounts("EML006", { scenario: "PENDING_FOREVER" });
+      sentAt("EML006", new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString());
+      rewriteGatewayAnswer = () => {
+        throw new Error("socket hang up");
+      };
+      await expect(handler()).rejects.toThrow("socket hang up");
+      expect(emailKinds()).toEqual(["filing-no-answer"]);
+    });
   });
 
   test("an acknowledged submission is not answered again on the next poll", async () => {

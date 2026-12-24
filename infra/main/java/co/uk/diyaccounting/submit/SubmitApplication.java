@@ -855,6 +855,8 @@ public class SubmitApplication {
                             .hmrcSandboxBaseUri(appProps.hmrcSandboxBaseUri)
                             .hmrcSandboxClientId(appProps.hmrcSandboxClientId)
                             .hmrcSandboxClientSecretArn(hmrcSandboxClientSecretArn)
+                            .companiesHouseBaseUri(companiesHouseBaseUri != null ? companiesHouseBaseUri : "")
+                            .companiesHouseApiKeyArn(companiesHouseApiKeyArn != null ? companiesHouseApiKeyArn : "")
                             .build());
         } else {
             this.mcpStack = null;

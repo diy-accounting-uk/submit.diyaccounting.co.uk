@@ -151,6 +151,61 @@ export async function findReceiptForSubmission(userSub, submissionNumber, sentAt
   return null;
 }
 
+const paddedCompanyNumber = (number) =>
+  String(number ?? "")
+    .trim()
+    .toUpperCase()
+    .padStart(8, "0");
+
+/**
+ * Whether a filer holds the receipt of an accepted Companies House filing of one form, company and period that was sent
+ * after a given time. A receipt id starts with the time its filing was sent, so the query reads only the later receipts,
+ * and none of the documents filed with them. A receipt that names no company or no period matches nothing.
+ * @param {string} userSub
+ * @param {{kind: string, companyNumber: string, periodEnd: string, amended: boolean, sentAt: string}} filing
+ * @returns {Promise<boolean>}
+ */
+export async function hasLaterAcceptedFiling(userSub, { kind, companyNumber, periodEnd, amended, sentAt }) {
+  const tableName = getResourceName("RECEIPTS_DYNAMODB_TABLE_NAME");
+  const isLaterFiling = ({ receiptKind, company, requestCompany, period, requestPeriod, receiptAmended }) =>
+    receiptKind === kind &&
+    Boolean(company ?? requestCompany) &&
+    paddedCompanyNumber(company ?? requestCompany) === paddedCompanyNumber(companyNumber) &&
+    (period ?? requestPeriod) === periodEnd &&
+    Boolean(receiptAmended) === amended;
+  for (const { hashedSub } of subHashCandidates(userSub)) {
+    let startKey;
+    do {
+      const exclusiveStartKey = startKey;
+      const response = await executeDynamoDbCommand(
+        (module) =>
+          new module.QueryCommand({
+            TableName: tableName,
+            KeyConditionExpression: "hashedSub = :hashedSub AND receiptId > :sentAt",
+            ExpressionAttributeValues: { ":hashedSub": hashedSub, ":sentAt": sentAt },
+            ProjectionExpression:
+              "#receipt.receiptKind, #receipt.companyNumber, #receipt.receiptPeriod, #receipt.amended, #receipt.formRequest.companyNumber, #receipt.formRequest.periodEnd",
+            ExpressionAttributeNames: { "#receipt": "receipt" },
+            ExclusiveStartKey: exclusiveStartKey,
+          }),
+      );
+      const found = (response.Items ?? []).some(({ receipt }) =>
+        isLaterFiling({
+          receiptKind: receipt?.receiptKind,
+          company: receipt?.companyNumber,
+          requestCompany: receipt?.formRequest?.companyNumber,
+          period: receipt?.receiptPeriod?.end,
+          requestPeriod: receipt?.formRequest?.periodEnd,
+          receiptAmended: receipt?.amended,
+        }),
+      );
+      if (found) return true;
+      startKey = response.LastEvaluatedKey;
+    } while (startKey);
+  }
+  return false;
+}
+
 /**
  * Record on a stored receipt that one follow-up step of it has run, unless that step is already
  * recorded.

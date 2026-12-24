@@ -95,7 +95,7 @@ test.afterAll(async () => {
 test("a signed-in person saves, lists, opens and deletes a DIYA-GL book under Accounting", async ({ page }) => {
   test.skip(
     runTestServer === "run",
-    "the local server has no DIYA-GL storage routes, so the books API exists only on a deployed environment; skipping.",
+    "this suite starts the local server with no bucket for DIYA-GL books, so it runs on a deployed environment only; skipping.",
   );
 
   addOnPageLogging(page);
@@ -119,16 +119,16 @@ test("a signed-in person saves, lists, opens and deletes a DIYA-GL book under Ac
 
     await goToAccountingPage(page, baseUrl, screenshotPath);
     const row = accountingRow(page, businessName);
-    await expect(row).toContainText("Your account");
+    await expect(row).toContainText("In your account");
     await expect(row).toContainText("Basic Sole Trader");
-    await expect(row.getByRole("link", { name: `Download as spreadsheet: ${businessName}` })).toBeVisible();
-    await expect(row.getByRole("link", { name: `Download DIYA-GL book: ${businessName}` })).toBeVisible();
+    await expect(row.getByRole("button", { name: `Delete: ${businessName}` })).toBeVisible();
 
     await openBookFromAccounting(page, businessName, screenshotPath);
     await deleteBookFromAccount(page, businessName, screenshotPath);
 
     await goToAccountingPage(page, baseUrl, screenshotPath);
-    await expect(page.getByRole("row").filter({ hasText: "Your account" })).toHaveCount(0);
+    await expect(accountingRow(page, businessName)).toContainText("Only in this browser");
+    expect((await callSubmitApi(page, "diya-gl")).body.books).toEqual([]);
   } finally {
     await deleteEveryAccountBook(page);
   }

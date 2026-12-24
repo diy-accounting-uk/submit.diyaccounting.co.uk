@@ -373,6 +373,16 @@
     },
     {
       "kind": "direct",
+      "prompt": "I am a sole trader who took £42,000 in 2025-26. When does Making Tax Digital for Income Tax start for me?",
+      "expected": "mtd_start_date"
+    },
+    {
+      "kind": "indirect",
+      "prompt": "I rent out two flats and earned £28,000 before expenses last tax year. Do I need to do anything about the new digital tax rules?",
+      "expected": "mtd_start_date"
+    },
+    {
+      "kind": "direct",
       "prompt": "Give me the link to file my micro-entity accounts",
       "expected": "prepare_micro_entity_accounts"
     },

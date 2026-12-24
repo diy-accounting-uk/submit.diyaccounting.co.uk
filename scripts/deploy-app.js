@@ -50,6 +50,7 @@ import { contentTypeOf, VIDEO_LIST_CACHE_CONTROL, VIDEO_LIST_FILE } from "./lib/
 import { publishExperiments } from "./publish-experiments.mjs";
 import { publishSitemap } from "./publish-sitemap.mjs";
 import { publishContent } from "./publish-content.mjs";
+import { DIYA_GL_FILINGS_CACHE_CONTROL, DIYA_GL_FILINGS_FILE } from "./diya-gl-filings.mjs";
 import { publishLlms } from "./publish-llms.mjs";
 import { publishCssBundle } from "./publish-css-bundle.mjs";
 import { pageRouterCodeFromDisk, PAGE_ROUTER_COMMENT } from "../app/functions/edge/pageRouterCode.js";
@@ -327,8 +328,9 @@ async function updateLambdas(config) {
 export function webSyncCommands(webDir, bucket) {
   const site = `s3://${bucket}/`;
   return [
-    `aws s3 sync ${webDir} ${site} --exclude "${VIDEO_LIST_FILE}" --region ${AWS_REGION_UE1}`,
+    `aws s3 sync ${webDir} ${site} --exclude "${VIDEO_LIST_FILE}" --exclude "${DIYA_GL_FILINGS_FILE}" --region ${AWS_REGION_UE1}`,
     `aws s3 cp ${webDir}/${VIDEO_LIST_FILE} ${site}${VIDEO_LIST_FILE} --content-type ${contentTypeOf(VIDEO_LIST_FILE)} --cache-control ${VIDEO_LIST_CACHE_CONTROL} --region ${AWS_REGION_UE1}`,
+    `aws s3 cp ${webDir}/${DIYA_GL_FILINGS_FILE} ${site}${DIYA_GL_FILINGS_FILE} --content-type application/json --cache-control ${DIYA_GL_FILINGS_CACHE_CONTROL} --region ${AWS_REGION_UE1}`,
   ];
 }
 

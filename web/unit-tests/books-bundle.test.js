@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import JSZip from "jszip";
 import { pathToFileURL } from "node:url";
+import { buildNewBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-new-book.js";
 
 const LANDLORD_DIRECTORY = path.join(process.cwd(), "mcp/test/fixtures/landlord-uk-property");
 const bundleUrl = pathToFileURL(path.join(process.cwd(), "web/public/lib/books-bundle.js")).href;
@@ -18,6 +19,12 @@ describe("books-bundle.js", () => {
     expect(stamped, "run npm run bundle:books after a diya-gl pin change").toBe(pinned);
   });
 
+  it("reports on a new book that states no tax rates", async () => {
+    const bundle = await import(bundleUrl);
+    const book = buildNewBook({ product: "bst", businessName: "Harbour Bakery", yearEnd: "2027-04-05" });
+    expect((await bundle.reportOfBook(book, [], "bst")).values.length).toBeGreaterThan(0);
+  });
+
   it("exposes the book reader, the register book builder, the book writers and the report builder, the five filing derivations, the CT600 figures and long period model, the two accounts derivations, the workbook cell reader and the finder of the VAT Flat Rate Scheme", async () => {
     const bundle = await import(bundleUrl);
     expect(Object.keys(bundle).sort()).toEqual([
@@ -25,7 +32,6 @@ describe("books-bundle.js", () => {
       "accountingPeriodsOf",
       "annualInvestmentAllowanceMaximum",
       "buildBookFromRegister",
-      "buildFileReportDocument",
       "canonicalBookToml",
       "canonicalLinesJsonl",
       "ct600FiguresFromBook",
@@ -43,10 +49,10 @@ describe("books-bundle.js", () => {
       "ltdTaxData",
       "mapIxbrlAccounts",
       "microEntityAccountsFromBook",
-      "productModule",
       "readBookSource",
       "readBookSources",
       "readWorkbookCells",
+      "reportOfBook",
       "section455RateChangeDate",
       "smallCompanyAccountsFromBook",
       "splitLongPeriodFigures",

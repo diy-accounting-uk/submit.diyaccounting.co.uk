@@ -3,8 +3,8 @@
 
 // @capability BILL-26 Open the Stripe customer billing portal
 // - **Use when:** a subscriber must manage or cancel their subscription in the Stripe-hosted portal.
-// - **Does:** The billingPortalGet.js ingestHandler creates a Stripe billing-portal session for the caller's Stripe customer id, read from their stored bundle. It redirects to it, using the same allow-listed return URL as checkout.
-// - **Run:** `GET /api/v1/billing/portal`
+// - **Does:** The billingPortalGet.js ingestHandler creates a Stripe billing-portal session for the caller's Stripe customer id, read from the stored bundle that the bundleId parameter names. A call that names none works only for a caller with one customer id. It redirects to it, using the same allow-listed return URL as checkout.
+// - **Run:** `GET /api/v1/billing/portal?bundleId=resident-vat`
 // - **Entry:** `app/functions/billing/billingPortalGet.js:ingestHandler`
 // - **Files:** app/functions/billing/billingPortalGet.js, app/unit-tests/functions/billingPortalGet.test.js
 // - **Keywords:** stripe, billing portal, manage subscription, customer portal, cancel subscription
@@ -17,6 +17,7 @@ import { createLogger } from "../../lib/logger.js";
 import {
   extractRequest,
   http200OkResponse,
+  http400BadRequestResponse,
   http401UnauthorizedResponse,
   http404NotFoundResponse,
   http500ServerErrorResponse,
@@ -40,6 +41,7 @@ export function apiEndpoint(app) {
 export async function ingestHandler(event) {
   const { request } = extractRequest(event);
   const responseHeaders = { "Content-Type": "application/json", ...corsOriginHeaders(event?.headers) };
+  const bundleId = request.searchParams.get("bundleId");
   const returnTo = resolveAllowedReturnTo(request.searchParams.get("returnTo"));
 
   let decodedToken;
@@ -66,8 +68,17 @@ export async function ingestHandler(event) {
     await initializeSalt();
     const bundles = await getUserBundles(userSub);
 
-    // Find a bundle with a Stripe customer ID
-    const subscriptionBundle = bundles.find((b) => b.stripeCustomerId);
+    // Each checkout makes its own Stripe customer, so a person with two subscriptions can have two.
+    const paidBundles = bundles.filter((b) => b.stripeCustomerId && (!bundleId || b.bundleId === bundleId));
+    if (new Set(paidBundles.map((b) => b.stripeCustomerId)).size > 1) {
+      return http400BadRequestResponse({
+        request,
+        headers: responseHeaders,
+        message: "Name the bundle: bundleId is required for a caller with more than one subscription",
+        error: { code: "bundle-not-named" },
+      });
+    }
+    const [subscriptionBundle] = paidBundles;
     if (!subscriptionBundle) {
       return http404NotFoundResponse({
         request,

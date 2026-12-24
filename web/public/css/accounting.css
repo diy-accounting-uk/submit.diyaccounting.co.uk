@@ -6,20 +6,29 @@
 /* The table and the messages have a display of their own, which would show them while hidden. */
 table.accounting-books[hidden],
 #accountUnread[hidden],
-#browserUnread[hidden] {
+#browserUnread[hidden],
+#booksProblem[hidden],
+#fromFileProblem[hidden],
+#deleteProblem[hidden],
+#saveAllProblem[hidden],
+#purchaseOpen[hidden],
+#purchaseRetry[hidden],
+#accountUnread[hidden],
+#browserUnread[hidden],
+#saveBoxButton[hidden],
+#allSaved[hidden],
+#deleteEarly[hidden] {
   display: none;
 }
 
-.accounting-places,
 .accounting-actions {
   display: grid;
-  gap: var(--space-1);
+  gap: var(--space-2);
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.accounting-places li + li,
 .accounting-actions li + li {
   margin-top: 0;
 }
@@ -30,7 +39,7 @@ table.accounting-books[hidden],
   font-size: var(--step--1);
 }
 
-/* A site's address does not break at its hyphen. */
+/* A site's address, and the format's name in a heading, do not break at the hyphen. */
 .accounting-address {
   white-space: nowrap;
 }
@@ -39,11 +48,13 @@ table.accounting-books[hidden],
   margin-top: 0;
 }
 
-#booksStatus:empty {
+#booksStatus:empty,
+#booksMessage:empty,
+#fromFileStatus:empty {
   margin: 0;
 }
 
-/* The five columns need the page's full width. Under it each row stays the block of labels and values
+/* The columns need the page's full width. Under it each row stays the block of labels and values
    that tables.css makes of it on a phone. */
 @media (min-width: 40.01rem) and (max-width: 50rem) {
   .accounting-books,
@@ -81,7 +92,7 @@ table.accounting-books[hidden],
   }
 }
 
-/* In columns, a long name breaks where it must, and a date or an action stays whole. */
+/* In columns, a long name breaks where it must, and an action stays whole. */
 @media (min-width: 50.01rem) {
   .accounting-books th,
   .accounting-books td {
@@ -90,7 +101,7 @@ table.accounting-books[hidden],
   }
 
   .accounting-books td:first-child {
-    width: 24%;
+    width: 34%;
     overflow-wrap: anywhere;
   }
 
@@ -99,8 +110,382 @@ table.accounting-books[hidden],
   }
 }
 
+/* On a phone a row is a block with no labels: the name, the type, the period, the tag and its line, then the
+   buttons across the full width. */
+@media (max-width: 40rem) {
+  .results-table.accounting-books:not(.review-table) tr {
+    padding: var(--space-4) 0;
+  }
+
+  .results-table.accounting-books:not(.review-table) tbody tr:first-child {
+    padding-top: 0;
+  }
+
+  .results-table.accounting-books:not(.review-table) td {
+    display: block;
+  }
+
+  .results-table.accounting-books:not(.review-table) td[data-label]::before {
+    content: none;
+  }
+
+  .accounting-books td:first-child strong {
+    font-size: var(--step-1);
+  }
+
+  .accounting-actions {
+    margin-top: var(--space-2);
+  }
+}
+
+.accounting-actions .secondary-button {
+  width: 100%;
+  margin: 0;
+  padding-left: var(--space-2);
+  padding-right: var(--space-2);
+}
+
+.accounting-actions .accounting-delete {
+  color: var(--c-error);
+}
+
+.accounting-countdown {
+  margin-top: var(--space-1);
+}
+
+.accounting-clock {
+  font-family: var(--font-figures);
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+}
+
+.accounting-countdown--urgent {
+  padding-left: var(--space-2);
+  border-left: 4px solid var(--c-error);
+}
+
+.accounting-countdown--urgent .accounting-clock,
+.accounting-urgent {
+  color: var(--c-error);
+}
+
+.accounting-urgent {
+  margin: 0;
+  font-size: var(--step--1);
+}
+
+.accounting-message {
+  margin: 0 0 var(--space-4);
+  font-weight: var(--weight-strong);
+}
+
+.accounting-empty {
+  margin-bottom: var(--space-5);
+}
+
+.accounting-empty h2 {
+  margin-top: 0;
+}
+
+.accounting-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.accounting-buttons .btn {
+  width: auto;
+  margin: 0;
+}
+
+#fromFileStatus,
+#fromFileProblem {
+  margin: var(--space-4) 0 0;
+}
+
+.accounting-found {
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--c-rule);
+  border-radius: var(--radius-card);
+  overflow-wrap: anywhere;
+}
+
+.accounting-found h3 {
+  margin-top: 0;
+}
+
+.accounting-dialog {
+  box-sizing: border-box;
+  width: min(32rem, calc(100vw - 2 * var(--space-4)));
+  max-height: calc(100vh - 2 * var(--space-4));
+  margin: auto;
+  padding: var(--space-5);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--c-rule);
+  border-radius: var(--radius-card);
+  background: var(--c-paper);
+  color: var(--c-ink);
+}
+
+.accounting-dialog::backdrop {
+  background: var(--c-scrim);
+}
+
+.accounting-dialog h2 {
+  margin-top: 0;
+}
+
+.accounting-dialog .accounting-buttons + p {
+  margin-top: var(--space-4);
+}
+
+.accounting-price {
+  font-weight: var(--weight-strong);
+}
+
+/* What a change of bundle ends and credits, as the Bundles page's card shows it. */
+.accounting-change {
+  margin-bottom: var(--space-4);
+  padding-left: var(--space-3);
+  border-left: 4px solid var(--c-brand);
+}
+
+.accounting-change p {
+  margin: var(--space-2) 0 0;
+}
+
+.accounting-change p:first-child {
+  margin-top: 0;
+}
+
+.accounting-downloads {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.accounting-downloads li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.accounting-downloads li + li {
+  margin-top: 0;
+}
+
+.accounting-downloads .btn {
+  margin: 0;
+}
+
+.accounting-copies {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.accounting-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--c-rule);
+  border-radius: var(--radius-card);
+}
+
+.accounting-copy h3,
+.accounting-copy p {
+  margin: 0;
+}
+
+.accounting-copy-newer {
+  font-weight: var(--weight-strong);
+}
+
+/* The buttons of two cards stand on one line, whatever the cards say. */
+.accounting-copy .btn {
+  margin: auto 0 0;
+}
+
+@media (max-width: 40rem) {
+  .accounting-copies {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The way to buy and the way to download have one size. */
+#saveToAccountDialog .btn {
+  width: 13rem;
+}
+
+@media (max-width: 40rem) {
+  #saveToAccountDialog .btn {
+    width: 100%;
+  }
+}
+
+.accounting-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+}
+
+.accounting-choice input,
+.accounting-choice label {
+  margin: 0;
+}
+
+.accounting-choice input {
+  flex: none;
+}
+
+.accounting-dialog fieldset {
+  margin: 0 0 var(--space-4);
+}
+
+@media (max-width: 40rem) {
+  .accounting-buttons {
+    flex-direction: column;
+  }
+
+  .accounting-buttons .btn {
+    width: 100%;
+  }
+}
+
 .accounting-new-book {
   margin-top: var(--space-6);
   padding-top: var(--space-5);
   border-top: 1px solid var(--c-rule-subtle);
+}
+
+/* Where a book is: words with an icon beside them, so that no state rests on colour. */
+.accounting-tag {
+  --tag-ink: var(--c-ink-muted);
+  --tag-tint: var(--c-unavailable-tint);
+  --tag-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='12' rx='1'/%3E%3Cpath d='M8 20h8M12 16v4'/%3E%3C/svg%3E");
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-bottom: var(--space-1);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-control);
+  background: var(--tag-tint);
+  color: var(--tag-ink);
+  font-weight: var(--weight-strong);
+}
+
+.accounting-tag::before {
+  content: "";
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  background: var(--tag-ink);
+  mask: var(--tag-icon) no-repeat center / contain;
+  -webkit-mask: var(--tag-icon) no-repeat center / contain;
+}
+
+.accounting-tag[data-tag="account"],
+.accounting-all-saved {
+  --tag-ink: var(--c-ok);
+  --tag-tint: var(--c-ok-tint);
+  --tag-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 13l5 5L20 6'/%3E%3C/svg%3E");
+}
+
+.accounting-tag[data-tag="newer-account"] {
+  --tag-ink: var(--c-info);
+  --tag-tint: var(--c-info-tint);
+  --tag-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v14M6 12l6 6 6-6'/%3E%3C/svg%3E");
+}
+
+.accounting-tag[data-tag="newer-browser"],
+.accounting-tag[data-tag="differ"],
+.accounting-tag[data-tag="dated"] {
+  --tag-ink: var(--c-warn);
+  --tag-tint: var(--c-warn-tint);
+  --tag-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20V6M6 12l6-6 6 6'/%3E%3C/svg%3E");
+}
+
+.accounting-tag[data-tag="differ"] {
+  --tag-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M5 9h14M5 15h14M15 4L9 20'/%3E%3C/svg%3E");
+}
+
+.accounting-tag[data-tag="dated"] {
+  --tag-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 3'/%3E%3C/svg%3E");
+}
+
+.accounting-all-saved {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+}
+
+.accounting-all-saved::before {
+  content: "";
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  background: var(--tag-ink);
+  mask: var(--tag-icon) no-repeat center / contain;
+  -webkit-mask: var(--tag-icon) no-repeat center / contain;
+}
+
+.accounting-save-box {
+  margin-bottom: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--c-rule);
+  border-radius: var(--radius-card);
+  overflow-wrap: anywhere;
+}
+
+/* Resident Pro ended: a date is near, so the box takes the colour of the dated tags. */
+.accounting-save-box--ended {
+  border-left: 4px solid var(--c-warn);
+}
+
+#accountUnread h2,
+#browserUnread h2 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--step-1);
+}
+
+#accountUnread .btn,
+#browserUnread .btn {
+  width: auto;
+  margin: var(--space-3) 0 0;
+}
+
+.accounting-save-box h2 {
+  margin-top: 0;
+  font-size: var(--step-1);
+}
+
+.accounting-save-box .btn {
+  width: auto;
+  margin: var(--space-2) 0 0;
+}
+
+@media (max-width: 40rem) {
+  .accounting-save-box .btn {
+    width: 100%;
+  }
+}
+
+#saveAllBooks .accounting-choice {
+  align-items: flex-start;
+  padding: var(--space-2) 0;
+}
+
+#saveAllLeftOut {
+  margin-bottom: var(--space-4);
 }

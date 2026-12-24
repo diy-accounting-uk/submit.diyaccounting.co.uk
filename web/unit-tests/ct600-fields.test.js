@@ -23,7 +23,6 @@ import {
   MICRO_STATEMENT_FIELD,
   changeTargetFor,
   microProfitAndLossFromSmall,
-  qualifiesAsMicroEntity,
   BOX_SOURCE_FIELD,
   COMPUTATION_SOURCE_FIELD,
   DONATIONS_PAID_FIELD,
@@ -670,10 +669,21 @@ describe("a micro-entity's accounts", () => {
 
   const PREVIEW = { requireGatewayCredentials: false, requireReviewedBoxes: false };
 
-  test("two of the three size limits make a micro-entity", () => {
-    expect(qualifiesAsMicroEntity({ turnover: 341283, balanceSheetTotal: 415165, employees: 3 })).toBe(true);
-    expect(qualifiesAsMicroEntity({ turnover: 2_000_000, balanceSheetTotal: 400_000, employees: 12 })).toBe(false);
-    expect(qualifiesAsMicroEntity({ turnover: 2_000_000, balanceSheetTotal: 400_000, employees: 10 })).toBe(true);
+  test("prepayments and unpaid share capital count in the balance sheet total that picks the regime", () => {
+    const regimeWith = (headings) => {
+      const microAccounts = {
+        periodStart: "2025-05-01",
+        periodEnd: "2026-04-30",
+        averageNumberOfEmployees: 11,
+        profitAndLoss: { turnover: 900_000 },
+        balanceSheet: { currentYear: { fixedAssets: 100_000, currentAssets: 390_000, ...headings }, priorYear: {} },
+      };
+      return new Map(formEntriesFromBook(bookFigures, smallAccounts, microAccounts)).has("regimeMicro");
+    };
+    expect(regimeWith({})).toBe(true);
+    expect(regimeWith({ prepaymentsAccruedIncome: 10_000 })).toBe(true);
+    expect(regimeWith({ prepaymentsAccruedIncome: 10_001 })).toBe(false);
+    expect(regimeWith({ prepaymentsAccruedIncome: 9_000, calledUpShareCapitalNotPaid: 1_001 })).toBe(false);
   });
 
   test("the precision-code-ltd book is a micro-entity by size and fills the micro lines for both years", () => {

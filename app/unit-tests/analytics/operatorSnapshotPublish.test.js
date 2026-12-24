@@ -2181,7 +2181,7 @@ describe("operatorSnapshotPublish", () => {
       await handler();
 
       expect(mockS3Send.mock.calls.at(-3)[0].input).toEqual({ Bucket: "test-env-analytics-lake", Key: "snapshots/test/latest.json" });
-      expect(startCount() - firstRunQueries).toBe(firstRunQueries - 68);
+      expect(startCount() - firstRunQueries).toBe(firstRunQueries - 72);
     });
 
     test("a failing cost drivers query publishes the snapshot without them and counts as one failure", async () => {

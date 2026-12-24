@@ -4,7 +4,8 @@
 // web/public/widgets/signed-out-panel.js
 // Puts the signed-out panel in place of a form for a visitor who is not logged in. An element
 // marked data-requires-sign-in is hidden, and a panel with a Sign in button goes in front of it.
-// data-sign-in-title and data-sign-in-text say what the page does and what logging in gives.
+// data-sign-in-title and data-sign-in-text say what the page does and what logging in gives. A page that
+// learns more after it has loaded says it with window.signedOutPanel.say(text).
 
 (function () {
   "use strict";
@@ -37,6 +38,7 @@
     const heading = document.createElement("h2");
     heading.textContent = marked.dataset.signInTitle || siteText("widget.sign-in-to-continue", "Sign in to continue");
     const text = document.createElement("p");
+    text.id = "signedOutText";
     text.textContent = marked.dataset.signInText || siteText("widget.sign-in-to-use-page", "Sign in to use this page.");
     const link = document.createElement("a");
     link.className = "btn";
@@ -55,6 +57,13 @@
     });
     marked[0].before(buildPanel(marked[0]));
   }
+
+  window.signedOutPanel = {
+    say(text) {
+      const line = document.getElementById("signedOutText");
+      if (line) line.textContent = text;
+    },
+  };
 
   apply();
 })();

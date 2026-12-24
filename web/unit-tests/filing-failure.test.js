@@ -58,9 +58,10 @@ describe("the kind of a filing's failure", () => {
   test("HMRC refusing the Government Gateway user ID or password is the person's own credentials", () => {
     const body = {
       message: "HMRC did not acknowledge the Company Tax Return",
-      error: { errors: [{ number: "1046", text: "Authentication Failure" }] },
+      errors: [{ number: "1046", text: "Authentication Failure" }],
     };
-    const failure = classifyFilingFailure(answer(502, body), { service: "hmrc" });
+    expect(isKnownNotFiled(answer(422, body))).toBe(true);
+    const failure = classifyFilingFailure(answer(422, body), { service: "hmrc" });
     expect(failure.kind).toBe(FAILURE_KINDS.yourCredentials);
     expect(failure.cause).toContain("Government Gateway user ID or password");
   });

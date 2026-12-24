@@ -19,6 +19,8 @@
 
 import { JwtVerifier } from "aws-jwt-verify";
 import { createLogger, context } from "../../lib/logger.js";
+import { emitMetric } from "../../lib/emfMetrics.js";
+import { ANONYMOUS_MCP_SOURCE } from "../../lib/requestSource.js";
 import { extractRequest, getHeader, setActorContextFromClaims } from "../../lib/httpResponseHelper.js";
 import { buildLambdaEventFromHttpRequest } from "../../lib/httpServerToLambdaAdaptor.js";
 import {
@@ -30,6 +32,7 @@ import {
 } from "../../lib/hostedClientAddress.js";
 import { initializeSalt, hashSub } from "../../services/subHasher.js";
 import {
+  countAnonymousMcpCall,
   createMcpSession,
   deleteMcpSession,
   getMcpSession,
@@ -38,9 +41,11 @@ import {
   updateMcpSessionCloud,
   updateMcpSessionHmrcGrant,
 } from "../../data/dynamoDbMcpSessionRepository.js";
+import { lookUpCompanyDeadlines } from "../../services/companiesHousePublicDeadlines.js";
+import { anonymousMcpLookupRefusal, lookupRefusal } from "../../services/companiesHouseLookupLimit.js";
 import { getSourceConsent } from "../../data/dynamoDbSourceConsentRepository.js";
 import { handleMcpRequest } from "../../../mcp/lib/http.js";
-import { hostedInstructions, hostedToolNames } from "../../../mcp/lib/hosted-tools.js";
+import { ANONYMOUS_TOOL_NAMES, OAUTH_SCOPES, hostedInstructions, hostedToolNames } from "../../../mcp/lib/hosted-tools.js";
 import { clientKindOf, clientNameForLog } from "../../../mcp/lib/client-kind.js";
 import { createSession, restoreCloudBook } from "../../../mcp/lib/book-tools.js";
 import { MCP_VENDOR_VERSION } from "../../../mcp/lib/client-headers.js";
@@ -50,15 +55,26 @@ const logger = createLogger({ source: "app/functions/mcp/mcpHttp.js" });
 const HOSTED_POLL_BUDGET_MS = 20000;
 const RESTORED_BOOK_CACHE_LIMIT = 8;
 const SESSION_HEADER = "Mcp-Session-Id";
-const BEARER_SCOPE = "openid email profile";
+const BEARER_SCOPE = OAUTH_SCOPES.join(" ");
 
-// The methods a caller with no Authorization header may send: the handshake, a ping and the tool
-// list. A catalogue reads the tools before any sign-in, and a client starts sign-in at the 401 of
-// its first tool call. The answer is the environment's tool list and holds nothing of an account.
-const ANONYMOUS_METHODS = new Set(["initialize", "notifications/initialized", "ping", "tools/list"]);
+// The methods a caller with no Authorization header may send: the handshake, a ping and the lists,
+// and beside them a tools/call of a tool in ANONYMOUS_TOOL_NAMES. A catalogue reads the tools
+// before any sign-in, and a client starts sign-in at the 401 of its first call of any other tool. The
+// answers hold nothing of an account. A client of protocol 2026-07-28 sends server/discover first: the
+// transport answers 400, and the client goes on with initialize. At a 401 it asks for a sign-in instead.
+const ANONYMOUS_METHODS = new Set([
+  "server/discover",
+  "initialize",
+  "notifications/initialized",
+  "ping",
+  "tools/list",
+  "resources/list",
+  "resources/templates/list",
+  "prompts/list",
+]);
 
-// An anonymous request never reaches a tool, because ANONYMOUS_METHODS holds no tools/call. These
-// refuse anyway, so a tool that ran on that path would fail before it called any API.
+// The tools an anonymous request may call read no account. These refuse anyway, so an account tool
+// that ran on that path would fail before it called any API.
 const NO_CREDENTIALS = {
   accessToken: async () => {
     throw new Error("No token: sign in first");
@@ -67,6 +83,23 @@ const NO_CREDENTIALS = {
 };
 async function noClientHeaders() {
   throw new Error("No token: sign in first");
+}
+
+// company_filing_deadlines reads the register here, in the Lambda. A call to the public route would
+// count against the web ACL's limit for one address, which every hosted caller would share.
+async function readDeadlines(companyNumber, refusalOf) {
+  try {
+    return await lookUpCompanyDeadlines(companyNumber, refusalOf);
+  } catch (error) {
+    // The caller reads a tool's error text, and one from AWS can name an account, a role or a secret.
+    logger.error({ message: "The company deadlines tool failed", errorName: error.name, error: error.message });
+    throw new Error("Companies House did not answer. Try again in a few minutes.", { cause: error });
+  }
+}
+
+function foundDeadlines(result) {
+  if (result.outcome !== "found") throw new Error(result.message);
+  return result.data;
 }
 
 let tokenVerifier = null;
@@ -140,11 +173,24 @@ function bodyTooLarge(host, bodyBytes, limit, bodyText) {
   return jsonRpcError(413, message, {}, jsonRpcId(bodyText));
 }
 
-function unauthorized(host, tokenWasPresent) {
-  const challenge =
-    `Bearer resource_metadata="https://${host}/.well-known/oauth-protected-resource/mcp", scope="${BEARER_SCOPE}"` +
-    (tokenWasPresent ? ', error="invalid_token"' : "");
-  return jsonRpcError(401, "Unauthorized", { "WWW-Authenticate": challenge });
+const SIGN_IN_SENTENCE = "Sign in to DIY Accounting Submit to use this tool.";
+
+// Claude starts sign-in at the 401 and its header. ChatGPT starts it at a tool result whose _meta carries
+// the challenge with an error and a description, so the 401 to a tools/call has that result as its body.
+function unauthorized(host, tokenWasPresent, bodyText) {
+  const resource = `Bearer resource_metadata="https://${host}/.well-known/oauth-protected-resource/mcp", scope="${BEARER_SCOPE}"`;
+  const headers = { "WWW-Authenticate": resource + (tokenWasPresent ? ', error="invalid_token"' : "") };
+  if (jsonRpcMethod(bodyText) !== "tools/call") return jsonRpcError(401, "Unauthorized", headers);
+  const result = {
+    isError: true,
+    content: [{ type: "text", text: SIGN_IN_SENTENCE }],
+    _meta: { "mcp/www_authenticate": [`${resource}, error="invalid_token", error_description="${SIGN_IN_SENTENCE}"`] },
+  };
+  return {
+    statusCode: 401,
+    headers: { "Content-Type": "application/json", ...headers },
+    body: JSON.stringify({ jsonrpc: "2.0", id: jsonRpcId(bodyText), result }),
+  };
 }
 
 function method(event) {
@@ -166,6 +212,13 @@ function jsonRpcMethod(bodyText) {
   } catch {
     return null;
   }
+}
+
+// True for one JSON-RPC message that needs no sign-in: an anonymous method, or a call of a tool in
+// ANONYMOUS_TOOL_NAMES.
+function needsNoSignIn(rpcMethod, bodyText) {
+  if (rpcMethod === "tools/call") return ANONYMOUS_TOOL_NAMES.includes(JSON.parse(bodyText).params?.name);
+  return ANONYMOUS_METHODS.has(rpcMethod);
 }
 
 // The name an initialize request gives for its client (params.clientInfo.name), or null.
@@ -284,11 +337,11 @@ export async function ingestHandler(event) {
 
   const authorization = getHeader(event.headers, "authorization");
   if (!authorization) {
-    if (ANONYMOUS_METHODS.has(rpcMethod)) return answerAnonymously(event, host, bodyText, rpcMethod);
-    return unauthorized(host, false);
+    if (needsNoSignIn(rpcMethod, bodyText)) return answerAnonymously(event, host, bodyText, rpcMethod);
+    return unauthorized(host, false, bodyText);
   }
   const token = authorization.startsWith("Bearer ") ? authorization.slice("Bearer ".length).trim() : null;
-  if (!token) return unauthorized(host, true);
+  if (!token) return unauthorized(host, true, bodyText);
 
   let sub;
   let groups;
@@ -299,7 +352,7 @@ export async function ingestHandler(event) {
     setActorContextFromClaims(payload);
   } catch (error) {
     logger.warn({ message: "MCP bearer rejected", reason: error.message });
-    return unauthorized(host, true);
+    return unauthorized(host, true, bodyText);
   }
 
   await initializeSalt();
@@ -337,6 +390,9 @@ export async function ingestHandler(event) {
   });
 
   if (stored) session.hmrcGrant = stored.hmrcGrant ?? null;
+  // A signed-in lookup is charged to the account's share and to the budget of all signed-in lookups.
+  session.companyDeadlines = async (companyNumber) =>
+    foundDeadlines(await readDeadlines(companyNumber, (calls) => lookupRefusal(sub, calls)));
   // connect_source and pull_source open the credential the caller connected on the settings page, and no other.
   session.sourceCredential = async (source) => (await getSourceConsent(hashedSub, source))?.credential ?? null;
 
@@ -383,17 +439,71 @@ export async function ingestHandler(event) {
   return result;
 }
 
-// Answers an anonymous method from the environment's hosted tool list. It reads no account and
-// stores no session, so a caller without a token cannot fill the sessions table.
+// Answers an anonymous method from the environment's hosted tool list, or a call of a tool that needs no
+// sign-in. It reads no account and stores no session, so a caller without a token cannot fill the
+// sessions table.
 async function answerAnonymously(event, host, bodyText, rpcMethod) {
+  const startedAt = Date.now();
+  context.set("requestSource", ANONYMOUS_MCP_SOURCE);
   logger.info({ message: "MCP request without a token", method: rpcMethod });
-  const session = createSession({ credentials: NO_CREDENTIALS, pollBudgetMs: HOSTED_POLL_BUDGET_MS, clientHeaders: noClientHeaders });
+  const session = createSession({
+    credentials: NO_CREDENTIALS,
+    pollBudgetMs: HOSTED_POLL_BUDGET_MS,
+    clientHeaders: noClientHeaders,
+    anonymous: true,
+  });
+  let lookup = null;
+  session.companyDeadlines = async (companyNumber) => {
+    lookup = { outcome: "failed" };
+    lookup = await readDeadlines(companyNumber, anonymousMcpLookupRefusal);
+    return foundDeadlines(lookup);
+  };
   const response = await handleMcpRequest(buildRequest(event, host, "POST", bodyText), {
     session,
     toolNames: hostedToolNames(process.env.ENVIRONMENT_NAME),
     instructions: hostedInstructions(process.env.ENVIRONMENT_NAME),
   });
-  return mapResponse(response, {});
+  const result = await mapResponse(response, {});
+  const toolResult = rpcMethod === "tools/call" ? toolResultOf(result.body) : null;
+  if (toolResult) {
+    await recordAnonymousCall({
+      tool: JSON.parse(bodyText).params.name,
+      client: clientKindOf(getHeader(event.headers, "user-agent")),
+      outcome: anonymousOutcome(toolResult, lookup),
+      durationMs: Date.now() - startedAt,
+    });
+  }
+  return result;
+}
+
+// The tool's result in an answer, or null for an answer that holds none: the empty body of a notification,
+// and the JSON-RPC error of a request that the transport or the protocol refused before the tool ran.
+function toolResultOf(answerText) {
+  return answerText ? (JSON.parse(answerText).result ?? null) : null;
+}
+
+// How a tool call with no sign-in ended. A refusal with no lookup behind it is one of the call's arguments.
+function anonymousOutcome(toolResult, lookup) {
+  if (!toolResult.isError) return "answered";
+  if (!lookup || lookup.outcome === "invalid") return "invalid";
+  if (lookup.outcome === "not_found") return "not-found";
+  return lookup.refusal?.reason === "budget_spent" ? "refused-budget" : "failed";
+}
+
+// The log line, the metric and the day's counter of one tool call with no sign-in. None holds an argument
+// of the call, an address or a user. A counter that cannot be written leaves the answer as it is.
+async function recordAnonymousCall({ tool, client, outcome, durationMs }) {
+  logger.info({ message: "MCP anonymous tool call", tool, client, outcome, durationMs });
+  emitMetric({
+    namespace: "Submit/Business",
+    metricName: "McpAnonymousToolCall",
+    dimensions: { Tool: tool, Client: client, Outcome: outcome },
+  });
+  try {
+    await countAnonymousMcpCall({ tool, client, outcome });
+  } catch (error) {
+    logger.warn({ message: "MCP anonymous tool call counter failed", error: error.message });
+  }
 }
 
 // Server hook for Express app, and construction of a Lambda-like event from HTTP request. The

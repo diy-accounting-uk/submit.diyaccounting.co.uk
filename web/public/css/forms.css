@@ -566,6 +566,7 @@ details.form-fold > summary > h4.form-fold__title {
 
 /* What a filing's failure left behind, under the status messages until closed or replaced. */
 .failure-detail {
+  overflow-wrap: anywhere;
   position: relative;
   margin: var(--space-3) 0;
   padding: var(--space-3) var(--space-6) var(--space-3) var(--space-4);
@@ -929,6 +930,16 @@ details.form-fold > summary > h4.form-fold__title {
 /* ============================================
    The Bundles page: the way back to the form, and the help for a person who has only totals
    ============================================ */
+
+.next-form-needs {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-left: 4px solid var(--c-records);
+}
+
+.next-form-needs__name {
+  white-space: nowrap;
+}
 
 .continue-to-form {
   margin: 0 0 var(--space-4);

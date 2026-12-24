@@ -80,10 +80,10 @@ describe("the trip to a Stripe page", () => {
 
   test("the subscription page asks with a GET and no body, and goes to the portal Stripe gives", async () => {
     page.fetchWithIdToken.mockResolvedValue(jsonAnswer(200, { portalUrl: "https://billing.stripe.test/p/1" }));
-    expect(await goToStripe("subscriptionPage")).toBe(true);
+    expect(await goToStripe("subscriptionPage", { query: { bundleId: "resident-vat" } })).toBe(true);
     expect(stages).toEqual(["Asking Stripe for your subscription page...", "Taking you to your subscription page at Stripe..."]);
     const [path, init] = page.fetchWithIdToken.mock.calls[0];
-    expect(path).toBe("/api/v1/billing/portal");
+    expect(path).toBe("/api/v1/billing/portal?bundleId=resident-vat");
     expect(init.method).toBe("GET");
     expect(init.body).toBeUndefined();
     expect(page.location.href).toBe("https://billing.stripe.test/p/1");

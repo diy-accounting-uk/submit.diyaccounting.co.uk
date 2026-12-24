@@ -10,6 +10,7 @@
 import { expect, test } from "@playwright/test";
 import { timestamp, takeScreenshot } from "../helpers/behaviour-helpers.js";
 import { clickLogIn, loginWithCognitoOrMockAuth, verifyLoggedInStatus } from "./behaviour-login-steps.js";
+import { fillAndSubmitStripeTestCard } from "./behaviour-bundle-steps.js";
 import { consentToDataCollection, goToHomePageExpectNotLoggedIn } from "./behaviour-steps.js";
 
 const defaultScreenshotPath = "target/behaviour-test-results/screenshots/behaviour-accounting-steps";
@@ -29,7 +30,7 @@ export async function goToAccountingPage(page, baseUrl, screenshotPath = default
     await expect(page.getByRole("heading", { level: 1, name: "Your DIYA-GL books" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Start a new DIYA-GL book" })).toBeVisible();
     await expect(page.locator("#booksStatus")).toBeEmpty({ timeout: 30_000 });
-    await expect(page.getByText("The DIYA-GL books in your account could not be read.")).toBeHidden();
+    await expect(page.getByText("Your account could not be reached")).toBeHidden();
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-accounting.png`, readerView: true });
   });
 }
@@ -118,6 +119,99 @@ export async function deleteBookFromAccount(page, businessName, screenshotPath =
     if (await deleteAnyway.isVisible()) await deleteAnyway.click();
     await expect(emptyAccount).toBeVisible({ timeout: 30_000 });
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-book-deleted.png` });
+  });
+}
+
+/** Asks the list to save a book to an account that takes none, and pays for Resident Pro, which ends on the list again. */
+export async function buyResidentProFromSave(page, businessName, screenshotPath = defaultScreenshotPath) {
+  await test.step("The user asks to save the book, and gets Resident Pro", async () => {
+    await page.getByRole("button", { name: `Save to my account: ${businessName}` }).click();
+    const offer = page.getByRole("dialog", { name: `Save ${businessName} to your account` });
+    await expect(offer).toBeVisible();
+    await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-save-offer.png` });
+    await offer.getByRole("button", { name: "Get Resident Pro" }).click();
+    await page.waitForURL("**/bundles.html?next=*");
+    const subscribe = page.locator('#catalogBundles button[data-bundle-id="resident-pro"][data-interval="annual"]');
+    await expect(subscribe).toBeVisible({ timeout: 30_000 });
+    await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-resident-pro-card.png` });
+    await subscribe.click();
+    await page.waitForURL((url) => url.hostname === "checkout.stripe.com" || url.pathname === "/accounting/", { timeout: 60_000 });
+    if (new URL(page.url()).hostname === "checkout.stripe.com") {
+      await fillAndSubmitStripeTestCard(page, screenshotPath);
+      await page.waitForURL("**/accounting/", { timeout: 120_000 });
+    }
+    await expect(page.locator("#purchaseBox")).toBeVisible({ timeout: 60_000 });
+    await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-back-from-purchase.png` });
+  });
+}
+
+/** Saves the browser's copy from the list, unless the DIYA-GL page saved it as the person worked. */
+export async function putListedBookInAccount(page, businessName, screenshotPath = defaultScreenshotPath) {
+  await test.step("The user's change is in their account", async () => {
+    const save = page.getByRole("button", { name: `Save to my account: ${businessName}` });
+    if (await save.isVisible()) await save.click();
+    await expect(accountingRow(page, businessName)).toContainText("In your account", { timeout: 30_000 });
+    await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-listed-in-account.png` });
+  });
+}
+
+/** Opens a book from its row, and waits for its views. */
+export async function openBookFromList(page, businessName, screenshotPath = defaultScreenshotPath) {
+  await test.step("The user opens the book from its row", async () => {
+    await page.getByRole("link", { name: `Open: ${businessName}` }).click();
+    await expect(page.getByRole("navigation", { name: "Book views" })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText(businessName).first()).toBeVisible();
+    await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-opened-from-list.png` });
+  });
+}
+
+/** Adds a sale to the book that the DIYA-GL page has open. */
+export async function addSaleToOpenBook(page, businessName, { amount, detail }, screenshotPath = defaultScreenshotPath) {
+  await test.step(`The user adds a sale of ${amount} to the open book`, async () => {
+    const row = page.locator('.entry-add-row[data-add-journal="sales"]');
+    await row.locator('[data-add-field="detail"]').fill(detail);
+    await row.locator('[data-add-field="amount"]').fill(amount);
+    await row.locator("[data-add-entry]").click();
+    await expect(page.locator("#toast")).toContainText("Added a sales entry", { timeout: 30_000 });
+    // The page writes the change to this browser's store before a person can leave.
+    await expect
+      .poll(() =>
+        page.evaluate(async (name) => {
+          const { bookId } = (await window.DiyaGlAutosave.listBooks()).find((book) => book.name === name);
+          return (await window.DiyaGlAutosave.loadBook(bookId)).lines.length === window.DIYA_GL_SNAPSHOT.lines.length;
+        }, businessName),
+      )
+      .toBe(true);
+    await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-sale-added.png` });
+  });
+}
+
+/** Chooses one of two copies that differ. where: "In this browser" or "In your account". */
+export async function chooseCopy(page, businessName, where, screenshotPath = defaultScreenshotPath) {
+  await test.step(`The user chooses the copy ${where.toLowerCase()}`, async () => {
+    await page.getByRole("button", { name: `Choose a copy: ${businessName}` }).click();
+    const dialog = page.getByRole("dialog", { name: `Two copies of ${businessName} differ` });
+    await expect(dialog).toBeVisible({ timeout: 30_000 });
+    await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-choose-a-copy.png` });
+    await dialog.getByRole("button", { name: `Use this copy: ${where}` }).click();
+    await expect(dialog).toHaveCount(0, { timeout: 60_000 });
+    await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-copy-chosen.png` });
+  });
+}
+
+/** Deletes a book from its row, in every place that it is. A book the law says to keep is asked about a second time. */
+export async function deleteBookFromList(page, businessName, screenshotPath = defaultScreenshotPath) {
+  await test.step("The user deletes the book from its row", async () => {
+    await page.getByRole("button", { name: `Delete: ${businessName}` }).click();
+    const dialog = page.getByRole("dialog", { name: `Delete ${businessName}` });
+    await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-delete-from-list.png` });
+    await page.locator("#deleteConfirm").click();
+    const early = page.locator("#deleteEarly");
+    await expect(page.locator("#deleteEarly:visible, #noBooks:visible")).toHaveCount(1, { timeout: 30_000 });
+    if (await early.isVisible()) await page.locator("#deleteConfirm").click();
+    await expect(dialog).toHaveCount(0, { timeout: 30_000 });
+    await expect(accountingRow(page, businessName)).toHaveCount(0);
+    await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-deleted-from-list.png` });
   });
 }
 

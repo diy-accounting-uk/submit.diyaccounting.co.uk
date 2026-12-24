@@ -174,7 +174,9 @@ public class DiyaGlNames {
                 this.diyaGlPutLambdaUrlPath,
                 "Store a book version",
                 "Writes the next version of a book with optimistic concurrency via If-Match, or, given diya-gl's"
-                        + " versions file in versionsFile, saves its versions as a new book's versions 1 to n",
+                        + " versions file in versionsFile, saves its versions as a new book's versions 1 to n. A body with"
+                        + " \"automatic\": true is a save the page made by itself: it needs If-Match, and it takes the"
+                        + " place of the newest version when that one is automatic too and from the same clock hour (UTC)",
                 "putBook",
                 List.of(new ApiParameter("bookId", "path", true, "The book's id"))));
 

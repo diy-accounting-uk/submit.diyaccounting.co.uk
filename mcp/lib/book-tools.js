@@ -25,7 +25,7 @@ import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, extname, resolve as resolvePath } from "node:path";
 
-import { buildFileReportDocument, calculatedResultsFor, extractBookFromFile } from "@diy-accounting-uk/diya-gl/dist/app/bin/export.js";
+import { calculatedResultsFor, extractBookFromFile } from "@diy-accounting-uk/diya-gl/dist/app/bin/export.js";
 import { runBookChecks, bookChecksJson } from "@diy-accounting-uk/diya-gl/dist/app/lib/book-checks.js";
 import { canonicalBookToml, canonicalLinesJsonl } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-canonical.js";
 import { calculateFromDiyaGl } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-calculator.js";
@@ -38,6 +38,7 @@ import { stampBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/provenance.js
 import { calculateExpectedTax } from "@diy-accounting-uk/diya-gl/dist/app/lib/tax/income-tax.js";
 import { PROVENANCE_DATA } from "@diy-accounting-uk/diya-gl/dist/app/lib/provenance-data.js";
 
+import { reportOfBook } from "../../app/services/bookReport.js";
 import { declaresFlatRateScheme, flatRatePackageRefusal, flatRateWorkbookOf, withFlatRateScheme } from "../../app/services/vatFlatRate.js";
 import { storedCredentials } from "./auth.js";
 import { desktopClientHeaders } from "./client-headers.js";
@@ -66,7 +67,8 @@ export function baseUrl() {
  * @param {{credentials?: {accessToken: () => Promise<string>, idToken: () => Promise<string|null>},
  *   pollBudgetMs?: number|null, clientHeaders?: () => Promise<Object>, client?: string}} [options] - client is the
  *   assistant's kind from client-kind.js
- * @returns {{client: string, book: Object|null, lines: Array|null, product: string|null, sourcePath: string|null,
+ * @param {boolean} [options.anonymous] - true for a hosted caller with no sign-in
+ * @returns {{client: string, anonymous: boolean, book: Object|null, lines: Array|null, product: string|null, sourcePath: string|null,
  *   cloud: {bookId: string, clientId: string|null, etag: string}|null,
  *   credentials: {accessToken: () => Promise<string>, idToken: () => Promise<string|null>},
  *   pollBudgetMs: number|null, clientHeaders: () => Promise<Object>}}
@@ -76,9 +78,11 @@ export function createSession({
   pollBudgetMs = null,
   clientHeaders = desktopClientHeaders,
   client = UNKNOWN_CLIENT,
+  anonymous = false,
 } = {}) {
   return {
     client,
+    anonymous,
     book: null,
     lines: null,
     product: null,
@@ -100,11 +104,6 @@ function requireLoaded(session) {
 function isoDate(value) {
   if (value === undefined || value === null) return null;
   return new Date(value).toISOString().slice(0, 10);
-}
-
-function reportFor(book, lines) {
-  const product = productOf(book);
-  return buildFileReportDocument(book, lines, product, productModule(product));
 }
 
 // The book checks and warnings with the book's own tax year's data behind
@@ -447,7 +446,7 @@ export async function putCloudZip(
 export async function diyaGlZipOf(book, lines) {
   const { results } = await bookChecksFor(book, lines);
   const bookchecks = JSON.parse(bookChecksJson(results));
-  return Buffer.from(await writeDiyaGlZip({ book, lines, report: reportFor(book, lines), bookchecks }));
+  return Buffer.from(await writeDiyaGlZip({ book, lines, report: await reportOfBook(book, lines), bookchecks }));
 }
 
 /**
@@ -545,7 +544,7 @@ export async function saveBook(session, { path, format, cloud, bookId, clientId,
   } else if (chosen === "diya-gl-zip") {
     const { results } = await bookChecksFor(book, lines);
     const bookchecks = JSON.parse(bookChecksJson(results));
-    bytes = Buffer.from(await writeDiyaGlZip({ book, lines, report: reportFor(book, lines), bookchecks }));
+    bytes = Buffer.from(await writeDiyaGlZip({ book, lines, report: await reportOfBook(book, lines), bookchecks }));
   } else if (chosen === "zip") {
     if (declaresFlatRateScheme(book)) throw new Error(flatRatePackageRefusal());
     bytes = Buffer.from((await savePackageZip(book, lines)).zip);

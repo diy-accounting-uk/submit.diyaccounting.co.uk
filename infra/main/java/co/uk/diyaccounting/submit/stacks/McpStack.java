@@ -31,7 +31,9 @@ import software.amazon.awscdk.services.dynamodb.Table;
 import software.amazon.awscdk.services.iam.Effect;
 import software.amazon.awscdk.services.iam.PolicyStatement;
 import software.amazon.awscdk.services.lambda.Function;
+import software.amazon.awscdk.services.logs.FilterPattern;
 import software.amazon.awscdk.services.logs.ILogGroup;
+import software.amazon.awscdk.services.logs.MetricFilter;
 import software.amazon.awscdk.services.secretsmanager.ISecret;
 import software.amazon.awscdk.services.secretsmanager.Secret;
 import software.amazon.awscdk.services.ssm.StringParameter;
@@ -125,6 +127,10 @@ public class McpStack extends Stack {
 
         String hmrcSandboxClientSecretArn();
 
+        String companiesHouseBaseUri();
+
+        String companiesHouseApiKeyArn();
+
         static ImmutableMcpStackProps.Builder builder() {
             return ImmutableMcpStackProps.builder();
         }
@@ -145,6 +151,11 @@ public class McpStack extends Stack {
                 this,
                 "ImportedMcpSessionsTable-%s".formatted(props.deploymentName()),
                 sharedNames.data.mcpSessionsTableName);
+
+        ITable securityStateTable = Table.fromTableName(
+                this,
+                "ImportedSecurityStateTable-%s".formatted(props.deploymentName()),
+                sharedNames.data.securityStateTableName);
 
         this.oauthBlobKeySecret = Secret.fromSecretCompleteArn(
                 this,
@@ -185,7 +196,15 @@ public class McpStack extends Stack {
                 .with("MCP_TOKEN_ISSUER", issuer)
                 .with("MCP_TOKEN_JWKS_URI", issuer + "/.well-known/jwks.json")
                 .with("MCP_TOKEN_CLIENT_ID", props.mcpUserPoolClientId())
-                .with("MCP_OAUTH_BLOB_KEY_SECRET_ARN", this.oauthBlobKeySecret.getSecretArn());
+                .with("MCP_OAUTH_BLOB_KEY_SECRET_ARN", this.oauthBlobKeySecret.getSecretArn())
+                .with("SECURITY_STATE_DYNAMODB_TABLE_NAME", securityStateTable.getTableName());
+        IntegrationCallAccess.addEnv(mcpHttpEnv, sharedNames.data.integrationCallsTableName, props.deploymentName());
+        if (StringUtils.isNotBlank(props.companiesHouseBaseUri())) {
+            mcpHttpEnv.with("COMPANIES_HOUSE_BASE_URI", props.companiesHouseBaseUri());
+        }
+        if (StringUtils.isNotBlank(props.companiesHouseApiKeyArn())) {
+            mcpHttpEnv.with("COMPANIES_HOUSE_API_KEY_ARN", props.companiesHouseApiKeyArn());
+        }
         var mcpHttpApiLambda = new ApiLambda(
                 this,
                 ApiLambdaProps.builder()
@@ -215,6 +234,32 @@ public class McpStack extends Stack {
         mcpSessionsTable.grantReadWriteData(this.mcpHttpLambda);
         this.oauthBlobKeySecret.grantRead(this.mcpHttpLambda);
         SubHashSaltHelper.grantSaltAccess(this.mcpHttpLambda, region, account, props.envName());
+        // company_filing_deadlines reads Companies House in this Lambda: it charges the
+        // caller's lookup counters, and reads and writes the stop a Companies House 429 sets.
+        securityStateTable.grant(this.mcpHttpLambda, "dynamodb:UpdateItem", "dynamodb:GetItem", "dynamodb:PutItem");
+        var companiesHouseApiKeyArn = props.companiesHouseApiKeyArn();
+        if (StringUtils.isNotBlank(companiesHouseApiKeyArn)) {
+            this.mcpHttpLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                    .effect(Effect.ALLOW)
+                    .actions(List.of("secretsmanager:GetSecretValue"))
+                    .resources(List.of(
+                            companiesHouseApiKeyArn.endsWith("-*")
+                                    ? companiesHouseApiKeyArn
+                                    : companiesHouseApiKeyArn + "-*"))
+                    .build());
+        }
+        // app/services/companiesHouseLookupLimit.js logs this event when the budget of all signed-in
+        // lookups refuses one. OpsStack counts the lines of the Companies House routes into the same
+        // metric, for the alarm in ObservabilityStack. This filter is beside its log group because a
+        // deployment can have no MCP stack.
+        MetricFilter.Builder.create(this, "LookupBudgetRefusedMcpHttpMetricFilter")
+                .logGroup(this.mcpHttpLambdaLogGroup)
+                .filterPattern(FilterPattern.literal("{ $.event = \"CompaniesHouseLookupBudgetRefused\" }"))
+                .metricNamespace("Submit/Business")
+                .metricName("CompaniesHouseLookupBudgetRefused")
+                .metricValue("1")
+                .defaultValue(0)
+                .build();
         infof("Created MCP HTTP Lambda %s", this.mcpHttpLambda.getNode().getId());
 
         // ============================================================================
