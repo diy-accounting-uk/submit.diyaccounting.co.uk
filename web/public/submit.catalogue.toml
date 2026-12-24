@@ -7,7 +7,7 @@ version = "1.1.0"
 # person pays for, by Stripe mode. infra/stripe/portal-config.js --apply makes it and writes its id here.
 [stripePortal]
 test = "bpc_1Uq0vMFdFHdRoTOjyme8IXEB"
-live = ""
+live = "bpc_1Uq2yKCD0Ld2ukzInALV599u"
 
 # BUNDLE → PASS MAPPING SUMMARY
 # ==============================
