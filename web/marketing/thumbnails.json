@@ -301,6 +301,22 @@
     "vat-return-due-date": {
       "words": "VAT deadline",
       "image": "web/marketing/images/thumbnails/vat-return-due-date.jpg"
+    },
+    "course-h-618-3583": {
+      "words": "Introduction to Bookkeeping course",
+      "image": "web/marketing/images/thumbnails/course-h-618-3583.jpg"
+    },
+    "course-k-618-3584": {
+      "words": "Bookkeeping Controls course",
+      "image": "web/marketing/images/thumbnails/course-k-618-3584.jpg"
+    },
+    "course-r-618-3580": {
+      "words": "Preparing Financial Statements course",
+      "image": "web/marketing/images/thumbnails/course-r-618-3580.jpg"
+    },
+    "course-y-618-3581": {
+      "words": "Tax Processes for Businesses course",
+      "image": "web/marketing/images/thumbnails/course-y-618-3581.jpg"
     }
   }
 }

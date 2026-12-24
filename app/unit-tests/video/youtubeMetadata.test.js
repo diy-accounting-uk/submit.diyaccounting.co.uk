@@ -73,6 +73,24 @@ describe("chapters from a caption file", () => {
     chapters.forEach((chapter, index) => expect(ends[index] - chapter.startMs).toBeGreaterThanOrEqual(10000));
   });
 
+  test("makes the scenes of one lesson of a course video one chapter", () => {
+    const scene = (id, chapter, lesson) => ({ id, chapter, ...(lesson ? { lesson } : {}), steps: [{ action: "caption", text: id }] });
+    const lessonScenes = [
+      scene("unit", "The unit"),
+      scene("bank", "Lesson 1", "unit-1"),
+      scene("cash", "Lesson 1", "unit-1"),
+      scene("ledger", "Lesson 2", "unit-2"),
+    ];
+    const vtt = `WEBVTT\n\n${["unit", "bank", "cash", "ledger"]
+      .map((text, i) => `${i + 1}\n00:0${i}:00.000 --> 00:0${i}:30.000\n${text}\n`)
+      .join("\n")}`;
+    expect(chaptersFromVtt(vtt, lessonScenes)).toEqual([
+      { startMs: 0, label: "The unit" },
+      { startMs: 60000, label: "Lesson 1" },
+      { startMs: 180000, label: "Lesson 2" },
+    ]);
+  });
+
   test("gives no chapters when fewer than three remain", () => {
     expect(chaptersFromVtt(VTT, scenes.slice(0, 4))).toEqual([]);
   });

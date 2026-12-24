@@ -113,6 +113,17 @@ path = [
 ]
 
 [[playlists]]
+key = "bookkeeping-course"
+title = "Bookkeeping course"
+description = "Four videos mapped to AAT's learning outcomes, on the records of a cheese shop. AAT has not written or approved the course. The course pages: https://spreadsheets.diyaccounting.co.uk/courses/index.html"
+path = [
+  "course-h-618-3583",
+  "course-k-618-3584",
+  "course-r-618-3580",
+  "course-y-618-3581",
+]
+
+[[playlists]]
 key = "itsa"
 title = "Making Tax Digital for Income Tax"
 description = "Quarterly updates, the annual submission, losses and property income on HMRC's test service: https://submit.diyaccounting.co.uk/making-tax-digital-income-tax-over-30000.html"

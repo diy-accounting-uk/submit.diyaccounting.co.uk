@@ -4,10 +4,10 @@
 
 // @capability OPS-93 Publish demo videos to YouTube
 // - **Use when:** a recorded demo video is ready to upload to YouTube, unlisted or public, or its manifest needs syncing.
-// - **Does:** youtube-upload.js uploads a local video file to YouTube, unlisted or public. It reads title, description, tags, landing page, chapters, translations and caption file per video from videos/publish.json, documented in videos/PUBLISH.md, and uses selectPendingUploads to skip videos already published. Each description link to our sites carries utm_campaign=<the video's id>. --sync-metadata plans and writes the snippet and translations; --sync-channel plans and writes the channel description and the family playlists of infra/google/gcp/youtube.toml. youtube-chapters.mjs stores each video's chapters from its caption file. copy-videos-manifest.js keeps the video manifest in sync between source and destination directories.
-// - **Run:** `npm run video:publish`; `npm run video:publish -- --public`; `npm run video:publish -- --check`; `node scripts/youtube-upload.js --sync-metadata`; `node scripts/youtube-upload.js --sync-channel`; `node scripts/youtube-chapters.mjs --check`; `npm run videos:manifest`; `npm run video:stale`; `npm run video:stale -- --dispatch`
+// - **Does:** youtube-upload.js uploads a local video file to YouTube, unlisted or public. It reads title, description, tags, landing page, chapters, translations and caption file per video from videos/publish.json, documented in videos/PUBLISH.md, and uses selectPendingUploads to skip videos already published. Each description link to our sites carries utm_campaign=<the video's id>. --list takes another manifest, such as the unlisted lesson parts of videos/lessons/parts.json, and --limit bounds one run's uploads. --sync-metadata plans and writes the snippet and translations; --sync-channel plans and writes the channel description and the family playlists of infra/google/gcp/youtube.toml. youtube-chapters.mjs stores each video's chapters from its caption file. copy-videos-manifest.js keeps the video manifest in sync between source and destination directories.
+// - **Run:** `npm run video:publish`; `npm run video:publish -- --list videos/lessons/parts.json --limit <n>`; `npm run video:publish -- --public`; `npm run video:publish -- --check`; `node scripts/youtube-upload.js --sync-metadata`; `node scripts/youtube-upload.js --sync-channel`; `node scripts/youtube-chapters.mjs --check`; `npm run videos:manifest`; `npm run video:stale`; `npm run video:stale -- --dispatch`
 // - **Entry:** `scripts/youtube-upload.js`; `scripts/youtube-chapters.mjs`; `scripts/copy-videos-manifest.js`; `scripts/video-stale.js`
-// - **Files:** scripts/youtube-upload.js, scripts/youtube-chapters.mjs, scripts/lib/video/youtubeMetadata.js, scripts/video-stale.js, scripts/lib/video/pipelineVersion.js, app/unit-tests/video/pipelineVersion.test.js, app/unit-tests/scripts/youtubeUploads.test.js, app/unit-tests/scripts/youtubeTokens.test.js, app/unit-tests/scripts/youtubeStatusSync.test.js, app/unit-tests/scripts/youtubeMetadataSync.test.js, app/unit-tests/scripts/youtubeCaptions.test.js, app/unit-tests/scripts/youtubeChannelSync.test.js, app/unit-tests/scripts/youtubeThumbnails.test.js, app/unit-tests/video/youtubeMetadata.test.js, scripts/copy-videos-manifest.js, videos/PUBLISH.md, web/unit-tests/videos-manifest.test.js
+// - **Files:** scripts/youtube-upload.js, scripts/youtube-chapters.mjs, scripts/lib/video/youtubeMetadata.js, scripts/video-stale.js, scripts/lib/video/pipelineVersion.js, app/unit-tests/video/pipelineVersion.test.js, app/unit-tests/scripts/youtubeUploads.test.js, app/unit-tests/scripts/youtubeLessonParts.test.js, videos/lessons/parts.json, app/unit-tests/scripts/youtubeTokens.test.js, app/unit-tests/scripts/youtubeStatusSync.test.js, app/unit-tests/scripts/youtubeMetadataSync.test.js, app/unit-tests/scripts/youtubeCaptions.test.js, app/unit-tests/scripts/youtubeChannelSync.test.js, app/unit-tests/scripts/youtubeThumbnails.test.js, app/unit-tests/video/youtubeMetadata.test.js, scripts/copy-videos-manifest.js, videos/PUBLISH.md, web/unit-tests/videos-manifest.test.js
 // - **Keywords:** youtube upload, publish video, unlisted, public video, publish.json, video manifest, pipelineVersion, stale video, re-record, utm_campaign, youtube chapters, playlists, channel description, localizations
 // - **Related:** OPS-88, OPS-94
 // @end-capability
@@ -15,7 +15,7 @@
 //
 // Upload the videos drafted in videos/publish.json to https://www.youtube.com/@DIYAccountingSubmit.
 //
-// Usage: node scripts/youtube-upload.js [--check] [--public] [--client-file <path>]
+// Usage: node scripts/youtube-upload.js [--check] [--public] [--client-file <path>] [--list <path>] [--limit <n>]
 //        node scripts/youtube-upload.js --store-client <path>
 //        node scripts/youtube-upload.js --sync-status [--apply]
 //        node scripts/youtube-upload.js --sync-metadata [--apply]
@@ -49,6 +49,13 @@
 // The YouTube Data API bills quota to a Google Cloud project with youtube.googleapis.com
 // enabled, so every request here carries an x-goog-user-project header naming that project -
 // default diyaccounting-ga4, overridable with the GOOGLE_CLOUD_QUOTA_PROJECT env var.
+//
+// --list names another manifest of the same shape in place of videos/publish.json, such as
+// videos/lessons/parts.json. The site reads videos/publish.json alone, so no page, check, playlist or
+// thumbnail sees an entry of another list. Its video ids are written back into that file. Such a list
+// must declare the privacy status unlisted, and --public, --sync-channel and --sync-thumbnails refuse it.
+//
+// --limit uploads at most that many waiting entries, so that a day's quota is not passed part-way.
 //
 // --check obtains a token, looks up the signed-in channel and prints its title, without
 // uploading anything. It's the first thing to run after consent, to prove the credential works.
@@ -154,7 +161,7 @@ const UPLOAD_THUMBNAILS_ENDPOINT = "https://www.googleapis.com/upload/youtube/v3
 export const THUMBNAIL_MAP_PATH = "web/marketing/thumbnails.json";
 const THUMBNAIL_CONTENT_TYPES = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png" };
 
-export const USAGE = `Usage: node scripts/youtube-upload.js [--check] [--public] [--client-file <path>]
+export const USAGE = `Usage: node scripts/youtube-upload.js [--check] [--public] [--client-file <path>] [--list <path>] [--limit <n>]
        node scripts/youtube-upload.js --store-client <path>
        node scripts/youtube-upload.js --sync-status [--apply]
        node scripts/youtube-upload.js --sync-metadata [--apply]
@@ -178,6 +185,8 @@ const VALUED_OPTIONS = {
   "--client-file": { key: "clientFile", needs: "a path argument" },
   "--store-client": { key: "storeClient", needs: "a path argument" },
   "--caption-only": { key: "captionOnly", needs: "a list of ids" },
+  "--list": { key: "listPath", needs: "a path argument" },
+  "--limit": { key: "limit", needs: "a number" },
 };
 
 /**
@@ -197,6 +206,8 @@ export function parseArgs(argv) {
     clientFile: undefined,
     storeClient: undefined,
     captionOnly: undefined,
+    listPath: undefined,
+    limit: undefined,
   };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
@@ -215,7 +226,31 @@ export function parseArgs(argv) {
     }
   }
   options.captionOnly = parseIdList(options.captionOnly);
+  options.listPath = options.listPath === undefined ? PUBLISH_LIST_PATH : path.resolve(options.listPath);
+  options.limit = parseLimit(options.limit);
+  if (options.listPath !== PUBLISH_LIST_PATH && (options.publicVideo || options.syncChannel || options.syncThumbnails)) {
+    throw new Error(`--public, --sync-channel and --sync-thumbnails take videos/publish.json alone\n${USAGE}`);
+  }
   return options;
+}
+
+function parseLimit(value) {
+  if (value === undefined) {
+    return undefined;
+  }
+  if (!/^[1-9]\d*$/.test(value)) {
+    throw new Error(`--limit requires a whole number above 0\n${USAGE}`);
+  }
+  return Number(value);
+}
+
+// A list other than videos/publish.json holds videos that the site does not show, so the list and
+// every entry that declares a status of its own must say unlisted.
+export function assertUnlistedList(list, listPath) {
+  const loose = list.videos.filter((entry) => resolveDeclaredStatus(list, entry).privacyStatus !== "unlisted");
+  if (list.status?.privacyStatus !== "unlisted" || loose.length > 0) {
+    throw new Error(`${listPath} must declare "privacyStatus": "unlisted" in its status, and no entry may declare another`);
+  }
 }
 
 function parseIdList(value) {
@@ -1364,8 +1399,9 @@ export async function runThumbnailSync({
 }
 
 export async function main() {
-  const { publicVideo, check, syncStatus, syncMetadata, syncChannel, syncThumbnails, apply, help, clientFile, storeClient, captionOnly } =
-    parseArgs(process.argv.slice(2));
+  const options = parseArgs(process.argv.slice(2));
+  const { publicVideo, check, syncStatus, syncMetadata, syncChannel, syncThumbnails, apply, help, clientFile, storeClient } = options;
+  const { captionOnly, listPath, limit } = options;
 
   if (help) {
     console.log(USAGE);
@@ -1387,7 +1423,8 @@ export async function main() {
     return;
   }
 
-  const list = loadPublishList();
+  const list = loadPublishList(listPath);
+  if (listPath !== PUBLISH_LIST_PATH) assertUnlistedList(list, listPath);
 
   if (captionOnly) {
     await runCaptionOnly({ list, ids: captionOnly, accessToken, quotaProject });
@@ -1415,13 +1452,15 @@ export async function main() {
     return;
   }
 
-  await uploadOrMakePublic({ list, publicVideo, accessToken, quotaProject });
+  await uploadOrMakePublic({ list, listPath, limit, publicVideo, accessToken, quotaProject });
 }
 
 // --public switches the uploaded videos to public and reads no waiting entry, so an entry whose files
 // are not there yet cannot stop it. Otherwise every waiting entry with a recording is uploaded unlisted.
 export async function uploadOrMakePublic({
   list,
+  listPath = PUBLISH_LIST_PATH,
+  limit,
   publicVideo,
   accessToken,
   quotaProject,
@@ -1436,7 +1475,8 @@ export async function uploadOrMakePublic({
     return list;
   }
 
-  const pending = selectPendingUploads(list, log);
+  const waiting = selectPendingUploads(list, log);
+  const pending = waiting.slice(0, limit);
   if (pending.length === 0) {
     log("Nothing to upload: every publish:true entry with a recording already has a videoId.");
     return list;
@@ -1451,6 +1491,11 @@ export async function uploadOrMakePublic({
   // A description that links to another video goes out after the video it links to.
   const linkTargetsFirst = [...pending].sort((a, b) => Number(hasVideoLink(a)) - Number(hasVideoLink(b)));
   let current = list;
+  // The copy under web/public is of videos/publish.json alone.
+  const listWriters =
+    listPath === PUBLISH_LIST_PATH
+      ? {}
+      : { savePublishListImpl: (recorded) => savePublishList(recorded, listPath), copyVideosManifestImpl: () => {} };
   for (const pendingEntry of linkTargetsFirst) {
     const entry = current.videos.find((video) => video.id === pendingEntry.id);
     current = await publishEntryImpl({
@@ -1461,7 +1506,11 @@ export async function uploadOrMakePublic({
       publicVideo: false,
       pipelineVersion: readPipelineVersionImpl(entry.videoFile),
       log,
+      ...listWriters,
     });
+  }
+  if (waiting.length > pending.length) {
+    log(`${waiting.length - pending.length} entries still wait for upload, held by --limit.`);
   }
   return current;
 }

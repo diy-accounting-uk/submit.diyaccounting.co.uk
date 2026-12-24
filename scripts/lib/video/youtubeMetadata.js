@@ -136,7 +136,8 @@ const normalisedText = (text) => text.replace(/\s+/g, " ").trim();
 
 /**
  * The chapters of a recording, from its caption file and its scene script: each on-camera scene's
- * chapter label at the start of the first cue that shows one of its captions. Chapters closer than
+ * chapter label at the start of the first cue that shows one of its captions. The scenes of one
+ * lesson of a course video are one chapter. Chapters closer than
  * ten seconds merge into the earlier start under the later label, and a last chapter shorter than
  * ten seconds joins the one before it. The first chapter starts at 00:00.
  *
@@ -150,22 +151,22 @@ export function chaptersFromVtt(vttText, scenes) {
     if (scene.offCamera || !scene.chapter) continue;
     for (const step of scene.steps ?? []) {
       const text = captionTextForStep(step);
-      if (text) captions.push({ sceneId: scene.id, label: scene.chapter, text: normalisedText(text) });
+      if (text) captions.push({ chapterKey: scene.lesson ?? scene.id, label: scene.chapter, text: normalisedText(text) });
     }
   }
   const cues = parseVttCues(vttText);
-  const firstStartBySceneId = new Map();
+  const firstStartByKey = new Map();
   let nextCaption = 0;
   for (const cue of cues) {
     const found = captions.findIndex((caption, index) => index >= nextCaption && caption.text === cue.text);
     if (found === -1) continue;
     nextCaption = found + 1;
-    const { sceneId, label } = captions[found];
-    if (!firstStartBySceneId.has(sceneId)) firstStartBySceneId.set(sceneId, { startMs: cue.startMs, label });
+    const { chapterKey, label } = captions[found];
+    if (!firstStartByKey.has(chapterKey)) firstStartByKey.set(chapterKey, { startMs: cue.startMs, label });
   }
   const endMs = cues.length ? Math.max(...cues.map((cue) => cue.endMs)) : 0;
   const chapters = [];
-  for (const { startMs, label } of [...firstStartBySceneId.values()].sort((a, b) => a.startMs - b.startMs)) {
+  for (const { startMs, label } of [...firstStartByKey.values()].sort((a, b) => a.startMs - b.startMs)) {
     const start = chapters.length === 0 ? 0 : startMs;
     const previous = chapters.at(-1);
     if (previous && start - previous.startMs < MIN_CHAPTER_MS) {
