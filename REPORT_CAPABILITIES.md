@@ -3067,11 +3067,11 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### OPS-213 Write the videos, the bundles and the home activity list into the deployed pages for the environment
 
 - **Use when:** the deployed videos pages and the bundles page must hold, in their HTML, only the videos and bundles that the environment lists, for a crawler or an assistant that runs no JavaScript.
-- **Does:** publish-content.mjs fills the marked block of videos.html, the five videos-*.html pages, bundles.html, index.html and cy/index.html in a built web root. The home block holds one link for each activity that a signed-out visitor sees, grouped by area, by the rule of catalog-service.js. A video page block holds each listed video's title, description, thumbnail and one VideoObject JSON-LD block. The bundles block holds each listed bundle's name, price and the activities it files. It adds a video:video entry per listed video to the pages' sitemap.xml entries. The listing rule is the rule of the page scripts: an item that names a catalogue activity shows where the activity lists the environment, a bundle where its listedInEnvironments lists it. The page scripts replace the block when they run. It is a pure function of the web root's files and the environment name. deploy-stacks.yml and deploy-app.js run it after publish-sitemap.mjs.
+- **Does:** publish-content.mjs fills the marked block of videos.html, the five videos-*.html pages, bundles.html, index.html and cy/index.html in a built web root. The home block holds one link for each activity that a signed-out visitor sees, grouped by area, by the rule of catalog-service.js. A video page block holds each listed video's title, description, thumbnail and one VideoObject JSON-LD block. The bundles block holds each listed bundle's name, price and the activities it files. It adds a video:video entry per listed video to the pages' sitemap.xml entries. It writes diya-gl-filings.json with diya-gl-filings.mjs: the kinds of filing that the environment lists and takes from a DIYA-GL book. The listing rule is the rule of the page scripts: an item that names a catalogue activity shows where the activity lists the environment, a bundle where its listedInEnvironments lists it. The page scripts replace the block when they run. It is a pure function of the web root's files and the environment name. deploy-stacks.yml and deploy-app.js run it after publish-sitemap.mjs.
 - **Run:** `node scripts/publish-content.mjs <web-root> <environment-name>`
 - **Entry:** `scripts/publish-content.mjs:renderVideoPageBlock`; `scripts/publish-content.mjs:renderBundlesBlock`
-- **Files:** scripts/publish-content.mjs, scripts/page-markers.mjs, app/unit-tests/scripts/publishContent.test.js, scripts/deploy-app.js, .github/workflows/deploy-stacks.yml, web/public/videos.html, web/public/bundles.html, web/public/index.html, web/public/cy/index.html
-- **Keywords:** home page, activities, videos, bundles, prices, video object, video sitemap, json-ld, no javascript, crawler, catalogue environments
+- **Files:** scripts/publish-content.mjs, scripts/diya-gl-filings.mjs, web/public/lib/book-filing-kinds.js, web/public/diya-gl-filings.json, app/unit-tests/scripts/diyaGlFilings.test.js, scripts/page-markers.mjs, app/unit-tests/scripts/publishContent.test.js, scripts/deploy-app.js, .github/workflows/deploy-stacks.yml, web/public/videos.html, web/public/bundles.html, web/public/index.html, web/public/cy/index.html
+- **Keywords:** home page, activities, videos, bundles, prices, video object, video sitemap, json-ld, no javascript, crawler, catalogue environments, diya-gl-filings.json, book hand-off kinds
 - **Related:** OPS-143, SITE-31
 
 #### OPS-144 Set up Node, npm dependencies and optionally Java for a job
@@ -7886,6 +7886,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - book figures: [SS-01](#ss-01-run-the-diya-gl-calculation-engine)
 - book format: [MCP-29](#mcp-29-answer-help-questions-and-the-diya-gl-book-format-from-the-hosted-connector)
 - book from workbook: [MCP-11](#mcp-11-seed-a-book-from-a-workbook-set)
+- book hand-off kinds: [OPS-213](#ops-213-write-the-videos-the-bundles-and-the-home-activity-list-into-the-deployed-pages-for-the-environment)
 - book keys: [BILL-23](#bill-23-store-diya-gl-books-in-s3)
 - book ownership: [BILL-15](#bill-15-move-a-book-to-a-client)
 - book page: [SS-26](#ss-26-serve-the-diya-gl-product-pages-and-shell)
@@ -8501,6 +8502,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - diya-gl stack: [BILL-39](#bill-39-cdk-diya-gl-stack)
 - diya-gl zip: [SS-03](#ss-03-read-and-write-diya-gl-interchange-formats)
 - diya-gl-cert: [SS-37](#ss-37-request-acm-certificates)
+- diya-gl-filings.json: [OPS-213](#ops-213-write-the-videos-the-bundles-and-the-home-activity-list-into-the-deployed-pages-for-the-environment)
 - diya-submit-ci: [OPS-69](#ops-69-assume-and-clear-local-aws-deployment-credentials)
 - diya-submit-ci-session: [DEV-69](#dev-69-make-the-sessions-own-one-hour-ci-aws-credentials)
 - diya-submit-mcp: [MCP-01](#mcp-01-expose-the-submission-mcp-server-and-tools)

@@ -814,6 +814,46 @@ class EdgeStackTest {
                 < EdgeStack.PUBLIC_DEADLINES_RATE_LIMIT_PER_FIVE_MINUTES);
     }
 
+    @SuppressWarnings("unchecked")
+    private static List<Map<String, Object>> cacheBehaviours(Template template) {
+        var distribution = template.findResources("AWS::CloudFront::Distribution")
+                .values()
+                .iterator()
+                .next();
+        var properties = (Map<String, Object>) distribution.get("Properties");
+        var config = (Map<String, Object>) properties.get("DistributionConfig");
+        return (List<Map<String, Object>>) config.get("CacheBehaviors");
+    }
+
+    @Test
+    void theDiyaGlFilingsFileComesFromTheWebOriginAndAnswersTheSitesThatReadThePublicLookups() {
+        Template template = Template.fromStack(synthEdgeStack());
+        Map<String, Object> publicLookupsPolicy = Map.of(
+                "ResponseHeadersPolicyConfig",
+                Match.objectLike(Map.of("Name", Match.stringLikeRegexp("-public-deadlines-whp$"))));
+        String policyId = template.findResources(
+                        "AWS::CloudFront::ResponseHeadersPolicy",
+                        Match.objectLike(Map.of("Properties", publicLookupsPolicy)))
+                .keySet()
+                .iterator()
+                .next();
+        List<Map<String, Object>> behaviours = cacheBehaviours(template);
+        Map<String, Object> filings = behaviours.stream()
+                .filter(behaviour -> "/diya-gl-filings.json".equals(behaviour.get("PathPattern")))
+                .findFirst()
+                .orElseThrow();
+        Map<String, Object> embed = behaviours.stream()
+                .filter(behaviour -> "/embed/*".equals(behaviour.get("PathPattern")))
+                .findFirst()
+                .orElseThrow();
+        assertEquals(Map.of("Ref", policyId), filings.get("ResponseHeadersPolicyId"));
+        assertEquals(embed.get("TargetOriginId"), filings.get("TargetOriginId"));
+        assertEquals(List.of("GET", "HEAD"), filings.get("AllowedMethods"));
+        // AWS's managed CachingOptimized policy keeps an answer for the time its Cache-Control names.
+        assertEquals("658327ea-f89d-4fab-a63d-7e88639e58f6", filings.get("CachePolicyId"));
+        assertFalse(filings.containsKey("FunctionAssociations"));
+    }
+
     @Test
     void markdownCopiesAreServedWithNoindexAndTheSecurityHeadersWhileOtherPathsKeepTheirPolicies() {
         Template template = Template.fromStack(synthEdgeStack());

@@ -92,6 +92,8 @@ import { apiEndpoint as hmrcItsaBsasTriggerPostApiEndpoint } from "../functions/
 import { apiEndpoint as hmrcItsaBsasSelfEmploymentGetApiEndpoint } from "../functions/hmrc/hmrcItsaBsasSelfEmploymentGet.js";
 import { apiEndpoint as hmrcItsaBsasSelfEmploymentAdjustPostApiEndpoint } from "../functions/hmrc/hmrcItsaBsasSelfEmploymentAdjustPost.js";
 import { loggedQueryOf, routePatternOf } from "../lib/loggedPath.js";
+import { loadCatalogFromRoot } from "../services/productCatalog.js";
+import { diyaGlFilings, DIYA_GL_FILINGS_CACHE_CONTROL, DIYA_GL_FILINGS_FILE } from "../../scripts/diya-gl-filings.mjs";
 import { apiEndpoint as hmrcItsaBsasUkPropertyGetApiEndpoint } from "../functions/hmrc/hmrcItsaBsasUkPropertyGet.js";
 import { apiEndpoint as hmrcItsaBsasUkPropertyAdjustPostApiEndpoint } from "../functions/hmrc/hmrcItsaBsasUkPropertyAdjustPost.js";
 import { apiEndpoint as hmrcItsaBsasForeignPropertyGetApiEndpoint } from "../functions/hmrc/hmrcItsaBsasForeignPropertyGet.js";
@@ -473,6 +475,12 @@ app.get(/^\/accounting\/(?!(?:index\.html)?$)/, async (req, res) => {
     if (value) res.setHeader(name, value);
   }
   res.status(response.status).send(Buffer.from(await response.arrayBuffer()));
+});
+
+// What this environment takes from a DIYA-GL book. The committed file is prod's.
+app.get(`/${DIYA_GL_FILINGS_FILE}`, (req, res) => {
+  res.setHeader("Cache-Control", DIYA_GL_FILINGS_CACHE_CONTROL);
+  res.json(diyaGlFilings(loadCatalogFromRoot(), process.env.ENVIRONMENT_NAME));
 });
 
 app.use(express.static(path.join(__dirname, "../../web/public"), { dotfiles: "allow" }));

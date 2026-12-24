@@ -263,6 +263,8 @@ describe("publishContent", () => {
       expect(readFileSync(join(webRoot, "cy/index.html"), "utf8")).toContain('href="../auth/login.html?next=');
       expect(readFileSync(join(webRoot, "videos-ch.html"), "utf8")).toContain("VideoObject");
       expect(readFileSync(join(webRoot, "sitemap.xml"), "utf8")).toContain("<video:video>");
+      const filings = JSON.parse(readFileSync(join(webRoot, "diya-gl-filings.json"), "utf8"));
+      expect(filings.kinds).toEqual(["vat", "micro-entity-accounts", "ct600"]);
     } finally {
       rmSync(webRoot, { recursive: true, force: true });
     }

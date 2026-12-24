@@ -42,6 +42,7 @@
     "bundle": "node scripts/bundle-for-tests.js",
     "bundle:books": "node scripts/build-books-bundle.mjs",
     "generate:submission-record": "node scripts/generate-submission-record.mjs",
+    "build:diya-gl-filings": "node scripts/diya-gl-filings.mjs web/public prod && prettier --write web/public/diya-gl-filings.json",
     "build:static-content": "node scripts/build-static-content.mjs",
     "build:go-links": "node scripts/build-go-links.mjs",
     "build:watch-links": "node scripts/build-watch-links.mjs",

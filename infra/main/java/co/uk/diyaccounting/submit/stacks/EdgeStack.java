@@ -992,6 +992,19 @@ public class EdgeStack extends Stack {
                         .build());
         infof("Added /embed/* behavior with the framing-allowed response headers policy");
 
+        // The DIYA-GL sites' pages read what this environment takes from a book, so the file has the
+        // CORS policy of the public lookups. PublishStack gives it its Cache-Control.
+        additionalBehaviors.put(
+                "/" + PublishStack.DIYA_GL_FILINGS_FILE,
+                BehaviorOptions.builder()
+                        .origin(localOrigin)
+                        .allowedMethods(AllowedMethods.ALLOW_GET_HEAD)
+                        .cachePolicy(CachePolicy.CACHING_OPTIMIZED)
+                        .viewerProtocolPolicy(ViewerProtocolPolicy.REDIRECT_TO_HTTPS)
+                        .responseHeadersPolicy(publicDeadlinesResponseHeadersPolicy)
+                        .compress(true)
+                        .build());
+
         // Add behaviour for /tests/* and /docs/* with short TTL cache policy
         additionalBehaviors.put("/tests/*", testsAndDocsBehaviorOptions);
         infof("Added /tests/* behavior with short TTL cache policy");

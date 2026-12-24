@@ -4,11 +4,11 @@
 
 // @capability OPS-213 Write the videos, the bundles and the home activity list into the deployed pages for the environment
 // - **Use when:** the deployed videos pages and the bundles page must hold, in their HTML, only the videos and bundles that the environment lists, for a crawler or an assistant that runs no JavaScript.
-// - **Does:** publish-content.mjs fills the marked block of videos.html, the five videos-*.html pages, bundles.html, index.html and cy/index.html in a built web root. The home block holds one link for each activity that a signed-out visitor sees, grouped by area, by the rule of catalog-service.js. A video page block holds each listed video's title, description, thumbnail and one VideoObject JSON-LD block. The bundles block holds each listed bundle's name, price and the activities it files. It adds a video:video entry per listed video to the pages' sitemap.xml entries. The listing rule is the rule of the page scripts: an item that names a catalogue activity shows where the activity lists the environment, a bundle where its listedInEnvironments lists it. The page scripts replace the block when they run. It is a pure function of the web root's files and the environment name. deploy-stacks.yml and deploy-app.js run it after publish-sitemap.mjs.
+// - **Does:** publish-content.mjs fills the marked block of videos.html, the five videos-*.html pages, bundles.html, index.html and cy/index.html in a built web root. The home block holds one link for each activity that a signed-out visitor sees, grouped by area, by the rule of catalog-service.js. A video page block holds each listed video's title, description, thumbnail and one VideoObject JSON-LD block. The bundles block holds each listed bundle's name, price and the activities it files. It adds a video:video entry per listed video to the pages' sitemap.xml entries. It writes diya-gl-filings.json with diya-gl-filings.mjs: the kinds of filing that the environment lists and takes from a DIYA-GL book. The listing rule is the rule of the page scripts: an item that names a catalogue activity shows where the activity lists the environment, a bundle where its listedInEnvironments lists it. The page scripts replace the block when they run. It is a pure function of the web root's files and the environment name. deploy-stacks.yml and deploy-app.js run it after publish-sitemap.mjs.
 // - **Run:** `node scripts/publish-content.mjs <web-root> <environment-name>`
 // - **Entry:** `scripts/publish-content.mjs:renderVideoPageBlock`; `scripts/publish-content.mjs:renderBundlesBlock`
-// - **Files:** scripts/publish-content.mjs, scripts/page-markers.mjs, app/unit-tests/scripts/publishContent.test.js, scripts/deploy-app.js, .github/workflows/deploy-stacks.yml, web/public/videos.html, web/public/bundles.html, web/public/index.html, web/public/cy/index.html
-// - **Keywords:** home page, activities, videos, bundles, prices, video object, video sitemap, json-ld, no javascript, crawler, catalogue environments
+// - **Files:** scripts/publish-content.mjs, scripts/diya-gl-filings.mjs, web/public/lib/book-filing-kinds.js, web/public/diya-gl-filings.json, app/unit-tests/scripts/diyaGlFilings.test.js, scripts/page-markers.mjs, app/unit-tests/scripts/publishContent.test.js, scripts/deploy-app.js, .github/workflows/deploy-stacks.yml, web/public/videos.html, web/public/bundles.html, web/public/index.html, web/public/cy/index.html
+// - **Keywords:** home page, activities, videos, bundles, prices, video object, video sitemap, json-ld, no javascript, crawler, catalogue environments, diya-gl-filings.json, book hand-off kinds
 // - **Related:** OPS-143, SITE-31
 // @end-capability
 
@@ -31,6 +31,7 @@ import {
 import { AREA_PAGES, FEATURED_IDS } from "../web/public/widgets/video-pages.js";
 import { videoPosterSrc, VIDEO_POSTER_WIDTH, VIDEO_POSTER_HEIGHT } from "../web/public/widgets/video-walkthrough.js";
 import { videoHeading } from "../web/public/lib/guide-journeys.js";
+import { publishDiyaGlFilings } from "./diya-gl-filings.mjs";
 import { escapeHtml, replaceBetweenMarkers } from "./page-markers.mjs";
 import { bundleSummary, listedBundles, priceSentence, tokenSentence } from "../web/public/lib/bundle-listing.js";
 
@@ -319,7 +320,8 @@ function fillPage(webRoot, page, markerName, content) {
 }
 
 /**
- * Write the environment's videos, bundles and home activities into the pages of a built web root, and the videos into its sitemap.
+ * Write the environment's videos, bundles and home activities into the pages of a built web root, the videos into its
+ * sitemap, and the file that tells the DIYA-GL pages what the environment takes from a book.
  * @param {string} webRoot directory whose contents are served at the site root
  * @param {string} environmentName
  * @param {(videoId: string) => string|undefined} [uploadDateOf]
@@ -337,6 +339,7 @@ export function publishContent(webRoot, environmentName, uploadDateOf = lazyUplo
   fillPage(webRoot, "cy/index.html", "home-activities", renderHomeActivitiesBlock(catalog, environmentName, "../", "cy"));
   const sitemapPath = join(webRoot, "sitemap.xml");
   writeFileSync(sitemapPath, addVideoEntries(readFileSync(sitemapPath, "utf8"), videos, uploadDateOf));
+  publishDiyaGlFilings(webRoot, environmentName);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

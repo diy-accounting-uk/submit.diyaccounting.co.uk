@@ -61,11 +61,15 @@ describe("blankedSettingsMessage", () => {
 });
 
 describe("webSyncCommands", () => {
-  test("sends the web root without the list of videos, then the list with the light publish's cache time", () => {
-    const [sync, list, ...others] = webSyncCommands("/tmp/web", "the-bucket");
-    expect(sync).toMatch(/^aws s3 sync \/tmp\/web s3:\/\/the-bucket\/ .*--exclude "videos\/publish\.json"/);
+  test("sends the web root without the two short-lived files, then each with its cache time", () => {
+    const [sync, list, filings, ...others] = webSyncCommands("/tmp/web", "the-bucket");
+    expect(sync).toMatch(
+      /^aws s3 sync \/tmp\/web s3:\/\/the-bucket\/ .*--exclude "videos\/publish\.json" --exclude "diya-gl-filings\.json"/,
+    );
     expect(list).toMatch(/^aws s3 cp \/tmp\/web\/videos\/publish\.json s3:\/\/the-bucket\/videos\/publish\.json /);
     expect(list).toContain(`--cache-control ${VIDEO_LIST_CACHE_CONTROL}`);
+    expect(filings).toMatch(/^aws s3 cp \/tmp\/web\/diya-gl-filings\.json s3:\/\/the-bucket\/diya-gl-filings\.json /);
+    expect(filings).toContain("--content-type application/json --cache-control max-age=300 ");
     expect(others).toEqual([]);
   });
 });
