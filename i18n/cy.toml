@@ -38987,26 +38987,46 @@ cy = '''Yn cyflwyno'''
 hash = "8687ecd39915"
 cy = '''Wedi’i lenwi o’ch cofnodion:'''
 
-[strings."itsa.check-declaration"]
-hash = "7609342dc466"
-cy = '''Datganiad'''
-
-[strings."itsa.check-declaration-text"]
-hash = "16842a272451"
-cy = '''Rwy’n datgan bod yr wybodaeth uchod yn gywir ac yn gyflawn hyd eithaf fy ngwybodaeth.'''
-
-[strings."itsa.check-declaration-missing"]
-hash = "b9f076150cc8"
-cy = '''Ticiwch y datganiad cyn i chi gyflwyno'''
-
 [strings."itsa.check-back"]
 hash = "8d61a1d04fd6"
 cy = '''Yn ôl i’r ffurflen'''
 
 [strings."itsa.check-not-sent"]
-hash = "d0d61d719c62"
-cy = '''Nid yw CThEF wedi cael dim eto. Bydd yn cael y ffigurau isod pan fyddwch yn cyflwyno.'''
+hash = "e9b0358b716d"
+cy = '''Nid yw’r ffigurau hyn wedi’u hanfon eto. Bydd CThEF yn eu cael pan fyddwch yn cyflwyno.'''
 
 [strings."itsa.check-year-so-far"]
 hash = "20114d1455c1"
 cy = '''Cyfanswm y flwyddyn dreth hyd yn hyn, hyd at ddiwedd y cyfnod, yw pob ffigur.'''
+
+[strings."itsa.check-confirm-heading-quarterly"]
+hash = "22d4626d5c5d"
+cy = '''Cadarnhau’r ffigurau'''
+
+[strings."itsa.check-confirm-year-so-far"]
+hash = "2cd198f43af4"
+cy = '''Mae’r ffigurau hyn yn cyd-fynd â’m cofnodion ar gyfer y flwyddyn dreth hyd yn hyn, ac rwyf am eu hanfon at CThEF.'''
+
+[strings."itsa.check-confirm-period"]
+hash = "cebda910d0b4"
+cy = '''Mae’r ffigurau hyn yn cyd-fynd â’m cofnodion ar gyfer y cyfnod hwn, ac rwyf am eu hanfon at CThEF.'''
+
+[strings."itsa.check-confirm-heading-amend"]
+hash = "c28dc0089726"
+cy = '''Cadarnhau’r newid'''
+
+[strings."itsa.check-confirm-amend"]
+hash = "2074e271265f"
+cy = '''Mae’r ffigurau wedi’u cywiro yn cyd-fynd â’m cofnodion, ac rwyf am i CThEF eu cael yn lle’r rhai a anfonais o’r blaen.'''
+
+[strings."itsa.check-confirm-heading-annual"]
+hash = "a1242a275f3e"
+cy = '''Cadarnhau eich addasiadau a’ch hawliadau'''
+
+[strings."itsa.check-confirm-annual"]
+hash = "d8ffc314ea66"
+cy = '''Dyma’r addasiadau a’r hawliadau rwyf am eu gwneud ar gyfer y flwyddyn dreth hon, ac rwyf am eu hanfon at CThEF.'''
+
+[strings."itsa.check-confirm-missing"]
+hash = "c78cee9df417"
+cy = '''Ticiwch y blwch i gadarnhau cyn i chi gyflwyno'''

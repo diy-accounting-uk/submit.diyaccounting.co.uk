@@ -15,16 +15,40 @@ const WIDTHS = [1440, 390, 320];
 
 const WORDS = {
   quarterly: {
-    en: { heading: "Check your quarterly update", file: "File quarterly update" },
-    cy: { heading: "Gwiriwch eich diweddariad chwarterol", file: "Cyflwyno’r diweddariad chwarterol" },
+    en: {
+      heading: "Check your quarterly update",
+      file: "File quarterly update",
+      confirmHeading: "Confirm the figures",
+      confirm: "These figures match my records for this period, and I want to send them to HMRC.",
+      confirmYearSoFar: "These figures match my records for the tax year so far, and I want to send them to HMRC.",
+    },
+    cy: {
+      heading: "Gwiriwch eich diweddariad chwarterol",
+      file: "Cyflwyno’r diweddariad chwarterol",
+      confirmHeading: "Cadarnhau’r ffigurau",
+    },
   },
   amend: {
-    en: { heading: "Check your amendment", file: "File amendment" },
-    cy: { heading: "Gwiriwch eich diwygiad", file: "Cyflwyno’r diwygiad" },
+    en: {
+      heading: "Check your amendment",
+      file: "File amendment",
+      confirmHeading: "Confirm the change",
+      confirm: "The corrected figures match my records, and I want HMRC to have them in place of the ones I sent before.",
+    },
+    cy: { heading: "Gwiriwch eich diwygiad", file: "Cyflwyno’r diwygiad", confirmHeading: "Cadarnhau’r newid" },
   },
   annual: {
-    en: { heading: "Check your annual submission", file: "File annual submission" },
-    cy: { heading: "Gwiriwch eich cyflwyniad blynyddol", file: "Cyflwyno’r cyflwyniad blynyddol" },
+    en: {
+      heading: "Check your annual submission",
+      file: "File annual submission",
+      confirmHeading: "Confirm your adjustments and claims",
+      confirm: "These are the adjustments and claims I want to make for this tax year, and I want to send them to HMRC.",
+    },
+    cy: {
+      heading: "Gwiriwch eich cyflwyniad blynyddol",
+      file: "Cyflwyno’r cyflwyniad blynyddol",
+      confirmHeading: "Cadarnhau eich addasiadau a’ch hawliadau",
+    },
   },
 };
 
@@ -89,15 +113,18 @@ for (const check of CASES) {
       expect(shown).toHaveLength(expected.length + totals.length);
     });
 
-    test("sends one filing for two presses, and only after the declaration", async ({ page }) => {
+    test("sends one filing for two presses, and only after the confirmation", async ({ page }) => {
       await openCheckPageSite(page, check);
       await page.locator("#checkBtn").click();
 
+      const words = WORDS[check.kind].en;
+      await expect(checkPage(page).getByRole("region", { name: words.confirmHeading })).toBeVisible();
+      await expect(checkPage(page)).not.toContainText(/declare|declaration|complete|final/i);
       await fileButton(page).click();
-      await expect(checkPage(page).getByRole("alert")).toContainText("Tick the declaration before you file");
+      await expect(checkPage(page).getByRole("alert")).toContainText("Tick the box to confirm before you file");
       expect(await sent(page)).toBe(0);
 
-      await page.getByLabel("I declare that the information above is correct and complete to the best of my knowledge.").check();
+      await page.getByLabel(check.yearSoFar ? words.confirmYearSoFar : words.confirm, { exact: true }).check();
       await fileButton(page).evaluate((button) => {
         button.click();
         button.click();
@@ -126,7 +153,7 @@ for (const check of CASES) {
       expect(await formValues(page)).toEqual(typed);
 
       await page.locator("#checkBtn").click();
-      await expect(page.locator("#itsaCheckDeclaration")).not.toBeChecked();
+      await expect(page.locator("#itsaCheckConfirmation")).not.toBeChecked();
     });
 
     test("reads at every width, in both languages and both colour schemes, and passes axe", async ({ page }, testInfo) => {
@@ -137,6 +164,7 @@ for (const check of CASES) {
         const words = WORDS[check.kind][language];
         await expect(checkPage(page).getByRole("heading", { level: 2 })).toHaveText(words.heading);
         await expect(fileButton(page)).toHaveText(words.file);
+        await expect(checkPage(page).getByRole("heading", { level: 3 })).toHaveText(words.confirmHeading);
         await page.addScriptTag({ path: AXE_PATH });
         for (const colorScheme of ["light", "dark"]) {
           await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
@@ -179,16 +207,16 @@ test("only a typed figure has a Change link", async ({ page }) => {
 });
 
 for (const answer of ["not-filed", "error"]) {
-  test(`a filing that ends ${answer} can be pressed again, with the declaration kept`, async ({ page }) => {
+  test(`a filing that ends ${answer} can be pressed again, with the confirmation kept`, async ({ page }) => {
     await openCheckPageSite(page, annual);
     await page.locator("#checkBtn").click();
-    await page.locator("#itsaCheckDeclaration").check();
+    await page.locator("#itsaCheckConfirmation").check();
     await fileButton(page).click();
     await checkPage(page).getByRole("link", { name: "Change Basis period adjustment" }).click();
     await expect(checkPage(page)).toBeVisible();
     await page.evaluate((value) => window.answer(value), answer);
     await expect(fileButton(page)).toBeEnabled();
-    await expect(page.locator("#itsaCheckDeclaration")).toBeChecked();
+    await expect(page.locator("#itsaCheckConfirmation")).toBeChecked();
     await fileButton(page).click();
     expect(await sent(page)).toBe(2);
   });
@@ -197,7 +225,7 @@ for (const answer of ["not-filed", "error"]) {
 test("no second press sends while the browser leaves for HMRC's sign-in", async ({ page }) => {
   await openCheckPageSite(page, annual);
   await page.locator("#checkBtn").click();
-  await page.locator("#itsaCheckDeclaration").check();
+  await page.locator("#itsaCheckConfirmation").check();
   await fileButton(page).click();
   await page.evaluate(() => window.answer("leaving"));
   await expect(checkPage(page)).toBeVisible();

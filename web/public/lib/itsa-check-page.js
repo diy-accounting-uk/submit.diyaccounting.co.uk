@@ -4,7 +4,8 @@
 // web/public/lib/itsa-check-page.js
 // The check page between an Income Tax form and HMRC: what is being filed and for which period, each
 // figure under HMRC's words with the record it came from, a typed claim marked as one, and the
-// declaration beside the button that files. The form stays on the page, hidden, so the way back
+// confirmation beside the button that files. HMRC takes a declaration with the tax return alone, so the
+// person confirms here what each kind of filing is, and never that its figures are final. The form stays on the page, hidden, so the way back
 // finds every figure as it was.
 
 import "./form-errors.js";
@@ -15,22 +16,39 @@ import { changeLink, fieldToChange, focusField } from "./review-change.js";
 // page-chrome.js gives the text in the reader's language; without it the English stands.
 const siteText = (id, english) => (globalThis.siteText ? globalThis.siteText(id, english) : english);
 
-const DECLARATION_ID = "itsaCheckDeclaration";
+const CONFIRMATION_ID = "itsaCheckConfirmation";
 const HEADING_ID = "itsaCheckHeading";
 const SEND_HEADING_ID = "itsaCheckSendHeading";
 
 const WORDS = {
-  quarterly: () => ({
+  quarterly: ({ yearSoFar }) => ({
     heading: siteText("itsa.check-heading-quarterly", "Check your quarterly update"),
     file: siteText("itsa.check-file-quarterly", "File quarterly update"),
+    confirmHeading: siteText("itsa.check-confirm-heading-quarterly", "Confirm the figures"),
+    confirm: yearSoFar
+      ? siteText(
+          "itsa.check-confirm-year-so-far",
+          "These figures match my records for the tax year so far, and I want to send them to HMRC.",
+        )
+      : siteText("itsa.check-confirm-period", "These figures match my records for this period, and I want to send them to HMRC."),
   }),
   amend: () => ({
     heading: siteText("itsa.check-heading-amend", "Check your amendment"),
     file: siteText("itsa.check-file-amend", "File amendment"),
+    confirmHeading: siteText("itsa.check-confirm-heading-amend", "Confirm the change"),
+    confirm: siteText(
+      "itsa.check-confirm-amend",
+      "The corrected figures match my records, and I want HMRC to have them in place of the ones I sent before.",
+    ),
   }),
   annual: () => ({
     heading: siteText("itsa.check-heading-annual", "Check your annual submission"),
     file: siteText("itsa.check-file-annual", "File annual submission"),
+    confirmHeading: siteText("itsa.check-confirm-heading-annual", "Confirm your adjustments and claims"),
+    confirm: siteText(
+      "itsa.check-confirm-annual",
+      "These are the adjustments and claims I want to make for this tax year, and I want to send them to HMRC.",
+    ),
   }),
 };
 
@@ -132,25 +150,13 @@ function recordsLine(records) {
   );
 }
 
-function sendStep(fileButton, backButton) {
-  const declaration = create("input", { type: "checkbox", id: DECLARATION_ID, name: DECLARATION_ID, required: true });
+function sendStep(words, fileButton, backButton) {
+  const confirmation = create("input", { type: "checkbox", id: CONFIRMATION_ID, name: CONFIRMATION_ID, required: true });
   const step = create(
     "section",
     { className: "send-step" },
-    create("h3", { id: SEND_HEADING_ID }, siteText("itsa.check-declaration", "Declaration")),
-    create(
-      "div",
-      { className: "choice" },
-      declaration,
-      create(
-        "label",
-        { htmlFor: DECLARATION_ID },
-        siteText(
-          "itsa.check-declaration-text",
-          "I declare that the information above is correct and complete to the best of my knowledge.",
-        ),
-      ),
-    ),
+    create("h3", { id: SEND_HEADING_ID }, words.confirmHeading),
+    create("div", { className: "choice" }, confirmation, create("label", { htmlFor: CONFIRMATION_ID }, words.confirm)),
     create("div", { className: "button-group" }, fileButton, backButton),
   );
   step.setAttribute("aria-labelledby", SEND_HEADING_ID);
@@ -179,7 +185,7 @@ function sendStep(fileButton, backButton) {
  *   nothing more can be pressed. "not-filed": the check page stays, and File can be pressed again.
  */
 export function showItsaCheckPage(container, check) {
-  const words = WORDS[check.kind]();
+  const words = WORDS[check.kind](check);
   const { form } = check;
   const formDisplay = form.style.display;
   const openedFrom = document.activeElement;
@@ -210,10 +216,10 @@ export function showItsaCheckPage(container, check) {
 
   async function file() {
     if (state !== "open") return;
-    const declared = window.formErrors.requireChecked({
-      [DECLARATION_ID]: siteText("itsa.check-declaration-missing", "Tick the declaration before you file"),
+    const confirmed = window.formErrors.requireChecked({
+      [CONFIRMATION_ID]: siteText("itsa.check-confirm-missing", "Tick the box to confirm before you file"),
     });
-    if (!declared) return;
+    if (!confirmed) return;
     setState("sending");
     let answer;
     try {
@@ -233,7 +239,7 @@ export function showItsaCheckPage(container, check) {
   const heading = create("h2", { id: HEADING_ID, tabIndex: -1 }, words.heading);
   container.replaceChildren(
     heading,
-    create("p", {}, siteText("itsa.check-not-sent", "HMRC has nothing yet. It gets the figures below when you file.")),
+    create("p", {}, siteText("itsa.check-not-sent", "These figures are not sent yet. HMRC gets them when you file.")),
     ...(check.yearSoFar
       ? [
           create(
@@ -246,7 +252,7 @@ export function showItsaCheckPage(container, check) {
     filingDetails(check),
     ...(check.records ? [recordsLine(check.records)] : []),
     ...check.sections.flatMap(figuresTable),
-    sendStep(fileButton, backButton),
+    sendStep(words, fileButton, backButton),
   );
   fileButton.addEventListener("click", file);
   backButton.addEventListener("click", () => backToForm());
