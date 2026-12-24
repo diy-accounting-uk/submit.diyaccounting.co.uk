@@ -6,6 +6,8 @@ import fs from "node:fs";
 import path from "node:path";
 import JSZip from "jszip";
 import { pathToFileURL } from "node:url";
+import { buildNewBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-new-book.js";
+import { loadTaxDataForBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
 
 const LANDLORD_DIRECTORY = path.join(process.cwd(), "mcp/test/fixtures/landlord-uk-property");
 const bundleUrl = pathToFileURL(path.join(process.cwd(), "web/public/lib/books-bundle.js")).href;
@@ -16,6 +18,33 @@ describe("books-bundle.js", () => {
     const stamped = bundleText.match(/engineVersion:"([^"+]+)/)?.[1];
     const pinned = JSON.parse(fs.readFileSync(path.join(process.cwd(), "package.json"), "utf8")).dependencies["@diy-accounting-uk/diya-gl"];
     expect(stamped, "run npm run bundle:books after a diya-gl pin change").toBe(pinned);
+  });
+
+  it.each(["bst", "taxi", "se", "ltd"])("reports on a new %s book that states no tax rates, with its own year's", async (product) => {
+    const bundle = await import(bundleUrl);
+    const start = { product, businessName: "Harbour Bakery", yearEnd: product === "ltd" ? "2027-03-31" : "2027-04-05" };
+    const book = buildNewBook(start);
+    const withRates = buildNewBook(start, await loadTaxDataForBook(book));
+    expect(book).not.toHaveProperty("tax");
+    const report = await bundle.reportOfBook(book, [], product);
+    expect(report.values).toEqual(bundle.buildFileReportDocument(withRates, [], product, bundle.productModule(product)).values);
+    expect(book).not.toHaveProperty("tax");
+  });
+
+  it("keeps a rate that the book states", async () => {
+    const bundle = await import(bundleUrl);
+    const book = buildNewBook({ product: "se", businessName: "Harbour Bakery", yearEnd: "2027-04-05" });
+    const [account] = Object.keys(book.accounts.sales);
+    const sale = {
+      entryNumber: "S1",
+      postingDate: "2026-05-04",
+      sourceJournalID: "sales",
+      accountMainID: account,
+      amount: 40000,
+      amountCurrency: "GBP",
+    };
+    const valuesWith = async (tax) => (await bundle.reportOfBook({ ...book, ...tax }, [sale], "se")).values;
+    expect(await valuesWith({ tax: { incomeTax: { basicRate: 0.5 } } })).not.toEqual(await valuesWith({}));
   });
 
   it("exposes the book reader, the register book builder, the book writers and the report builder, the five filing derivations, the CT600 figures and long period model, the two accounts derivations, the workbook cell reader and the finder of the VAT Flat Rate Scheme", async () => {
@@ -47,6 +76,7 @@ describe("books-bundle.js", () => {
       "readBookSource",
       "readBookSources",
       "readWorkbookCells",
+      "reportOfBook",
       "section455RateChangeDate",
       "smallCompanyAccountsFromBook",
       "splitLongPeriodFigures",

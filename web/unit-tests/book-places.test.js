@@ -90,8 +90,7 @@ describe("a save of this browser's copy to the account", () => {
     ...interchange,
     stampBook,
     readBookSource: vi.fn((bytes, name) => interchange.readBookSource(bytes, name, { products: PRODUCTS })),
-    buildFileReportDocument: () => ({ sheets: {} }),
-    productModule: () => ({}),
+    reportOfBook: async () => ({ sheets: {} }),
   };
   const answer = (status, body) => fetchWithIdToken.mockResolvedValue({ ok: status === 200, status, json: async () => body });
 

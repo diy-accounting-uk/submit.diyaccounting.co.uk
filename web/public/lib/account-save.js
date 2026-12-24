@@ -65,13 +65,13 @@ export const isLaterFormat = (bundle, book) => formatNumberOf(book) > formatNumb
 
 /**
  * The body of a save.
- * @param {{readBookSource: Function, buildFileReportDocument: Function, productModule: Function, writeDiyaGlZip: Function}} bundle
+ * @param {{readBookSource: Function, reportOfBook: Function, writeDiyaGlZip: Function}} bundle
  * @param {{product: string, book: object, lines: object[]}} copy
  * @param {string} title - for a book that states no business
  */
 export async function saveBodyOf(bundle, copy, title) {
   const { book, lines, product } = await bundle.readBookSource(bookFileOf(copy), "book.json");
-  const report = bundle.buildFileReportDocument(book, lines, product, bundle.productModule(product));
+  const report = await bundle.reportOfBook(book, lines, product);
   const zip = await bundle.writeDiyaGlZip({ book, lines, report });
   const info = book.documentInfo ?? {};
   return {

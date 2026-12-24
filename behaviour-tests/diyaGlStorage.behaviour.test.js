@@ -95,7 +95,7 @@ test.afterAll(async () => {
 test("a signed-in person saves, lists, opens and deletes a DIYA-GL book under Accounting", async ({ page }) => {
   test.skip(
     runTestServer === "run",
-    "the local server has no DIYA-GL storage routes, so the books API exists only on a deployed environment; skipping.",
+    "this suite starts the local server with no bucket for DIYA-GL books, so it runs on a deployed environment only; skipping.",
   );
 
   addOnPageLogging(page);

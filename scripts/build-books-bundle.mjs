@@ -275,6 +275,17 @@ import { microEntityAccountsFromResults } from "./app/services/microEntityAccoun
 export { mapIxbrlAccounts } from "@diy-accounting-uk/diya-gl/dist/app/lib/ixbrl-accounts.js";
 export { writeBookJson, writeDiyaGlZip } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
 export { buildFileReportDocument } from "@diy-accounting-uk/diya-gl/dist/app/bin/export.js";
+import { buildFileReportDocument } from "@diy-accounting-uk/diya-gl/dist/app/bin/export.js";
+import { productModule } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
+import { taxTablesForProduct } from "@diy-accounting-uk/diya-gl/dist/app/lib/xlsx-exporter.js";
+// A book that a DIYA-GL page started states no rates. Its report takes those of the book's own tax year, as the
+// page does, and a rate that the book states stands.
+export async function reportOfBook(book, lines, product) {
+  const yearTax = taxTablesForProduct(await loadTaxDataForBook(book), product);
+  const tax = { ...yearTax, ...book.tax };
+  for (const table of Object.keys(yearTax)) tax[table] = { ...yearTax[table], ...book.tax?.[table] };
+  return buildFileReportDocument({ ...book, tax }, lines, product, productModule(product));
+}
 export { productModule } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
 export { canonicalBookToml, canonicalLinesJsonl } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-canonical.js";
 import JSZip from "jszip";

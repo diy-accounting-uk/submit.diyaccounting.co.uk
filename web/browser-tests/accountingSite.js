@@ -120,20 +120,36 @@ function fixTime(now) {
 /**
  * Opens the page.
  * @param {import("@playwright/test").Page} page
- * @param {{now: Date, entitlement?: object, account?: AccountBook[], browser?: object[], notes?: object, welsh?: boolean}} site - browser: the
- *   records of the DIYA-GL pages' store; notes: by book id, what the browser noted
+ * @param {{now: Date, entitlement?: object, account?: AccountBook[], browser?: object[], notes?: object, welsh?: boolean,
+ *   prepare?: (site: object) => Promise<void>, isPending?: boolean}} site - browser: the
+ *   records of the DIYA-GL pages' store; notes: by book id, what the browser noted; prepare: work before the page opens;
+ *   isPending: the account does not answer yet
  * @returns {Promise<{entitlement: object, books: Map<string, AccountBook>, puts: object[], beforePut: Function|null, beforeRead: Function|null}>}
  *   what the account holds, which a test reads and changes; beforePut(put) can answer in the account's place
  */
-export async function openAccountingSite(page, { now, entitlement = RESIDENT, account = [], browser = [], notes = {}, welsh = false }) {
-  const site = { entitlement, books: new Map(account.map((book) => [book.bookId, book])), puts: [], beforePut: null, beforeRead: null };
+export async function openAccountingSite(
+  page,
+  { now, entitlement = RESIDENT, account = [], browser = [], notes = {}, welsh = false, prepare, isPending = false },
+) {
+  const site = {
+    entitlement,
+    bundles: [],
+    books: new Map(account.map((book) => [book.bookId, book])),
+    puts: [],
+    beforePut: null,
+    beforeRead: null,
+  };
   await page.addInitScript(fixTime, now.getTime());
   await serveRealSite(page, {
     signedIn: true,
     apiHandler: (url) =>
       url.pathname === "/api/v1/diya-gl"
         ? { entitlement: site.entitlement, books: [...site.books.values()].map(({ metadata }) => metadata) }
-        : undefined,
+        : {
+            "/api/v1/bundle": { bundles: site.bundles },
+            "/api/v1/pass/my-passes": { passes: [] },
+            "/api/v1/affiliate/application": { state: "none" },
+          }[url.pathname],
   });
   await page.addInitScript(
     ({ language, books, notes }) => {
@@ -165,6 +181,10 @@ export async function openAccountingSite(page, { now, entitlement = RESIDENT, ac
   await page.route(/\/api\/v1\/diya-gl\/[^/?]+$/, async (route) => {
     const request = route.request();
     const bookId = new URL(request.url()).pathname.split("/").at(-1);
+    if (request.method() === "DELETE") {
+      site.books.delete(bookId);
+      return route.fulfill({ json: { bookId, deletedObjects: 2 } });
+    }
     const put = { bookId, ifMatch: request.headers()["if-match"]?.replaceAll('"', ""), body: request.postDataJSON() };
     site.puts.push(put);
     const answer = await site.beforePut?.(put, site.puts.length);
@@ -174,8 +194,18 @@ export async function openAccountingSite(page, { now, entitlement = RESIDENT, ac
     if (!stored) return route.fulfill({ status: 412, json: { message: "etag-mismatch", code: "etag-mismatch", ...metadata } });
     return route.fulfill({ json: { metadata } });
   });
+  // The payment is taken at once, as Stripe's notice would tell the account.
+  await page.route("**/api/v1/billing/checkout", (route) => {
+    const { returnTo } = route.request().postDataJSON();
+    Object.assign(site, {
+      entitlement: RESIDENT,
+      bundles: [{ bundleId: "resident-pro", allocated: true, stripeSubscriptionId: "sub_1", expiry: "2099-01-01T00:00:00.000Z" }],
+    });
+    return route.fulfill({ json: { checkoutUrl: `${returnTo ?? `${SITE_ORIGIN}/bundles.html`}?checkout=success&session_id=cs_1` } });
+  });
+  await prepare?.(site);
   await page.goto(`${SITE_ORIGIN}${welsh ? "/cy/accounting/index.html" : "/accounting/"}`, { waitUntil: "load" });
-  await expect(page.locator("#booksStatus")).toBeEmpty({ timeout: 30_000 });
+  if (!isPending) await expect(page.locator("#booksStatus")).toBeEmpty({ timeout: 30_000 });
   return site;
 }
 
