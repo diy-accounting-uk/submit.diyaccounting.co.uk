@@ -66,6 +66,8 @@ const EXPENSE_FIELDS = {
 const PURCHASE_CODES = { se: SE_PURCHASE_CODE_MAP, bst: BST_PURCHASE_CODE_MAP, taxi: TAXI_PURCHASE_CODE_MAP };
 const TURNOVER_ACCOUNTS = { se: ["4000", "4001", "4002", "4003"], bst: ["4000", "4001", "4002", "4003", "4004", "4005"], taxi: ["4000"] };
 const BAD_DEBT_ACCOUNTS = { se: ["4005"] };
+// The code map puts loan interest with the professional fees, as the workbook does. The update files it as interest.
+const LOAN_INTEREST_ACCOUNTS = { se: ["5803"] };
 
 /**
  * HMRC's field for an account of a sole trader's book, or undefined for an account that reaches no field of the summary.
@@ -76,6 +78,7 @@ const BAD_DEBT_ACCOUNTS = { se: ["4005"] };
 export function summaryFieldOf(product, account) {
   if (TURNOVER_ACCOUNTS[product].includes(account)) return { group: "income", field: "turnover" };
   if (BAD_DEBT_ACCOUNTS[product]?.includes(account)) return { group: "expenses", field: "irrecoverableDebts" };
+  if (LOAN_INTEREST_ACCOUNTS[product]?.includes(account)) return { group: "expenses", field: "interestOnBankOtherLoans" };
   const field = EXPENSE_FIELDS[product][PURCHASE_CODES[product][account]];
   return field && { group: "expenses", field };
 }
