@@ -24,9 +24,10 @@ import { build } from "esbuild";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { generateStandaloneValidatorSource, STANDALONE_VALIDATOR_NAMES } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-schema.js";
+import { STANDALONE_VALIDATOR_NAMES } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-schema.js";
 import { SCHEMA_VERSIONS } from "@diy-accounting-uk/diya-gl/dist/app/lib/app-resources.js";
 import { parse as parseToml } from "smol-toml";
+import { bookValidatorSource, withoutReaderWords } from "./lib/bookSchemaValidators.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const PACKAGE_DIR = resolve(ROOT, "node_modules", "@diy-accounting-uk", "diya-gl");
@@ -220,6 +221,17 @@ export default Ajv2020Stub;`,
   };
 }
 
+// The writers take a book's field order and types from the schemas, and no words.
+const schemaWordsAbsentPlugin = {
+  name: "schema-words-absent",
+  setup(pluginBuild) {
+    pluginBuild.onLoad({ filter: /\/public\/schema\/diya-gl-(book|lines)-v\d+\.schema\.json$/ }, ({ path }) => ({
+      contents: JSON.stringify(withoutReaderWords(JSON.parse(readFileSync(path, "utf8")))),
+      loader: "json",
+    }));
+  },
+};
+
 // The bundle's public surface: the engine read, the book of a company's next period from the register, the book writers (a JSON file, book.toml and lines.jsonl text, the provenance stamps), the three derivations, the CT600 figures
 // model (ct600Figures.js and ct600LongPeriod.js, the modules the server works the boxes with), the two accounts derivations, and the schemas
 // registered so the read validates and the writers order their keys with no further setup.
@@ -338,10 +350,7 @@ async function main() {
       ),
     ]),
   );
-  const generatedSource = generateStandaloneValidatorSource(schemas).replaceAll(
-    JSON.stringify({ _items: ['require("ajv-formats/dist/formats").', { str: "fullFormats" }, ""] }),
-    'require("ajv-formats/dist/formats").fullFormats',
-  );
+  const generatedSource = bookValidatorSource(schemas, STANDALONE_VALIDATOR_NAMES, PACKAGE_DIR);
 
   const result = await build({
     stdin: { contents: ENTRY_SOURCE, resolveDir: ROOT, loader: "js", sourcefile: "books-bundle-entry.js" },
@@ -354,7 +363,12 @@ async function main() {
     sourcemap: false,
     legalComments: "eof",
     banner: { js: LICENCE_COMMENT },
-    plugins: [nodeAbsentPlugin(embeddedResources()), overtypeSidecarAbsentPlugin(), ajvAbsentPlugin(generatedSource)],
+    plugins: [
+      nodeAbsentPlugin(embeddedResources()),
+      overtypeSidecarAbsentPlugin(),
+      ajvAbsentPlugin(generatedSource),
+      schemaWordsAbsentPlugin,
+    ],
     metafile: true,
     // export.js tests process.argv when it loads, to run as a command; a browser has no argv.
     define: { "process.env.NODE_ENV": '"production"', "process.argv": "[]", "DIYA_GL_BUNDLE": "true" },
