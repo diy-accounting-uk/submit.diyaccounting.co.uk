@@ -426,7 +426,7 @@ describe("companiesHouseSubmissionStatusPoll handler", () => {
 
     test("the emails owed still go when the gateway does not answer the poll", async () => {
       await fileAccounts("EML006", { scenario: "PENDING_FOREVER" });
-      sentAt("EML006", "2026-01-05T10:00:00.000Z");
+      sentAt("EML006", new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString());
       rewriteGatewayAnswer = () => {
         throw new Error("socket hang up");
       };

@@ -19976,9 +19976,9 @@ cy = '''<strong>Dilysu</strong>: I wirio pwy ydych chi ac i reoli eich sesiwn.''
 hash = "6d527edd62d0"
 cy = '''<strong>Hawliau</strong>: I gadw golwg ar eich bwndeli tanysgrifio a’ch mynediad at y gwasanaeth.'''
 
-[strings."privacy.service-emails-to-send-you-the-300538"]
-hash = "3005388fa211"
-cy = '''<strong>E-byst gwasanaeth</strong>: I anfon atoch fanylion tanysgrifiad, copi o dderbynneb ffeilio, a dolen a chod QR tocyn rydych yn ei gynhyrchu neu’n ei ddefnyddio. Mae’r e-byst hyn yn rhan o’r gwasanaeth, ac nid oes marchnata ynddynt. Rydym yn eu hanfon o support@diyaccounting.co.uk, ac mae eich ateb yn cyrraedd ein tîm cymorth. Os byddwch yn troi nodiadau atgoffa ymlaen, rydym yn anfon e-bost atoch cyn i ffeilio neu daliad ar eich rhestr dyddiadau dyledus fod yn ddyledus. Os byddwch yn troi rhybuddion gwylio ymlaen, rydym yn anfon e-bost atoch pan fydd cwmni rydych yn ei wylio yn ffeilio rhywbeth yn Nhŷ’r Cwmnïau. Gallwch ddiffodd pob un yn y Gosodiadau.'''
+[strings."privacy.service-emails-to-send-you-the-60e123"]
+hash = "60e1238289f9"
+cy = '''<strong>E-byst gwasanaeth</strong>: I anfon atoch fanylion tanysgrifiad, copi o dderbynneb ffeilio, hysbysiad pan fydd ffeilio yn dal i aros am CThEF neu Dŷ’r Cwmnïau, yn cael ei wrthod neu heb gael ateb, a dolen a chod QR tocyn rydych yn ei gynhyrchu neu’n ei ddefnyddio. Mae’r e-byst hyn yn rhan o’r gwasanaeth, ac nid oes marchnata ynddynt. Rydym yn eu hanfon o support@diyaccounting.co.uk, ac mae eich ateb yn cyrraedd ein tîm cymorth. Os byddwch yn troi nodiadau atgoffa ymlaen, rydym yn anfon e-bost atoch cyn i ffeilio neu daliad ar eich rhestr dyddiadau dyledus fod yn ddyledus. Os byddwch yn troi rhybuddion gwylio ymlaen, rydym yn anfon e-bost atoch pan fydd cwmni rydych yn ei wylio yn ffeilio rhywbeth yn Nhŷ’r Cwmnïau. Gallwch ddiffodd pob un yn y Gosodiadau.'''
 
 [strings."privacy.support-requests-to-answer-a-request-a8aaba"]
 hash = "a8aaba3f4cd5"
@@ -20744,9 +20744,9 @@ cy = '''Cyflawni contract'''
 hash = "c0d85bc9f55f"
 cy = '''Rheoli tanysgrifiadau'''
 
-[strings."privacy.service-emails-subscription-receipt-copy-pass-4c2317"]
-hash = "4c2317c8abf1"
-cy = '''E-byst gwasanaeth (tanysgrifiad, copi o dderbynneb, tocyn, nodiadau atgoffa a rhybuddion gwylio)'''
+[strings."privacy.service-emails-subscription-receipt-copy-filing-9f838a"]
+hash = "9f838ae2f69b"
+cy = '''E-byst gwasanaeth (tanysgrifiad, copi o dderbynneb, hysbysiadau ffeilio, tocyn, nodiadau atgoffa a rhybuddion gwylio)'''
 
 [strings."privacy.support-requests-reply-by-email-b9180c"]
 hash = "b9180c58fc93"

@@ -135,6 +135,7 @@ beforeAll(async () => {
     status: await import("@app/services/hmrcCtSubmissionStatus.js"),
     check: await import("@app/services/hmrcCtPendingReturnCheck.js"),
     filings: await import("@app/services/companiesHouseSubmissionInProgress.js"),
+    filingState: await import("@app/data/dynamoDbCompaniesHouseFilingStateRepository.js"),
     filingStatus: await import("@app/services/companiesHouseSubmissionStatus.js"),
     filingEmails: await import("@app/services/companiesHouseFilingEmails.js"),
     templates: await import("@app/lib/customerEmailTemplates.js"),
@@ -283,5 +284,128 @@ describe("System: a Companies House filing's emails", () => {
     await runTwice(daysOn(1));
     expect(forFiling("SYS102")).toHaveLength(1);
     expect(forFiling("SYS102")[0].data.reasons).toEqual([{ code: "3", text: "The balance sheet total […] does not agree" }]);
+  });
+});
+
+// Records as a release without these emails left them: no language, no mark, no email owed and no time a page asked.
+describe("System: the first run finds filings that an earlier release recorded", () => {
+  const setCreatedAt = (key, createdAt) =>
+    modules.dynamo.executeDynamoDbCommand(
+      (module) =>
+        new module.UpdateCommand({
+          TableName: tableName,
+          Key: key,
+          UpdateExpression: "SET createdAt = :createdAt",
+          ExpressionAttributeValues: { ":createdAt": createdAt },
+        }),
+    );
+  const agoOf = (hours) => new Date(Date.now() - hours * HOUR_MS);
+  const requestKey = (userSub, requestId) => ({ hashedSub: modules.hasher.hashSub(userSub), requestId });
+  const kindsFor = (reference) =>
+    emails()
+      .filter(({ data }) => data.reference === reference)
+      .map(({ kind }) => kind);
+
+  async function oldReturn(correlationId, { sentHoursAgo, status = "pending", data = {} }) {
+    const sentAt = agoOf(sentHoursAgo);
+    await modules.pendingReturns.putPendingCtReturn({ correlationId, userSub: "old-filer", sentAt });
+    const pending = {
+      kind: "company-tax-return",
+      pollUrl: "https://hmrc.test/poll",
+      messageClass: "HMRC-CT-CT600",
+      utr: "8596148860",
+      irmark: "ABC",
+    };
+    await modules.requests.putAsyncRequest("old-filer", correlationId, status, { ...pending, ...data }, tableName);
+    await setCreatedAt(requestKey("old-filer", correlationId), sentAt.toISOString());
+  }
+
+  async function oldFiling(submissionNumber, { sentDaysAgo, settled }) {
+    const sentAt = agoOf(sentDaysAgo * 24).toISOString();
+    await modules.filings.recordSubmissionInProgress({
+      userSub: "old-director",
+      submissionNumber,
+      kind: "accounts",
+      underOwnPresenter: false,
+    });
+    await setCreatedAt(requestKey("old-director", submissionNumber), sentAt);
+    await setCreatedAt(modules.filingState.pendingFilingKey(submissionNumber), sentAt);
+    if (settled) {
+      await modules.filingState.claimFinalStatus(submissionNumber);
+      await modules.requests.putAsyncRequest("old-director", submissionNumber, settled.status, settled.data, tableName);
+    }
+  }
+
+  const twoReturnRuns = async (minutes) => twoRunsAtOnce(new Date(Date.now() + minutes * 60 * 1000));
+
+  test("a return that has waited more than 24 hours gets one email that it waits, in English", async () => {
+    await oldReturn("BBBB0001", { sentHoursAgo: 72 });
+    hmrcAnswers(ACKNOWLEDGEMENT);
+    await twoReturnRuns(600);
+    await twoReturnRuns(660);
+    expect(kindsFor("BBBB0001")).toEqual(["filing-waiting"]);
+    const [{ kind, data }] = emails().filter((email) => email.data.reference === "BBBB0001");
+    const { subject, text } = modules.templates.buildCustomerEmail({ kind, data, baseUrl: "https://submit.test/" });
+    expect(subject).toBe("HMRC is still checking your Company Tax Return");
+    expect(text).not.toMatch(/undefined|null|Not set|Invalid/);
+  });
+
+  test("a return that has waited more than 30 days gets one email that HMRC gave no answer, and none that it waits", async () => {
+    await oldReturn("BBBB0002", { sentHoursAgo: 30 * 24 + 5 });
+    hmrcAnswers(ACKNOWLEDGEMENT);
+    await twoReturnRuns(720);
+    await twoReturnRuns(780);
+    expect(kindsFor("BBBB0002")).toEqual(["filing-no-answer"]);
+  });
+
+  test.each([
+    ["accepted", "BBBB0003", "completed", "ACCEPT"],
+    ["refused", "BBBB0004", "failed", "REJECT"],
+    ["left with no answer", "BBBB0005", "failed", "NO_ANSWER"],
+  ])("a return already %s gets no email, though its marker is still there", async (_, correlationId, status, statusCode) => {
+    await oldReturn(correlationId, { sentHoursAgo: 72, status, data: { statusCode } });
+    hmrcAnswers(ACKNOWLEDGEMENT);
+    await modules.check.checkPendingCtReturns({ now: new Date(Date.now() + 14 * HOUR_MS) });
+    expect(kindsFor(correlationId)).toEqual([]);
+    expect((await modules.pendingReturns.listPendingCtReturns()).map((marker) => marker.correlationId)).not.toContain(correlationId);
+  });
+
+  const twoFilingRuns = () => Promise.all([modules.filingEmails.emailFilersAboutFilings(), modules.filingEmails.emailFilersAboutFilings()]);
+
+  test("a Companies House filing that has waited more than a working day gets one email that it waits", async () => {
+    await oldFiling("OLD001", { sentDaysAgo: 9 });
+    await twoFilingRuns();
+    await twoFilingRuns();
+    expect(kindsFor("OLD001")).toEqual(["filing-waiting"]);
+    const [{ kind, data }] = emails().filter((email) => email.data.reference === "OLD001");
+    const { text } = modules.templates.buildCustomerEmail({ kind, data, baseUrl: "https://submit.test/" });
+    expect(text).not.toMatch(/undefined|null|Not set|Invalid/);
+  });
+
+  test("a Companies House filing that has waited more than 30 working days gets one email that there is no answer", async () => {
+    await oldFiling("OLD002", { sentDaysAgo: 70 });
+    await twoFilingRuns();
+    await twoFilingRuns();
+    expect(kindsFor("OLD002")).toEqual(["filing-no-answer"]);
+  });
+
+  test("a Companies House filing older than the 90 days that Companies House answers for gets no email", async () => {
+    await oldFiling("OLD003", { sentDaysAgo: 91 });
+    await twoFilingRuns();
+    expect(kindsFor("OLD003")).toEqual([]);
+    const { emailOutcomes } = await modules.filingEmails.emailFilersAboutFilings();
+    expect(emailOutcomes.map(({ submissionNumber }) => submissionNumber)).not.toContain("OLD003");
+  });
+
+  test.each([
+    ["accepted", "OLD004", { status: "completed", data: { kind: "accounts", statusCode: "ACCEPT" } }],
+    ["rejected", "OLD005", { status: "failed", data: { kind: "accounts", statusCode: "REJECT", rejections: [{ rejectCode: "3" }] } }],
+    ["refused by the gateway at once", "OLD006", { status: "failed", data: { kind: "accounts" } }],
+  ])("a Companies House filing already %s gets no email and is not looked at again", async (_, submissionNumber, settled) => {
+    await oldFiling(submissionNumber, { sentDaysAgo: 40, settled });
+    await twoFilingRuns();
+    expect(kindsFor(submissionNumber)).toEqual([]);
+    const { emailOutcomes } = await modules.filingEmails.emailFilersAboutFilings();
+    expect(emailOutcomes.map((outcome) => outcome.submissionNumber)).not.toContain(submissionNumber);
   });
 });

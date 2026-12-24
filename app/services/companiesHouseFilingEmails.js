@@ -10,6 +10,7 @@
 import { createLogger } from "../lib/logger.js";
 import { addWorkingDays } from "../lib/workingDays.js";
 import { getAsyncRequest } from "../data/dynamoDbAsyncRequestRepository.js";
+import { NO_STATUS_AFTER_MS } from "../data/dynamoDbCompaniesHouseFilingStateRepository.js";
 import { listFilingsToEmail, openPendingFiler, stopEmailingAbout } from "../data/dynamoDbCompaniesHousePendingFilerRepository.js";
 import { companiesHouseEmailData, isGatewayTest, isNeverReceived } from "./companiesHouseSubmissionStatus.js";
 import { askForOutcomeEmail, askForWaitEmail } from "./filingEmails.js";
@@ -35,6 +36,11 @@ async function emailAbout(filing, now) {
   const request = await getAsyncRequest(userSub, submissionNumber, tableName);
   if (request?.status === "pending") {
     if (!waitKind) return "waiting";
+    // Companies House no longer answers for the filing, so no email may say that Submit still asks.
+    if (now.getTime() - Date.parse(filing.createdAt) >= NO_STATUS_AFTER_MS) {
+      await stopEmailingAbout(submissionNumber);
+      return "too-old-to-ask";
+    }
     const asked = await askForWaitEmail({
       userSub,
       requestId: submissionNumber,
