@@ -2,7 +2,7 @@
   "$schema": "./scene-script.schema.json",
   "name": "vat-hmrc-assist",
   "title": "Check a VAT return with HMRC Assist before you submit",
-  "description": "A signed-in walk through HMRC Assist on the VAT return: file a DIYA-GL book from diya-gl.co.uk so the nine read-only boxes fill, ask HMRC Assist to check them, read its messages, then submit the return.",
+  "description": "A signed-in walk through HMRC Assist on the VAT return: file from a DIYA-GL book in Accounting so the nine read-only boxes fill, ask HMRC Assist to check them, read its messages, then submit the return.",
   "auth": "user",
   "environments": ["simulator"],
   "pages": [
@@ -42,7 +42,13 @@
       "sidePct": 12.5
     }
   },
-  "suppress": ["#syntheticIndicator", "#feedbackEngagementBanner", "#feedbackEngagementSection"],
+  "suppress": [
+    "#syntheticIndicator",
+    "#feedbackEngagementBanner",
+    "#feedbackEngagementSection",
+    ".account-error",
+    "[data-action='retry-list']"
+  ],
   "finalHoldMs": 3000,
   "scenes": [
     {
@@ -257,11 +263,11 @@
           "scrollTo": "h1",
           "action": "point",
           "target": "#vatOpenBookLink",
-          "caption": "Already keep a DIYA-GL book? File from it on diya-gl.co.uk.",
+          "caption": "Already keep a DIYA-GL book? Open it in Accounting.",
           "headline": "Your DIYA-GL book",
           "keyWord": "book",
           "dwellMs": 500,
-          "instruction": "If you keep a DIYA-GL book, open it on diya-gl.co.uk."
+          "instruction": "If you keep a DIYA-GL book, choose Open it in Accounting."
         },
         {
           "action": "hold",
@@ -276,13 +282,14 @@
       "steps": [
         {
           "action": "goto",
-          "url": "https://diya-gl.co.uk/se.html",
+          "url": "/accounting/se.html",
+          "note": "The simulator has no store of an account's DIYA-GL books, so the lines that say that it cannot be read are suppressed.",
           "waitFor": "label[for='file-picker']",
           "crop": ".empty-state",
-          "caption": "On diya-gl.co.uk, open your DIYA-GL book: one business's sales, purchases and bank lines.",
+          "caption": "In Accounting, open your DIYA-GL book: one business's sales, purchases and bank lines.",
           "headline": "Open your DIYA-GL book",
           "keyWord": "book",
-          "instruction": "Go to diya-gl.co.uk and open your DIYA-GL book."
+          "instruction": "Go to Accounting and open your DIYA-GL book."
         },
         {
           "action": "dropFile",
@@ -292,22 +299,20 @@
         },
         {
           "action": "await",
-          "until": "a.tab-btn[data-view='book']",
+          "until": "button:has-text('Tax and filing')",
           "label": "Opening the DIYA-GL book"
         },
         {
           "action": "click",
-          "target": "a.tab-btn[data-view='book']",
-          "crop": { "from": ".book-view > h2", "to": ".book-submit" },
-          "caption": "The Book tab sends the book's figures to Submit.",
-          "headline": "The Book tab",
-          "keyWord": "Book",
-          "instruction": "Choose the Book tab."
+          "target": { "role": "button", "name": "Tax and filing" },
+          "caption": "In the Tax and filing menu, choose Filing and downloads.",
+          "headline": "Filing and downloads",
+          "keyWord": "Filing",
+          "instruction": "Choose Tax and filing, then Filing and downloads."
         },
         {
-          "action": "await",
-          "until": "[data-submit-kind='vat']",
-          "label": "Opening the Book tab"
+          "action": "click",
+          "target": { "role": "link", "name": "Filing and downloads" }
         },
         {
           "action": "click",
@@ -316,7 +321,7 @@
           "caption": "File with DIY Accounting Submit: VAT return.",
           "headline": "File the VAT return",
           "keyWord": "File",
-          "instruction": "Under Send to Submit, choose File with DIY Accounting Submit: VAT return."
+          "instruction": "Under File from this book, choose File with DIY Accounting Submit: VAT return."
         },
         {
           "action": "await",
@@ -328,7 +333,7 @@
           "target": "#submit-handoff-period-date",
           "crop": { "from": "#submit-handoff > div > :first-child", "to": "#submit-handoff div:has(> #submit-handoff-go)" },
           "value": "{{submittedPeriodEnd}}",
-          "caption": "Give the last day of the open period. The book works out its nine boxes in this browser.",
+          "caption": "Enter the last day of the open period. The book works out what you pay: £216.",
           "headline": "Choose the period",
           "keyWord": "period",
           "instruction": "Enter the last day of the open period that HMRC listed on the VAT form."
@@ -338,10 +343,10 @@
           "target": "#submit-handoff-go",
           "opensTab": true,
           "staysOnTab": true,
-          "caption": "Submit opens with the figures from the book.",
-          "headline": "Open Submit",
-          "keyWord": "Submit",
-          "instruction": "Choose the button to open Submit. The VAT form opens in a new tab with the nine boxes filled."
+          "caption": "The VAT form opens with the figures from the book.",
+          "headline": "Open the form",
+          "keyWord": "form",
+          "instruction": "Choose Open the form. The VAT form opens in a new tab with the nine boxes filled."
         },
         {
           "action": "await",
@@ -377,15 +382,15 @@
           "ms": 700
         },
         {
-          "scrollTo": "#vatBoxes table",
+          "scrollTo": "tr:has(#netVatDue)",
           "action": "point",
           "target": "#vatFillSourceLine",
-          "crop": { "from": "label[for='vatDueSales']", "to": "#vatFillSourceDetail" },
+          "crop": { "from": "tr:has(#netVatDue)", "to": "#vatFillSourceDetail" },
           "caption": "The boxes are read-only. This line names the DIYA-GL book they came from.",
           "headline": "From your DIYA-GL book",
           "keyWord": "book",
           "dwellMs": 800,
-          "instruction": "Enter your VAT registration number on the form that opened, then check the nine boxes and the line under them, which names your DIYA-GL book. To change a figure, change the book on diya-gl.co.uk."
+          "instruction": "Enter your VAT registration number on the form that opened, then check the nine boxes and the line under them, which names your DIYA-GL book. To change a figure, change the book in Accounting."
         },
         {
           "action": "hold",
@@ -476,6 +481,12 @@
         {
           "action": "hold",
           "ms": 2500
+        },
+        {
+          "action": "await",
+          "until": "#submitBtn:not([disabled])",
+          "label": "Time to read HMRC's messages",
+          "timeoutMs": 60000
         }
       ]
     },
@@ -484,9 +495,11 @@
       "chapter": "Submit the return",
       "still": true,
       "steps": [
+        { "action": "point", "target": "#submitBtn", "dwellMs": 300 },
         {
           "action": "click",
           "target": "#submitBtn",
+          "frame": { "step": 0 },
           "caption": "The messages are advice. You decide whether to submit.",
           "headline": "You decide",
           "keyWord": "decide",
@@ -569,8 +582,9 @@
           "instruction": "Choose Activities to go back to the list of what you can do."
         },
         {
-          "action": "hold",
-          "ms": 500
+          "action": "await",
+          "until": "button:has-text('View VAT Return (HMRC)')",
+          "label": "Opening the activities"
         },
         {
           "action": "click",

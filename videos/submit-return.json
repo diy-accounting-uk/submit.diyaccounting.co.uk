@@ -2,7 +2,7 @@
   "$schema": "./scene-script.schema.json",
   "name": "submit-return",
   "title": "Submit a VAT return to HMRC",
-  "description": "A signed-in walk through submitting a VAT return: sign in, take out a day pass, ask HMRC for the periods, authorise, enter the quarter's totals on diya-gl.co.uk, file them with DIY Accounting Submit so the nine read-only boxes fill, then submit and read the receipt.",
+  "description": "A signed-in walk through submitting a VAT return: sign in, take out a day pass, ask HMRC for the periods, authorise, enter the quarter's totals in Accounting, file them with DIY Accounting Submit so the nine read-only boxes fill, then submit and read the receipt.",
   "auth": "user",
   "pages": [
     "web/public/index.html",
@@ -146,7 +146,7 @@
         {
           "action": "testScenario",
           "value": "QUARTERLY_2026_Q3_OPEN",
-          "note": "The simulator holds a quarter open that diya-gl.co.uk has tax data for."
+          "note": "The simulator holds a quarter open that Accounting has tax data for."
         },
         {
           "action": "type",
@@ -245,7 +245,7 @@
         {
           "action": "testScenario",
           "value": "QUARTERLY_2026_Q3_OPEN",
-          "note": "The simulator holds a quarter open that diya-gl.co.uk has tax data for."
+          "note": "The simulator holds a quarter open that Accounting has tax data for."
         },
         {
           "action": "point",
@@ -259,13 +259,13 @@
         {
           "action": "click",
           "target": "#vatQuickEntryLink",
-          "caption": "No spreadsheet? Enter the quarter's totals on diya-gl.co.uk.",
+          "caption": "No spreadsheet? Enter the quarter's totals in Accounting.",
           "instruction": "With no spreadsheet, choose Enter your figures. The page that opens, Your VAT return from your totals, holds the period of the return.",
           "headline": "Enter your figures",
           "keyWord": "figures",
-          "frame": { "rows": [64, 650] }
+          "frame": { "rows": [240, 900] }
         },
-        { "action": "await", "until": "#summary-business", "label": "Opening the quarter's totals on diya-gl.co.uk" },
+        { "action": "await", "until": "#summary-business", "label": "Opening the quarter's totals in Accounting" },
         { "action": "hold", "ms": 700 }
       ]
     },
@@ -282,7 +282,7 @@
           "instruction": "Enter the business name. The page makes a DIYA-GL book, one business's sales, purchases and bank lines, and saves it in this browser.",
           "headline": "Name the business",
           "keyWord": "business",
-          "frame": { "rows": [64, 650] }
+          "frame": { "rows": [240, 900] }
         },
         {
           "action": "point",
@@ -292,7 +292,7 @@
           "headline": "Check the year end",
           "keyWord": "year",
           "dwellMs": 500,
-          "frame": { "rows": [64, 650] }
+          "frame": { "rows": [240, 900] }
         },
         {
           "action": "click",
@@ -310,7 +310,7 @@
           "instruction": "Under All UK sales, enter the net total of the quarter's sales invoices, without VAT.",
           "headline": "Your UK sales",
           "keyWord": "sales",
-          "frame": { "rows": [64, 930] }
+          "frame": { "rows": [240, 1080] }
         },
         {
           "action": "type",
@@ -326,7 +326,7 @@
           "instruction": "Under All UK costs, enter the net total of the quarter's purchases and expenses, then their VAT total.",
           "headline": "Your UK costs",
           "keyWord": "costs",
-          "frame": { "rows": [64, 930] }
+          "frame": { "rows": [240, 1080] }
         },
         {
           "action": "type",
@@ -341,7 +341,7 @@
           "headline": "The nine boxes",
           "keyWord": "nine",
           "dwellMs": 800,
-          "frame": { "rows": [64, 930] }
+          "frame": { "rows": [240, 1080] }
         },
         {
           "action": "click",
@@ -350,7 +350,7 @@
           "instruction": "Choose Save the book.",
           "headline": "Save the book",
           "keyWord": "Save",
-          "frame": { "atMs": 154300, "run": "50831791613", "rows": [64, 690] }
+          "frame": { "step": 11, "rows": [270, 850] }
         },
         { "action": "await", "until": "#summary-file", "label": "Saving the DIYA-GL book" },
         { "action": "hold", "ms": 700 }
@@ -494,7 +494,7 @@
           "action": "point",
           "target": "#filedRecordsLinks",
           "dwellMs": 600,
-          "caption": "Open the DIYA-GL book on diya-gl.co.uk, or download it.",
+          "caption": "Open the DIYA-GL book in Accounting, or download it.",
           "headline": "Your DIYA-GL book",
           "keyWord": "book",
           "instruction": "Under Your records for this return, choose Open it in your DIYA-GL book. To keep a copy, download the book from there."
@@ -524,8 +524,9 @@
           "keyWord": "filed"
         },
         {
-          "action": "hold",
-          "ms": 500
+          "action": "await",
+          "until": "button:has-text('View VAT Return (HMRC)')",
+          "label": "Opening the activities"
         },
         {
           "action": "click",
@@ -553,7 +554,7 @@
         {
           "action": "testScenario",
           "value": "QUARTERLY_2026_Q3_OPEN",
-          "note": "The simulator holds a quarter open that diya-gl.co.uk has tax data for."
+          "note": "The simulator holds a quarter open that Accounting has tax data for."
         },
         { "action": "hold", "ms": 700 },
         {

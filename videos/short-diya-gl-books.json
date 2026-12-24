@@ -1,8 +1,8 @@
 {
   "$schema": "./scene-script.schema.json",
   "name": "short-diya-gl-books",
-  "title": "Start a book, add a sale and a purchase, see your profit",
-  "description": "A sole trader starts a new Basic Sole Trader book in diya-gl, enters one sale and one purchase, and reads the profit from the year table and the P&L, in under two minutes.",
+  "title": "Start a DIYA-GL book, add a sale and a purchase, see your profit",
+  "description": "A sole trader starts a new Basic Sole Trader DIYA-GL book on a phone, adds one sale and one purchase, and reads the profit from the month and the P&L, in under two minutes.",
   "auth": "none",
   "pages": ["videos/short-diya-gl-books.json"],
   "viewport": {
@@ -18,9 +18,9 @@
     "readyTimeoutMs": 30000
   },
   "pacing": {
-    "perCharMs": 90,
-    "betweenActionsMs": 700,
-    "aroundMotionMs": 600,
+    "perCharMs": 80,
+    "betweenActionsMs": 500,
+    "aroundMotionMs": 500,
     "minResidualMs": 150,
     "timerThresholdMs": 250,
     "timerFullScaleMs": 5000,
@@ -71,26 +71,25 @@
           "url": "/bst.html",
           "waitFor": "#new-book-btn"
         },
-        { "action": "callToAction" },
+        {
+          "action": "callToAction"
+        },
         {
           "action": "point",
-          "target": {
-            "role": "heading",
-            "name": "Open a DIYA-GL book"
-          },
-          "caption": "diya-gl keeps a sole trader's records, free, in your browser.",
+          "target": ".start-lede",
+          "caption": "DIYA-GL keeps a sole trader's records, free, in your browser.",
           "headline": "A sole trader's records",
           "keyWord": "records",
           "dwellMs": 600,
-          "instruction": "Open the Basic Sole Trader book at diya-gl.co.uk/bst.html."
+          "instruction": "Open DIYA-GL at diya-gl.co.uk/bst.html."
         },
         {
           "action": "click",
           "target": "#new-book-btn",
-          "caption": "Start a new book.",
+          "caption": "Start a new DIYA-GL book.",
           "headline": "Start a new book",
           "keyWord": "new",
-          "instruction": "Choose Start a new book."
+          "instruction": "Choose Start a new book, then keep Sole trader chosen."
         },
         {
           "action": "type",
@@ -104,11 +103,11 @@
         {
           "action": "fill",
           "target": "#new-book-year-end",
-          "value": "2027-03-31",
-          "caption": "Set the year end, then create the book.",
+          "value": "2027-04-05",
+          "caption": "The year ends on 5 April. Then create the book.",
           "headline": "Set the year end",
           "keyWord": "year",
-          "instruction": "Enter 31 March 2027 as the year end for the 2026 to 2027 tax year, then choose Create book."
+          "instruction": "Enter 5 April 2027 as the year end for the 2026 to 2027 tax year, then choose Create book."
         },
         {
           "action": "click",
@@ -119,12 +118,8 @@
         },
         {
           "action": "await",
-          "until": "tr.entry-add-row[data-add-journal=\"sales\"]",
-          "label": "the new book to open",
-          "caption": "Sales go on the left, purchases on the right.",
-          "headline": "Sales left, purchases right",
-          "keyWord": "Sales",
-          "instruction": "Find the new sales entry row on the left and the new purchases entry row on the right."
+          "until": "[data-open-add]",
+          "label": "the new book to open"
         }
       ]
     },
@@ -134,21 +129,20 @@
       "still": true,
       "steps": [
         {
-          "action": "fill",
-          "target": "input[aria-label=\"Date for the new sales entry\"]",
-          "value": "2026-04-10",
-          "caption": "A sale: the date, the invoice number, the job and the £500 paid.",
-          "headline": "Record a sale",
-          "keyWord": "sale",
-          "instruction": "Enter the date the customer paid, the invoice or receipt number, what the job was in Detail and the amount in the new sales entry, then choose Add."
+          "action": "click",
+          "target": "[data-open-add]"
         },
         {
-          "action": "type",
+          "action": "fill",
           "target": {
             "role": "textbox",
-            "name": "Invoice or receipt reference for the new sales entry"
+            "name": "Date for the new sales entry"
           },
-          "text": "INV-001"
+          "value": "10/04/2026",
+          "caption": "Add a line: a sale, its date, the job and the £500 paid.",
+          "headline": "Add a sale",
+          "keyWord": "sale",
+          "instruction": "Choose Add a line. With Goes in set to Sales, enter the date, the job in Detail, how the customer paid in Paid by and the Amount, then choose Add."
         },
         {
           "action": "type",
@@ -159,6 +153,14 @@
           "text": "Lawn and hedges"
         },
         {
+          "action": "select",
+          "target": {
+            "role": "combobox",
+            "name": "Paid by for the new sales entry"
+          },
+          "value": "bank-transfer"
+        },
+        {
           "action": "type",
           "target": {
             "role": "textbox",
@@ -167,17 +169,29 @@
           "text": "500"
         },
         {
+          "action": "hold",
+          "ms": 600
+        },
+        {
           "action": "click",
           "target": "[data-add-entry=\"sales\"]"
         },
         {
-          "action": "fill",
-          "target": "input[aria-label=\"Date for the new purchases entry\"]",
-          "value": "2026-04-15",
-          "caption": "A purchase: plants for the job, £200, under cost of sales.",
+          "action": "select",
+          "target": "[data-sheet-journal]",
+          "value": "purchases",
+          "caption": "Then a purchase: plants for the job, £200.",
           "headline": "Record a purchase",
           "keyWord": "purchase",
-          "instruction": "Enter the date of the purchase in the new purchases entry, choose its Account (Materials, under cost of sales), enter the detail and the amount, then choose Add."
+          "instruction": "Set Goes in to Purchases, enter the date, choose Cost of sales as the Account, enter the detail, how you paid and the amount, then choose Add."
+        },
+        {
+          "action": "fill",
+          "target": {
+            "role": "textbox",
+            "name": "Date for the new purchases entry"
+          },
+          "value": "15/04/2026"
         },
         {
           "action": "select",
@@ -196,6 +210,14 @@
           "text": "Plants"
         },
         {
+          "action": "select",
+          "target": {
+            "role": "combobox",
+            "name": "Paid by for the new purchases entry"
+          },
+          "value": "bank-transfer"
+        },
+        {
           "action": "type",
           "target": {
             "role": "textbox",
@@ -204,17 +226,26 @@
           "text": "200"
         },
         {
+          "action": "hold",
+          "ms": 600
+        },
+        {
           "action": "click",
           "target": "[data-add-entry=\"purchases\"]"
         },
         {
+          "action": "click",
+          "target": "[data-close-sheet]"
+        },
+        {
+          "scrollTo": "[data-month-card=\"2026-04\"]",
           "action": "point",
-          "target": "[data-month-card=\"2026-04\"]",
-          "caption": "The book adds up as you go: April shows £300 profit.",
+          "target": "[data-month-card=\"2026-04\"] .month-card-head",
+          "caption": "The book adds up: April shows £300 profit.",
           "headline": "April's profit: £300",
           "keyWord": "profit",
           "dwellMs": 600,
-          "instruction": "Read April's figures in the year view for its sales, costs and profit."
+          "instruction": "Choose Done, then read April's figures for its sales, expenses and profit."
         }
       ]
     },
@@ -223,17 +254,26 @@
       "chapter": "See the profit",
       "still": true,
       "steps": [
-        { "action": "nextVideo" },
+        {
+          "action": "nextVideo"
+        },
+        {
+          "action": "click",
+          "target": {
+            "role": "button",
+            "name": "Reports"
+          }
+        },
         {
           "action": "click",
           "target": {
             "role": "link",
             "name": "P&L"
           },
-          "caption": "The P&L tab sets it out as a profit and loss account.",
+          "caption": "In Reports, P&L is the profit and loss account.",
           "headline": "Open the P&L",
           "keyWord": "P&L",
-          "instruction": "Choose the P&L tab."
+          "instruction": "In Reports, choose P&L."
         },
         {
           "action": "await",
@@ -257,8 +297,12 @@
           "action": "hold",
           "ms": 1500
         },
-        { "action": "subscribeAsk" },
-        { "action": "endCard" }
+        {
+          "action": "subscribeAsk"
+        },
+        {
+          "action": "endCard"
+        }
       ]
     }
   ]

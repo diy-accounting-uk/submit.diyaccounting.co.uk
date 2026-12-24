@@ -1,8 +1,8 @@
 {
   "$schema": "./scene-script.schema.json",
   "name": "short-submit-return",
-  "title": "Submit a VAT return to HMRC in two minutes",
-  "description": "A short signed-in walk through submitting a VAT return: find the open period HMRC holds, enter the quarter's totals on diya-gl.co.uk, file them with DIY Accounting Submit so the nine read-only boxes fill, and get HMRC's receipt.",
+  "title": "Submit a VAT return to HMRC in under three minutes",
+  "description": "A short signed-in walk through submitting a VAT return: find the open period HMRC holds, enter the quarter's totals in Accounting, file them with DIY Accounting Submit so the nine read-only boxes fill, and get HMRC's receipt.",
   "auth": "user",
   "pages": [
     "web/public/index.html",
@@ -19,9 +19,9 @@
   "frame": "portrait",
   "fps": 30,
   "pacing": {
-    "perCharMs": 90,
-    "betweenActionsMs": 700,
-    "aroundMotionMs": 600,
+    "perCharMs": 80,
+    "betweenActionsMs": 500,
+    "aroundMotionMs": 500,
     "minResidualMs": 150,
     "timerThresholdMs": 250,
     "timerFullScaleMs": 5000,
@@ -148,7 +148,7 @@
         {
           "action": "testScenario",
           "value": "QUARTERLY_2026_Q3_OPEN",
-          "note": "The simulator holds a quarter open that diya-gl.co.uk has tax data for."
+          "note": "The simulator holds a quarter open that Accounting has tax data for."
         },
         {
           "action": "type",
@@ -241,7 +241,7 @@
         {
           "action": "testScenario",
           "value": "QUARTERLY_2026_Q3_OPEN",
-          "note": "The simulator holds a quarter open that diya-gl.co.uk has tax data for."
+          "note": "The simulator holds a quarter open that Accounting has tax data for."
         },
         {
           "action": "click",
@@ -249,18 +249,18 @@
           "caption": "The boxes fill from your records. HMRC does not let you type them.",
           "instruction": "The nine boxes fill only from your records (HMRC VAT Notice 700/22 section 3.2.1). With no spreadsheet, choose Enter your figures.",
           "headline": "Enter your figures",
-          "keyWord": "records"
+          "keyWord": "figures"
         },
         {
           "action": "await",
           "until": "#summary-business",
-          "label": "Opening the quarter's totals on diya-gl.co.uk"
+          "label": "Opening the quarter's totals in Accounting"
         },
         {
           "action": "type",
           "target": "#summary-name",
           "text": "Kestrel Cafe",
-          "caption": "On diya-gl.co.uk, name the business.",
+          "caption": "In Accounting, name the business.",
           "instruction": "Enter the business name, then choose Continue to the figures.",
           "headline": "Name the business",
           "keyWord": "business"
@@ -371,6 +371,7 @@
       "chapter": "Submit",
       "still": true,
       "steps": [
+        { "action": "point", "target": "#submitBtn", "dwellMs": 300 },
         {
           "action": "click",
           "target": "#submitBtn",
@@ -379,7 +380,7 @@
           "headline": "Submit to HMRC",
           "keyWord": "Submit",
           "instruction": "Choose Submit VAT return, then sign in to HMRC and give permission again, because sending a return needs a wider grant than reading obligations.",
-          "frame": { "atMs": 94100, "run": "50837048213" }
+          "frame": { "step": 0 }
         }
       ]
     },
@@ -414,7 +415,7 @@
           "headline": "The period",
           "keyWord": "period"
         },
-        { "action": "hold", "ms": 1500 },
+        { "action": "hold", "ms": 300 },
         {
           "action": "point",
           "target": ".receipt-item:has(#formBundleNumber)",
@@ -440,7 +441,7 @@
         },
         {
           "action": "hold",
-          "ms": 2500
+          "ms": 800
         },
         { "action": "subscribeAsk" },
         { "action": "endCard" }

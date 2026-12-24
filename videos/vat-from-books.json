@@ -1,7 +1,7 @@
 {
   "$schema": "./scene-script.schema.json",
   "name": "vat-from-books",
-  "title": "Fill a VAT return from a book",
+  "title": "Fill a VAT return from a DIYA-GL book",
   "description": "A signed-in walk through a VAT return filled from a DIYA-GL book: drop the book on the form, check the nine read-only boxes it fills and the line that names the book, submit the return to HMRC's test service and see the receipt.",
   "auth": "user",
   "pages": [
@@ -370,8 +370,9 @@
           "instruction": "Choose Activities to go back to the list of what you can do."
         },
         {
-          "action": "hold",
-          "ms": 500
+          "action": "await",
+          "until": "button:has-text('View VAT Return (HMRC)')",
+          "label": "Opening the activities"
         },
         {
           "action": "click",
