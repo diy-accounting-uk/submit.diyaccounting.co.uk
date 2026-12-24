@@ -482,9 +482,11 @@ Not yet for real returns. Income Tax Self Assessment through Making Tax Digital 
 
 In Sandbox you can:
 - See your business details and obligations
-- Send quarterly updates for self-employment and UK property
+- Send quarterly updates for self-employment, UK property and foreign property
 - Make annual submissions, adjustments, losses and claims
 - See a tax calculation and make the final declaration
+
+The figures fill from your records: load a DIYA-GL book (one business's sales, purchases and bank lines) or a DIY Accounting spreadsheet on the form. You type only your claims, such as the property income allowance. A check page shows each figure and where it came from before you file.
 
 You need the **Resident Pro** or **Resident Tax Agent** bundle. Quarterly updates, annual submissions and the final declaration cost one token each. Reading and calculations are free.
 

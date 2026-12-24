@@ -197,7 +197,9 @@
           "headline": "One submission, each country",
           "keyWord": "country"
         },
-        { "action": "callToAction" },
+        {
+          "action": "callToAction"
+        },
         {
           "action": "type",
           "target": "#nino",
@@ -236,80 +238,115 @@
           "timeoutMs": 60000
         },
         {
-          "action": "click",
-          "target": "#fa-add",
-          "scrollTo": "#fa-add",
-          "caption": "Add a country for each place you let property.",
-          "headline": "Add a country",
-          "keyWord": "country"
+          "scrollTo": "#booksImport",
+          "action": "dropFile",
+          "target": "#booksImportDrop",
+          "file": "videos/books/marlow-lettings-2025-26.json",
+          "caption": "The figures come from your records. Drop your DIYA-GL book on the form.",
+          "headline": "Load your records",
+          "keyWord": "records",
+          "instruction": "Drop your DIYA-GL book on the box that says Drop a file here."
         },
         {
-          "action": "select",
-          "target": ".foreign-property-entry-list > fieldset:last-of-type select[id$='-country']",
-          "value": "FRA",
-          "caption": "The first country is France.",
-          "headline": "France",
-          "keyWord": "France"
+          "action": "await",
+          "until": "#booksImportStatus:has-text('marlow-lettings-2025-26.json'):not(:has-text('Reading'))",
+          "label": "Reading the book",
+          "timeoutMs": 30000,
+          "caption": "The form adds France, because the book holds an allowance there.",
+          "headline": "France from the book",
+          "keyWord": "France",
+          "instruction": "Read the status line that says the figures are filled from your book."
         },
         {
-          "action": "fill",
-          "target": ".foreign-property-entry-list > fieldset:last-of-type input[id$='-balancingCharge']",
-          "value": "250",
-          "caption": "A balancing charge for France.",
-          "headline": "A balancing charge",
-          "keyWord": "balancing"
-        },
-        {
-          "action": "click",
-          "target": ".foreign-property-entry-list > fieldset:last-of-type input[id$='-allowanceTypeItemised']"
-        },
-        {
-          "action": "fill",
-          "target": ".foreign-property-entry-list > fieldset:last-of-type input[id$='-annualInvestmentAllowance']",
-          "value": "500",
-          "caption": "And an annual investment allowance.",
-          "headline": "An investment allowance",
-          "keyWord": "investment"
+          "scrollTo": ".form-group:has(#fa-1-costOfReplacingDomesticItems)",
+          "action": "point",
+          "target": "#fa-1-costOfReplacingDomesticItems",
+          "dwellMs": 700,
+          "caption": "France: the new fridge in the Lyon apartment, from the book.",
+          "headline": "The fridge in Lyon",
+          "keyWord": "fridge",
+          "instruction": "Check each allowance against your records."
         },
         {
           "action": "click",
           "target": "#fa-add",
-          "scrollTo": "#fa-add",
-          "caption": "Add the second country.",
-          "headline": "Add Spain",
-          "keyWord": "second"
+          "caption": "Add Spain, for the claim you make there.",
+          "headline": "Add the second country",
+          "keyWord": "country",
+          "instruction": "Choose Add another country."
         },
         {
           "action": "select",
-          "target": ".foreign-property-entry-list > fieldset:last-of-type select[id$='-country']",
-          "value": "ESP",
-          "caption": "The second country is Spain.",
-          "headline": "Spain",
-          "keyWord": "Spain"
+          "target": "#fa-2-country",
+          "value": "ESP"
         },
         {
+          "scrollTo": "#fa-2-allowanceTypeItemised",
           "action": "click",
-          "target": ".foreign-property-entry-list > fieldset:last-of-type input[id$='-allowanceTypePropertyIncome']",
-          "caption": "Claim the property income allowance for Spain.",
-          "headline": "Claim the property allowance",
-          "keyWord": "allowance"
+          "target": "#fa-2-allowanceTypeItemised",
+          "caption": "Choose itemised allowances for Spain too.",
+          "headline": "Itemised for Spain",
+          "keyWord": "Itemised",
+          "instruction": "Choose Itemised allowances."
         },
         {
           "action": "fill",
-          "target": ".foreign-property-entry-list > fieldset:last-of-type input[id$='-propertyIncomeAllowance']",
-          "value": "1000"
+          "target": "#fa-2-annualInvestmentAllowance",
+          "value": "180",
+          "caption": "Claim for the tools you bought for the villa. You type your own claims.",
+          "headline": "Type your claim",
+          "keyWord": "claim",
+          "instruction": "Enter the amount you claim in Annual investment allowance."
         },
         {
-          "action": "hold",
-          "ms": 600
-        },
-        {
-          "action": "click",
+          "action": "point",
           "target": "#saveBtn",
-          "scrollTo": "#saveBtn",
-          "caption": "Save the year's adjustments and allowances.",
-          "headline": "Save the annual submission",
-          "keyWord": "Save"
+          "dwellMs": 600,
+          "caption": "Save it, and the check page opens.",
+          "headline": "Check the year",
+          "keyWord": "Check",
+          "instruction": "Choose Save annual submission. The check page opens."
+        },
+        {
+          "action": "click",
+          "target": "#saveBtn"
+        },
+        {
+          "scrollTo": "#checkPage",
+          "action": "await",
+          "until": "#itsaCheckHeading",
+          "label": "Opening the check page",
+          "caption": "The check page: nothing has gone to HMRC yet.",
+          "headline": "Nothing is sent yet",
+          "keyWord": "Nothing",
+          "instruction": "Read the check page. HMRC gets nothing until you file from it."
+        },
+        {
+          "scrollTo": "#checkPage .review-table",
+          "action": "point",
+          "target": "#checkPage .review-table",
+          "dwellMs": 900,
+          "caption": "Each figure names its account, and your claim is marked.",
+          "headline": "Figures and claims",
+          "keyWord": "claims",
+          "instruction": "Check each figure and each claim."
+        },
+        {
+          "scrollTo": "#checkPage .send-step",
+          "action": "click",
+          "target": "#itsaCheckConfirmation",
+          "caption": "Confirm the adjustments and claims you want to make.",
+          "headline": "Confirm your claims",
+          "keyWord": "Confirm",
+          "instruction": "Tick the box to confirm your adjustments and claims."
+        },
+        {
+          "action": "click",
+          "target": "#itsaCheckFileBtn",
+          "caption": "File the annual submission.",
+          "headline": "File the annual submission",
+          "keyWord": "annual",
+          "instruction": "Choose File annual submission."
         },
         {
           "action": "await",
@@ -369,7 +406,9 @@
           "headline": "HMRC works out a summary",
           "keyWord": "summary"
         },
-        { "action": "nextVideo" },
+        {
+          "action": "nextVideo"
+        },
         {
           "action": "type",
           "target": "#nino",
@@ -419,16 +458,80 @@
           "dwellMs": 500
         },
         {
-          "action": "fill",
+          "scrollTo": "#booksImport",
+          "action": "dropFile",
+          "target": "#booksImportDrop",
+          "file": "videos/books/marlow-lettings-2025-26.json",
+          "caption": "If HMRC's figure is wrong, correct it with a journal in your book, then drop the book here.",
+          "headline": "Correct it in the book",
+          "keyWord": "book",
+          "instruction": "Enter a journal in your DIYA-GL book for the correction, then drop the book on the form."
+        },
+        {
+          "action": "await",
+          "until": "#booksImportStatus:has-text('marlow-lettings-2025-26.json'):not(:has-text('Reading'))",
+          "label": "Reading the book",
+          "timeoutMs": 30000
+        },
+        {
+          "scrollTo": "#adjustEntries",
+          "action": "point",
           "target": "#adjust-1-totalRentsReceived",
-          "value": "1500",
-          "caption": "Change a figure if HMRC's version is wrong, then submit.",
-          "headline": "Correct a figure",
-          "keyWord": "Correct"
+          "dwellMs": 900,
+          "caption": "The form shows the change: £50 paid back to a tenant, off HMRC's figure for France.",
+          "headline": "The change to HMRC's figure",
+          "keyWord": "change",
+          "instruction": "Read the change and the new figure under it."
+        },
+        {
+          "action": "point",
+          "target": "#submitAdjustmentBtn",
+          "dwellMs": 600,
+          "caption": "Press Submit adjustment to check it first.",
+          "headline": "Check before you submit",
+          "keyWord": "Check",
+          "instruction": "Choose Submit adjustment. The check page opens."
         },
         {
           "action": "click",
           "target": "#submitAdjustmentBtn"
+        },
+        {
+          "scrollTo": "#checkPage",
+          "action": "await",
+          "until": "#itsaCheckHeading",
+          "label": "Opening the check page",
+          "caption": "The check page: nothing has gone to HMRC yet.",
+          "headline": "Nothing is sent yet",
+          "keyWord": "Nothing",
+          "instruction": "Read the check page. HMRC gets nothing until you file from it."
+        },
+        {
+          "scrollTo": "#checkPage .review-table",
+          "action": "point",
+          "target": "#checkPage .review-table",
+          "dwellMs": 900,
+          "caption": "The change to HMRC's figure, with the account it came from.",
+          "headline": "The change, once more",
+          "keyWord": "change",
+          "instruction": "Check the change."
+        },
+        {
+          "scrollTo": "#checkPage .send-step",
+          "action": "click",
+          "target": "#itsaCheckConfirmation",
+          "caption": "Confirm the change that you want HMRC to make.",
+          "headline": "Confirm the change",
+          "keyWord": "Confirm",
+          "instruction": "Tick the box to confirm the change."
+        },
+        {
+          "action": "click",
+          "target": "#itsaCheckFileBtn",
+          "caption": "Submit it. HMRC takes one adjustment to each summary.",
+          "headline": "Submit the adjustment",
+          "keyWord": "adjustment",
+          "instruction": "Choose the button that submits the adjustment."
         },
         {
           "action": "await",
@@ -452,8 +555,12 @@
           "action": "hold",
           "ms": 1200
         },
-        { "action": "subscribeAsk" },
-        { "action": "endCard" }
+        {
+          "action": "subscribeAsk"
+        },
+        {
+          "action": "endCard"
+        }
       ]
     }
   ]

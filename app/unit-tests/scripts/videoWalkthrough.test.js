@@ -316,16 +316,27 @@ describe("buildWalkthroughEntries", () => {
 
 describe("parseArgs", () => {
   it("collects every --id", () => {
-    expect(parseArgs(["--id", "a", "--id", "b"])).toEqual({ ids: ["a", "b"], sizesOnly: false, textOnly: false });
+    expect(parseArgs(["--id", "a", "--id", "b"])).toEqual({ ids: ["a", "b"], sizesOnly: false, textOnly: false, awaitRecording: false });
   });
 
   it("reads --sizes", () => {
-    expect(parseArgs(["--sizes"])).toEqual({ ids: [], sizesOnly: true, textOnly: false });
+    expect(parseArgs(["--sizes"])).toEqual({ ids: [], sizesOnly: true, textOnly: false, awaitRecording: false });
   });
 
   it("reads --text and refuses it with --sizes", () => {
-    expect(parseArgs(["--text"])).toEqual({ ids: [], sizesOnly: false, textOnly: true });
+    expect(parseArgs(["--text"])).toEqual({ ids: [], sizesOnly: false, textOnly: true, awaitRecording: false });
     expect(() => parseArgs(["--sizes", "--text"])).toThrow(/cannot be used together/);
+  });
+
+  it("reads --await-recording with --text and an --id alone", () => {
+    expect(parseArgs(["--text", "--await-recording", "--id", "a"])).toEqual({
+      ids: ["a"],
+      sizesOnly: false,
+      textOnly: true,
+      awaitRecording: true,
+    });
+    expect(() => parseArgs(["--text", "--await-recording"])).toThrow(/needs --text and an --id/);
+    expect(() => parseArgs(["--await-recording", "--id", "a"])).toThrow(/needs --text and an --id/);
   });
 
   it("rejects an unknown argument and a bare --id", () => {
@@ -628,6 +639,14 @@ describe("a step's instruction", () => {
     expect(() => textWalkthrough(recorded, { ...instructed, environments: ["ci"] })).toThrow(/record it again/);
   });
 
+  it("text mode marks a script on another lane when its recording is awaited, and keeps the mark after that", () => {
+    const onCi = { ...instructed, environments: ["ci"] };
+    const awaited = textWalkthrough(recorded, onCi, { awaitRecording: true });
+    expect(awaited.awaitingRecording).toBe(true);
+    expect(awaited.walkthrough.every((item) => !("thumb" in item))).toBe(true);
+    expect(textWalkthrough({ ...recorded, ...awaited }, onCi).awaitingRecording).toBe(true);
+  });
+
   it("text mode leaves an entry whose frames match unmarked", () => {
     const entry = {
       id: "v",
@@ -661,8 +680,7 @@ describe("the instructions of every scene file that the guide shows", () => {
     const held = entry.awaitingRecording ? plan : plannedFramesHeld(plan, walkthrough);
 
     if (entry.awaitingRecording) {
-      it(`${id}: waiting for its recording on prod, it holds the scene file's steps as text, with no frame`, () => {
-        expect(recordingLane(scriptOfId)).toBe("prod");
+      it(`${id}: waiting for its recording, it holds the scene file's steps as text, with no frame`, () => {
         expect(walkthrough.map(frameKey)).toEqual(plan.map(frameKey));
         for (const step of walkthrough) {
           expect(step).not.toHaveProperty("thumb");

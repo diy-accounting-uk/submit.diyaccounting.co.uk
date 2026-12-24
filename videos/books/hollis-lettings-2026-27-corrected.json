@@ -1,0 +1,245 @@
+{
+  "format": "diya-gl",
+  "version": 1,
+  "product": "se",
+  "book": {
+    "documentInfo": {
+      "entriesType": "journal",
+      "language": "en",
+      "creationDate": "2027-04-06",
+      "periodCoveredStart": "2026-04-06",
+      "periodCoveredEnd": "2027-04-05",
+      "defaultCurrency": "GBP",
+      "entriesComment": "A landlord's book: rent, expenses, adjustments and allowances for UK property",
+      "diya-gl:formatVersion": "diya-gl/4",
+      "diya-gl:engineVersion": "1.2.123-ukulele.1+0ec00d4c",
+      "diya-gl:taxDataHash": "eb89200ea8a4",
+      "diya-gl:templateHash": "6a1543ba7aab",
+      "diya-gl:templateScorecard": "8189 passed, 0 warnings, 0 failed",
+      "diya-gl:reconciledCommit": "5be3f83c0e69ed4cb25bf57d63cf5a384492765f"
+    },
+    "entityInformation": {
+      "organizationIdentifier": "Hollis Lettings",
+      "organizationDescription": "Residential lettings",
+      "taxAuthorityIdentifier": "HMRC",
+      "diya-gl:product": "SelfEmployed",
+      "diya-gl:vatRegistered": false,
+      "diya-gl:basisOfAccounting": "cash",
+      "diya-gl:nino": "EF112233B"
+    },
+    "accounts": {
+      "sales": {
+        "4100": {
+          "accountMainDescription": "Rent received",
+          "diya-gl:ukPropertyField": "income.periodAmount",
+          "diya-gl:accountClass": "income"
+        },
+        "4101": {
+          "accountMainDescription": "Lease premium",
+          "diya-gl:ukPropertyField": "income.premiumsOfLeaseGrant",
+          "diya-gl:accountClass": "income"
+        },
+        "4103": {
+          "accountMainDescription": "Other property income",
+          "diya-gl:ukPropertyField": "income.otherIncome",
+          "diya-gl:accountClass": "income"
+        },
+        "4106": {
+          "accountMainDescription": "Private use",
+          "diya-gl:ukPropertyField": "adjustments.privateUseAdjustment",
+          "diya-gl:accountClass": "income"
+        },
+        "4107": {
+          "accountMainDescription": "Balancing charge",
+          "diya-gl:ukPropertyField": "adjustments.balancingCharge",
+          "diya-gl:accountClass": "income"
+        }
+      },
+      "purchases": {
+        "6501": {
+          "accountMainDescription": "Repairs",
+          "diya-gl:ukPropertyField": "expenses.repairsAndMaintenance",
+          "diya-gl:accountClass": "expense"
+        },
+        "6504": {
+          "accountMainDescription": "Letting agent",
+          "diya-gl:ukPropertyField": "expenses.professionalFees",
+          "diya-gl:accountClass": "expense"
+        },
+        "6507": {
+          "accountMainDescription": "Sundries",
+          "diya-gl:ukPropertyField": "expenses.other",
+          "diya-gl:accountClass": "expense"
+        },
+        "6510": {
+          "accountMainDescription": "New appliances",
+          "diya-gl:ukPropertyField": "allowances.costOfReplacingDomesticItems",
+          "diya-gl:accountClass": "expense"
+        },
+        "6511": {
+          "accountMainDescription": "Boiler",
+          "diya-gl:ukPropertyField": "allowances.annualInvestmentAllowance",
+          "diya-gl:accountClass": "expense"
+        }
+      }
+    }
+  },
+  "lines": [
+    {
+      "entryNumber": "S-1",
+      "sourceJournalID": "sales",
+      "postingDate": "2026-04-06",
+      "accountMainID": "4100",
+      "amount": 1000,
+      "documentType": "invoice",
+      "documentReference": "R-1",
+      "detailComment": "Fixture",
+      "taxCode": "OS",
+      "taxRate": 0
+    },
+    {
+      "entryNumber": "P-1",
+      "sourceJournalID": "purchases",
+      "postingDate": "2026-05-03",
+      "accountMainID": "6501",
+      "amount": 450.25,
+      "documentType": "invoice",
+      "documentReference": "P-1",
+      "detailComment": "Fixture",
+      "taxCode": "OS",
+      "taxRate": 0
+    },
+    {
+      "entryNumber": "P-3",
+      "sourceJournalID": "purchases",
+      "postingDate": "2026-05-05",
+      "accountMainID": "6504",
+      "amount": 120,
+      "documentType": "invoice",
+      "documentReference": "P-3",
+      "detailComment": "Fixture",
+      "taxCode": "OS",
+      "taxRate": 0
+    },
+    {
+      "entryNumber": "S-2",
+      "sourceJournalID": "sales",
+      "postingDate": "2026-05-06",
+      "accountMainID": "4100",
+      "amount": 1000,
+      "documentType": "invoice",
+      "documentReference": "R-2",
+      "detailComment": "Fixture",
+      "taxCode": "OS",
+      "taxRate": 0
+    },
+    {
+      "entryNumber": "P-2",
+      "sourceJournalID": "purchases",
+      "postingDate": "2026-05-08",
+      "accountMainID": "6507",
+      "amount": 15,
+      "documentType": "invoice",
+      "documentReference": "P-2",
+      "detailComment": "Fixture",
+      "taxCode": "OS",
+      "taxRate": 0
+    },
+    {
+      "entryNumber": "P-4",
+      "sourceJournalID": "purchases",
+      "postingDate": "2026-05-11",
+      "accountMainID": "6510",
+      "amount": 640,
+      "documentType": "invoice",
+      "documentReference": "P-4",
+      "detailComment": "Fixture",
+      "taxCode": "OS",
+      "taxRate": 0
+    },
+    {
+      "entryNumber": "P-5",
+      "sourceJournalID": "purchases",
+      "postingDate": "2026-05-12",
+      "accountMainID": "6511",
+      "amount": 1800,
+      "documentType": "invoice",
+      "documentReference": "P-5",
+      "detailComment": "Fixture",
+      "taxCode": "OS",
+      "taxRate": 0
+    },
+    {
+      "entryNumber": "S-4",
+      "sourceJournalID": "sales",
+      "postingDate": "2026-05-20",
+      "accountMainID": "4101",
+      "amount": 500,
+      "documentType": "invoice",
+      "documentReference": "R-4",
+      "detailComment": "Fixture",
+      "taxCode": "OS",
+      "taxRate": 0
+    },
+    {
+      "entryNumber": "S-3",
+      "sourceJournalID": "sales",
+      "postingDate": "2026-05-22",
+      "accountMainID": "4103",
+      "amount": 75.5,
+      "documentType": "invoice",
+      "documentReference": "R-3",
+      "detailComment": "Fixture",
+      "taxCode": "OS",
+      "taxRate": 0
+    },
+    {
+      "entryNumber": "S-6",
+      "sourceJournalID": "sales",
+      "postingDate": "2026-05-30",
+      "accountMainID": "4106",
+      "amount": 120,
+      "documentType": "invoice",
+      "documentReference": "R-6",
+      "detailComment": "Fixture",
+      "taxCode": "OS",
+      "taxRate": 0
+    },
+    {
+      "entryNumber": "S-7",
+      "sourceJournalID": "sales",
+      "postingDate": "2026-06-01",
+      "accountMainID": "4107",
+      "amount": 40,
+      "documentType": "invoice",
+      "documentReference": "R-7",
+      "detailComment": "Fixture",
+      "taxCode": "OS",
+      "taxRate": 0
+    },
+    {
+      "entryNumber": "P-6",
+      "sourceJournalID": "purchases",
+      "postingDate": "2026-06-18",
+      "accountMainID": "6501",
+      "amount": 85,
+      "documentType": "invoice",
+      "documentReference": "GUTTER-118",
+      "detailComment": "Gutter repair",
+      "taxCode": "OS",
+      "taxRate": 0
+    },
+    {
+      "entryNumber": "S-5",
+      "sourceJournalID": "sales",
+      "postingDate": "2026-07-10",
+      "accountMainID": "4100",
+      "amount": 1000,
+      "documentType": "invoice",
+      "documentReference": "R-5",
+      "detailComment": "Fixture",
+      "taxCode": "OS",
+      "taxRate": 0
+    }
+  ]
+}

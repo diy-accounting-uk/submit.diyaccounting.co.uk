@@ -575,16 +575,16 @@
         {
           "action": "fill",
           "target": "#adjustTurnover",
-          "value": "1100",
-          "caption": "Change a figure if HMRC's version is wrong, then submit.",
-          "headline": "Correct a figure",
-          "keyWord": "Correct",
-          "instruction": "Edit any figure that HMRC's summary gets wrong, then choose Submit adjustment."
+          "value": "100",
+          "caption": "If HMRC's figure is wrong, enter the change to it, then submit.",
+          "headline": "Enter the change",
+          "keyWord": "change",
+          "instruction": "Enter the change to any figure that HMRC's summary gets wrong, then choose Submit adjustment."
         },
         {
           "action": "fill",
           "target": "#adjustCostOfGoods",
-          "value": "160"
+          "value": "10"
         },
         {
           "action": "click",

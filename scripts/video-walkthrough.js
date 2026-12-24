@@ -17,14 +17,15 @@
 // recording, a thumbnail and a full-size WebP of it, and the scene's text and start time,
 // written into the "walkthrough" array of the video's entry in videos/publish.json.
 //
-// Usage: node scripts/video-walkthrough.js [--id <video id>]... [--sizes | --text]
+// Usage: node scripts/video-walkthrough.js [--id <video id>]... [--sizes | --text [--await-recording]]
 //
 // --text writes only the text of each existing entry (headline, caption, instruction) from the scene
 // scripts. It downloads nothing, cuts no frames and needs no ffmpeg; a script whose frames differ from
 // the entry's (another scene or step) fails with its id, because that needs a new recording. A script
 // that records on prod can be recorded only from main, so its entry is instead marked
 // awaitingRecording and holds the script's steps as text, with no frames; writing the frames of a
-// recording clears the mark.
+// recording clears the mark. --await-recording marks the named ids the same way on any other lane, for a
+// script that lands before its recording is made.
 //
 // --sizes writes only the pixel size of each existing thumbnail and full image into the
 // entries (thumbWidth, thumbHeight, fullWidth, fullHeight); it cuts no frames and needs no ffmpeg.
@@ -95,11 +96,14 @@ export function parseArgs(argv) {
   const ids = [];
   let sizesOnly = false;
   let textOnly = false;
+  let awaitRecording = false;
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--sizes") {
       sizesOnly = true;
     } else if (argv[i] === "--text") {
       textOnly = true;
+    } else if (argv[i] === "--await-recording") {
+      awaitRecording = true;
     } else if (argv[i] === "--id") {
       const value = argv[++i];
       if (!value) throw new Error("--id needs a video id");
@@ -109,7 +113,8 @@ export function parseArgs(argv) {
     }
   }
   if (sizesOnly && textOnly) throw new Error("--sizes and --text cannot be used together");
-  return { ids, sizesOnly, textOnly };
+  if (awaitRecording && (!textOnly || ids.length === 0)) throw new Error("--await-recording needs --text and an --id");
+  return { ids, sizesOnly, textOnly, awaitRecording };
 }
 
 function sentence(text) {
@@ -321,15 +326,18 @@ export function textOnlyEntry(item) {
 
 /**
  * The --text result for an entry: its frames with the script's text, or, when the script now plans other
- * frames and records on prod, the script's steps as text with the entry marked as waiting for its recording.
+ * frames, the script's steps as text with the entry marked as waiting for its recording. An entry is marked when the
+ * script records on prod or the caller awaits its recording, and a marked entry stays marked until frames are written.
  * @returns {{walkthrough: object[], awaitingRecording: boolean}}
  */
-export function textWalkthrough(entry, script) {
+export function textWalkthrough(entry, script, { awaitRecording = false } = {}) {
   const plan = planWalkthrough({ script, timeline: untimedTimeline(script) });
   if (!entry.awaitingRecording && plannedFramesHeld(plan, entry.walkthrough)) {
     return { walkthrough: walkthroughWithScriptText(entry, script), awaitingRecording: false };
   }
-  if (recordingLane(script) !== "prod") return { walkthrough: walkthroughWithScriptText(entry, script), awaitingRecording: false };
+  if (!entry.awaitingRecording && !awaitRecording && recordingLane(script) !== "prod") {
+    return { walkthrough: walkthroughWithScriptText(entry, script), awaitingRecording: false };
+  }
   return { walkthrough: plan.map(textOnlyEntry), awaitingRecording: true };
 }
 
@@ -700,7 +708,7 @@ export function buildForEntry(entry, { ffmpeg = resolveFfmpegBinary(), outRoot =
 }
 
 export function main(argv = process.argv.slice(2)) {
-  const { ids, sizesOnly, textOnly } = parseArgs(argv);
+  const { ids, sizesOnly, textOnly, awaitRecording } = parseArgs(argv);
   const list = loadPublishList();
   const entries = list.videos.filter((entry) => entry.videoId && (ids.length === 0 || ids.includes(entry.id)));
   for (const id of ids) {
@@ -716,7 +724,7 @@ export function main(argv = process.argv.slice(2)) {
         built = { walkthrough: withFrameSizes(entry.walkthrough), bytes: 0, awaitingRecording: false };
       } else if (textOnly) {
         const script = fillScriptFromCells(JSON.parse(fs.readFileSync(path.resolve("videos", `${entry.id}.json`), "utf8")));
-        built = { ...textWalkthrough(entry, script), bytes: 0 };
+        built = { ...textWalkthrough(entry, script, { awaitRecording }), bytes: 0 };
       } else {
         built = { ...buildForEntry(entry), awaitingRecording: false };
       }
