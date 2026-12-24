@@ -56,6 +56,8 @@ Spreadsheets is on prod some hours before Submit, and Submit on prod then has no
 - **One link for a company's accounts.** ACW3 always sends `micro-entity-accounts`. Submit's form works out the size and sends the person on to the small company form, with the book, when the micro-entity form does not fit. The company parsers of `widgets/handoff-arrival.js` take a link with no figures (ACW4).
 - NMK21's picture builder exists (`itsa-se`, `itsa-bst` and `itsa-taxi` in spreadsheets `build-workbook-screenshots.js`): run it. JNL3's message for a later book exists too (`diya-gl-interchange.js:114`): what is left is that `schemaVersionOf` takes an unknown marker as v2, and that the message names the format.
 - **NMK10, checked 2026-12-24.** The library never sends one total of expenses: `deriveItsaQuarterlyUpdate` calls it "a customer election ... never derived from the book" (`se-derivations.js:437`). No line and no account can mark a disallowable part; the library works out box 44 (depreciation) alone. So two fields are new in the v4 and v5 schemas, and batch `library` adds them with PRA1: one on the book, that its expenses go as one total (allowed up to the VAT threshold), and one on a purchase line, the amount that is not allowable. NMK10 then derives `consolidatedExpenses` and each `periodDisallowableExpenses` field from them, and the quick entry asks for both.
+- **PRA2 and PRA3, checked 2026-12-24** in HMRC's Property Business (MTD) 6.0 definition and with 74 requests to its sandbox (`../private.diyaccounting.co.uk/engineering/submit/evidence/thistle/hmrc-property-facts.md`). HMRC takes one total of expenses beside the residential finance costs, and beside the ones brought forward, for UK and foreign property, by country for 2025-26 and by property from 2026-27. It refuses the total only beside another single expense (`RULE_BOTH_EXPENSES_SUPPLIED`). All foreign properties use one kind, a total or single expenses. The API has no turnover limit, and HMRC's service guide has one: under £90,000. So: PRA2 stops refusing the pair (`derivations/uk-property.js` 159 to 161) and gains the cost brought forward; PRA3 gives the total with both costs apart, one kind for every entry; both offer the total only under £90,000.
+- **Three places in Submit refuse or drop what HMRC takes**, and NMK11 and NMK13 correct them: `app/lib/foreignPropertyBody.js:59` refuses a foreign total beside a residential cost; `web/public/lib/foreign-property-fields.js:240` and `uk-property-period-fields.js:223` leave the residential cost out when the total is chosen. The adjustments and the annual submission share `foreignPropertyBody.js`: check HMRC's definition of each before the shared function changes. None of these pages is listed on prod.
 - **ACW9, checked 2026-12-24 in Stripe's documentation.** The change is an update of the subscription that the person has, not a second purchase. The customer portal's `subscription_update_confirm` link "display[s] update details, including the upcoming invoice and prorations, and handle[s] payment failures and 3D Secure" (https://docs.stripe.com/customer-management/portal-deep-links), takes one item, and returns to our address. Use it. A change from a month to a year moves the billing date to the day of the change. The page does not say that a failed payment leaves the old subscription as it was: prove it in Stripe's test mode first. If it does not, update through the API with `proration_behavior=always_invoice` and `payment_behavior=pending_if_incomplete`, after a preview (`/v1/invoices/create_preview`) with the same `proration_date`. A cancel of the old subscription after a new purchase is not used: its credit is not refunded by itself.
 - A spreadsheets worker cannot read Submit's plans: its brief carries the task's own text.
 - ACW10 and AFJ2 both carry a person through sign-in and the purchase with `web/public/lib/next-form.js`. ACW10 is first, and AFJ2 uses what it leaves.
@@ -83,7 +85,7 @@ State: pending.
 | derivations | PRA2, PRA3 | Opus | `app/lib/derivations/`, `diya-gl/README.md`, the property tests |
 | buttons | ACW3, then ACW11's app part | Opus | `public/submit-handoff.js`, `cloud-config.js`, `shell.js`, `cloud.js`, `frame.js`, `diya-gl.css`, `public/products/*.js` |
 
-PRA2 first sends one UK property period to the HMRC sandbox (consolidated expenses beside residential finance costs), from a worker with ci credentials. State: pending.
+State: pending.
 
 **W3**
 
@@ -155,7 +157,7 @@ State: pending.
 
 | Batch | Tasks in order | Model | Files the batch owns |
 |---|---|---|---|
-| look | the guide and site screenshots of the changed pages; `visual-review` of the list, Bundles, the filled accounts forms and the Income Tax forms, English and Welsh; `ui-ux-pro-max` | Sonnet | the pictures, the fixes that the review finds |
+| look | the guide and site screenshots of the changed pages, and the 386 guide pictures of 52 other videos that show the old menu (listed in bugle's 1ed90f166); `visual-review` of the list, Bundles, the filled accounts forms and the Income Tax forms, English and Welsh; `ui-ux-pro-max` | Sonnet | the pictures, the fixes that the review finds |
 
 State: pending.
 
