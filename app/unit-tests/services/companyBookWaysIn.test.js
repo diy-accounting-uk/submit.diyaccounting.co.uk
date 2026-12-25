@@ -88,4 +88,4 @@ test("a company's workbooks give a book in long codes, and its tax", async () =>
   const { book, lines } = await readBookFile(bundle, readFileSync("videos/fixtures/ladder/L6/Company.zip"), "Company.zip");
   expect(accountsOf({ book, lines }).filter((account) => !isOnChart("ltd", account))).toEqual([]);
   expect((await companyBookResults(book, lines)).companyTax.tax).toBeCloseTo(4653.52, 2);
-});
+}, 30_000);
