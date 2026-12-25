@@ -89,7 +89,7 @@ Not in the set:
 | sheet | JNL5, JNL1, WCT1, RYT1, JNL6 | Opus; JNL5 and JNL6 Sonnet | `app/templates/ltd/`, `app/lib/diya-gl-roll-forward.js`, `app/lib/derivations/company-tax.js`, `app/templates-1/` (new), `app/products/ltd/`, `app/lib/calculators/ltd.js`, `app/lib/anchors/ltd.js`, `app/lib/app-resources.js`, `app/lib/diya-gl-view-server.js`, `scripts/build-diya-gl-bundle.mjs`, `scripts/build-runner.mjs`, `app/bin/write-sweep-set.js`, `diya-gl/README.md`, `diya-gl-docs.md` |
 | faults | SPF1, SPF2 | Sonnet; SPF2 Haiku | `app/products/se/`, `.githooks/`, `app/test/written-workbook-stored-today.test.js` |
 
-State: building since 2026-12-25 on `claude/venture-w01`, from 5dad049b2. sheet: linden (JNL1, WCT1, RYT1) and dynamo (JNL5); JNL6 goes to mistral when JNL1 is done. faults: mistral (SPF1) and dynamo (SPF2, after JNL5). Integrator: apex.
+State: building since 2026-12-25 on `claude/venture-w01`, from 5dad049b2. sheet: linden (JNL1, then WCT1), pinnacle (WCT1's proof books), everest (RYT1's library part), dynamo (JNL5) and granite (JNL6's text). faults: mistral (SPF1) and husky (SPF2). Integrator: apex. The parts of W2 and W3 that share no file with W1 run beside it (operator, 2026-12-25: use every cloud session): jetty and kelp (JNL7), osprey and nadir (JNL8), fusion (JNL2's converter), iota (JNL10's script). They land on W2's branch, after W1.
 
 **W2**
 
@@ -126,7 +126,7 @@ State: pending.
 | new-videos | YT23's four scripts: a VAT return, a confirmation statement, micro-entity accounts, a Company Tax Return | Opus | the four new `videos/*.json`, their entries in `videos/publish.json`, the option list of `video-capture.yml` |
 | pictures | what MKS2 to MKS6 need: a phone width, a Welsh locale, obligations dated this year, a practice with three clients, an affiliate with referrals | Sonnet | `scripts/site-video-capture.js`, `videos/scene-script.schema.json`, `scripts/lib/video/browserLocale.js`, `app/http-simulator/routes/vat-obligations.js`, `vat-liabilities.js`, `agent-authorisation.js`, the VAT files of `app/http-simulator/scenarios/`, `app/bin/simulatorCommissionRoutes.js` |
 
-State: building since 2026-12-25 on `claude/venture-w01`, from c95483745 (the tip of PR #1017). captions: bugle (CAP1, then the scripts of VMF1 and VMF2) and dusk (VMF1's pages, simulator and recorder). new-videos: epoch (VAT return, confirmation statement) and flint (micro-entity accounts, Company Tax Return). pictures: jasper (MKS2, MKS4) and kestrel (MKS3, MKS5, MKS6). Integrator: anvil. The task files are in `target/venture/tasks/`.
+State: building since 2026-12-25 on `claude/venture-w01`, from c95483745 (the tip of PR #1017). captions: bugle (CAP1), lantern (the scripts of VMF1 and VMF2), dusk (VMF1's pages and simulator) and nimbus (VMF1's recorder). new-videos: epoch (VAT return), garnet (confirmation statement), flint (micro-entity accounts) and harbour (Company Tax Return). pictures: jasper (MKS2), indigo (MKS4), kestrel (MKS3), cyclone (MKS5) and onyx (MKS6). Beside W1: pebble (JNL12's list and test books). Integrator: anvil. The task files are in `target/venture/tasks/`.
 
 **W2** (after spreadsheets W3; the pin is a packed diya-gl of that wave until npm has the release)
 
