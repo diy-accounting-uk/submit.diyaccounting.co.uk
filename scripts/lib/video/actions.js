@@ -17,6 +17,7 @@ import fs from "fs";
 import path from "path";
 import * as overlay from "./overlay.js";
 import { substituteValues } from "./values.js";
+import { bookWithVatNumber } from "./bookVatNumber.js";
 import {
   waitForWorkbook,
   prepareWorkbook,
@@ -352,7 +353,8 @@ async function doDropFile(page, step, ctx) {
       target: step.target,
     });
   }
-  const buffer = fs.readFileSync(filePath);
+  const file = fs.readFileSync(filePath);
+  const buffer = step.vatNumber ? bookWithVatNumber(file, substituteValues(step.vatNumber, ctx.values, ctx.now)) : file;
   const name = step.name || path.basename(filePath);
   const mimeType = MIME_TYPES[path.extname(name).toLowerCase()] || "application/octet-stream";
   const locator = await requireLocator(page, step, ctx);

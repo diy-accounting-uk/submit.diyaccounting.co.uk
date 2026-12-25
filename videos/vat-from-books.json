@@ -176,6 +176,7 @@
           "action": "dropFile",
           "target": "#booksImportDrop",
           "file": "videos/books/brickwork-pro-ltd-vat.json",
+          "vatNumber": "{{hmrcVatNumber}}",
           "caption": "Drop your DIYA-GL book on the form.",
           "headline": "Drop your book",
           "keyWord": "book",

@@ -567,6 +567,11 @@
               "target": { "$ref": "#/definitions/target" },
               "file": { "type": "string", "minLength": 1, "description": "Path to the file, relative to the repository root." },
               "name": { "type": "string", "minLength": 1, "description": "File name the page sees. Defaults to the file's own name." },
+              "vatNumber": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The VAT registration number that the page sees in the DIYA-GL book, in place of the file's own, for example {{hmrcVatNumber}}. The VAT form files only for the number of the book that filled it."
+              },
               "caption": { "type": "string" },
               "instruction": {
                 "type": "string",
