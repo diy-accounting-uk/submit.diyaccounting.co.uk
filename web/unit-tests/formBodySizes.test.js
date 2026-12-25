@@ -65,7 +65,10 @@ beforeAll(async () => {
   const { results, companyTax } = await companyBookResults(book, lines);
   const figures = ct600FiguresFromResults(results, accounts, companyTax);
   const accountingPolicies = "A sentence of the accounts' policies. ".repeat(40);
-  const values = { ...formEntriesFromBook(figures, { ...accounts, tradeName: accounts.companyName }), accountingPolicies };
+  const values = {
+    ...formEntriesFromBook(figures, { ...accounts, tradeName: accounts.companyName, principalActivity: accounts.companyName }),
+    accountingPolicies,
+  };
   const company = {
     companyName: accounts.companyName,
     companyNumber: accounts.companyNumber,

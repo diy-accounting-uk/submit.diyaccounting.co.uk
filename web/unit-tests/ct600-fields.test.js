@@ -98,10 +98,17 @@ beforeAll(async () => {
   const { results, companyTax } = await companyBookResults(book, lines);
   bookFigures = ct600FiguresFromResults(results, accounts, companyTax);
   const tradeName = book.entityInformation?.organizationDescription || accounts.companyName;
-  bookEntries = formEntriesFromBook(bookFigures, { ...accounts, tradeName });
+  bookEntries = formEntriesFromBook(bookFigures, { ...accounts, tradeName, principalActivity: tradeName });
   smallAccounts = accounts;
   microAccounts = await deriveMicroEntityAccounts({ book, lines });
-  microBookEntries = formEntriesFromBook(bookFigures, { ...accounts, tradeName }, microAccounts);
+  microBookEntries = formEntriesFromBook(bookFigures, { ...accounts, tradeName, principalActivity: tradeName }, microAccounts);
+});
+
+test("a book that does not describe the business leaves the principal activity to the person", () => {
+  const entries = new Map(formEntriesFromBook(bookFigures, { ...smallAccounts, tradeName: smallAccounts.companyName }));
+  expect(entries.has("principalActivity")).toBe(false);
+  expect(entries.get("tradeName")).toBe(smallAccounts.companyName);
+  expect(new Map(bookEntries).get("principalActivity")).toBeTruthy();
 });
 
 describe("the box rows", () => {

@@ -319,7 +319,11 @@ export async function companyFormFiguresFromBook(book, lines, answers) {
   const small = smallCompanyAccountsFromResults(book, results, scenario, { requireDirectorsNote: false });
   return {
     figures: ct600FiguresFromResults(results, { profitAndLoss: {} }, companyTax),
-    accounts: { ...small, tradeName: book.entityInformation?.organizationDescription || small.companyName },
+    accounts: {
+      ...small,
+      tradeName: book.entityInformation?.organizationDescription || small.companyName,
+      principalActivity: book.entityInformation?.organizationDescription,
+    },
     microAccounts: microEntityAccountsFromResults(book, results, scenario, { requireDirectorsNote: false }),
     workbookDifferences: companyTax.workbookDifferences,
     sideUnclear: companyTax.sideUnclear,

@@ -3388,7 +3388,8 @@ export function formEntriesFromBook(figures, accounts, microAccounts) {
       // A book holds no approval date, so the field stays empty and the form's check asks for it.
       director: { name: accounts.directorName },
       smallCompany: {
-        principalActivity: accounts.tradeName,
+        // A book with no description of the business leaves this empty, and the form's check asks for it.
+        principalActivity: accounts.principalActivity,
         accountingPolicies: "The accounts are prepared under FRS 102 section 1A.",
         directors: accounts.directors?.length ? accounts.directors : [accounts.directorName].filter(Boolean),
         balanceSheet: accounts.balanceSheet,

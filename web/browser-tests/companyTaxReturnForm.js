@@ -266,6 +266,8 @@ export async function dropBook(page, { regime = "small", directory = BOOK_DIRECT
 export async function completeTheAnswersTheBookLeaves(page, { regime = "small" } = {}) {
   await page.locator("#utr").fill("8596148860");
   await page.locator("#directorDateApproved").fill("2026-09-15");
+  const activity = page.locator("#principalActivity");
+  if (regime === "small" && (await activity.inputValue()) === "") await activity.fill("Software consultancy");
   for (const id of [
     "statementSection477Exemption",
     "statementMembersNotRequiredAudit",
