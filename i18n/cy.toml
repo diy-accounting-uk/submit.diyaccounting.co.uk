@@ -19788,9 +19788,9 @@ cy = '''Cyfnod cadw'''
 hash = "f81ab834de5f"
 cy = '''Rheswm'''
 
-[strings."privacy.hmrc-submission-receipts-vat-and-corporation-5306b0"]
-hash = "5306b034d500"
-cy = '''Derbynebau cyflwyno CThEF (TAW a Threth Gorfforaeth, gyda’r CT600, y cyfrifon a’r cyfrifiannau a ffeiliwyd)'''
+[strings."privacy.hmrc-submission-receipts-vat-income-tax-aa9c58"]
+hash = "aa9c582a4dd8"
+cy = '''Derbynebau cyflwyno CThEF (TAW, Treth Incwm gyda’r ffigurau a anfonwyd gennych, a Threth Gorfforaeth gyda’r CT600, y cyfrifon a’r cyfrifiannau a ffeiliwyd)'''
 
 [strings."privacy.7-years-0634bf"]
 hash = "0634bf831459"
@@ -32485,9 +32485,9 @@ cy = '''<strong>Ffigurau Treth Incwm</strong>: Yr incwm a’r treuliau rydych yn
 hash = "5a59ee7565c2"
 cy = '''<strong>Rhif Yswiriant Gwladol a chyfeirnod y busnes</strong>: Rydych yn eu nodi i ddweud ffurflen pwy yw hi ac ar gyfer pa fusnes. Maen nhw’n mynd at CThEF gyda phob cais'''
 
-[strings."privacy.hmrc-acceptance-receipts-hmrc-s-answer-8321d4"]
-hash = "8321d44f04e7"
-cy = '''<strong>Derbynebau derbyn CThEF</strong>: Ateb CThEF i bob diweddariad chwarterol neu gyflwyniad diwedd blwyddyn'''
+[strings."privacy.hmrc-acceptance-receipts-hmrc-s-answer-f8d73c"]
+hash = "f8d73c02ec2f"
+cy = '''<strong>Derbynebau derbyn CThEF</strong>: Ateb CThEF i bob diweddariad chwarterol neu gyflwyniad diwedd blwyddyn, a gedwir gyda chyfeirnod y busnes a’r ffigurau a anfonwyd gennych'''
 
 [strings."chrome.bundle-resident-se-comp"]
 hash = "a0a1eab90881"
@@ -36483,9 +36483,9 @@ cy = '''Gallwch gysylltu cleient AI, megis ChatGPT, Claude neu Gemini, â’r pw
 hash = "4b74c7dfef25"
 cy = '''<strong>Cyfeiriad e-bost llyfr DIYA-GL</strong>: pan fydd y cleient AI yn gofyn amdano, rydym yn gwneud cyfeiriad e-bost ar gyfer y llyfr DIYA-GL sydd ar agor. Pan fydd post yn cyrraedd y cyfeiriad hwnnw, rydym yn cadw’r neges am saith diwrnod ac yn cadw pob ffeil sydd ynghlwm gyda’r llyfr, cyhyd ag y byddwn yn cadw’r llyfr. Gall unrhyw un sydd â’r cyfeiriad anfon ato. Gofynnwch i’r cleient AI am gyfeiriad newydd i atal yr hen un: yna ni chedwir post i’r hen gyfeiriad.'''
 
-[strings."privacy.last-updated-24-december-2026-f98dff"]
-hash = "f98dff40b34e"
-cy = '''Diweddarwyd ddiwethaf: 24 Rhagfyr 2026'''
+[strings."privacy.last-updated-25-december-2026-43d15f"]
+hash = "43d15f0b9f4b"
+cy = '''Diweddarwyd ddiwethaf: 25 Rhagfyr 2026'''
 
 [strings."privacy.while-hmrc-checks-a-return-we-2f4601"]
 hash = "2f4601f37b3b"
