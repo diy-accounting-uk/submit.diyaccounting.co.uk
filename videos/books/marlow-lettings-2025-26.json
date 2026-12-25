@@ -11,10 +11,10 @@
       "defaultCurrency": "GBP",
       "entriesComment": "New book for Marlow Lettings",
       "diya-gl:formatVersion": "diya-gl/5",
-      "diya-gl:engineVersion": "1.2.123+552c75cf7",
+      "diya-gl:engineVersion": "1.2.124+de4e7c68e",
       "diya-gl:taxDataHash": "979e9d75bb52",
       "diya-gl:templateHash": "49714e164dfe",
-      "diya-gl:templateScorecard": "819 passed, 0 warnings, 0 failed",
+      "diya-gl:templateScorecard": "825 passed, 0 warnings, 0 failed",
       "diya-gl:reconciledCommit": "5be3f83c0e69ed4cb25bf57d63cf5a384492765f"
     },
     "entityInformation": {
