@@ -550,6 +550,16 @@ async function mountVatReceiptCopy(container, data) {
   container.replaceChildren(...parsed.body.childNodes);
 }
 
+// The customer copy of a foreign property filing, or null for any other receipt. The receipt's name starts with its time.
+async function foreignPropertyCopy(data, name) {
+  if (!data?.receiptKind?.endsWith("-foreign-property")) return null;
+  const { foreignPropertyReceiptHtml } = await import("../../lib/itsa-receipt-copy.js");
+  return foreignPropertyReceiptHtml(data, /^[\d-]+T[\d:.]+Z/.exec(name)?.[0], [
+    { href: "receipts.html", text: siteText("receipts.back", "Back to your receipts") },
+    { href: "../itsa/dashboard.html", text: siteText("itsa.link-back", "Back to Income Tax") },
+  ]);
+}
+
 async function displayReceiptTable(data, name) {
   const receiptDisplay = document.getElementById("receiptDisplay");
   const receiptContent = document.getElementById("receiptContent");
@@ -589,9 +599,13 @@ async function displayReceiptTable(data, name) {
   });
   const rows = [{ field: "receiptName", label: siteText("receipts.field-file-name", "File name"), value: name, kind: "text" }, ...dataRows];
 
+  const incomeTaxCopy = await foreignPropertyCopy(data, name);
   const showCopy = isVatReceipt(data);
-  document.getElementById("receiptHeading").hidden = showCopy;
-  if (showCopy) {
+  document.getElementById("receiptHeading").hidden = showCopy || Boolean(incomeTaxCopy);
+  if (incomeTaxCopy) {
+    const { mountCopy } = await import("../../lib/itsa-submission-record.js");
+    mountCopy(receiptContent, incomeTaxCopy);
+  } else if (showCopy) {
     await mountVatReceiptCopy(receiptContent, data);
     const { filedBook, receiptBookSection } = await import("../../lib/receipt-book.js");
     const book = filedBook(data.fillSource);

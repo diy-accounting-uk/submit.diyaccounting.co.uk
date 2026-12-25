@@ -104,7 +104,7 @@ export async function fillForeignAnnual(loadedFile, card) {
   const values = { file: fileName, year: taxYear, figures: card.figureCount(figureTotal(result.entries)) };
   const text =
     result.entries.length > 0
-      ? siteText("itsa.fp-books-filled-annual", "Filled {figures} from {file} for {year}. Check them, then save.", values)
+      ? siteText("itsa.fp-books-filled-annual", "Filled {figures} from {file} for {year}. Check the form, then save.", values)
       : siteText("itsa.fp-books-annual-none", "{file} has no cost of replacing domestic items for {year}, so none goes to HMRC.", values);
   return lineOf(text, notes, card);
 }

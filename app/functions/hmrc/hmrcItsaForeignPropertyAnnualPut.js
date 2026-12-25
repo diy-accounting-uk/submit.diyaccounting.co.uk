@@ -112,7 +112,8 @@ function hasEnteredValue(value) {
  * adjustments and allowances, with Structures and Buildings Allowance rows passed through.
  * Empty sections and entries are dropped and amounts rounded to two places. The body is refused
  * before HMRC sees it when it is empty, repeats a key, carries an allowance the tax year does not
- * take, or mixes the property income allowance with other allowances or a private use adjustment.
+ * take, claims more than one property income allowance, or mixes that allowance with other allowances
+ * or a private use adjustment, in one entry or across the entries.
  * @param {string} taxYear - A valid tax year in YYYY-YY form
  * @param {Object} annualDetails
  * @param {Object} [annualDetails.foreignFhlEea] - tax years up to 2024-25 only
@@ -153,6 +154,10 @@ export function buildForeignPropertyAnnualRequestBody(taxYear, { foreignFhlEea, 
     checkAllowanceRules(entry, label);
   }
   if (entries.length > 0) body.foreignProperty = entries;
+  checkAllowanceAcrossSections([
+    ...(fhlSection ? [{ ...fhlSection, label: "foreignFhlEea" }] : []),
+    ...entries.map((entry) => ({ ...entry, label: `${keyName} ${entry[keyName]}` })),
+  ]);
 
   if (Object.keys(body).length === 0) {
     throw new ForeignPropertyValidationError("RULE_INCORRECT_OR_EMPTY_BODY_SUBMITTED", "An empty or non-matching body was submitted");
@@ -173,6 +178,33 @@ function checkAllowanceRules(section, label) {
     throw new ForeignPropertyValidationError(
       "RULE_PROPERTY_INCOME_ALLOWANCE",
       `Property income allowance must not be present alongside a private use adjustment (${label})`,
+    );
+  }
+}
+
+const PROPERTY_INCOME_ALLOWANCE_LIMIT_PENCE = 100000;
+
+// One person has one property income allowance, for all their properties or for none (ITTOIA 2005 s.783BH), and
+// HMRC's published errors look at one entry at a time.
+function checkAllowanceAcrossSections(sections) {
+  const claiming = sections.filter(({ allowances }) => Number(allowances?.propertyIncomeAllowance) > 0);
+  if (claiming.length === 0) return;
+  const labelsOf = (list) => list.map(({ label }) => label).join(", ");
+  const pence = claiming.reduce((sum, { allowances }) => sum + Math.round(Number(allowances.propertyIncomeAllowance) * 100), 0);
+  if (pence > PROPERTY_INCOME_ALLOWANCE_LIMIT_PENCE) {
+    throw new ForeignPropertyValidationError(
+      "RULE_PROPERTY_INCOME_ALLOWANCE",
+      `Property income allowance is at most 1000.00 for the tax year across all entries (${labelsOf(claiming)})`,
+    );
+  }
+  const claimsOther = ({ allowances = {}, adjustments = {} }) =>
+    Object.entries(allowances).some(([name, value]) => name !== "propertyIncomeAllowance" && (Array.isArray(value) || Number(value) > 0)) ||
+    Number(adjustments.privateUseAdjustment) > 0;
+  const others = sections.filter(claimsOther);
+  if (others.length > 0) {
+    throw new ForeignPropertyValidationError(
+      "RULE_PROPERTY_INCOME_ALLOWANCE",
+      `Property income allowance is for all of a person's properties or for none: it is claimed for ${labelsOf(claiming)}, and another allowance or a private use adjustment for ${labelsOf(others)}`,
     );
   }
 }

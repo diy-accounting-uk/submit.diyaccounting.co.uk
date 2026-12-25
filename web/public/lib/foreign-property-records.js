@@ -98,7 +98,10 @@
     /** Shows where the page's new figures came from. */
     const showFill = (fillSource) => show({ ...fillSource, ...forNow() });
     /** Says that the page shows what HMRC holds. */
-    const showHmrc = () => show({ route: HMRC_ROUTE, ...forNow() });
+    const showHmrc = () => {
+      document.getElementById("booksImportStatus")?.replaceChildren();
+      return show({ route: HMRC_ROUTE, ...forNow() });
+    };
 
     function empty(message = "") {
       onEmpty();

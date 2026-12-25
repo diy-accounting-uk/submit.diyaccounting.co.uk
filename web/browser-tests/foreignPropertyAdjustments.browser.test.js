@@ -139,12 +139,12 @@ test.describe("foreign property year-end adjustments", () => {
     await fillFromForeignBook(page, { lines: JOURNALS });
     await expect(status(page)).toContainText("Filled 3 figures from the journals of marlow.json dated 6 April 2025 to 5 April 2026.");
     const rents = page.locator("#adjust-1-totalRentsReceived");
-    await expect(rents).toHaveValue("-500");
+    await expect(rents).toHaveValue("-£500.00");
     await expect(rents).not.toBeEditable();
     await expect(page.locator('label[for="adjust-1-totalRentsReceived"]')).toHaveText("Total rents received (SA106 box 14)");
     await expect(page.locator("#adjust-1-totalRentsReceived-sum")).toHaveText("HMRC has £9,000.00. After your change: £8,500.00.");
     await expect(rents).toHaveAttribute("aria-describedby", /adjust-1-totalRentsReceived-sum$/);
-    await expect(page.locator("#adjust-2-consolidatedExpenses")).toHaveValue("20");
+    await expect(page.locator("#adjust-2-consolidatedExpenses")).toHaveValue("£20.00");
     await shoot(page, "adjustments-form");
     await page.locator("#submitAdjustmentBtn").click();
     const check = page.locator("#checkPage");
@@ -185,8 +185,9 @@ test.describe("foreign property year-end adjustments", () => {
     await openPage(page, { summary: COUNTRY_SUMMARY });
     await trigger(page, "2025-26");
     await fillFromForeignBook(page, { lines: [journal("6553", 10, "D", "NICE"), journal("6556", 5, "D", "NICE")] });
-    await expect(page.locator("#adjust-1-residentialFinancialCost-money-hint")).toContainText("HMRC leaves this figure out");
-    await expect(page.locator("#adjust-1-residentialFinancialCost-sum")).toHaveCount(0);
+    await expect(page.locator("#adjust-1-residentialFinancialCost-sum")).toHaveText(
+      "HMRC leaves this figure out of the year-end summary, so your totals stay the same.",
+    );
     await fileFromCheckPage(page, "submitAdjustmentBtn");
     await expect(page.locator("#adjustedFigures tbody tr").nth(1).locator("td")).toHaveText([
       "France: Residential property finance costs",
@@ -212,7 +213,7 @@ test.describe("foreign property year-end adjustments", () => {
     expect(adjustmentsOf(calls)).toHaveLength(2);
     await page.locator("#itsaCheckBackBtn").click();
     await expect(page.locator("#submitAdjustmentBtn")).toBeFocused();
-    await expect(page.locator("#adjust-1-totalRentsReceived")).toHaveValue("-500");
+    await expect(page.locator("#adjust-1-totalRentsReceived")).toHaveValue("-£500.00");
   });
 
   test("a person who comes back from HMRC's sign-in meets the summary and their changes", async ({ page }) => {
@@ -231,7 +232,7 @@ test.describe("foreign property year-end adjustments", () => {
     await expect(page.locator("#failureDetail")).toBeVisible();
     expect(adjustmentsOf(calls)).toHaveLength(1);
     await expect(page.locator(".foreign-summary-entry h4")).toHaveText(["France", "Spain"]);
-    await expect(page.locator("#adjust-1-totalRentsReceived")).toHaveValue("-500");
+    await expect(page.locator("#adjust-1-totalRentsReceived")).toHaveValue("-£500.00");
   });
 
   test("confirms the summary with no adjustment, through the check page", async ({ page }) => {

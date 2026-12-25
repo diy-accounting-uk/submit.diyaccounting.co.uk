@@ -85,11 +85,11 @@ test.describe("foreign property quarterly update from a DIYA-GL book", () => {
     await expect(page.locator("#fp-1 legend")).toHaveText("France");
 
     const rent = page.locator("#fp-1-rentAmount");
-    await expect(rent).toHaveValue("1000");
+    await expect(rent).toHaveValue("£1,000.00");
     await expect(rent).not.toBeEditable();
     await rent.focus();
     await page.keyboard.type("9");
-    await expect(rent).toHaveValue("1000");
+    await expect(rent).toHaveValue("£1,000.00");
     await expect(page.locator('label[for="fp-1-rentAmount"]')).toHaveText("Rental income (SA106 box 14)");
 
     await page.locator("#fp-1-foreignTaxCreditRelief").check();
@@ -141,7 +141,7 @@ test.describe("foreign property quarterly update from a DIYA-GL book", () => {
     await page.locator("#submitBtn").click();
     await page.locator("#itsaCheckBackBtn").click();
     await expect(page.locator("#submitBtn")).toBeFocused();
-    await expect(page.locator("#fp-1-rentAmount")).toHaveValue("1000");
+    await expect(page.locator("#fp-1-rentAmount")).toHaveValue("£1,000.00");
     await expect(page.locator("#fp-1-broughtFwdResidentialFinancialCost")).toHaveValue("130");
     await page.locator("#submitBtn").click();
     await page.locator("#checkPage a.review-change").first().click();
@@ -194,7 +194,7 @@ test.describe("foreign property quarterly update from a DIYA-GL book", () => {
     await page.goto("http://localhost:3000/hmrc/itsa/foreignPropertyPeriod.html", { waitUntil: "load" });
     await expect(page.locator("#failureDetail")).toBeVisible();
     expect(writesOf(calls)).toHaveLength(1);
-    await expect(page.locator("#fp-1-rentAmount")).toHaveValue("1000");
+    await expect(page.locator("#fp-1-rentAmount")).toHaveValue("£1,000.00");
     await expect(page.locator("#fp-1-broughtFwdResidentialFinancialCost")).toHaveValue("130");
     await expect(page.locator("#toDate")).toHaveValue("2025-07-05");
     await expect(page.locator("#recordsSourceLine")).toContainText("marlow.json");
@@ -206,8 +206,8 @@ test.describe("foreign property quarterly update from a DIYA-GL book", () => {
     await fillFromForeignBook(page, { lines: [...LINES, posting("6551", 7, "MALAGA")] });
     await page.locator("#fp-1-broughtFwdResidentialFinancialCost").fill("130");
     await page.locator("#fp-expenseBasisTotal").check();
-    await expect(page.locator("#fp-1-consolidatedExpenses")).toHaveValue("100.50");
-    await expect(page.locator("#fp-2-consolidatedExpenses")).toHaveValue("7");
+    await expect(page.locator("#fp-1-consolidatedExpenses")).toHaveValue("£100.50");
+    await expect(page.locator("#fp-2-consolidatedExpenses")).toHaveValue("£7.00");
     await expect(page.locator("#fp-1-repairsAndMaintenance")).toHaveCount(0);
     await expect(page.locator("#fp-1-broughtFwdResidentialFinancialCost")).toHaveValue("130");
     await fileFromCheckPage(page, "submitBtn");
@@ -224,7 +224,7 @@ test.describe("foreign property quarterly update from a DIYA-GL book", () => {
     await fillFromForeignBook(page, {
       lines: [posting("4150", 1000, "NICE"), posting("4150", 400, "NICE", { entryNumber: "S-9", postingStatus: "proposed" })],
     });
-    await expect(page.locator("#fp-1-rentAmount")).toHaveValue("1000");
+    await expect(page.locator("#fp-1-rentAmount")).toHaveValue("£1,000.00");
     await expect(status(page)).toContainText(
       "These entries are proposed or cancelled, so they are not in the figures: S-9 (R-2 of 1 May 2025).",
     );
@@ -235,10 +235,12 @@ test.describe("foreign property quarterly update from a DIYA-GL book", () => {
     await fillIdentity(page, { ...FIRST_QUARTER, toDate: "2025-10-05" });
     await page.locator("#loadCurrentTotalBtn").click();
     await expect(page.locator("#recordsSourceLine")).toContainText("They do not file again");
-    await expect(page.locator("#fp-1-rentAmount")).toHaveValue("999");
+    await expect(page.locator("#fp-1-rentAmount")).toHaveValue("£999.00");
+    await expect(page.locator("#statusMessagesContainer")).toContainText("Loaded the total that HMRC holds.");
     await expectNothingFiles(page, calls);
     await fillFromForeignBook(page, { lines: LINES });
-    await expect(page.locator("#fp-1-rentAmount")).toHaveValue("1000");
+    await expect(page.locator("#statusMessagesContainer")).not.toContainText("Loaded the total");
+    await expect(page.locator("#fp-1-rentAmount")).toHaveValue("£1,000.00");
     await expect(page.locator("#fp-1-foreignTaxCreditRelief")).toBeChecked();
     await expect(page.locator("#fp-1-broughtFwdResidentialFinancialCost")).toHaveValue("150");
     await expect(status(page)).toContainText(
@@ -290,7 +292,7 @@ test.describe("foreign property quarterly update from a DIYA-GL book", () => {
     await fillFromForeignBook(page, { lines: [...LINES, posting("4150", 500, "NICE", { postingDate: "2025-08-01" })] });
     await page.locator("#toDate").fill("2025-10-05");
     await page.locator("#toDate").blur();
-    await expect(page.locator("#fp-1-rentAmount")).toHaveValue("1500");
+    await expect(page.locator("#fp-1-rentAmount")).toHaveValue("£1,500.00");
     await page.locator("#taxYear").selectOption("2026-27");
     await expect(page.locator("#fp-1")).toHaveCount(0);
     await expect(status(page)).toContainText("is in the tax year 2025-26, and the form is for 2026-27");
@@ -404,11 +406,31 @@ test.describe("foreign property quarterly update from a DIYA-GL book", () => {
     };
     const fragment = `#books=${Buffer.from(JSON.stringify(link)).toString("base64url")}`;
     await openForeignPage(page, "foreignPropertyPeriod.html", { fragment });
-    await expect(page.locator("#fp-1-rentAmount")).toHaveValue("1000", { timeout: 20_000 });
+    await expect(page.locator("#fp-1-rentAmount")).toHaveValue("£1,000.00", { timeout: 20_000 });
     await expect(page.locator("#taxYear")).toHaveValue("2025-26");
     await expect(page.locator("#toDate")).toHaveValue("2025-07-05");
     await expect(page.locator("#handoffArrival")).toContainText("Foreign property quarterly update for");
     await expect(page.locator("#recordsSourceLine")).toContainText("From the quarter's totals you entered");
+  });
+
+  test("shows the receipt's figures inside a narrow screen", async ({ page }) => {
+    const name = "2025-07-20T10:00:00.000Z-2025-26.json";
+    const receipt = {
+      ...HMRC_TOTAL,
+      businessId: "XFIS12345678910",
+      taxYear: "2025-26",
+      model: "cumulative",
+      receiptKind: "itsa-period-foreign-property",
+    };
+    await page.setViewportSize({ width: 390, height: 900 });
+    await openForeignPage(page, `../receipt/receipts.html?receipt=${encodeURIComponent(name)}`, {
+      answers: { [`/api/v1/hmrc/receipt/${encodeURIComponent(name)}`]: receipt },
+    });
+    const copy = page.locator("#receiptContent");
+    await expect(copy).toContainText("Accepted by HMRC");
+    await expect(copy).toContainText("Italy: income");
+    const rent = await copy.locator("#period-1-income-rentIncome-rentAmount").boundingBox();
+    expect(rent.x + rent.width).toBeLessThanOrEqual(390);
   });
 
   test("says all of it in Welsh on the Welsh page", async ({ page }) => {
@@ -473,12 +495,13 @@ test.describe("foreign property amendment from a DIYA-GL book", () => {
   test("replaces the running total for the dates that HMRC holds", async ({ page }) => {
     const calls = await openAmend(page, HMRC_TOTAL, "2025-26");
     await page.locator("#loadBtn").click();
-    await expect(page.locator("#fp-1-rentAmount")).toHaveValue("999");
+    await expect(page.locator("#fp-1-rentAmount")).toHaveValue("£999.00");
     await expect(page.locator("#fp-1-rentAmount")).not.toBeEditable();
     await fillFromForeignBook(page, { lines: LINES });
     await shoot(page, "amend-filled");
     await fileFromCheckPage(page, "submitBtn");
     await expect(page.locator("#periodAmendResults h3")).toBeVisible();
+    await expect(page.locator("#periodAmendResults")).toContainText("Period6 April 2025 to 5 July 2025");
     expect(writesOf(calls)[0].body).toMatchObject({ taxYear: "2025-26", fromDate: "2025-04-06", toDate: "2025-07-05" });
     expect(writesOf(calls)[0].body.foreignProperty[0].income).toEqual({ rentIncome: { rentAmount: 1000 }, foreignTaxCreditRelief: true });
   });

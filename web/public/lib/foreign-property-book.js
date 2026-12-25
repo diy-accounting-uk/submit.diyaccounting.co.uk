@@ -7,6 +7,16 @@
 // property ID from 2026-27. Every figure names the accounts and the properties that it comes from.
 // A book that would give HMRC a wrong or an empty figure is refused here, in words for the person.
 
+import {
+  noCountryText,
+  noHmrcIdText,
+  noPropertyText,
+  notListedText,
+  refusalText,
+  ukPropertyText,
+  warningText,
+} from "./foreign-property-refusals.js";
+
 const PROPERTY_FIELD = "diya-gl:foreignPropertyField";
 const PROPERTIES = "diya-gl:properties";
 const PROPERTY_REF = "diya-gl:propertyRef";
@@ -111,44 +121,7 @@ function requireCovered(book, { periodStart, periodEnd }, fileName) {
   );
 }
 
-const NO_PROPERTY = /^foreign property entries name no property: (.+?)\. Add the property/;
-const UK_PROPERTY = /^foreign property entries name a UK property: (.+?)\. Post them/;
-const NOT_LISTED = /^foreign property entries name a property that the book does not list: (.+?)\. Add it/;
-const NO_HMRC_ID = /^property "(.+?)" \((.+?)\) has no HMRC property ID/;
 const MIXED_EXPENSES = /holds one total of expenses/;
-const DAYS_OF_BOOK_YEAR = /^the book's year runs from (\S+) to (\S+), so this update also takes (.+)$/;
-
-function noPropertyText(entryNumbers) {
-  return siteText(
-    "itsa.fp-books-no-property",
-    "These entries name no property: {entries}. In your DIYA-GL book, choose the property on each entry, then load the book again.",
-    { entries: entryNumbers },
-  );
-}
-
-function ukPropertyText(entries) {
-  return siteText(
-    "itsa.fp-books-uk-property",
-    "These entries are on a foreign property account and name a property in the UK: {entries}. In your DIYA-GL book, move each one to a UK property account or choose the foreign property that it belongs to, then load the book again.",
-    { entries },
-  );
-}
-
-function notListedText(entries) {
-  return siteText(
-    "itsa.fp-books-not-listed",
-    "These entries name a property that is not in your DIYA-GL book's list of properties: {entries}. Add the property to the list or choose one that is there, then load the book again.",
-    { entries },
-  );
-}
-
-function noHmrcIdText(name) {
-  return siteText(
-    "itsa.fp-books-no-hmrc-id",
-    "{property} has no HMRC property ID, and from 2026-27 HMRC takes the figures of each property under its ID. The foreign property details page gives the ID: put it on the property in your DIYA-GL book, then load the book again.",
-    { property: name },
-  );
-}
 
 // The country or the property of each ID that HMRC has for it.
 function placesOf(book, taxYear) {
@@ -159,33 +132,6 @@ function placesOf(book, taxYear) {
 // A sentence with the form's labels, the countries or properties, and each entry's reference and day.
 const inFormWords = (sentence, { book, lines, form, labelOf }) =>
   globalThis.recordsFillRules.inFormWords(sentence, { lines, labelOf, places: placesOf(book, form.taxYear) });
-
-// What the library says beside its figures, in the reader's language.
-function warningText(warning) {
-  const [, start, end, entries] = DAYS_OF_BOOK_YEAR.exec(warning) ?? [];
-  if (!entries) return warning;
-  return siteText(
-    "itsa.fp-books-days-of-year",
-    "Your DIYA-GL book's year runs from {start} to {end}, so the figures also take these entries: {entries}.",
-    { start: dayText(start), end: dayText(end), entries: entries.replace(/\d{4}-\d{2}-\d{2}/g, dayText) },
-  );
-}
-
-// The words for the person where the library names a field of the DIYA-GL format, and its own sentence for the rest.
-function refusalText({ message }, { bundle, book }) {
-  const markRefusal = bundle.propertyMarkRefusal({ message }, book, "foreign");
-  if (markRefusal) return markRefusal;
-  for (const [pattern, text] of [
-    [NO_PROPERTY, noPropertyText],
-    [UK_PROPERTY, ukPropertyText],
-    [NOT_LISTED, notListedText],
-  ]) {
-    const [, entries] = pattern.exec(message) ?? [];
-    if (entries) return text(entries);
-  }
-  const [, , property] = NO_HMRC_ID.exec(message) ?? [];
-  return property ? noHmrcIdText(property) : `${message.replace(/\.$/, "")}.`;
-}
 
 async function derive(name, source, parameters) {
   try {
@@ -334,7 +280,7 @@ export async function foreignPeriodOfBook({ bundle, book, lines, fileName }, for
   const notes = [
     mixed ? mixedText : "",
     inFormWords(leftOutText(book, lines, daysOf(book, form)), { ...source, lines }),
-    ...derived.warnings.map(warningText),
+    ...derived.warnings.map((warning) => inFormWords(warningText(warning), source)),
   ];
   return { entries, totalEntries, givesTotal: holdsTotal, notes: notes.filter(Boolean) };
 }
@@ -349,9 +295,10 @@ export async function foreignAnnualOfBook({ bundle, book, lines, fileName }, { t
   const entries = entriesOf(derived, source);
   return {
     entries,
-    notes: [inFormWords(leftOutText(book, lines, daysOf(book, year)), { ...source, lines }), ...derived.warnings.map(warningText)].filter(
-      Boolean,
-    ),
+    notes: [
+      inFormWords(leftOutText(book, lines, daysOf(book, year)), { ...source, lines }),
+      ...derived.warnings.map((warning) => inFormWords(warningText(warning), source)),
+    ].filter(Boolean),
   };
 }
 
@@ -421,7 +368,7 @@ export function foreignAdjustmentsOfBook({ bundle, book, lines, fileName }, { ta
     const { field } = accounts.get(String(line.accountMainID));
     const property = properties.get(line[PROPERTY_REF]);
     const key = keyOf(property);
-    if (!key) throw new BookRefused(noHmrcIdText(property.name));
+    if (!key) throw new BookRefused((startYearOf(taxYear) >= FIRST_PROPERTY_YEAR ? noHmrcIdText : noCountryText)(property.name));
     if (!held.has(key)) {
       throw new BookRefused(
         siteText(

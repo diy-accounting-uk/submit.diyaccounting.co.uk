@@ -43,9 +43,11 @@ function updateSubmissionModelUI() {
     input.required = !reportsAnnually.checked;
   });
   document.getElementById("periodDates-hint").textContent = cumulative
-    ? siteText("itsa.fp-period-dates-hint-cumulative", "Start on 6 April, because the figures are the total for the year so far.")
+    ? siteText(
+        "itsa.fp-period-dates-hint-cumulative",
+        "This tax year reports one running total. Start on 6 April: each figure is the total up to the period end date.",
+      )
     : siteText("itsa.se-period-dates-hint", "HMRC identifies this quarter by its start and end date.");
-  document.getElementById("cumulativeMoneyNote").style.display = cumulative ? "block" : "none";
   document.getElementById("loadCurrentTotalGroup").style.display = cumulative ? "block" : "none";
 }
 
@@ -71,6 +73,7 @@ function showFigures(result, fillSource) {
   const notes = records.current()?.route === "hmrc" ? figures.heldByHmrcAlone(result.entries) : [];
   figures.show(result);
   records.showFill(fillSource);
+  hideStatus();
   return notes;
 }
 
@@ -197,10 +200,7 @@ async function runRequest(request, hmrcGrantId) {
       showStatus(siteText("itsa.fp-loading-total", "Loading the current total..."), "info");
       await loadCurrentTotal(request.criteria, hmrcGrantId);
       hideStatus();
-      showStatus(
-        siteText("itsa.uk-current-total-applied", "Loaded your current year-to-date total from HMRC. Load your records to replace it."),
-        "info",
-      );
+      showStatus(siteText("itsa.fp-current-total-applied", "Loaded the total that HMRC holds."), "info");
     } else {
       const result = await window.fileWithHmrc(
         {

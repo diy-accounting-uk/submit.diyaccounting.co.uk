@@ -157,35 +157,21 @@ const labelOf = (field) => ADJUSTABLE_FIELDS.find(({ id }) => field.endsWith(`.$
 
 // One change, read from the journals of the records, with what it makes of HMRC's figure. A country's or a property's field ends with its SA106 box.
 function adjustmentGroup(prefix, { id, label, group }, { amount }, detail) {
-  const fromJournals = siteText(
-    "itsa-fp-adjustments.change-from-journals",
-    "The change that your journals make: HMRC adds it to its figure.",
-  );
-  const leftOut = siteText(
-    "itsa-fp-adjustments.residential-left-out",
-    "HMRC leaves this figure out of the year-end summary, so your totals stay the same.",
-  );
+  const inputId = `${prefix}-${id}`;
   const held = calculatedFigure(detail, group, id) ?? 0;
-  const node = window.foreignPropertyRegister.moneyGroup(
-    id,
-    { id: `${prefix}-${id}`, label, defaultValue: Number.isInteger(amount) ? String(amount) : amount.toFixed(2) },
-    id === RESIDENTIAL_COST_ID ? `${fromJournals} ${leftOut}` : fromJournals,
-  );
-  const input = node.querySelector("input");
-  input.readOnly = true;
-  input.autocomplete = "off";
-  if (id === RESIDENTIAL_COST_ID) return node;
-  const sum = el("p", {
-    id: `${prefix}-${id}-sum`,
-    className: "hint",
-    textContent: siteText("itsa-fp-adjustments.sum-after-change", "HMRC has {held}. After your change: {after}.", {
-      held: window.formatGbp(held),
-      after: window.formatGbp(held + amount),
-    }),
-  });
-  input.setAttribute("aria-describedby", `${input.getAttribute("aria-describedby") ?? ""} ${sum.id}`.trim());
-  node.append(sum);
-  return node;
+  const note =
+    id === RESIDENTIAL_COST_ID
+      ? siteText(
+          "itsa-fp-adjustments.residential-left-out",
+          "HMRC leaves this figure out of the year-end summary, so your totals stay the same.",
+        )
+      : siteText("itsa-fp-adjustments.sum-after-change", "HMRC has {held}. After your change: {after}.", {
+          held: window.formatGbp(held),
+          after: window.formatGbp(held + amount),
+        });
+  return window.foreignPropertyRegister.recordFigure(id, { id: inputId, label, amount }, [
+    el("p", { id: `${inputId}-sum`, className: "hint", textContent: note }),
+  ]);
 }
 
 function drawAdjustments() {
@@ -209,6 +195,7 @@ function drawAdjustments() {
     return;
   }
   container.replaceChildren(
+    window.foreignPropertyRegister.boxesLine(),
     ...adjustments.map((entry, index) => {
       const prefix = `adjust-${index + 1}`;
       const { detail } = adjustableEntries.find(({ key }) => key === entry.key);

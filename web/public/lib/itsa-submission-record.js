@@ -583,6 +583,8 @@ function periodTable(columnHeading, entries, idPrefix, overrides) {
  * @param {string} [input.periodId] - the period or submission ID the customer asked for; empty for a cumulative tax year
  * @param {string} [input.idLabel] - what HMRC calls that ID, "Period ID" or "Submission ID"
  * @param {string} [input.retrievedAt] - ISO timestamp of the retrieval
+ * @param {string} [input.acceptedAt] - ISO timestamp of the filing, for the copy of what was sent
+ * @param {string} [input.correlationId] - HMRC's X-CorrelationId for the filing
  * @param {{href: string, text: string}[]} [input.links]
  * @returns {string}
  */
@@ -595,6 +597,8 @@ export function periodCopyHtml({
   periodId,
   idLabel,
   retrievedAt,
+  acceptedAt,
+  correlationId,
   links = [],
   propertyNames = new Map(),
 }) {
@@ -611,7 +615,7 @@ export function periodCopyHtml({
     ? idLabel || siteText("itsa.period-id", "Period ID")
     : siteText("itsa.record-reporting", "Reporting");
 
-  const referenceHtml = referenceLines({ nino, businessId });
+  const referenceHtml = referenceLines({ nino, businessId, correlationId });
   referenceHtml.push(`${referenceLabel} ${escapeRecordText(reference)}`);
 
   const recordHead = recordHeading({
@@ -624,10 +628,14 @@ export function periodCopyHtml({
   });
 
   const columnHeading = periodLine || year || siteText("widget.field-amount", "Amount");
-  const heldBy = { kind: "held", text: siteText("itsa.record-held-by-hmrc", "Held by HMRC") };
-  const retrievedLine = retrieved
+  const accepted = formatTimestamp(acceptedAt);
+  const heldBy = accepted
+    ? { kind: "accepted", text: siteText("itsa.accepted-by-hmrc", "Accepted by HMRC") }
+    : { kind: "held", text: siteText("itsa.record-held-by-hmrc", "Held by HMRC") };
+  const retrievedText = retrieved
     ? siteText("itsa.record-retrieved", "Retrieved {date}", { date: retrieved })
     : siteText("itsa.record-not-recorded", "Not recorded");
+  const retrievedLine = accepted || retrievedText;
   const title = periodLine
     ? siteText("itsa.record-update-copy-period", "Your copy of the {kind} update for {period}", {
         kind: kindPhrase(kind),

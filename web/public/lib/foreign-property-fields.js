@@ -6,9 +6,9 @@
 // update and the amend page. A figure comes from the person's records and takes no typing; two answers
 // are the person's own, the claim of foreign tax credit relief and the residential finance costs
 // brought forward. The names are HMRC's Property Business (MTD) 6.0 names; each label is led by the
-// figure's SA106 box or column, with a note that links HMRC's notes (foreign-property-register.js).
+// figure's SA106 box or column (foreign-property-register.js).
 // Every id carries the entry's prefix, so several entries sit on one page. Needs
-// self-employment-expenses.js (the money field renderer), money-input.js and foreign-property-register.js.
+// self-employment-expenses.js (the money field renderer), money-input.js, money-format.js and foreign-property-register.js.
 
 (function () {
   "use strict";
@@ -91,8 +91,6 @@
     label: siteText("itsa.field-claim-foreign-tax-credit-relief", "Claim foreign tax credit relief"),
   };
 
-  const eachTimeText = () => siteText("itsa.fp-type-each-time", "Each update takes the place of the one before, so give it every time.");
-
   function el(tag, props = {}, children = []) {
     const node = document.createElement(tag);
     Object.assign(node, props);
@@ -109,33 +107,23 @@
   }
 
   function recordGroup(prefix, { id, label }, { amount }) {
-    const group = window.foreignPropertyRegister.moneyGroup(
-      id,
-      { id: fieldId(prefix, id), label, defaultValue: Number.isInteger(amount) ? String(amount) : amount.toFixed(2) },
-      siteText("itsa.uk-records-hint", "Pounds and pence, from your records."),
-    );
-    const input = group.querySelector("input");
-    input.readOnly = true;
-    input.autocomplete = "off";
-    group.classList.add("vat-boxes--filled");
-    return group;
+    return window.foreignPropertyRegister.recordFigure(id, { id: fieldId(prefix, id), label, amount });
   }
 
   function reliefGroup(prefix, checked) {
     const field = { ...TAX_CREDIT_RELIEF_FIELD, id: fieldId(prefix, TAX_CREDIT_RELIEF_FIELD.id) };
-    const note = window.foreignPropertyRegister.noteFor(TAX_CREDIT_RELIEF_FIELD.id, field);
     const claim = el("p", {
       id: `${field.id}-claim`,
       className: "hint",
-      textContent: `${siteText("itsa.fp-a-claim", "A claim: tick it here if you make it.")} ${eachTimeText()}`,
+      textContent: siteText("itsa.fp-a-claim", "A claim: tick it here if you make it."),
     });
     const input = el("input", { type: "checkbox", id: field.id, name: field.id, checked });
-    input.setAttribute("aria-describedby", `${claim.id} ${note.id}`);
+    input.setAttribute("aria-describedby", claim.id);
     const label = el("label", {
       htmlFor: field.id,
       textContent: window.foreignPropertyRegister.labelOf(TAX_CREDIT_RELIEF_FIELD.id, field),
     });
-    return el("div", { className: "form-group" }, [el("div", { className: "choice" }, [input, label]), claim, note]);
+    return el("div", { className: "form-group" }, [el("div", { className: "choice" }, [input, label]), claim]);
   }
 
   function broughtForwardGroup(prefix, text) {
@@ -143,7 +131,7 @@
     return window.foreignPropertyRegister.moneyGroup(
       id,
       { id: fieldId(prefix, id), label, min, defaultValue: text },
-      `${siteText("itsa.uk-not-from-records", "Not from your records: type it here.")} ${siteText("itsa.uk-brought-forward-hint", "Residential finance costs of an earlier year that no relief has used yet.")} ${eachTimeText()}`,
+      `${siteText("itsa.uk-not-from-records", "Not from your records: type it here.")} ${siteText("itsa.uk-brought-forward-hint", "Residential finance costs of an earlier year that no relief has used yet.")}`,
     );
   }
 

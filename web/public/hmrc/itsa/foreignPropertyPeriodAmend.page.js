@@ -75,6 +75,7 @@ function showFigures(result, fillSource) {
   const notes = records.current()?.route === "hmrc" ? figures.heldByHmrcAlone(result.entries) : [];
   figures.show(result);
   records.showFill(fillSource);
+  hideStatus();
   return notes;
 }
 
@@ -195,10 +196,7 @@ async function runRequest(request, hmrcGrantId) {
       showStatus(siteText("itsa-fp-amend.loading-period", "Loading the period summary..."), "info");
       await loadFromHmrc(request.criteria, hmrcGrantId);
       hideStatus();
-      showStatus(
-        siteText("itsa.fp-amend-period-loaded", "Loaded the period HMRC holds. Load your corrected records to replace it."),
-        "info",
-      );
+      showStatus(siteText("itsa.fp-amend-period-loaded", "Loaded the period that HMRC holds."), "info");
     } else {
       const result = await window.fileWithHmrc(
         {
@@ -351,7 +349,7 @@ async function displayResult(result, period = {}) {
   renderItsaFilingResult(document.getElementById("periodAmendResults"), {
     heading: siteText("itsa.result-period-amended", "Period summary amended"),
     filed: filedWords(Boolean(period.foreignProperty)),
-    filing: period,
+    filing: { ...period, periodStart: heldPeriod?.periodStart, periodEnd: heldPeriod?.periodEnd },
     result,
     figures: propertyFigures([period.foreignFhlEea, ...(period.foreignNonFhlProperty || []), ...(period.foreignProperty || [])]),
     idReference: { label: siteText("itsa.result-submission-id", "HMRC submission ID"), value: period.submissionId },

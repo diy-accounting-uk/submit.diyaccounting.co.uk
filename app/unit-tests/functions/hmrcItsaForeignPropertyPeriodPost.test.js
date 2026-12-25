@@ -370,6 +370,19 @@ describe("hmrcItsaForeignPropertyPeriodPost ingestHandler", () => {
     expect(receiptIds().some((id) => id.endsWith(`-${COUNTRY_TAX_YEAR}`))).toBe(true);
   });
 
+  test("keeps the figures sent and their period in the receipt, and no National Insurance number", async () => {
+    const lib = await import("@aws-sdk/lib-dynamodb");
+    mockHmrcSuccess(mockFetch, undefined);
+    await handler(postEvent(cumulativeBody()));
+    const [{ receipt }] = mockSend.mock.calls
+      .filter(([cmd]) => cmd instanceof lib.PutCommand && cmd.input.Item?.receiptId)
+      .map(([cmd]) => cmd.input.Item);
+    const sent = JSON.parse(mockFetch.mock.calls[0][1].body);
+    expect(receipt).toMatchObject({ businessId: VALID_BUSINESS_ID, taxYear: COUNTRY_TAX_YEAR, foreignProperty: sent.foreignProperty });
+    expect(receipt.receiptPeriod).toEqual({ start: sent.fromDate, end: sent.toDate });
+    expect(JSON.stringify(receipt)).not.toContain(VALID_NINO);
+  });
+
   test("returns the HMRC message for a 400", async () => {
     mockHmrcError(mockFetch, 400, { code: "RULE_DUPLICATE_COUNTRY_CODE", message: "Duplicate country" });
     const response = await handler(postEvent(datedBody()));

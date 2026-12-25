@@ -111,7 +111,7 @@ describe("buildForeignPropertyAnnualRequestBody", () => {
       },
       foreignProperty: [
         { countryCode: "FRA", adjustments: { balancingCharge: 100 }, allowances: { annualInvestmentAllowance: 200 } },
-        { countryCode: "ESP", allowances: { propertyIncomeAllowance: 1000 } },
+        { countryCode: "ESP", allowances: { otherCapitalAllowance: 1000 } },
       ],
     });
     expect(body).toEqual({
@@ -121,7 +121,7 @@ describe("buildForeignPropertyAnnualRequestBody", () => {
       },
       foreignProperty: [
         { countryCode: "FRA", adjustments: { balancingCharge: 100 }, allowances: { annualInvestmentAllowance: 200 } },
-        { countryCode: "ESP", allowances: { propertyIncomeAllowance: 1000 } },
+        { countryCode: "ESP", allowances: { otherCapitalAllowance: 1000 } },
       ],
     });
   });
@@ -224,14 +224,38 @@ describe("buildForeignPropertyAnnualRequestBody", () => {
     ).toThrow(/Both allowances and property income allowance/);
   });
 
-  test("allows propertyIncomeAllowance in one entry and itemised allowances in another", () => {
-    const body = buildForeignPropertyAnnualRequestBody("2025-26", {
-      foreignProperty: [
-        { countryCode: "FRA", allowances: { propertyIncomeAllowance: 1000 } },
-        { countryCode: "ESP", allowances: { annualInvestmentAllowance: 200 } },
-      ],
-    });
-    expect(body.foreignProperty).toHaveLength(2);
+  const claimOf = (countryCode, propertyIncomeAllowance) => ({ countryCode, allowances: { propertyIncomeAllowance } });
+
+  test.each([
+    ["another allowance", { allowances: { annualInvestmentAllowance: 200 } }],
+    ["a building claim", { allowances: { structuredBuildingAllowance: [SBA_ROW] } }],
+    ["a private use adjustment", { adjustments: { privateUseAdjustment: 50 } }],
+  ])("refuses propertyIncomeAllowance in one entry beside %s in another", (_name, other) => {
+    expect(() =>
+      buildForeignPropertyAnnualRequestBody("2025-26", { foreignProperty: [claimOf("FRA", 1000), { countryCode: "ESP", ...other }] }),
+    ).toThrow(/claimed for countryCode FRA, and another allowance or a private use adjustment for countryCode ESP/);
+  });
+
+  test("refuses propertyIncomeAllowance in an entry beside the allowances of foreignFhlEea", () => {
+    expect(() =>
+      buildForeignPropertyAnnualRequestBody("2024-25", {
+        foreignFhlEea: { allowances: { annualInvestmentAllowance: 5 } },
+        foreignProperty: [claimOf("FRA", 1000)],
+      }),
+    ).toThrow(/for all of a person's properties or for none/);
+  });
+
+  test("takes one propertyIncomeAllowance shared by the entries, beside a balancing charge, and refuses more than 1000.00", () => {
+    const shared = { foreignProperty: [claimOf("FRA", 600), { ...claimOf("ESP", 400), adjustments: { balancingCharge: 5 } }] };
+    expect(buildForeignPropertyAnnualRequestBody("2025-26", shared).foreignProperty).toHaveLength(2);
+    expect(() =>
+      buildForeignPropertyAnnualRequestBody("2025-26", { foreignProperty: [claimOf("FRA", 600), claimOf("ESP", 400.01)] }),
+    ).toThrow(/at most 1000.00/);
+  });
+
+  test("takes an allowance of 0 as no claim", () => {
+    const body = { foreignProperty: [claimOf("FRA", 0), { countryCode: "ESP", allowances: { annualInvestmentAllowance: 200 } }] };
+    expect(() => buildForeignPropertyAnnualRequestBody("2025-26", body)).not.toThrow();
   });
 
   test("refuses propertyIncomeAllowance beside a privateUseAdjustment", () => {
@@ -311,6 +335,23 @@ describe("hmrcItsaForeignPropertyAnnualPut ingestHandler", () => {
     });
     const response = await hmrcItsaForeignPropertyAnnualPutHandler(event);
     expect(response.statusCode).toBe(400);
+    expect(hmrcCalls()).toHaveLength(0);
+  });
+
+  test("returns 400 with the reason for the property income allowance on one entry beside another allowance on another", async () => {
+    const event = buildHmrcEvent({
+      body: buildAnnualBody({
+        taxYear: "2025-26",
+        foreignProperty: [
+          { countryCode: "FRA", allowances: { propertyIncomeAllowance: 1000 } },
+          { countryCode: "ESP", allowances: { annualInvestmentAllowance: 200 } },
+        ],
+      }),
+      headers: { ...hmrcGrantHeader() },
+    });
+    const response = await hmrcItsaForeignPropertyAnnualPutHandler(event);
+    expect(response.statusCode).toBe(400);
+    expect(parseResponseBody(response).message).toContain("Property income allowance is for all of a person's properties or for none");
     expect(hmrcCalls()).toHaveLength(0);
   });
 

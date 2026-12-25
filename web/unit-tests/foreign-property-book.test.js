@@ -157,7 +157,7 @@ describe("a period's figures of a DIYA-GL book", () => {
     const { entries, notes } = await period(lines, QUARTER, book("2026-03-31"));
     expect(amountsOf(entries[0])).toEqual({ [RENT]: 1200 });
     expect(notes).toEqual([
-      "Your DIYA-GL book's year runs from 1 April 2025 to 31 March 2026, so the figures also take these entries: S-1 (2 April 2025).",
+      "Your DIYA-GL book's year runs from 1 April 2025 to 31 March 2026, so the figures also take these entries: S-1 of 2 April 2025.",
     ]);
   });
 
@@ -186,6 +186,57 @@ describe("a period's figures of a DIYA-GL book", () => {
       const journals = [journal("4150", 7, "C", ref, { entryNumber: "S-1" })];
       expect(() => foreignAdjustmentsOfBook({ bundle, book: of, lines: journals, fileName: "marlow.json" }, year, labelOf)).toThrow(words);
     }
+  });
+
+  // Each fault of a book, and the words that say what is missing and what to do.
+  const nice = (of) => of["diya-gl:properties"].find(({ propertyRef }) => propertyRef === "NICE");
+  const eachAccount = (of, change) => Object.values(of.accounts).forEach((chart) => change(chart["4150"] ?? {}));
+  it.each([
+    ["no country", (of) => delete nice(of).countryCode, {}, "Rue Verdi, Nice has no country in your DIYA-GL book. Add the country"],
+    [
+      "a wrong journal",
+      () => {},
+      { sourceJournalID: "purchases" },
+      "in the wrong place: S-1 of 1 May 2025. In your DIYA-GL book, enter a rent",
+    ],
+    [
+      "an account set to no known figure",
+      (of) =>
+        eachAccount(of, (account) => account["diya-gl:foreignPropertyField"] && (account["diya-gl:foreignPropertyField"] = "income.x")),
+      {},
+      "Account 4150 of your DIYA-GL book is set to a foreign property figure that HMRC does not have",
+    ],
+  ])("says %s in words to act on, with no key name", async (_fault, spoil, change, words) => {
+    const of = book();
+    spoil(of);
+    const refused = period([line("4150", 700, "NICE", { entryNumber: "S-1", ...change })], QUARTER, of);
+    await expect(refused).rejects.toThrow(words);
+    await expect(refused).rejects.toThrow(/^(?!.*(diya-gl:|[a-z][A-Z]))/);
+  });
+
+  it("names both properties that have one HMRC property ID", async () => {
+    const form = { taxYear: "2026-27", periodStart: "2026-04-06", periodEnd: "2026-07-05", yearSoFar: true };
+    const lines = ["NICE", "LYON"].map((ref) => line("4150", 5, ref, { postingDate: "2026-05-01" }));
+    await expect(period(lines, form, book("2027-04-05", { NICE: "id-1", LYON: "id-1" }))).rejects.toThrow(
+      "Rue Verdi, Nice and Lyon apartment have the same HMRC property ID in your DIYA-GL book: id-1.",
+    );
+  });
+
+  it("gives what to do for a sentence of the library that holds a key name and has no words of its own", async () => {
+    const thrower = (message) => ({
+      ...bundle,
+      deriveForeignPropertyPeriod: () => {
+        throw new Error(message);
+      },
+    });
+    const refusal = (message) =>
+      foreignPeriodOfBook(
+        { bundle: thrower(message), book: book(), lines: [line("4150", 7, "NICE")], fileName: "a.json" },
+        QUARTER,
+        labelOf,
+      );
+    await expect(refusal("diya-gl:properties[0].propertyRef is not text")).rejects.toThrow("holds something that this form cannot use");
+    await expect(refusal("the rent is on two days")).rejects.toThrow("the rent is on two days.");
   });
 
   it("refuses an entry with no property, and names it", async () => {

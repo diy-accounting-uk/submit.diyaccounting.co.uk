@@ -23,7 +23,11 @@ const JOURNEY_LINKS = [
   { href: "obligations.html", text: siteText("itsa.link-obligations", "See your obligations") },
 ];
 
-const NOT_FROM_RECORDS = siteText("itsa.uk-not-from-records", "Not from your records: type it here.");
+const TYPED_FIGURES = siteText("itsa-fp-annual.typed-figures", "Not from your records: type these here.");
+const TYPED_CLAIMS = siteText(
+  "itsa-fp-annual.typed-claims",
+  "Claims: type these here. The cost of replacing domestic items fills from your records.",
+);
 const A_CLAIM = siteText("itsa.uk-a-claim", "A claim: type it here.");
 // The one figure of the year that a DIYA-GL book holds.
 const RECORDS_ID = "costOfReplacingDomesticItems";
@@ -32,12 +36,12 @@ const ADJUSTMENT_FIELDS = [
   {
     id: "balancingCharge",
     label: siteText("itsa.field-balancing-charge", "Balancing charge"),
-    hint: `${NOT_FROM_RECORDS} ${MONEY_HINT}`,
+    hint: MONEY_HINT,
   },
   {
     id: "privateUseAdjustment",
     label: siteText("itsa.field-private-use-adjustment", "Private use adjustment"),
-    hint: `${NOT_FROM_RECORDS} ${MONEY_HINT}. ${siteText("itsa-fp-annual.private-use-hint", "Cannot be entered with the property income allowance; HMRC rejects the combination.")}`,
+    hint: `${MONEY_HINT}. ${siteText("itsa-fp-annual.private-use-hint", "Cannot be entered with the property income allowance; HMRC rejects the combination.")}`,
   },
 ];
 
@@ -100,20 +104,19 @@ const byId = (prefix, id) => document.getElementById(`${prefix}-${id}`);
 // the furnished holiday lettings in the EEA, so their fields keep their labels.
 function moneyGroup(prefix, field) {
   const group = { id: `${prefix}-${field.id}`, label: field.label, min: 0 };
-  const hint = field.hint || `${prefix === FHL_PREFIX ? NOT_FROM_RECORDS : A_CLAIM} ${MONEY_HINT}`;
+  const hint = field.hint || MONEY_HINT;
   if (prefix === FHL_PREFIX) return window.selfEmploymentExpenses.moneyGroup(group, hint);
   if (field.id !== RECORDS_ID) return window.foreignPropertyRegister.moneyGroup(field.id, group, hint);
-  const fromRecords = window.foreignPropertyRegister.moneyGroup(
-    field.id,
-    group,
-    siteText("itsa.uk-records-hint", "Pounds and pence, from your records."),
-  );
-  const input = fromRecords.querySelector("input");
-  input.readOnly = true;
-  input.autocomplete = "off";
-  fromRecords.append(el("p", { id: `${prefix}-heldByHmrc`, className: "hint" }));
-  return fromRecords;
+  const held = el("p", { id: `${prefix}-heldByHmrc`, className: "hint" });
+  return window.foreignPropertyRegister.recordFigure(field.id, group, [held]);
 }
+
+// The error of a mixed allowance stands at one entry's choice, and an answer in any entry can settle it.
+document.getElementById("annualEditForm").addEventListener("change", (event) => {
+  document.querySelectorAll('input[value="propertyIncome"][aria-invalid="true"]').forEach((input) => {
+    if (input !== event.target) input.dispatchEvent(new Event("change"));
+  });
+});
 
 const records = window.foreignPropertyRecords.create({
   statement: document.getElementById("recordsStatement"),
@@ -130,9 +133,8 @@ function drawRecordFigures() {
     const input = byId(prefix, RECORDS_ID);
     const group = input.closest(".form-group");
     const figure = recordFigures?.[key];
-    input.value = figure?.amount ?? "";
-    group.classList.toggle("vat-boxes--empty", !recordFigures);
-    group.classList.toggle("vat-boxes--filled", Boolean(recordFigures));
+    input.value = figure ? window.formatGbp(figure.amount) : "";
+    input.hidden = !figure;
     group.querySelector(".vat-box-pending")?.remove();
     if (figure) return;
     const waiting = recordFigures
@@ -193,7 +195,7 @@ function allowanceChoice(prefix, value, id, text, checked) {
 
 // Adjustments and allowances for one section: an entry (a country or a property) or the EEA
 // furnished holiday lettings. HMRC takes the property income allowance or the itemised allowances,
-// never both, so only the chosen set of fields is enabled.
+// never both, so only the chosen set of fields is on the page.
 function mountSection(container, prefix, { fhl, dated }) {
   const adjustments = ADJUSTMENT_FIELDS.map((field) => moneyGroup(prefix, field));
   if (fhl) {
@@ -221,11 +223,10 @@ function mountSection(container, prefix, { fhl, dated }) {
     allowanceChoice(prefix, "itemised", "Itemised", siteText("itsa.allowances-itemised", "Itemised allowances"), false),
   ]);
   const incomeBlock = el("div", { id: `${prefix}-propertyIncomeAllowanceFields` }, [moneyGroup(prefix, PROPERTY_INCOME_ALLOWANCE_FIELD)]);
-  const itemisedBlock = el(
-    "div",
-    { id: `${prefix}-itemisedAllowanceFields` },
-    itemisedFields.map((field) => moneyGroup(prefix, field)),
-  );
+  const itemisedBlock = el("div", { id: `${prefix}-itemisedAllowanceFields` }, [
+    el("p", { className: "hint", textContent: fhl ? TYPED_FIGURES : TYPED_CLAIMS }),
+    ...itemisedFields.map((field) => moneyGroup(prefix, field)),
+  ]);
   if (!fhl) {
     const rowsContainer = el("div", { id: `${prefix}-sbaRows` });
     itemisedBlock.append(rowsContainer);
@@ -243,6 +244,7 @@ function mountSection(container, prefix, { fhl, dated }) {
   }
   container.replaceChildren(
     el("h3", { textContent: siteText("itsa.adjustments", "Adjustments") }),
+    el("p", { className: "hint", textContent: TYPED_FIGURES }),
     ...adjustments,
     el("h3", { textContent: siteText("itsa.allowances", "Allowances") }),
     choices,
@@ -259,6 +261,8 @@ function allowanceType(prefix) {
 
 function updateAllowanceFields(prefix) {
   const type = allowanceType(prefix);
+  byId(prefix, "propertyIncomeAllowanceFields").hidden = type !== "propertyIncome";
+  byId(prefix, "itemisedAllowanceFields").hidden = type !== "itemised";
   document.querySelectorAll(`#${prefix}-propertyIncomeAllowanceFields input`).forEach((field) => {
     field.disabled = type !== "propertyIncome";
   });
@@ -358,6 +362,7 @@ function mountEntries(taxYear) {
   }
   const mode = window.itsaSubmissionModel.resolveForeignPropertyEntryKey(taxYear) === "propertyId" ? "property" : "country";
   loadedMode = mode;
+  document.getElementById("annualBoxes").replaceChildren(window.foreignPropertyRegister.boxesLine());
   entries = window.foreignPropertyEntries.create(document.getElementById("annualEntries"), {
     idPrefix: ENTRY_ID_PREFIX,
     mode,
@@ -697,9 +702,10 @@ function mixedAllowanceProblems() {
       input: byId(claiming[0].prefix, "allowanceTypePropertyIncome"),
       message: siteText(
         "itsa-fp-annual.pia-mixed",
-        "The property income allowance is for all your properties or for none. You claim it for {claimed}, and another allowance or a private use adjustment for {others}. To keep it, choose Neither for {others} and clear the private use adjustment. To drop it, choose Neither or Itemised allowances for {claimed}.",
+        "The property income allowance is for all your properties or for none, and there are other claims for {others}. Choose Neither for {others} and clear its private use adjustment, or choose another answer for {claimed}.",
         { claimed: named(claiming), others: named(others) },
       ),
+      passes: () => mixedAllowanceProblems().length === 0,
     },
   ];
 }

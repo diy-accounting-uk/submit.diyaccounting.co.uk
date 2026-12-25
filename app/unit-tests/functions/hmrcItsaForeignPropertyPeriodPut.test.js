@@ -193,6 +193,17 @@ describe("hmrcItsaForeignPropertyPeriodPut ingestHandler", () => {
     expect(Object.keys(JSON.parse(calledInit.body)).sort()).toEqual(["foreignFhlEea", "foreignNonFhlProperty"]);
   });
 
+  test("keeps the corrected figures and the submission in the receipt", async () => {
+    const lib = await import("@aws-sdk/lib-dynamodb");
+    mockHmrcSuccess(mockFetch, undefined);
+    await handler(putEvent(amendBody()));
+    const [{ receipt }] = mockSend.mock.calls
+      .filter(([cmd]) => cmd instanceof lib.PutCommand && cmd.input.Item?.receiptId)
+      .map(([cmd]) => cmd.input.Item);
+    const { foreignFhlEea, foreignNonFhlProperty } = JSON.parse(mockFetch.mock.calls[0][1].body);
+    expect(receipt).toMatchObject({ submissionId: SUBMISSION_ID, foreignFhlEea, foreignNonFhlProperty });
+  });
+
   test("PUTs the 2025-26 corrected total by country with no submissionId", async () => {
     mockHmrcSuccess(mockFetch, undefined);
     const response = await handler(

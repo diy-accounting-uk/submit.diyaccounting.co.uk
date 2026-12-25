@@ -227,6 +227,14 @@
       });
       entriesContainer.replaceChildren(
         ...(filled.totalEntries ? [basisGroup()] : []),
+        window.foreignPropertyRegister.boxesLine(),
+        el("p", {
+          className: "hint",
+          textContent: siteText(
+            "itsa.fp-answers-each-time",
+            "Each update takes the place of the one before, so give your claims and the costs brought forward every time.",
+          ),
+        }),
         el("div", { className: "foreign-property-entries" }, fieldsets),
       );
     }

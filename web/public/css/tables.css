@@ -114,6 +114,11 @@ caption {
   white-space: nowrap;
 }
 
+/* A receipt's file name has no space to break at, and unbroken it pushes every value out of a narrow screen. */
+.field-row[data-hmrc-field="receiptName"] td {
+  overflow-wrap: anywhere;
+}
+
 .results-table td.receipt-cell .download-icon {
   margin-left: var(--space-3);
 }

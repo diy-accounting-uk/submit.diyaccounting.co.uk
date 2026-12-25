@@ -1145,3 +1145,72 @@ details.totals-help {
   flex-wrap: wrap;
   gap: var(--space-4);
 }
+
+/* A figure of the records that takes no typing: one line of a statement, its label and then its amount. */
+.record-figure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-4);
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--c-rule-subtle);
+}
+
+.record-figure > label {
+  flex: 1 1 0;
+  margin-bottom: 0;
+}
+
+.record-figure__amount {
+  flex: 0 0 auto;
+}
+
+.record-figure__amount > input[readonly] {
+  display: block;
+  width: auto;
+  field-sizing: content;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--c-ink);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  cursor: default;
+}
+
+.record-figure__amount > input[hidden] {
+  display: none;
+}
+
+.record-figure > .hint {
+  flex: 1 0 100%;
+  margin: var(--space-1) 0 0;
+}
+
+.record-figure > .hint:empty {
+  display: none;
+}
+
+.record-figure:last-child {
+  margin-bottom: 0;
+  border-bottom: 0;
+}
+
+.foreign-property-entry .hint + .form-group {
+  margin-top: var(--space-4);
+}
+
+.foreign-summary-entry {
+  margin-bottom: var(--space-5);
+}
+
+/* A button inside a form's column starts at its edge, and its hint stands clear of it. */
+.form-group > .secondary-button {
+  margin-left: 0;
+}
+
+.form-group > .secondary-button + .hint {
+  margin-top: var(--space-2);
+}

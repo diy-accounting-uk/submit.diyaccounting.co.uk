@@ -100,7 +100,7 @@ test.describe("foreign property annual submission: countries", () => {
     await page.locator("#fa-2-allowanceTypeItemised").check();
     await page.locator("#fa-2-otherCapitalAllowance").fill("1000");
     await fillFromForeignBook(page, { lines: [posting("6560", 41.25, "NICE")] });
-    await expect(page.locator("#fa-1-costOfReplacingDomesticItems")).toHaveValue("41.25");
+    await expect(page.locator("#fa-1-costOfReplacingDomesticItems")).toHaveValue("£41.25");
     await shoot(page, "annual-countries");
     await save(page);
 
@@ -184,7 +184,7 @@ test.describe("foreign property annual submission: countries", () => {
     const expectRefused = async () => {
       await page.locator("#saveBtn").click();
       await expect(refusal).toHaveText(
-        "The property income allowance is for all your properties or for none. You claim it for France, and another allowance or a private use adjustment for Spain. To keep it, choose Neither for Spain and clear the private use adjustment. To drop it, choose Neither or Itemised allowances for France.",
+        "The property income allowance is for all your properties or for none, and there are other claims for Spain. Choose Neither for Spain and clear its private use adjustment, or choose another answer for France.",
       );
       await expect(page.locator("#itsaCheckHeading")).toHaveCount(0);
       expect(writesOf(calls)).toEqual([]);
@@ -198,12 +198,13 @@ test.describe("foreign property annual submission: countries", () => {
     await expect(page.locator("#fa-1-allowanceTypePropertyIncome")).toBeFocused();
 
     await page.locator("#fa-2-allowanceTypeNone").check();
+    await expect(refusal).toHaveCount(0);
     await save(page);
     const { foreignProperty } = await savedDetails(page, calls);
     expect(foreignProperty).toEqual([{ countryCode: "FRA", adjustments: {}, allowances: { propertyIncomeAllowance: 600 } }]);
   });
 
-  test("ends a country's fields with their SA106 boxes in brackets, and links HMRC's SA106 notes", async ({ page }) => {
+  test("ends a country's fields with their SA106 boxes in brackets, and links HMRC's SA106 notes once", async ({ page }) => {
     await openPage(page);
     await loadSubmission(page, "2025-26");
     await addCountry(page, "fa-1", "FRA");
@@ -212,9 +213,8 @@ test.describe("foreign property annual submission: countries", () => {
     await expect(page.locator('label[for="fa-1-balancingCharge"]')).toHaveText("Balancing charge (SA106 box 20)");
     await expect(page.locator('label[for="fa-1-privateUseAdjustment"]')).toHaveText("Private use adjustment (SA106 box 19)");
     await expect(page.locator('label[for="fa-1-zeroEmissionsCarAllowance"]')).toHaveText("Zero emissions car allowance (SA106 box 21.1)");
-    await expect(page.locator("#fa-1-annualInvestmentAllowance-hint")).toHaveText(
-      "Counts towards the total in box 21. Foreign (SA106) notes.",
-    );
+    await expect(page.locator("#annualBoxes")).toContainText("Figures with the same box add up to that box. Foreign (SA106) notes.");
+    await expect(page.locator("#annualEditForm a", { hasText: "Foreign (SA106) notes" })).toHaveCount(1);
     await expect(page.locator("#fa-1-sbaRows legend").first()).toHaveText("Structures and Buildings Allowance (SA106 box 22.1)");
     await shoot(page, "annual-sa106-fields");
   });
@@ -297,7 +297,7 @@ test.describe("foreign property annual submission: countries", () => {
     await expect(page.locator("#failureDetail")).toBeVisible();
     expect(writesOf(calls)).toHaveLength(1);
     await expect(page.locator("#fa-1-balancingCharge")).toHaveValue("120.5");
-    await expect(page.locator("#fa-1-costOfReplacingDomesticItems")).toHaveValue("41.25");
+    await expect(page.locator("#fa-1-costOfReplacingDomesticItems")).toHaveValue("£41.25");
   });
 
   test("offers the allowances of 2025-26 and not the two that end with 2024-25", async ({ page }) => {
@@ -322,6 +322,7 @@ test.describe("foreign property annual submission: countries", () => {
     await expect(page.locator("#fa-1-propertyIncomeAllowance")).toBeDisabled();
     await page.locator("#fa-1-allowanceTypePropertyIncome").check();
     await expect(page.locator("#fa-1-propertyIncomeAllowance")).toBeEnabled();
+    await expect(page.locator("#fa-1-itemisedAllowanceFields")).toBeHidden();
     await expect(page.locator("#fa-1-sba-add")).toBeDisabled();
   });
 
