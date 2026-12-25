@@ -19308,7 +19308,7 @@
         {
           "scene": "year-end",
           "headline": "Year end",
-          "caption": "Year-end adjustments go on Journals, one debit or credit per row. The trial balance brings every account together for the year.",
+          "caption": "Year-end adjustments go on Journals. Pick a code, then enter a debit or a credit. The trial balance brings every account together for the year.",
           "instruction": "Check the TrialBalance sheet before the accounts.",
           "startSeconds": 201,
           "thumb": "videos/manual-company/year-end-thumb.webp",
