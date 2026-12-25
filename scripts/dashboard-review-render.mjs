@@ -23,7 +23,7 @@ import os from "node:os";
 import path from "node:path";
 import { chromium } from "playwright";
 import { snapshotAnswer } from "./dashboard-review-data.mjs";
-import { acceptedSize, pngSize } from "./dashboard-review-request.mjs";
+import { acceptedSize, pngSize, NOVA_MAX_IMAGE_BYTES, NOVA_MAX_SIDE } from "./dashboard-review-request.mjs";
 import { readSubmitCss } from "../web/browser-tests/submitCss.js";
 
 const ORIGIN = "http://localhost:3000";
@@ -180,12 +180,21 @@ function mergePanels(panelsByTab) {
 }
 
 /**
- * Returns the PNG itself when the judge model accepts its size, else the same whole picture, drawn
- * smaller when a side is too long and on a white canvas when it is too narrow.
+ * Returns the PNG itself when the judge model accepts it, else the same whole picture, drawn smaller
+ * when a side is too long or the file too large, and on a white canvas when it is too narrow.
  */
 export async function withinImageLimits(context, png) {
+  let fitted = await drawnWithin(context, png, NOVA_MAX_SIDE);
+  while (fitted.length > NOVA_MAX_IMAGE_BYTES) {
+    const { width, height } = pngSize(fitted);
+    fitted = await drawnWithin(context, png, Math.floor(Math.max(width, height) * 0.8));
+  }
+  return fitted;
+}
+
+async function drawnWithin(context, png, maxSide) {
   const from = pngSize(png);
-  const { picture, canvas: size } = acceptedSize(from);
+  const { picture, canvas: size } = acceptedSize(from, maxSide);
   if (size.width === from.width && size.height === from.height) return png;
   const blank = await context.newPage();
   try {

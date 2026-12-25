@@ -9,7 +9,7 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import { renderDashboard, withinImageLimits } from "../../scripts/dashboard-review-render.mjs";
-import { pngSize } from "../../scripts/dashboard-review-request.mjs";
+import { pngSize, NOVA_MAX_IMAGE_BYTES } from "../../scripts/dashboard-review-request.mjs";
 import { runCodeChecks } from "../../scripts/dashboard-review-checks.mjs";
 import { snapshotAnswer } from "../../scripts/dashboard-review-data.mjs";
 import { fullShapeSnapshot, FIXTURE_CONSOLE_INDEX, PIXEL_PNG } from "./operatorDashboardFixtures.js";
@@ -200,6 +200,33 @@ test.describe("a screenshot outside the judge model's limits", () => {
       return { top: at(799, 0), bottom: at(799, 15999) };
     }, fitted.toString("base64"));
     expect(pixels).toEqual({ top: [255, 0, 0], bottom: [0, 0, 255] });
+  });
+
+  test("a picture whose file is too large comes back whole and smaller", async ({ page }) => {
+    const noise = Buffer.from(
+      await page.evaluate(() => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1200;
+        canvas.height = 1500;
+        const drawing = canvas.getContext("2d");
+        const picture = drawing.createImageData(canvas.width, canvas.height);
+        for (let at = 0; at < picture.data.length; at += 65536) {
+          crypto.getRandomValues(picture.data.subarray(at, Math.min(at + 65536, picture.data.length)));
+        }
+        for (let at = 3; at < picture.data.length; at += 4) picture.data[at] = 255;
+        drawing.putImageData(picture, 0, 0);
+        return canvas.toDataURL("image/png").split(",")[1];
+      }),
+      "base64",
+    );
+    expect(noise.length).toBeGreaterThan(NOVA_MAX_IMAGE_BYTES);
+
+    const fitted = await withinImageLimits(page.context(), noise);
+
+    expect(fitted.length).toBeLessThanOrEqual(NOVA_MAX_IMAGE_BYTES);
+    const { width, height } = pngSize(fitted);
+    expect(width).toBeLessThan(1200);
+    expect(width / height).toBeCloseTo(1200 / 1500, 2);
   });
 
   test("a picture within the limit comes back unchanged", async ({ page }) => {

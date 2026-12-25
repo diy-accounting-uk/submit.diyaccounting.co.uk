@@ -33,10 +33,10 @@ export function paddedSize({ width, height }) {
 
 /**
  * The size to draw the picture at, and the size of the canvas around it, that Nova accepts. A picture
- * with a side over the limit is drawn smaller, whole.
+ * with a side over maxSide is drawn smaller, whole.
  */
-export function acceptedSize({ width, height }) {
-  const scale = Math.min(1, NOVA_MAX_SIDE / Math.max(width, height));
+export function acceptedSize({ width, height }, maxSide = NOVA_MAX_SIDE) {
+  const scale = Math.min(1, maxSide / Math.max(width, height));
   const picture = { width: Math.max(1, Math.floor(width * scale)), height: Math.max(1, Math.floor(height * scale)) };
   return { picture, canvas: paddedSize(picture) };
 }

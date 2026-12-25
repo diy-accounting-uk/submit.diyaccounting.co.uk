@@ -630,6 +630,12 @@ describe("http-simulator/routes/itsa-foreign-property", () => {
       expect(response.status).toBe(404);
     });
 
+    test("GET refuses a scenario named NOT_FOUND, as HMRC's sandbox does", async () => {
+      const response = await request(app).get(annualUrl("2025-26")).set("Gov-Test-Scenario", "NOT_FOUND");
+      expect(response.status).toBe(400);
+      expect(response.body.code).toBe("RULE_INCORRECT_GOV_TEST_SCENARIO");
+    });
+
     test("GET with FOREIGN_PROPERTY keys the entry by tax year", async () => {
       const early = await request(app).get(annualUrl("2025-26")).set("Gov-Test-Scenario", "FOREIGN_PROPERTY");
       expect(early.body.foreignProperty[0].countryCode).toBe("LBN");
