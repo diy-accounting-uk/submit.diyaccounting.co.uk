@@ -212,3 +212,4 @@ State: pending.
 - npm restricts the tokens that bypass two-factor sign-in, for direct publishing too (the notice in the publish log of 1.2.123, https://gh.io/npm-gat-bypass2fa-deprecation). `publish-diya-gl.yml` needs npm's trusted publishing, or the next release can be refused.
 - The assistant's tools for a quarterly Income Tax update do not ask about an entry on the side of a refund before they file, as the VAT ones do. `notRefunds` and the VAT form's `fillSource` are not in the OpenAPI page.
 - A director's loan within one year in the company accounts: two cases are `fixme` in the companyForm browser files, with the figure that each needs.
+- **One business name through `itsa-quarterly-update`.** The video picks "Hill Street Builders" from HMRC's list, and its check page names "BrickWork Pro Trading", the business of the book it drops. Give the simulator's business and the book one name when the video is next recorded.
