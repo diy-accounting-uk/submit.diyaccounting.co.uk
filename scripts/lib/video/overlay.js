@@ -84,17 +84,17 @@ export async function typeChar(page, rect) {
 // own {width, height}. The placement — clear of rect, above or below it, inside the frame — is
 // computed here in Node (headlinePlacement.js, unit-tested) rather than in overlay-runtime.js,
 // which is a self-contained browser-side IIFE with no imports and so cannot be tested directly.
-export async function headline(page, text, keyWord, rect, viewport, { beside = false } = {}) {
+export async function headline(page, text, keyWord, rect, viewport, { beside = false, clearOfText = false } = {}) {
   if (!text) return svcCall(page, "headline", null, null, null);
   const width = Math.min(DEFAULT_HEADLINE_CONFIG.maxWidth, HEADLINE_PADDING_WIDTH + text.length * HEADLINE_CHAR_WIDTH);
   if (!rect) {
-    const pageHeadings = await probePageHeadings(page);
+    const pageContent = await probePageContent(page, clearOfText);
     return svcCall(
       page,
       "headline",
       text,
       keyWord || null,
-      placeHeadline(null, viewport, { ...DEFAULT_HEADLINE_CONFIG, width }, pageHeadings),
+      placeHeadline(null, viewport, { ...DEFAULT_HEADLINE_CONFIG, width }, pageContent),
     );
   }
   const { subject, obstacles } = await probeAroundTarget(page, rect);
@@ -102,19 +102,26 @@ export async function headline(page, text, keyWord, rect, viewport, { beside = f
   return svcCall(page, "headline", text, keyWord || null, placement);
 }
 
-// The page's h1 boxes, for a tag with no target to keep off.
-async function probePageHeadings(page) {
-  const probe = () =>
-    [...document.querySelectorAll("h1")]
+// The boxes that a tag with no target keeps off: the page's h1, or all its text for a tag that
+// stays up on a page the viewer reads.
+async function probePageContent(page, allText) {
+  const probe = (wantsAllText) => {
+    const overlayRoot = document.getElementById("svc-overlay");
+    const holdsText = (el) => [...el.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.data.trim() !== "");
+    const content = wantsAllText
+      ? [...document.body.querySelectorAll("*")].filter((el) => holdsText(el) && !overlayRoot?.contains(el))
+      : [...document.querySelectorAll("h1")];
+    return content
       .map((el) => el.getBoundingClientRect())
       .filter((r) => r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight)
       .map((r) => ({ left: r.left, top: r.top, width: r.width, height: r.height, weight: 1 }));
+  };
   try {
-    return await page.evaluate(probe);
+    return await page.evaluate(probe, allText);
   } catch (err) {
     if (!isExecutionContextDestroyed(err)) throw err;
     await page.waitForLoadState("domcontentloaded");
-    return page.evaluate(probe);
+    return page.evaluate(probe, allText);
   }
 }
 

@@ -30,6 +30,81 @@ export function checkResolution(probe, script) {
   return [{ check: "resolution", expected: `${expected.width}x${expected.height}`, actual: `${probe.width}x${probe.height}` }];
 }
 
+// --- no zoomed page: every frame shows the page at its own size ---
+
+// The grid a frame is reduced to for this check. Both device scale factors in use (2 and 3) divide it.
+export const ZOOM_GRID = { long: 192, short: 108 };
+const ZOOM_NEIGHBOURS = [1, -1, 6, -6, 12, -12];
+// Mean grey-level differences (0 to 255).
+const ZOOM_MIN_DIFFERENCE = 1.5;
+const ZOOM_MATCH_RATIO = 0.4;
+
+export function zoomGridFor(script) {
+  const { width, height } = largestViewport(script);
+  return width >= height ? { width: ZOOM_GRID.long, height: ZOOM_GRID.short } : { width: ZOOM_GRID.short, height: ZOOM_GRID.long };
+}
+
+// How much less a frame, shrunk by the scale factor, differs from the top-left part of its
+// neighbour than from the whole of it. A flat top-left part matches any flat frame, so its own
+// spread counts as the least a match is measured against.
+function isNeighbourEnlarged(frame, neighbour, { width, height }, scale) {
+  const partWidth = width / scale;
+  const partHeight = height / scale;
+  const count = partWidth * partHeight;
+  let partSum = 0;
+  for (let y = 0; y < partHeight; y++) for (let x = 0; x < partWidth; x++) partSum += neighbour[y * width + x];
+  const partMean = partSum / count;
+  let enlarged = 0;
+  let spread = 0;
+  for (let y = 0; y < partHeight; y++) {
+    for (let x = 0; x < partWidth; x++) {
+      let sum = 0;
+      for (let dy = 0; dy < scale; dy++) for (let dx = 0; dx < scale; dx++) sum += frame[(y * scale + dy) * width + x * scale + dx];
+      const part = neighbour[y * width + x];
+      enlarged += Math.abs(sum / (scale * scale) - part);
+      spread += Math.abs(part - partMean);
+    }
+  }
+  let whole = 0;
+  for (let i = 0; i < width * height; i++) whole += Math.abs(frame[i] - neighbour[i]);
+  const least = Math.min(spread / count, whole / (width * height));
+  return least > ZOOM_MIN_DIFFERENCE && enlarged / count < ZOOM_MATCH_RATIO * least;
+}
+
+/**
+ * A failure for each run of frames that show a neighbouring frame's top-left part enlarged by the
+ * device scale factor.
+ * @param {Uint8Array} pixels - every frame of the video in order, one grey byte a cell of the grid
+ * @param {{width: number, height: number}} grid
+ * @param {{scale: number, fps: number}} options
+ */
+export function checkZoomedFrames(pixels, grid, { scale, fps }) {
+  const size = grid.width * grid.height;
+  const frameCount = Math.floor(pixels.length / size);
+  const frameAt = (index) => pixels.subarray(index * size, (index + 1) * size);
+  const failures = [];
+  let runStart = null;
+  for (let index = 0; index <= frameCount; index++) {
+    const zoomed =
+      index < frameCount &&
+      ZOOM_NEIGHBOURS.some(
+        (offset) =>
+          index + offset >= 0 && index + offset < frameCount && isNeighbourEnlarged(frameAt(index), frameAt(index + offset), grid, scale),
+      );
+    if (zoomed && runStart === null) runStart = index;
+    if (!zoomed && runStart !== null) {
+      failures.push({
+        check: "zoomedFrames",
+        step: `${(runStart / fps).toFixed(2)}s`,
+        expected: "the page at its own size",
+        actual: `${index - runStart} frames enlarged ${scale} times`,
+      });
+      runStart = null;
+    }
+  }
+  return failures;
+}
+
 // --- 10.1: timings match the config ---
 
 export function checkTimings(timelineSteps, script) {

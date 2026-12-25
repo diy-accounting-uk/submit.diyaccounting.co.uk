@@ -26,12 +26,19 @@ import fs from "fs";
 import path from "path";
 import { spawnSync } from "child_process";
 import { pathToFileURL } from "url";
-import { validateScript } from "./lib/video/scriptSchema.js";
+import { effectiveScaleFactor, validateScript } from "./lib/video/scriptSchema.js";
 import { fillScriptFromCells } from "./lib/video/workbookCells.js";
 import { expandEngagementSteps, needsPath } from "./lib/video/engagement.js";
 import { loadNextOnPath } from "./lib/video/paths.js";
 import { resolveFfmpegBinary } from "./lib/video/encode.js";
-import { checkResolution, checkTimings, checkTimerMarkers, checkTypingCadence } from "./lib/video/checks.js";
+import {
+  checkResolution,
+  checkTimings,
+  checkTimerMarkers,
+  checkTypingCadence,
+  checkZoomedFrames,
+  zoomGridFor,
+} from "./lib/video/checks.js";
 import { captionMinMs, groupFor, pauseForGroup } from "./lib/video/pacing.js";
 import { captionTextForStep } from "./lib/video/captions.js";
 
@@ -87,6 +94,16 @@ function checkFaststart(mp4Path) {
     offset += size;
   }
   return { moovOffset, mdatOffset, faststart: moovOffset !== null && mdatOffset !== null && moovOffset < mdatOffset };
+}
+
+function greyFrames(ffmpegBin, mp4Path, grid) {
+  const result = spawnSync(
+    ffmpegBin,
+    ["-v", "error", "-i", mp4Path, "-vf", `scale=${grid.width}:${grid.height}:flags=area,format=gray`, "-f", "rawvideo", "-"],
+    { maxBuffer: Infinity },
+  );
+  if (result.status !== 0) throw new Error(`ffmpeg could not read the frames of ${mp4Path}: ${result.stderr}`);
+  return result.stdout;
 }
 
 function checkVtt(vttPath, transcriptPath) {
@@ -206,6 +223,11 @@ function main() {
     console.log("ffmpeg probe:", JSON.stringify(probe, null, 2));
 
     failures.push(...checkResolution(probe, script));
+    const scale = effectiveScaleFactor(script);
+    if (scale > 1) {
+      const grid = zoomGridFor(script);
+      failures.push(...checkZoomedFrames(greyFrames(ffmpegBin, mp4Path, grid), grid, { scale, fps: script.fps }));
+    }
     if (!probe.isH264) failures.push({ check: "codec", expected: "h264", actual: report.match(/Video:\s*(\S+)/)?.[1] || "unknown" });
     if (probe.fps !== null && Math.abs(probe.fps - script.fps) > 0.1) {
       failures.push({ check: "fps", expected: script.fps, actual: probe.fps });
