@@ -121,6 +121,16 @@ export async function openForeignPage(page, fileName, { answers = {}, scopes = S
   return calls;
 }
 
+/** The endpoint's answer when HMRC holds no annual submission for the year. */
+export const NOTHING_HELD = {
+  status: 404,
+  body: {
+    message: "Not found for the specified query",
+    hmrcResponseCode: 404,
+    responseBody: { code: "MATCHING_RESOURCE_NOT_FOUND", message: "Matching resource not found" },
+  },
+};
+
 export const writesOf = (calls) => calls.filter(({ method }) => method !== "GET");
 
 /** Loads the book and waits for the page to say where its figures came from. */

@@ -767,6 +767,13 @@ export async function verifyItsaAnnualSaveResults(page, screenshotPath = default
   });
 }
 
+/** The form is open for a year that HMRC holds nothing for, and says so. */
+export async function verifyItsaFirstAnnualForm(page) {
+  await test.step("The user reads that HMRC holds no annual submission yet", async () => {
+    await expect(page.locator("#annualEditForm")).toContainText("HMRC holds no annual submission yet for this tax year.");
+  });
+}
+
 // UK Property Annual Submission, like the self-employment one, has no home-page activity
 // button of its own - only the dashboard links to it - so navigate to it directly.
 export async function initItsaUkPropertyAnnualSubmission(page, screenshotPath = defaultScreenshotPath) {

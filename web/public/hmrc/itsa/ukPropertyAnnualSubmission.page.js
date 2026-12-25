@@ -215,15 +215,9 @@ function populateEditForm(annualSubmission) {
 }
 
 async function loadAnnualSubmission(nino, businessId, taxYear, testScenario, runFraudPreventionHeaderValidation, hmrcGrantId) {
-  const govClientHeaders = await getGovClientHeaders();
-  return await getUkPropertyAnnual(
-    nino,
-    businessId,
-    taxYear,
-    hmrcGrantId,
-    govClientHeaders,
-    runFraudPreventionHeaderValidation,
-    testScenario,
+  const [govClientHeaders, { heldAnnual }] = await Promise.all([getGovClientHeaders(), import("../../lib/itsa-held-annual.js")]);
+  return heldAnnual(() =>
+    getUkPropertyAnnual(nino, businessId, taxYear, hmrcGrantId, govClientHeaders, runFraudPreventionHeaderValidation, testScenario),
   );
 }
 
@@ -233,6 +227,11 @@ async function saveAnnualSubmission(annualDetails, runFraudPreventionHeaderValid
   // and amend does not accept those values and answers "The supplied Gov-Test-Scenario is
   // not valid", so a save that forwarded it could never succeed.
   return await putUkPropertyAnnual(annualDetails, hmrcGrantId, govClientHeaders, runFraudPreventionHeaderValidation);
+}
+
+async function showWhatHmrcHolds({ nothingHeld }) {
+  const { nothingHeldText } = await import("../../lib/itsa-held-annual.js");
+  document.getElementById("loadNote").textContent = nothingHeld ? nothingHeldText() : "";
 }
 
 // The stage the save shows while it sends, and the failure panel's first two lines.
@@ -273,7 +272,7 @@ async function continueAfterOAuth() {
     if (pendingLoad) {
       showLoading();
       showStatus(siteText("itsa.annual-loading", "Loading annual submission..."), "info");
-      const result = await loadAnnualSubmission(
+      const held = await loadAnnualSubmission(
         pendingLoad.nino,
         pendingLoad.businessId,
         pendingLoad.taxYear,
@@ -284,7 +283,8 @@ async function continueAfterOAuth() {
       loadedNino = pendingLoad.nino;
       loadedBusinessId = pendingLoad.businessId;
       loadedTaxYear = pendingLoad.taxYear;
-      populateEditForm(result);
+      populateEditForm(held.submission);
+      await showWhatHmrcHolds(held);
       document.getElementById("loadCriteriaForm").style.display = "none";
       document.getElementById("annualEditForm").style.display = "block";
       hideStatus();
@@ -389,11 +389,12 @@ async function handleLoadFormSubmission(event) {
         showLoading();
         hideStatus();
         showStatus(siteText("itsa.annual-loading", "Loading annual submission..."), "info");
-        const result = await loadAnnualSubmission(nino, businessId, taxYear, testScenario, runFraudPreventionHeaderValidation, hmrcGrantId);
+        const held = await loadAnnualSubmission(nino, businessId, taxYear, testScenario, runFraudPreventionHeaderValidation, hmrcGrantId);
         loadedNino = nino;
         loadedBusinessId = businessId;
         loadedTaxYear = taxYear;
-        populateEditForm(result);
+        populateEditForm(held.submission);
+        await showWhatHmrcHolds(held);
         document.getElementById("loadCriteriaForm").style.display = "none";
         document.getElementById("annualEditForm").style.display = "block";
         hideStatus();

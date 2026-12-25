@@ -9,7 +9,7 @@
 import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
-import { fileFromCheckPage, fillFromForeignBook, openForeignPage, posting, writesOf } from "./foreignPropertyBooks.js";
+import { NOTHING_HELD, fileFromCheckPage, fillFromForeignBook, openForeignPage, posting, writesOf } from "./foreignPropertyBooks.js";
 
 const SCREENSHOT_DIR = path.join(process.cwd(), "target/browser-test-results/foreign-property-annual");
 const ANNUAL_API = "/api/v1/hmrc/itsa/foreign-property/annual";
@@ -29,7 +29,7 @@ const SBA_CLAIM = {
 
 // Opens the page of the real site. annual is what HMRC holds, or null for a year with no submission yet.
 function openPage(page, { annual = null, properties = PROPERTIES, saved, scopes } = {}) {
-  const held = annual ? { status: 200, body: annual } : { status: 404, body: { message: "Not found" } };
+  const held = annual ? { status: 200, body: annual } : NOTHING_HELD;
   const save = saved ?? { status: 200, body: { correlationId: "corr-1", receiptId: "2025-05-01T09:00:00.000Z-fp-annual" } };
   return openForeignPage(page, "foreignPropertyAnnualSubmission.html", {
     scopes,

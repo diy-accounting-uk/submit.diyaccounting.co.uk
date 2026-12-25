@@ -203,15 +203,23 @@ const workbookPicture = import("../../lib/itsa-workbook-picture.js")
     return null;
   });
 
+// Whether HMRC holds no annual submission for the year that the form is open for.
+let nothingHeld = false;
+
 function showNoFill() {
   fillSource = null;
   workbookPicture.then((picture) => picture?.figuresGone());
   statement.then(({ showEmpty }) =>
     showEmpty(
-      siteText(
-        "itsa.records-annual-pending",
-        "The figures below are the ones HMRC has for the year. Your records replace the business figures when you load them.",
-      ),
+      nothingHeld
+        ? siteText(
+            "itsa.records-annual-first",
+            "HMRC holds no annual submission yet for this tax year. Your records fill the business figures when you load them.",
+          )
+        : siteText(
+            "itsa.records-annual-pending",
+            "The figures below are the ones HMRC has for the year. Your records replace the business figures when you load them.",
+          ),
     ),
   );
 }
@@ -253,15 +261,9 @@ function populateEditForm(annualSubmission) {
 }
 
 async function loadAnnualSubmission(nino, businessId, taxYear, testScenario, runFraudPreventionHeaderValidation, hmrcGrantId) {
-  const govClientHeaders = await getGovClientHeaders();
-  return await getSelfEmploymentAnnual(
-    nino,
-    businessId,
-    taxYear,
-    hmrcGrantId,
-    govClientHeaders,
-    runFraudPreventionHeaderValidation,
-    testScenario,
+  const [govClientHeaders, { heldAnnual }] = await Promise.all([getGovClientHeaders(), import("../../lib/itsa-held-annual.js")]);
+  return heldAnnual(() =>
+    getSelfEmploymentAnnual(nino, businessId, taxYear, hmrcGrantId, govClientHeaders, runFraudPreventionHeaderValidation, testScenario),
   );
 }
 
@@ -274,16 +276,18 @@ function annualWords() {
   };
 }
 
-async function saveAnnualSubmission(annualDetails, testScenario, runFraudPreventionHeaderValidation, hmrcGrantId) {
+// The scenario on the load form is one of the retrieve, and HMRC refuses it on a save.
+async function saveAnnualSubmission(annualDetails, runFraudPreventionHeaderValidation, hmrcGrantId) {
   const govClientHeaders = await getGovClientHeaders();
   return window.fileWithHmrc(annualWords(), () =>
-    putSelfEmploymentAnnual(annualDetails, hmrcGrantId, govClientHeaders, runFraudPreventionHeaderValidation, testScenario),
+    putSelfEmploymentAnnual(annualDetails, hmrcGrantId, govClientHeaders, runFraudPreventionHeaderValidation),
   );
 }
 
 // A person who comes back from HMRC's sign-in finds the form as it was.
-async function putFormBack({ annualDetails, fillSource: savedFrom, form }) {
+async function putFormBack({ annualDetails, fillSource: savedFrom, form, nothingHeld: heldNothing = false }) {
   if (!form) return;
+  nothingHeld = heldNothing;
   const { putFormValues } = await import("../../lib/self-employment-check.js");
   loadedNino = annualDetails.nino;
   loadedBusinessId = annualDetails.businessId;
@@ -322,7 +326,7 @@ async function continueAfterOAuth() {
     if (pendingLoad) {
       showLoading();
       showStatus(siteText("itsa.annual-loading", "Loading annual submission..."), "info");
-      const result = await loadAnnualSubmission(
+      const held = await loadAnnualSubmission(
         pendingLoad.nino,
         pendingLoad.businessId,
         pendingLoad.taxYear,
@@ -333,7 +337,8 @@ async function continueAfterOAuth() {
       loadedNino = pendingLoad.nino;
       loadedBusinessId = pendingLoad.businessId;
       loadedTaxYear = pendingLoad.taxYear;
-      populateEditForm(result);
+      populateEditForm(held.submission);
+      nothingHeld = held.nothingHeld;
       showNoFill();
       document.getElementById("loadCriteriaForm").style.display = "none";
       document.getElementById("annualEditForm").style.display = "block";
@@ -342,12 +347,7 @@ async function continueAfterOAuth() {
       sessionStorage.removeItem("pendingAnnualLoadRequest");
     } else if (pendingSave) {
       showLoading();
-      const saved = await saveAnnualSubmission(
-        pendingSave.annualDetails,
-        pendingSave.testScenario,
-        pendingSave.runFraudPreventionHeaderValidation,
-        hmrcGrantId,
-      );
+      const saved = await saveAnnualSubmission(pendingSave.annualDetails, pendingSave.runFraudPreventionHeaderValidation, hmrcGrantId);
       await showSavedRecord("self-employment", pendingSave.annualDetails, saved, pendingSave.fillSource);
       hideStatus();
       sessionStorage.removeItem("pendingAnnualSaveRequest");
@@ -425,11 +425,12 @@ async function handleLoadFormSubmission(event) {
         showLoading();
         hideStatus();
         showStatus(siteText("itsa.annual-loading", "Loading annual submission..."), "info");
-        const result = await loadAnnualSubmission(nino, businessId, taxYear, testScenario, runFraudPreventionHeaderValidation, hmrcGrantId);
+        const held = await loadAnnualSubmission(nino, businessId, taxYear, testScenario, runFraudPreventionHeaderValidation, hmrcGrantId);
         loadedNino = nino;
         loadedBusinessId = businessId;
         loadedTaxYear = taxYear;
-        populateEditForm(result);
+        populateEditForm(held.submission);
+        nothingHeld = held.nothingHeld;
         showNoFill();
         document.getElementById("loadCriteriaForm").style.display = "none";
         document.getElementById("annualEditForm").style.display = "block";
@@ -464,7 +465,6 @@ async function handleSaveClick() {
     allowances: readAllowances(),
     nonFinancials: readNonFinancials(),
   };
-  const testScenario = document.getElementById("testScenario")?.value;
   const runFraudPreventionHeaderValidation = document.getElementById("runFraudPreventionHeaderValidation")?.checked || false;
 
   if ((await window.EntitlementStatus?.activityBundleHeld()) === false) {
@@ -479,7 +479,7 @@ async function handleSaveClick() {
       filed: siteText("itsa.result-filed-se-annual", "Self-employment annual submission"),
       filing: { nino: loadedNino, businessId: loadedBusinessId, taxYear: loadedTaxYear },
       sections: annualSections(annualDetails, fillSource),
-      onFile: () => sendCheckedAnnual(annualDetails, testScenario, runFraudPreventionHeaderValidation),
+      onFile: () => sendCheckedAnnual(annualDetails, runFraudPreventionHeaderValidation),
     },
     "saveBtn",
     fillSource,
@@ -487,17 +487,17 @@ async function handleSaveClick() {
 }
 
 // Sends what the person checked, or goes to HMRC's sign-in with it and with the form as it stands.
-async function sendCheckedAnnual(annualDetails, testScenario, runFraudPreventionHeaderValidation) {
+async function sendCheckedAnnual(annualDetails, runFraudPreventionHeaderValidation) {
   const { formValues } = await import("../../lib/self-employment-check.js");
   const form = formValues(document.getElementById("annualEditForm"));
   return ensureAuthorizedThen(
     "pendingAnnualSaveRequest",
-    { annualDetails, testScenario, runFraudPreventionHeaderValidation, fillSource, form },
+    { annualDetails, runFraudPreventionHeaderValidation, fillSource, form, nothingHeld },
     async (hmrcGrantId) => {
       try {
         showLoading();
         hideStatus();
-        const saved = await saveAnnualSubmission(annualDetails, testScenario, runFraudPreventionHeaderValidation, hmrcGrantId);
+        const saved = await saveAnnualSubmission(annualDetails, runFraudPreventionHeaderValidation, hmrcGrantId);
         await showSavedRecord("self-employment", annualDetails, saved, fillSource);
         hideStatus();
         return "filed";

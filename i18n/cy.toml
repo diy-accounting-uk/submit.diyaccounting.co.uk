@@ -40752,3 +40752,7 @@ cy = '''Ni wnaethoch anfon unrhyw dreuliau ar gyfer y cyfnod hwn.'''
 [strings."itsa.record-explain-sent"]
 hash = "e9b3673c6cdc"
 cy = '''Dyma’r ffigurau a anfonwyd gennych ac a dderbyniwyd gan CThEF. O flwyddyn dreth 2025-26 ymlaen, pob ffigur yw’r cyfanswm o ddechrau’r flwyddyn dreth.'''
+
+[strings."itsa.records-annual-first"]
+hash = "7753d31aec39"
+cy = '''Nid oes gan CThEF gyflwyniad blynyddol eto ar gyfer y flwyddyn dreth hon. Mae eich cofnodion yn llenwi’r ffigurau busnes pan fyddwch yn eu llwytho.'''

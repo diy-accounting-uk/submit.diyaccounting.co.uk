@@ -4920,6 +4920,8 @@ window.WELSH_TEXT = {
   "itsa.record-your-confirmation": "Eich cadarnhad",
   "itsa.records-adjust-first": "Llwythwch y llyfr DIYA-GL sy’n dal y newid, neu pwyswch “Dim byd i’w addasu” os yw ffigurau CThEF yn gywir",
   "itsa.records-amounts-only": "Dim ond y ffigurau sydd â swm sy’n dangos.",
+  "itsa.records-annual-first":
+    "Nid oes gan CThEF gyflwyniad blynyddol eto ar gyfer y flwyddyn dreth hon. Mae eich cofnodion yn llenwi’r ffigurau busnes pan fyddwch yn eu llwytho.",
   "itsa.records-annual-pending":
     "Y ffigurau isod yw’r rhai sydd gan CThEF ar gyfer y flwyddyn. Mae’ch cofnodion yn cymryd lle’r ffigurau busnes pan fyddwch yn eu llwytho.",
   "itsa.records-answer-first": "Atebwch y cwestiwn am eich cofnodion yn gyntaf",

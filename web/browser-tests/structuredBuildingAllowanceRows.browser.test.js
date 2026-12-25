@@ -10,7 +10,7 @@ import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
-import { fileFromCheckPage, fillFromForeignBook, openForeignPage, posting, writesOf } from "./foreignPropertyBooks.js";
+import { NOTHING_HELD, fileFromCheckPage, fillFromForeignBook, openForeignPage, posting, writesOf } from "./foreignPropertyBooks.js";
 import { fillFromLandlordBook, openSignedInPage } from "./ukPropertyBooks.js";
 import { ANNUAL_API, press } from "./ukPropertyHmrcBodies.js";
 
@@ -222,8 +222,7 @@ test.describe("foreign property annual: Structures and Buildings Allowance claim
   let calls;
 
   test.beforeEach(async ({ page }) => {
-    const annual = ({ method }) =>
-      method === "GET" ? { status: 404, body: { message: "Not found" } } : { status: 200, body: { correlationId: "corr-1" } };
+    const annual = ({ method }) => (method === "GET" ? NOTHING_HELD : { status: 200, body: { correlationId: "corr-1" } });
     calls = await openForeignPage(page, "foreignPropertyAnnualSubmission.html", {
       answers: { "/api/v1/hmrc/itsa/foreign-property/annual": annual },
     });

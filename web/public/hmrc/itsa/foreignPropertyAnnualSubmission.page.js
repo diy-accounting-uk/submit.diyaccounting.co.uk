@@ -440,9 +440,9 @@ async function loadAnnual(criteria, hmrcGrantId) {
   // HMRC's retrieve answers not-found when it is sent no Gov-Test-Scenario, so a synthetic account
   // without a chosen scenario sends the named one. A live account never carries a sandbox header.
   const scenario = window.resolveSyntheticTestScenario(criteria.testScenario, await window.readHmrcAccount(), "FOREIGN_PROPERTY");
-  let submission = {};
-  try {
-    submission = await window.getForeignPropertyAnnual(
+  const { heldAnnual, nothingHeldText } = await import("../../lib/itsa-held-annual.js");
+  const { submission, nothingHeld } = await heldAnnual(() =>
+    window.getForeignPropertyAnnual(
       criteria.nino,
       criteria.businessId,
       criteria.taxYear,
@@ -450,13 +450,9 @@ async function loadAnnual(criteria, hmrcGrantId) {
       govClientHeaders,
       criteria.runFraudPreventionHeaderValidation,
       scenario,
-    );
-  } catch (error) {
-    if (error.status !== 404) throw error;
-    notes.push({
-      text: siteText("itsa-fp-annual.no-submission", "HMRC holds no annual submission yet for this tax year."),
-    });
-  }
+    ),
+  );
+  if (nothingHeld) notes.push({ text: nothingHeldText() });
   const unknown = applySubmission(submission, mode);
   if (unknown.length > 0) {
     notes.push({
