@@ -134,7 +134,7 @@ async function refuseFaults(book, lines) {
 
 /**
  * The DIYA-GL book of a book.toml and a lines.jsonl. An empty lines.jsonl is a book with no line.
- * A book in a later format than the library reads is refused in the library's own words.
+ * A book in a later format than the library reads throws the library's LaterFormatError, which tool-error-text.js words.
  * @param {{bookToml?: string, linesJsonl?: string}} texts
  * @returns {Promise<{book: Object, lines: Object[]}>}
  */
