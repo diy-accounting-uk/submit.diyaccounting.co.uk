@@ -362,8 +362,8 @@ describe("the check counts open_book and checks answer", () => {
   // holds property accounts and no trade, so the checks of a trade's categories and VAT do not run on
   // it, and its total is the engine's own.
   const APP_TOTALS = {
-    "precision-code-ltd-full": { pass: 1201, attention: 7 },
-    "brickwork-pro-ltd-vat": { pass: 1121, attention: 0 },
+    "precision-code-ltd-full": { pass: 1203, attention: 7 },
+    "brickwork-pro-ltd-vat": { pass: 1123, attention: 0 },
     "brickwork-pro-se-vat": { pass: 903, attention: 0 },
     "landlord-uk-property": { pass: 665, attention: 0 },
   };
