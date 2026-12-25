@@ -699,6 +699,7 @@
       "id": "home",
       "chapter": "Home",
       "still": true,
+      "walkthrough": false,
       "steps": [
         {
           "action": "goto",
@@ -706,8 +707,7 @@
           "waitFor": "#mainContent",
           "caption": "Now Submit, on a local simulator of HMRC. Nothing here is a live filing.",
           "headline": "A simulator, not a live filing",
-          "keyWord": "simulator",
-          "instruction": "Open the home page of DIY Accounting Submit."
+          "keyWord": "simulator"
         },
         {
           "action": "point",

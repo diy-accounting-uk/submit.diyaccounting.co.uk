@@ -310,6 +310,21 @@ describe("fastForward scenes", () => {
   });
 });
 
+describe("scenes that the walkthrough leaves out", () => {
+  const withScene = (sceneOverrides) =>
+    baseScript({ scenes: [{ id: "home", chapter: "Home", steps: [{ action: "goto", url: "/" }], ...sceneOverrides }] });
+
+  test("accepts walkthrough: false and walkthrough: true", () => {
+    expect(() => validateScript(withScene({ walkthrough: false }))).not.toThrow();
+    expect(() => validateScript(withScene({ walkthrough: true, framePerCaption: true }))).not.toThrow();
+  });
+
+  test("rejects a non-boolean value, and a scene left out that asks for pictures", () => {
+    expect(() => validateScript(withScene({ walkthrough: "no" }))).toThrow(/scenes\[0\]\.walkthrough/);
+    expect(() => validateScript(withScene({ walkthrough: false, framePerCaption: true }))).toThrow(/framePerCaption/);
+  });
+});
+
 describe("hmrcServices", () => {
   test("is optional, defaulting elsewhere to mtd-vat", () => {
     expect(() => validateScript(baseScript())).not.toThrow();

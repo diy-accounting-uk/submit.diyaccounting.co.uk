@@ -331,6 +331,12 @@ function validateScene(scene, index, auth) {
     fail(`${path}.lesson`, "must be the anchor of a course page's lesson, such as introduction-to-bookkeeping-1");
   }
   if ("framePerCaption" in scene && typeof scene.framePerCaption !== "boolean") fail(`${path}.framePerCaption`, "must be a boolean");
+  if ("walkthrough" in scene) {
+    if (typeof scene.walkthrough !== "boolean") fail(`${path}.walkthrough`, "must be a boolean");
+    if (scene.walkthrough === false && scene.framePerCaption === true) {
+      fail(`${path}.framePerCaption`, "gives pictures to a scene that the walkthrough leaves out");
+    }
+  }
   if ("viewport" in scene) {
     const { viewport } = scene;
     const positive = (value) => Number.isInteger(value) && value > 0;

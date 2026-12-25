@@ -36,7 +36,8 @@
 // ffmpeg-static) writes the images to web/public/videos/<id>/.
 //
 // Scenes shown: a scene with at least one captioned step, unless the scene is flagged
-// fastForward (those compress a step every video repeats, such as sign-in, into seconds).
+// fastForward (those compress a step every video repeats, such as sign-in, into seconds) or
+// "walkthrough": false (a notice that plays at full pace and is no step of the task).
 // A scene with more than three captioned steps gets one frame per captioned step, leaving out a step flagged fastForward.
 //
 // The frame is cut from the card-free still the recorder wrote for the step (stills/step-*.png,
@@ -137,7 +138,7 @@ export function planWalkthrough({ script, timeline, videoDurationMs = Infinity }
   };
   const plan = [];
   for (const scene of script.scenes) {
-    if (scene.fastForward) continue;
+    if (scene.fastForward || scene.walkthrough === false) continue;
     // A fast-forward step shows the page mid-transition (a redirect, a spinner), so it gets no frame of its own.
     const captioned = scene.steps
       .map((step, index) => ({ step, index }))

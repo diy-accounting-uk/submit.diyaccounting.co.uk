@@ -183,6 +183,10 @@
           "type": "boolean",
           "description": "True gives the walkthrough one picture for each captioned step, for a scene whose captions name different parts of the page. Absent: a scene with three captions or fewer gets one picture."
         },
+        "walkthrough": {
+          "type": "boolean",
+          "description": "False leaves the scene out of the guide's walkthrough: no step and no picture. The video still plays it at full pace, with its captions and its chapter. For a notice that a viewer reads and that is no step of the task. Absent: a scene with a caption is in the walkthrough."
+        },
         "viewport": {
           "type": "object",
           "additionalProperties": false,
