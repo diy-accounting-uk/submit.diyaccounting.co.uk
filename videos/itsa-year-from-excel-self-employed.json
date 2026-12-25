@@ -1033,16 +1033,6 @@
           "label": "Loading the annual submission"
         },
         {
-          "scrollTo": ".form-group:has(#basisAdjustment)",
-          "action": "fill",
-          "target": "#basisAdjustment",
-          "value": "",
-          "caption": "HMRC's test service loads an example claim. Clear one that is not yours.",
-          "headline": "Clear a claim not yours",
-          "keyWord": "Clear",
-          "instruction": "Clear any claim on the form that is not yours."
-        },
-        {
           "action": "dropFile",
           "target": "#booksImportDrop",
           "file": "target/collabora/itsa-year-from-excel-self-employed.zip",
