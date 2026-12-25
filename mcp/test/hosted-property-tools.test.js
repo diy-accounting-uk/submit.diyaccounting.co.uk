@@ -101,10 +101,40 @@ describe("a connector with the Income Tax tools", () => {
   });
 
   it.each([
-    ["bst", ["uk"], ["4100", "6500"], ["4150", "6550"]],
-    ["se", ["foreign"], ["4150", "6550"], ["4100", "6500"]],
-    ["taxi", ["uk", "foreign"], ["4100", "6500", "4150", "6550"], []],
-    ["bst", undefined, [], ["4100", "6500", "4150", "6550"]],
+    [
+      "bst",
+      ["uk"],
+      ["uk-property-total-rent", "uk-property-rent-rates-insurance-and-ground-rents"],
+      ["foreign-property-rents-and-other-receipts", "foreign-property-rent-rates-insurance-and-ground-rents"],
+    ],
+    [
+      "se",
+      ["foreign"],
+      ["foreign-property-rents-and-other-receipts", "foreign-property-rent-rates-insurance-and-ground-rents"],
+      ["uk-property-total-rent", "uk-property-rent-rates-insurance-and-ground-rents"],
+    ],
+    [
+      "taxi",
+      ["uk", "foreign"],
+      [
+        "uk-property-total-rent",
+        "uk-property-rent-rates-insurance-and-ground-rents",
+        "foreign-property-rents-and-other-receipts",
+        "foreign-property-rent-rates-insurance-and-ground-rents",
+      ],
+      [],
+    ],
+    [
+      "bst",
+      undefined,
+      [],
+      [
+        "uk-property-total-rent",
+        "uk-property-rent-rates-insurance-and-ground-rents",
+        "foreign-property-rents-and-other-receipts",
+        "foreign-property-rent-rates-insurance-and-ground-rents",
+      ],
+    ],
   ])("new_book gives a %s book the accounts of the property let: %s", async (product, property, held, absent) => {
     const session = createSession({ credentials: { accessToken: async () => "bearer", idToken: async () => null } });
     const input = { product, businessName: "Marlow Lettings", yearEnd: "2027-04-05", ...(property ? { property } : {}) };
@@ -131,7 +161,7 @@ describe("a connector with the Income Tax tools", () => {
 
   const NICE = { propertyRef: "NICE", name: "Rue Verdi, Nice", location: "foreign", countryCode: "FRA" };
   const MILL = { propertyRef: "MILL", name: "2 Mill Lane", location: "uk" };
-  const RENT = { postingDate: "2026-05-04", accountMainID: "4150", amount: 700 };
+  const RENT = { postingDate: "2026-05-04", accountMainID: "foreign-property-rents-and-other-receipts", amount: 700 };
   const QUARTER = { periodStartDate: "2026-04-06", periodEndDate: "2026-07-05" };
   const CLOSED = { periodStart: "2026-05-01", periodEnd: "2026-05-31", closedDate: "2026-06-10" };
   const puts = () => store.calls.filter((call) => call.method === "PUT");
@@ -154,7 +184,12 @@ describe("a connector with the Income Tax tools", () => {
 
     const added = await tools.add_sale_line.handler(session, { ...RENT, propertyRef: "NICE" });
     expect(entryOf(session, added.entryNumber)["diya-gl:propertyRef"]).toBe("NICE");
-    await tools.add_purchase_line.handler(session, { ...RENT, accountMainID: "6551", amount: 80, propertyRef: "NICE" });
+    await tools.add_purchase_line.handler(session, {
+      ...RENT,
+      accountMainID: "foreign-property-repairs-and-maintenance",
+      amount: 80,
+      propertyRef: "NICE",
+    });
     const { entries } = await ITSA_TOOLS.derive_foreign_property_period.handler(session, QUARTER);
     expect(entries).toEqual([
       {
@@ -174,7 +209,7 @@ describe("a connector with the Income Tax tools", () => {
   it("refuses a foreign line with no property at once, with the foreign properties to choose from, and saves nothing", async () => {
     const session = await landlord();
     await expect(tools.add_sale_line.handler(session, RENT)).rejects.toThrow(
-      /^TXN-0001 is on the foreign property account 4150 and names no property\. .* one of these: NICE \(Rue Verdi, Nice\)\.$/,
+      /^TXN-0001 is on the foreign property account foreign-property-rents-and-other-receipts and names no property\. .* one of these: NICE \(Rue Verdi, Nice\)\.$/,
     );
     await expect(tools.add_sale_line.handler(session, { ...RENT, propertyRef: "ROME" })).rejects.toThrow(/lists no property ROME.*NICE/);
     await expect(tools.add_sale_line.handler(session, { ...RENT, propertyRef: "MILL" })).rejects.toThrow(
@@ -189,26 +224,35 @@ describe("a connector with the Income Tax tools", () => {
 
   it("takes a UK line with a property or without one", async () => {
     const session = await landlord();
-    await tools.add_sale_line.handler(session, { ...RENT, accountMainID: "4100" });
-    await tools.add_purchase_line.handler(session, { ...RENT, accountMainID: "6501", propertyRef: "MILL" });
+    await tools.add_sale_line.handler(session, { ...RENT, accountMainID: "uk-property-total-rent" });
+    await tools.add_purchase_line.handler(session, { ...RENT, accountMainID: "uk-property-repairs-and-maintenance", propertyRef: "MILL" });
     expect(session.lines.map((line) => line["diya-gl:propertyRef"])).toEqual([undefined, "MILL"]);
   });
 
   it("change_line moves a line to another property, and to a foreign account only with its property", async () => {
     const session = await landlord([NICE, MILL, { ...NICE, propertyRef: "LYON", name: "Quai 4, Lyon" }]);
-    const { entryNumber } = await tools.add_sale_line.handler(session, { ...RENT, accountMainID: "4100" });
+    const { entryNumber } = await tools.add_sale_line.handler(session, { ...RENT, accountMainID: "uk-property-total-rent" });
     store.calls.length = 0;
-    await expect(tools.change_line.handler(session, { entryNumber, accountMainID: "4150" })).rejects.toThrow(
-      /names no property.*NICE.*LYON/,
-    );
+    await expect(
+      tools.change_line.handler(session, { entryNumber, accountMainID: "foreign-property-rents-and-other-receipts" }),
+    ).rejects.toThrow(/names no property.*NICE.*LYON/);
     await expect(tools.change_line.handler(session, { entryNumber })).rejects.toThrow(/at least one field to change: .*propertyRef/);
     await expect(tools.change_line.handler(session, { entryNumber: "TXN-99", propertyRef: "NICE" })).rejects.toThrow(
       /No line has .*TXN-99/,
     );
     expect(puts()).toHaveLength(0);
 
-    await tools.change_line.handler(session, { entryNumber, accountMainID: "4150", amount: 650, propertyRef: "NICE" });
-    expect(entryOf(session, entryNumber)).toMatchObject({ "accountMainID": "4150", "amount": 650, "diya-gl:propertyRef": "NICE" });
+    await tools.change_line.handler(session, {
+      entryNumber,
+      accountMainID: "foreign-property-rents-and-other-receipts",
+      amount: 650,
+      propertyRef: "NICE",
+    });
+    expect(entryOf(session, entryNumber)).toMatchObject({
+      "accountMainID": "foreign-property-rents-and-other-receipts",
+      "amount": 650,
+      "diya-gl:propertyRef": "NICE",
+    });
     await tools.change_line.handler(session, { entryNumber, propertyRef: "LYON" });
     expect(entryOf(session, entryNumber)["diya-gl:propertyRef"]).toBe("LYON");
     expect(puts().map(({ body }) => body.change.tool)).toEqual(["change_line", "change_line"]);
@@ -217,7 +261,7 @@ describe("a connector with the Income Tax tools", () => {
 
   it("change_line leaves the property of a line in a closed period", async () => {
     const session = await landlord();
-    const { entryNumber } = await tools.add_sale_line.handler(session, { ...RENT, accountMainID: "4100" });
+    const { entryNumber } = await tools.add_sale_line.handler(session, { ...RENT, accountMainID: "uk-property-total-rent" });
     session.book = closePeriod(session.book, session.lines, { ...CLOSED, reason: "May is agreed" });
     await expect(tools.change_line.handler(session, { entryNumber, propertyRef: "MILL" })).rejects.toThrow(/locked by/);
   });

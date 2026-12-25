@@ -265,10 +265,10 @@ describe("the property derivations over a sole trader's property accounts", () =
 
   test("a UK period gives the rent-a-room rents, the lines held to the year end and whether one total may be sent", async () => {
     const lines = [
-      line("S-1", "sales", "4100", 900),
-      line("S-2", "sales", "4105", 300),
-      line("P-1", "purchases", "6501", 120),
-      line("P-2", "purchases", "6501", 80, "MILL"),
+      line("S-1", "sales", "uk-property-total-rent", 900),
+      line("S-2", "sales", "uk-property-rent-a-room", 300),
+      line("P-1", "purchases", "uk-property-repairs-and-maintenance", 120),
+      line("P-2", "purchases", "uk-property-repairs-and-maintenance", 80, "MILL"),
     ];
     const answer = await deriveUkPropertyPeriod(sessionWith(["uk"], lines, [JOINT]), {
       ...QUARTER,
@@ -282,9 +282,9 @@ describe("the property derivations over a sole trader's property accounts", () =
 
   test("a foreign period and year give an entry for each country", async () => {
     const lines = [
-      line("S-1", "sales", "4150", 700, "NICE"),
-      line("P-1", "purchases", "6551", 80, "NICE"),
-      line("P-2", "purchases", "6560", 210, "NICE"),
+      line("S-1", "sales", "foreign-property-rents-and-other-receipts", 700, "NICE"),
+      line("P-1", "purchases", "foreign-property-repairs-and-maintenance", 80, "NICE"),
+      line("P-2", "purchases", "foreign-property-replacing-domestic-items", 210, "NICE"),
     ];
     const session = sessionWith(["foreign"], lines, [NICE]);
     const period = await ITSA_TOOLS.derive_foreign_property_period.handler(session, {
@@ -305,17 +305,17 @@ describe("the property derivations over a sole trader's property accounts", () =
   });
 
   test.each([
-    ["uk", "diya-gl:ukPropertyField", "income.periodAmount", "4100 to 4107"],
-    ["foreign", "diya-gl:foreignPropertyField", "income.rentIncome.rentAmount", "4150 to 4154"],
+    ["uk", "diya-gl:ukPropertyField", "income.periodAmount", "on the UK property accounts"],
+    ["foreign", "diya-gl:foreignPropertyField", "income.rentIncome.rentAmount", "on the foreign property accounts"],
   ])("a %s property mark on a trade account is refused with what the person does", async (location, mark, field, accounts) => {
     const session = sessionWith([location], []);
-    session.book.accounts.sales["4000"][mark] = field;
+    session.book.accounts.sales["sales-product-a"][mark] = field;
     for (const [suffix, params] of [
       ["period", QUARTER],
       ["annual", { taxYear: "2025-26" }],
     ]) {
       const asked = ITSA_TOOLS[`derive_${location}_property_${suffix}`].handler(session, params);
-      await expect(asked).rejects.toThrow(/^Account 4000 of this DIYA-GL book is a trade account with a property mark/);
+      await expect(asked).rejects.toThrow(/^Account sales-product-a of this DIYA-GL book is a trade account with a property mark/);
       await expect(ITSA_TOOLS[`derive_${location}_property_${suffix}`].handler(session, params)).rejects.toThrow(accounts);
     }
   });

@@ -4699,7 +4699,7 @@ window.WELSH_TEXT = {
   "itsa.fp-books-uk-property":
     "Mae’r cofnodion hyn ar gyfrif eiddo tramor ac yn enwi eiddo yn y DU: {entries}. Yn eich llyfr DIYA-GL, symudwch bob un i gyfrif eiddo yn y DU neu dewiswch yr eiddo tramor y mae’n perthyn iddo, yna llwythwch y llyfr eto.",
   "itsa.fp-books-unknown-figure":
-    "Mae cyfrif {account} eich llyfr DIYA-GL wedi’i osod i ffigur eiddo tramor nad oes gan CThEF. Symudwch ei gofnodion i un o’r cyfrifon eiddo tramor, 4150 i 4154 neu 6550 i 6560, yna llwythwch y llyfr eto.",
+    "Mae cyfrif {account} eich llyfr DIYA-GL wedi’i osod i ffigur eiddo tramor nad oes gan CThEF. Symudwch ei gofnodion i un o’r cyfrifon eiddo tramor, yna llwythwch y llyfr eto.",
   "itsa.fp-books-wrong-journal":
     "Mae’r cofnodion hyn yn y lle anghywir: {entries}. Yn eich llyfr DIYA-GL, rhowch rent fel gwerthiant a chost fel pryniant, ac arian a roddwyd yn ôl fel nodyn credyd ar yr un ochr. Yna llwythwch y llyfr eto.",
   "itsa.fp-boxes-line": "Mae’r blychau ar dudalennau Tramor (SA106) CThEF. Mae ffigurau â’r un blwch yn adio i’r blwch hwnnw.",
@@ -4803,10 +4803,8 @@ window.WELSH_TEXT = {
     "Mae cyfrifon {accounts} y llyfr DIYA-GL hwn yn gyfrifon masnach â marc eiddo, felly byddai eu llinellau’n cyfrif yn elw’r fasnach ac yn ffigurau’r eiddo.",
   "itsa.property-mark-one":
     "Mae cyfrif {account} y llyfr DIYA-GL hwn yn gyfrif masnach â marc eiddo, felly byddai ei linellau’n cyfrif yn elw’r fasnach ac yn ffigurau’r eiddo.",
-  "itsa.property-mark-post-foreign":
-    "Rhowch y rhenti tramor ar gyfrifon 4150 i 4154 a’u costau ar gyfrifon 6550 i 6560, mewn llyfr DIYA-GL sydd â chyfrifon eiddo.",
-  "itsa.property-mark-post-uk":
-    "Rhowch y rhenti ar gyfrifon 4100 i 4107 a chostau’r eiddo ar gyfrifon 6500 i 6512, mewn llyfr DIYA-GL sydd â chyfrifon eiddo.",
+  "itsa.property-mark-post-foreign": "Rhowch y rhenti tramor a’u costau ar y cyfrifon eiddo tramor, mewn llyfr DIYA-GL sydd â nhw.",
+  "itsa.property-mark-post-uk": "Rhowch y rhenti a chostau’r eiddo ar y cyfrifon ar gyfer eiddo yn y DU, mewn llyfr DIYA-GL sydd â nhw.",
   "itsa.quarterly-file-failed": "Methwyd â chyflwyno’r diweddariad chwarterol.",
   "itsa.quarterly-file-failed-fallback": "Methwyd â chyflwyno’r diweddariad chwarterol",
   "itsa.quarterly-file-failed-reason": "Methwyd â chyflwyno’r diweddariad chwarterol: {reason}",

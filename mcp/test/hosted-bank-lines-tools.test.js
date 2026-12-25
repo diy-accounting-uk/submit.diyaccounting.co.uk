@@ -25,7 +25,7 @@ const LINES = [
   { date: "2026-03-10", description: "Acme Ltd, invoice 42", paidIn: 500, balance: 1500 },
   { date: "2026-03-12", description: "Fuel", paidOut: 40, balance: 1460 },
 ];
-const STATEMENT = { bankAccountID: "1200", openingBalance: 1000, closingBalance: 1460, lines: LINES };
+const STATEMENT = { bankAccountID: "current-account", openingBalance: 1000, closingBalance: 1460, lines: LINES };
 
 const addBankLines = (session, params) => HOSTED_BANK_LINES_OVERRIDES.add_bank_lines.handler(session, params);
 const savedBookOf = async (put) => readBookSource(Buffer.from(put.body.zipBase64, "base64"), "b.zip", { products: PRODUCTS });
@@ -146,7 +146,7 @@ describe("the hosted add_bank_lines tool", () => {
     store.calls.length = 0;
 
     const answer = await addBankLines(session, {
-      bankAccountID: "1200",
+      bankAccountID: "current-account",
       openingBalance: 1460,
       closingBalance: 1450,
       lines: [
@@ -169,7 +169,7 @@ describe("the hosted add_bank_lines tool", () => {
     const before = session.lines.length;
     store.calls.length = 0;
     const close = {
-      bankAccountID: "1200",
+      bankAccountID: "current-account",
       openingBalance: 1460,
       closingBalance: 1420,
       lines: [{ date: "2026-03-13", description: "Fuel", paidOut: 40 }],
@@ -188,7 +188,7 @@ describe("the hosted add_bank_lines tool", () => {
     await addBankLines(session, STATEMENT);
 
     const answer = await addBankLines(session, {
-      bankAccountID: "1200",
+      bankAccountID: "current-account",
       openingBalance: -100,
       closingBalance: -110,
       lines: [
@@ -206,7 +206,7 @@ describe("the hosted add_bank_lines tool", () => {
     store.calls.length = 0;
 
     const answer = await addBankLines(session, {
-      bankAccountID: "1200",
+      bankAccountID: "current-account",
       openingBalance: 1490,
       closingBalance: 1450,
       lines: [

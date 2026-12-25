@@ -15,6 +15,7 @@ import { z } from "zod";
 import { recordChange } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-history.js";
 import { importStatement } from "@diy-accounting-uk/diya-gl/dist/app/lib/statement-import.js";
 
+import { requireDeclaredAccounts } from "./book-read-tools.js";
 import { adopt, candidateSession, possiblyInBookSchema, requireCloudBook, saveCandidate, summaryOf } from "./hosted-write-tools.js";
 import { CHANGES_OUTSIDE_UNDOABLE } from "./tool-annotations.js";
 
@@ -104,6 +105,7 @@ async function addBankLines(session, params = {}) {
     throw new Error("openingBalance and closingBalance are in pounds and pence, at most two decimals");
   }
   lines.forEach(checkedLine);
+  requireDeclaredAccounts(session.book, [bankAccountID]);
 
   const imported = importStatement(
     session.book,
@@ -168,7 +170,9 @@ export const HOSTED_BANK_LINES_OVERRIDES = {
       "the book and its history, and the book is saved as its next version, which undo_book_change takes back. Use this " +
       "when you have read a statement, a screenshot or a pasted page of one. It does not file anything.",
     inputSchema: {
-      bankAccountID: z.string().describe("The book's bank account the statement is of, such as 1200"),
+      bankAccountID: z
+        .string()
+        .describe("The id of the book's bank account the statement is of, such as current-account (the chart tool lists them)"),
       openingBalance: z.number().describe("The statement's balance in pounds before its first line"),
       closingBalance: z.number().describe("The statement's balance in pounds after its last line"),
       lines: z.array(bankLineSchema).min(1).max(MAX_BANK_LINES).describe("The statement's lines, in the order it shows them"),

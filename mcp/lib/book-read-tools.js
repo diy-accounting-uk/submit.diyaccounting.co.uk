@@ -25,6 +25,51 @@ function diyaGlRead(name) {
   return (session, params = {}) => DIYA_GL_TOOLS[name].handler(openBookOnly(session), params);
 }
 
+function undeclaredAccounts(book, ids) {
+  const declared = new Set(Object.values(book.accounts ?? {}).flatMap(Object.keys));
+  return [...new Set(ids.filter((id) => typeof id === "string"))].filter((id) => !declared.has(id));
+}
+
+function noAccountError(ids) {
+  const named = ids.map((id) => `"${id}"`).join(", ");
+  return new Error(
+    `The open DIYA-GL book has no account ${named}. An account's id is a name such as current-account: call the chart tool, which ` +
+      "lists the book's accounts, and give the id it answers.",
+  );
+}
+
+/**
+ * Refuses an account id that the open book does not declare, and names the tool that lists the ids. The engine answers nil
+ * for such an id in a question, and takes it on a new sale or purchase.
+ * @param {object} book
+ * @param {string[]} ids
+ */
+export function requireDeclaredAccounts(book, ids) {
+  const undeclared = undeclaredAccounts(book, ids);
+  if (undeclared.length > 0) throw noAccountError(undeclared);
+}
+
+// The trial balance and a nominal ledger also have accounts that the engine works out and no chart declares, such as the
+// Corporation Tax charge, so an id is unknown to them only when the answer does not hold it either.
+async function trialBalance(session, params = {}) {
+  const answer = await diyaGlRead("trial_balance")(session, params);
+  const unknown = undeclaredAccounts(session.book, [params.account]).filter((id) => !answer.accounts.some(({ account }) => account === id));
+  if (unknown.length > 0) throw noAccountError(unknown);
+  return answer;
+}
+
+async function bookLines(session, params = {}) {
+  requireDeclaredAccounts(openBookOnly(session).book, [params.accountMainID].flat());
+  return diyaGlRead("lines")(session, params);
+}
+
+async function ledgerReport(session, params = {}) {
+  requireDeclaredAccounts(openBookOnly(session).book, [params.bankAccountID]);
+  const answer = await diyaGlRead("ledger")(session, params);
+  if (params.report === "nominal" && answer.name === null) requireDeclaredAccounts(session.book, [params.account]);
+  return answer;
+}
+
 const oneOrMany = (description) =>
   z
     .union([z.string(), z.array(z.string())])
@@ -82,7 +127,10 @@ export const BOOK_READ_TOOLS = {
       month: z.string().optional().describe("YYYY-MM of the month, or of the VAT quarter's last month; needed for month and vatQuarter"),
       from: z.string().optional().describe("First day, YYYY-MM-DD inclusive, for a custom range"),
       to: z.string().optional().describe("Last day, YYYY-MM-DD inclusive, for a custom range"),
-      account: z.string().optional().describe("An account id (for example 1300); adds that account's postings"),
+      account: z
+        .string()
+        .optional()
+        .describe("An account id (for example trade-debtors; the chart tool lists them); adds that account's postings"),
       asAt: z
         .string()
         .optional()
@@ -91,7 +139,7 @@ export const BOOK_READ_TOOLS = {
             "lines among them (bank lines expected after the last statement) counted and marked",
         ),
     },
-    handler: diyaGlRead("trial_balance"),
+    handler: trialBalance,
   },
   checks: {
     title: "Check a DIYA-GL book",
@@ -122,7 +170,7 @@ export const BOOK_READ_TOOLS = {
       "what they spent on something in a month, or for their largest sales or purchases. It does not change the book.",
     inputSchema: {
       journal: oneOrMany("The journals to keep: sales, purchases, bank, payroll or journal"),
-      accountMainID: oneOrMany("The account ids to keep, for example 4000 (the chart tool lists them)"),
+      accountMainID: oneOrMany("The account ids to keep, for example rent-and-rates (the chart tool lists them)"),
       from: z.string().optional().describe("The earliest date kept, YYYY-MM-DD inclusive"),
       to: z.string().optional().describe("The latest date kept, YYYY-MM-DD inclusive"),
       text: z.string().optional().describe("Text found in the customer, supplier or payee, or the description, ignoring case"),
@@ -130,7 +178,7 @@ export const BOOK_READ_TOOLS = {
       groupBy: z.enum(LINE_GROUPINGS).optional().describe("detailComment (customer or supplier), accountMainID or month (YYYY-MM)"),
       top: z.number().int().min(1).optional().describe("Keep at most this many groups, or without groupBy the largest lines"),
     },
-    handler: diyaGlRead("lines"),
+    handler: bookLines,
   },
   chart: {
     title: "Chart of accounts of a DIYA-GL book",
@@ -175,12 +223,14 @@ export const BOOK_READ_TOOLS = {
       report: z
         .enum(["nominal", "dayBook", "statement", "statements", "top", "spend", "aged", "project", "cashFlow", "keyFigures", "budget"])
         .describe("Which report to run"),
-      account: z.string().optional().describe("nominal: an account id (for example 1300)"),
+      account: z.string().optional().describe("nominal: an account id (for example trade-debtors; the chart tool lists them)"),
       journal: z.enum(["sales", "purchases", "bank", "journal"]).optional().describe("dayBook: which journal"),
       bankAccountID: z
         .string()
         .optional()
-        .describe("dayBook of the bank journal and cashFlow: one bank account id (for example 1200); every bank account by default"),
+        .describe(
+          "dayBook of the bank journal and cashFlow: one bank account id (for example current-account); every bank account by default",
+        ),
       side: z.enum(["customer", "supplier"]).optional().describe("statement, statements, top and aged: customers or suppliers"),
       projectID: z.string().optional().describe("project: one project from the book's register; every project when left out"),
       asOf: z.string().optional().describe("aged: the day to age the balances at, YYYY-MM-DD; the book's period end when left out"),
@@ -191,13 +241,13 @@ export const BOOK_READ_TOOLS = {
       from: z.string().optional().describe("First day, YYYY-MM-DD inclusive"),
       to: z.string().optional().describe("Last day, YYYY-MM-DD inclusive"),
     },
-    handler: diyaGlRead("ledger"),
+    handler: ledgerReport,
   },
   directors_loan: {
     title: "Directors' loan account of a DIYA-GL book",
     annotations: READS,
     description:
-      "Answers the directors' loan account statement of the open DIYA-GL book of a company (account 2500): the balance " +
+      "Answers the directors' loan account statement of the open DIYA-GL book of a company: the balance " +
       "brought forward, every posting with the balance after it (negative when the account is overdrawn), the balance " +
       "carried forward, and the tax it exposes. s455: the loans made in the " +
       "year still owed at the year end, the CTA 2010 s455 charge at the rate for the day each was made, the day by which " +

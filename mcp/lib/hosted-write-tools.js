@@ -24,6 +24,7 @@ import { BANK_STATEMENT_PRESETS, importStatement, xlsxStatementRows } from "@diy
 
 import { reportOfBook } from "../../app/services/bookReport.js";
 import { declaresFlatRateScheme, withFlatRateScheme } from "../../app/services/vatFlatRate.js";
+import { requireDeclaredAccounts } from "./book-read-tools.js";
 import { listBookMetadata, loadedBookSummary, newCloudBookId, putCloudZip, readCloudVersion, saveBook } from "./book-tools.js";
 import { publicBaseUrl } from "./handoff-tools.js";
 import { ADDS_OUTSIDE, CHANGES_OUTSIDE, CHANGES_OUTSIDE_UNDOABLE, READS, REMOVES_OUTSIDE } from "./tool-annotations.js";
@@ -121,12 +122,21 @@ function versionList(metadata) {
   }));
 }
 
+const ACCOUNT_FIELDS = new Set(["accountMainID", "newAccountMainID", "diya-gl:bankAccountID", "newBankAccountID"]);
+
+// Every account id that the edits' parameters name, on a line of an entry too.
+function accountsNamedIn(value) {
+  if (value === null || typeof value !== "object") return [];
+  return Object.entries(value).flatMap(([key, inner]) => (ACCOUNT_FIELDS.has(key) ? [inner] : accountsNamedIn(inner)));
+}
+
 // Applies named edits through the published edit_lines handler, saves the result as the book's next
 // version under the tool's name, and answers the summary, the version and the figures that moved. further, when
 // given, takes the edited book and lines before the save, and refuses them or answers a further change of them, with the
 // figures that moved when the change moves any.
 export async function applyEdits(session, tool, edits, further) {
   const { bookId, clientId } = requireCloudBook(session);
+  requireDeclaredAccounts(session.book, accountsNamedIn(edits));
   const start = { book: session.book, lines: session.lines };
   const edited =
     edits.length > 0 ? DIYA_GL_TOOLS.edit_lines.handler({ book: null, lines: null }, { edits, ...start }) : { ...start, movedFigures: [] };
@@ -142,6 +152,14 @@ export async function applyEdits(session, tool, edits, further) {
   };
 }
 
+// The words for the two fields that take an account. The format's own words point at the book's file, which an assistant
+// does not see.
+const ACCOUNT_FIELD_WORDS = {
+  "accountMainID": "The id of the account that the line posts to, as the chart tool lists it",
+  "diya-gl:bankAccountID":
+    "The id of the book's bank account that the line belongs to, such as current-account (the chart tool lists them)",
+};
+
 // A field of the line format as a typed input, described in the format's own words.
 function lineField(name) {
   const property = LINE_SCHEMA.properties[name];
@@ -152,7 +170,7 @@ function lineField(name) {
   else if (property.type === "number") field = z.number();
   else if (property.type === "integer") field = z.number().int();
   else throw new Error(`The DIYA-GL line field ${name} has a type this connector does not offer: ${property.type}`);
-  return field.describe(property.description);
+  return field.describe(ACCOUNT_FIELD_WORDS[name] ?? property.description);
 }
 
 // The line format names its own fields with a "diya-gl:" prefix. A tool's input property key must
@@ -433,8 +451,8 @@ const LINE_EDIT_TOOLS = {
       "Adds one balanced journal entry to the open DIYA-GL book: two or more lines on accounts the book's chart " +
       "declares, the debits equal to the credits, with one reference, date and reason. Mark it as an accrual when it " +
       "is an accrual or a prepayment: a marked entry reverses on the day after the period end, so the next year's " +
-      "invoice is counted in full. A company's year-end accrual credits accruals and deferred income (2350), and a " +
-      "prepayment debits prepayments and accrued income (1350). A journal cannot post to an account a register gives " +
+      "invoice is counted in full. A company's year-end accrual credits accruals-and-deferred-income, and a " +
+      "prepayment debits prepayments-and-accrued-income; the chart tool lists the accounts. A journal cannot post to an account a register gives " +
       "its figure: the fixed assets, stock, the bank accounts, corporation tax or share capital. Use this when the " +
       `person records an accrual, a prepayment or another adjustment. ${SAVED_AS_NEXT_VERSION}`,
     inputSchema: {
@@ -454,7 +472,7 @@ const LINE_EDIT_TOOLS = {
         .array(
           z.object({
             entryNumber: entryNumberSchema.describe("The line's entryNumber, one no other line of the book uses"),
-            accountMainID: z.string().describe("The account code, which the book's chart declares"),
+            accountMainID: z.string().describe("The account's id, as the chart tool lists it"),
             debitCreditCode: z.enum(["D", "C"]).describe("D for a debit, C for a credit"),
             amount: z.number().positive().describe("The amount, positive, to the penny"),
             lineItemComment: z.string().optional().describe("A note for this line"),
@@ -493,8 +511,8 @@ const LINE_EDIT_TOOLS = {
       entryNumber: entryNumberSchema,
       amount: z.number().positive().optional().describe("The line's new amount, positive, to the penny"),
       postingDate: z.string().optional().describe("The line's new date, YYYY-MM-DD"),
-      accountMainID: z.string().optional().describe("The new account code, which the book's chart declares"),
-      bankAccountID: z.string().optional().describe("A bank line's new bank account code, which the book declares"),
+      accountMainID: z.string().optional().describe("The new account's id, as the chart tool lists it"),
+      bankAccountID: z.string().optional().describe("A bank line's new bank account id, as the chart tool lists it"),
       detailComment: z.string().optional().describe("The new customer or supplier name, or narrative"),
       quantity: z.number().min(0).nullable().optional().describe("The new measured quantity, such as miles; 0 or null removes it"),
       unit: lineField("measurableUnitOfMeasure").optional(),
@@ -655,9 +673,14 @@ const LINE_EDIT_TOOLS = {
       "book's chart declares as a bank account. It changes no line. Use this when " +
       `the person gives the closing balance on a bank statement. ${SAVED_AS_NEXT_VERSION}`,
     inputSchema: {
-      account: z.string().describe("The bank account code, which the book's chart declares as a bank account"),
+      account: z.string().describe("The bank account's id, such as current-account (the chart tool lists them)"),
       date: z.string().describe("The statement date the balance is at the end of, YYYY-MM-DD"),
       balance: z.number().describe("The balance the statement shows, to the penny; negative when overdrawn"),
+    },
+    // A book with no bank accounts of its own keeps the balance under "bank".
+    paramsOf: (session, params) => {
+      if (params.account !== "bank") requireDeclaredAccounts(session.book, [params.account]);
+      return params;
     },
   }),
 };
@@ -803,6 +826,7 @@ async function importStatementHosted(session, params = {}) {
   const { bookId, clientId } = requireCloudBook(session);
   const { base64, fileUrl, fileName, format, sheet, bankAccountID, preset, dateOrder, openingBalance, closingBalance, possiblyInBook } =
     params;
+  requireDeclaredAccounts(session.book, [bankAccountID]);
   const bytes = await statementBytes({ base64, fileUrl });
   const input = await statementInput(bytes, { fileName, format, sheet });
   const imported = importStatement(session.book, session.lines, input, {
@@ -926,7 +950,9 @@ export const HOSTED_WRITE_OVERRIDES = {
       "is read on the DIYA-GL site or the person's computer. Use this when the person gives a bank statement or an " +
       "export from their bank. It does not file anything.",
     inputSchema: {
-      bankAccountID: z.string().describe("The book's bank account the statement is of, such as 1200"),
+      bankAccountID: z
+        .string()
+        .describe("The id of the book's bank account the statement is of, such as current-account (the chart tool lists them)"),
       base64: z.string().optional().describe("The statement file's bytes as base64; give this or fileUrl"),
       fileUrl: z
         .string()

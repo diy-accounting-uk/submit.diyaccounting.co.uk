@@ -82,7 +82,7 @@ function belowNilText(figure, amount, entries) {
 function unknownFigureText(account) {
   return siteText(
     "itsa.fp-books-unknown-figure",
-    "Account {account} of your DIYA-GL book is set to a foreign property figure that HMRC does not have. Move its entries to one of the foreign property accounts, 4150 to 4154 or 6550 to 6560, then load the book again.",
+    "Account {account} of your DIYA-GL book is set to a foreign property figure that HMRC does not have. Move its entries to one of the foreign property accounts, then load the book again.",
     { account },
   );
 }

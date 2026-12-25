@@ -87,7 +87,10 @@ function fromPropertyAccounts(session, location, derive, params) {
   } catch (error) {
     const refusal = propertyMarkRefusal(error, session.book, location);
     if (!refusal) throw error;
-    throw new Error(`${refusal} Where the connector lists new_book, it starts one when it is given property.`, { cause: error });
+    throw new Error(
+      `${refusal} The chart tool lists the open book's accounts. Where the connector lists new_book, it starts one when it is given property.`,
+      { cause: error },
+    );
   }
 }
 
@@ -238,8 +241,8 @@ export const ITSA_TOOLS = {
     title: "Derive a UK property period",
     annotations: READS,
     description:
-      "One period of HMRC's UK property income and expenses from the open DIYA-GL book's property accounts (rents on 4100 to " +
-      "4105, costs on 6500 to 6508; a sole trader's book started with property has them): the period's own figures, both ends " +
+      "One period of HMRC's UK property income and expenses from the open DIYA-GL book's UK property accounts (the " +
+      "chart tool lists them; a sole trader's book started with property has them): the period's own figures, both ends " +
       "inclusive; a cumulative year's running total is the same call with the period starting on 6 April. Answers the income, " +
       "with the rents of rent a room apart as income.rentARoom.rentsReceived; the expenses; heldToYearEnd, the expense lines " +
       "of a jointly let property that wait for the year's last update; oneTotal, whether the year's income is low enough to " +
@@ -260,8 +263,8 @@ export const ITSA_TOOLS = {
     title: "Derive a UK property annual submission",
     annotations: READS,
     description:
-      "The year's adjustments and allowances for HMRC's UK property annual submission from the open DIYA-GL book's property " +
-      "accounts (4106, 4107 and 6510 to 6512; a sole trader's book started with property has them). The elections and the facts about " +
+      "The year's adjustments and allowances for HMRC's UK property annual submission from the open DIYA-GL book's UK " +
+      "property accounts (the chart tool lists them; a sole trader's book started with property has them). The elections and the facts about " +
       "the landlord are left to the annual submission page and named in leftToPage. It does not change the book or file anything.",
     inputSchema: {
       taxYear: z.string().describe("The tax year, as 2025-26"),
@@ -273,7 +276,7 @@ export const ITSA_TOOLS = {
     annotations: READS,
     description:
       "One period of HMRC's foreign property income and expenses from the open DIYA-GL book's foreign property accounts " +
-      "(rents on 4150 to 4154, costs on 6550 to 6558; a sole trader's book started with property has them): the period's own figures, " +
+      "(the chart tool lists them; a sole trader's book started with property has them): the period's own figures, " +
       "both ends inclusive; a running total is the same call with the period starting on 6 April. Answers an entry for each " +
       "country up to 2025-26, and for each property by its HMRC property ID from 2026-27; oneTotal, whether the " +
       "landlord can send one total of expenses (offered), at any income; the slots the book did not fill; what is left to the page; and the " +
@@ -300,7 +303,7 @@ export const ITSA_TOOLS = {
     annotations: READS,
     description:
       "The year's allowances for HMRC's foreign property annual submission from the open DIYA-GL book's account for replacing " +
-      "domestic items (6560; a sole trader's book started with foreign property has it), for each country up to 2025-26 and for each property " +
+      "domestic items (the chart tool lists it; a sole trader's book started with foreign property has it), for each country up to 2025-26 and for each property " +
       "from 2026-27. The elections and the other figures that the book does not hold are left to the annual submission page and " +
       "named in leftToPage. It does not change the book or file anything.",
     inputSchema: {

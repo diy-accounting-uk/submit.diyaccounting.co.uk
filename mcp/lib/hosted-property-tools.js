@@ -76,7 +76,7 @@ function requireItsProperty(book, line) {
 
 const PROPERTY_REF_WORDS =
   "The propertyRef of the property that the line belongs to, as the book tool lists it. A line on a foreign property account " +
-  "(4150 to 4154, 6550 to 6560) needs one; a line on a UK property account has one when the property is let jointly";
+  "needs one; a line on a UK property account has one when the property is let jointly. The chart tool lists the property accounts";
 
 const LINE_TOOLS = {
   add_sale_line: { journal: "sales", edit: "addSaleLine" },
