@@ -118,7 +118,7 @@ State: pending.
 
 The batches `journey` and `buttons` change the text that `mcp/lib/help-index.json` is built from: the integrator builds it again (`npm run build:mcp-help-index`).
 
-State: on `main` since 2026-12-25 06:12Z (PR #1016, 69b726af7), with every ci proof passed. `deploy.yml` run 51737593871 takes it to prod. The recordings of NMK14 and CTB1 run since 06:34Z (run 51740413450). Next: the proofs on prod (AFJ2 on `NEXT.md`), `visual-review` of the recordings, the light publish and the guide's pictures, then AFJ3 and AFJ4 with the operator.
+State: on `main` since 2026-12-25 06:12Z (PR #1016, 69b726af7), with every ci proof passed. It is on prod since 07:07Z (`deploy.yml` run 51737593871), and AFJ2's proofs on prod passed with no filing. The recordings of NMK14 and CTB1 run since 06:34Z (run 51740413450). Next: the fixes on `claude/ukulele-fixes` after the recordings, `visual-review` of the recordings, the light publish and the guide's pictures, then AFJ3 and AFJ4 with the operator.
 
 **W2** (after spreadsheets W3; the pin is a packed diya-gl of that wave until npm has the release)
 
