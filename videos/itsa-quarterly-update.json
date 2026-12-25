@@ -131,8 +131,7 @@
         {
           "action": "caption",
           "text": "This is recorded on a local simulator of HMRC. It is not a live filing.",
-          "holdMs": 1200,
-          "headline": "A local simulator",
+          "headline": "A simulator, not a live filing",
           "keyWord": "simulator",
           "instruction": "Read the notice at the top of the page: nothing you send reaches your real HMRC record."
         },

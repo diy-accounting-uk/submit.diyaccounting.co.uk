@@ -52,24 +52,26 @@
       "id": "home",
       "chapter": "Home",
       "still": true,
-      "fastForward": true,
       "steps": [
         {
           "action": "goto",
           "url": "/",
           "waitFor": "#mainContent",
           "caption": "This is recorded on a local simulator of HMRC. It is not a live filing.",
-          "headline": "A local simulator",
-          "keyWord": "simulator"
+          "headline": "A simulator, not a live filing",
+          "keyWord": "simulator",
+          "instruction": "Open the home page of DIY Accounting Submit."
         },
         {
           "action": "point",
           "target": "#dynamicActivities",
-          "dwellMs": 300
+          "dwellMs": 300,
+          "fastForward": true
         },
         {
           "action": "hold",
-          "ms": 400
+          "ms": 400,
+          "fastForward": true
         }
       ]
     },
@@ -345,16 +347,16 @@
           "action": "await",
           "until": "#periodViewResults",
           "label": "Waiting for HMRC",
-          "timeoutMs": 60000,
-          "caption": "Turnover, other income and expenses, year to date.",
-          "headline": "Turnover and expenses",
-          "keyWord": "Turnover",
-          "instruction": "Read the turnover, other income and expenses for the year to date."
+          "timeoutMs": 60000
         },
         {
           "action": "point",
           "target": "#periodDetails",
-          "dwellMs": 500
+          "dwellMs": 500,
+          "caption": "Turnover, other income and expenses, year to date.",
+          "headline": "Turnover and expenses",
+          "keyWord": "Turnover",
+          "instruction": "Read the turnover, other income and expenses for the year to date."
         },
         {
           "action": "rest"
@@ -582,11 +584,11 @@
           "action": "point",
           "scrollTo": "#periodDetails .customer-copy-header",
           "target": "#periodDetails .customer-copy-header",
-          "caption": "The record shows its status and the date it was retrieved.",
-          "headline": "Number, status and date",
+          "caption": "The record shows the reporting basis, its status and the date it was retrieved.",
+          "headline": "Reporting, status and date",
           "keyWord": "status",
           "dwellMs": 600,
-          "instruction": "Read the status and the date retrieved at the top of the record."
+          "instruction": "Read the reporting basis, status and date retrieved at the top of the record."
         },
         {
           "action": "hold",

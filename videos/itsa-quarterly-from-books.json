@@ -49,24 +49,26 @@
       "id": "home",
       "chapter": "Home",
       "still": true,
-      "fastForward": true,
       "steps": [
         {
           "action": "goto",
           "url": "/",
           "waitFor": "#mainContent",
           "caption": "This is recorded on a local simulator of HMRC. It is not a live filing.",
-          "headline": "A local simulator",
-          "keyWord": "simulator"
+          "headline": "A simulator, not a live filing",
+          "keyWord": "simulator",
+          "instruction": "Open the home page of DIY Accounting Submit."
         },
         {
           "action": "point",
           "target": "#dynamicActivities",
-          "dwellMs": 300
+          "dwellMs": 300,
+          "fastForward": true
         },
         {
           "action": "hold",
-          "ms": 400
+          "ms": 400,
+          "fastForward": true
         }
       ]
     },
@@ -153,7 +155,7 @@
           "secret": true,
           "caption": "Type the National Insurance number.",
           "headline": "Enter your NI number",
-          "keyWord": "National",
+          "keyWord": "NI",
           "instruction": "Enter your National Insurance number."
         },
         {
@@ -171,7 +173,7 @@
           "value": "2025-10-05",
           "caption": "Choose the date the quarter ends.",
           "headline": "Choose the quarter end",
-          "keyWord": "ends",
+          "keyWord": "quarter",
           "instruction": "Enter the Period end date of the quarter."
         },
         {
@@ -196,7 +198,7 @@
           "instruction": "Drop your DIYA-GL book on the box that says Drop a file here."
         },
         {
-          "scrollTo": "h1",
+          "scrollTo": "#booksImport",
           "action": "await",
           "until": "#booksImportStatus:has-text('figures from brickwork-pro-se-vat.json')",
           "label": "Reading the book",

@@ -247,7 +247,7 @@
           "cell": "Jul!A5",
           "caption": "Now the Purchases workbook: timber and tiles for the jobs.",
           "headline": "A purchase",
-          "keyWord": "Purchases",
+          "keyWord": "purchase",
           "instruction": "Open Purchases.xlsx and choose the month's sheet.",
           "crop": {
             "cells": "Jul!A1:G8"
@@ -444,24 +444,26 @@
       "id": "home",
       "chapter": "Home",
       "still": true,
-      "fastForward": true,
       "steps": [
         {
           "action": "goto",
           "url": "/",
           "waitFor": "#mainContent",
           "caption": "Now Submit, on a local simulator of HMRC. Nothing here is a live filing.",
-          "headline": "Now the VAT return",
-          "keyWord": "VAT"
+          "headline": "A simulator, not a live filing",
+          "keyWord": "simulator",
+          "instruction": "Open the home page of DIY Accounting Submit."
         },
         {
           "action": "point",
           "target": "#dynamicActivities",
-          "dwellMs": 300
+          "dwellMs": 300,
+          "fastForward": true
         },
         {
           "action": "hold",
-          "ms": 400
+          "ms": 400,
+          "fastForward": true
         }
       ]
     },

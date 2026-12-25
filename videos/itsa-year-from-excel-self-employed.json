@@ -87,7 +87,7 @@
           "cell": "Mar!A5",
           "caption": "The Sales workbook has one sheet a month. March is the year's last.",
           "headline": "The year's last month",
-          "keyWord": "March",
+          "keyWord": "month",
           "instruction": "Open Sales.xlsx from the Self Employed package and choose the Mar sheet.",
           "crop": {
             "cells": "Mar!A1:G8"
@@ -217,7 +217,7 @@
           "cell": "Mar!A5",
           "caption": "Now the Purchases workbook: the bricks for that job.",
           "headline": "A purchase",
-          "keyWord": "Purchases",
+          "keyWord": "purchase",
           "instruction": "Open Purchases.xlsx and choose the month's sheet.",
           "crop": {
             "cells": "Mar!A1:G8"
@@ -699,24 +699,26 @@
       "id": "home",
       "chapter": "Home",
       "still": true,
-      "fastForward": true,
       "steps": [
         {
           "action": "goto",
           "url": "/",
           "waitFor": "#mainContent",
           "caption": "Now Submit, on a local simulator of HMRC. Nothing here is a live filing.",
-          "headline": "Now the year end",
-          "keyWord": "year"
+          "headline": "A simulator, not a live filing",
+          "keyWord": "simulator",
+          "instruction": "Open the home page of DIY Accounting Submit."
         },
         {
           "action": "point",
           "target": "#dynamicActivities",
-          "dwellMs": 300
+          "dwellMs": 300,
+          "fastForward": true
         },
         {
           "action": "hold",
-          "ms": 400
+          "ms": 400,
+          "fastForward": true
         }
       ]
     },
@@ -859,7 +861,7 @@
           "waitFor": "#itsaSelfEmploymentPeriodForm",
           "caption": "First, the year's income and costs go to HMRC on the update form.",
           "headline": "Send the year's figures",
-          "keyWord": "income",
+          "keyWord": "figures",
           "instruction": "Choose Go to quarterly update on the Self Assessment dashboard."
         },
         {
@@ -969,7 +971,7 @@
           "action": "click",
           "target": "#itsaCheckFileBtn",
           "caption": "File it with HMRC.",
-          "headline": "File the quarter",
+          "headline": "File the year's figures",
           "keyWord": "File",
           "instruction": "Choose File quarterly update on the check page."
         },
@@ -1057,15 +1059,17 @@
           "action": "await",
           "until": "#booksImportStatus:has-text('Filled')",
           "label": "Reading the workbooks",
-          "timeoutMs": 60000,
+          "timeoutMs": 60000
+        },
+        {
+          "scrollTo": "#itemisedAllowanceFields",
+          "action": "point",
+          "target": "#annualInvestmentAllowance",
+          "dwellMs": 700,
           "caption": "The Annual Investment Allowance fills from your workbooks: £375 for the mixer.",
           "headline": "Allowance: £375",
           "keyWord": "Allowance",
-          "instruction": "Wait for the form to fill, then check each figure against your workbooks."
-        },
-        {
-          "action": "hold",
-          "ms": 800
+          "instruction": "Check the allowances against your workbooks."
         },
         {
           "action": "still",

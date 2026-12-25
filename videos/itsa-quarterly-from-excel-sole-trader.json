@@ -98,7 +98,7 @@
           "target": "#spreadsheet-tab8",
           "caption": "This is the Basic Sole Trader workbook, a sheet a month for sales and one for purchases.",
           "headline": "Your Basic Sole Trader workbook",
-          "keyWord": "Basic Sole Trader",
+          "keyWord": "workbook",
           "instruction": "Download the Basic Sole Trader package from the spreadsheets site, open the workbook and choose April's sales sheet.",
           "crop": {
             "cells": "SalesApr!A1:F8"
@@ -315,24 +315,26 @@
       "id": "home",
       "chapter": "Home",
       "still": true,
-      "fastForward": true,
       "steps": [
         {
           "action": "goto",
           "url": "/",
           "waitFor": "#mainContent",
           "caption": "Now Submit, on a local simulator of HMRC. Nothing here is a live filing.",
-          "headline": "Now the quarterly update",
-          "keyWord": "quarterly"
+          "headline": "A simulator, not a live filing",
+          "keyWord": "simulator",
+          "instruction": "Open the home page of DIY Accounting Submit."
         },
         {
           "action": "point",
           "target": "#dynamicActivities",
-          "dwellMs": 300
+          "dwellMs": 300,
+          "fastForward": true
         },
         {
           "action": "hold",
-          "ms": 400
+          "ms": 400,
+          "fastForward": true
         }
       ]
     },
@@ -419,7 +421,7 @@
           "secret": true,
           "caption": "Type the National Insurance number.",
           "headline": "Enter your NI number",
-          "keyWord": "National",
+          "keyWord": "NI",
           "instruction": "Enter your National Insurance number."
         },
         {
@@ -437,7 +439,7 @@
           "value": "2026-07-05",
           "caption": "Choose the quarter: 6 April to 5 July.",
           "headline": "Choose the quarter end",
-          "keyWord": "ends",
+          "keyWord": "quarter",
           "instruction": "Enter the Period end date of the quarter."
         },
         {
@@ -464,7 +466,7 @@
           "note": "The sheet host writes the saved package to this path after each sheetSave."
         },
         {
-          "scrollTo": "h1",
+          "scrollTo": "#booksImport",
           "action": "await",
           "until": "#booksImportStatus:text-matches('^Filled')",
           "label": "Reading the workbook",

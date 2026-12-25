@@ -48,31 +48,34 @@
       "id": "home",
       "chapter": "Home",
       "still": true,
-      "fastForward": true,
       "steps": [
         {
           "action": "goto",
           "url": "/",
           "waitFor": "#mainContent",
-          "caption": "Recorded on a local simulator of HMRC.",
-          "headline": "A local simulator",
-          "keyWord": "simulator"
+          "caption": "This is recorded on a local simulator of HMRC. It is not a live filing.",
+          "headline": "A simulator, not a live filing",
+          "keyWord": "simulator",
+          "instruction": "Open the home page of DIY Accounting Submit."
         },
         {
           "action": "caption",
           "text": "See the full sign-in walkthrough in our sign-in video.",
           "holdMs": 1200,
           "headline": "Sign in, faster",
-          "keyWord": "faster"
+          "keyWord": "faster",
+          "fastForward": true
         },
         {
           "action": "point",
           "target": "#dynamicActivities",
-          "dwellMs": 300
+          "dwellMs": 300,
+          "fastForward": true
         },
         {
           "action": "hold",
-          "ms": 600
+          "ms": 600,
+          "fastForward": true
         }
       ]
     },
@@ -713,10 +716,10 @@
         {
           "action": "scroll",
           "to": "bottom",
-          "caption": "It ends with HMRC's receipt, the status and the date filed.",
+          "caption": "It ends with HMRC's receipt: the IRmark and the date filed.",
           "headline": "HMRC's receipt",
           "keyWord": "receipt",
-          "instruction": "Scroll to the end of the filing to read HMRC's receipt, the status and the date filed."
+          "instruction": "Scroll to the end of the filing to read HMRC's receipt, the IRmark and the date filed."
         },
         {
           "action": "hold",
