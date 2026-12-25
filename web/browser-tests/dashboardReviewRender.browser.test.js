@@ -8,8 +8,8 @@ import { test, expect } from "@playwright/test";
 import fs from "fs";
 import os from "os";
 import path from "path";
-import { renderDashboard, withinAspectLimit } from "../../scripts/dashboard-review-render.mjs";
-import { pngSize } from "../../scripts/dashboard-review-request.mjs";
+import { renderDashboard, withinImageLimits } from "../../scripts/dashboard-review-render.mjs";
+import { pngSize, NOVA_MAX_IMAGE_BYTES } from "../../scripts/dashboard-review-request.mjs";
 import { runCodeChecks } from "../../scripts/dashboard-review-checks.mjs";
 import { snapshotAnswer } from "../../scripts/dashboard-review-data.mjs";
 import { fullShapeSnapshot, FIXTURE_CONSOLE_INDEX, PIXEL_PNG } from "./operatorDashboardFixtures.js";
@@ -148,14 +148,14 @@ test.describe("Dashboard review render", () => {
   });
 });
 
-test.describe("a screenshot outside the judge model's 20:1 limit", () => {
+test.describe("a screenshot outside the judge model's limits", () => {
   test("a 1198x53 picture comes back 1198x60, the picture at the top left on white", async ({ page }) => {
     await page.setViewportSize({ width: 1198, height: 53 });
     await page.setContent('<body style="margin:0;background:#ff0000"></body>');
     const red = await page.screenshot();
     expect(pngSize(red)).toEqual({ width: 1198, height: 53 });
 
-    const padded = await withinAspectLimit(page.context(), red);
+    const padded = await withinImageLimits(page.context(), red);
 
     expect(pngSize(padded)).toEqual({ width: 1198, height: 60 });
     const pixels = await page.evaluate(async (data) => {
@@ -176,10 +176,63 @@ test.describe("a screenshot outside the judge model's 20:1 limit", () => {
     expect(pixels.bottomRight).toEqual([255, 255, 255]);
   });
 
+  test("a picture taller than 16,000 pixels comes back whole at that height", async ({ page }) => {
+    await page.setViewportSize({ width: 1000, height: 600 });
+    await page.setContent(
+      '<body style="margin:0"><div id="tall" style="height:20000px;background:linear-gradient(#ff0000 50%,#0000ff 50%)"></div></body>',
+    );
+    const tall = await page.locator("#tall").screenshot();
+    expect(pngSize(tall)).toEqual({ width: 1000, height: 20000 });
+
+    const fitted = await withinImageLimits(page.context(), tall);
+
+    expect(pngSize(fitted)).toEqual({ width: 800, height: 16000 });
+    const pixels = await page.evaluate(async (data) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${data}`;
+      await image.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const drawing = canvas.getContext("2d");
+      drawing.drawImage(image, 0, 0);
+      const at = (x, y) => [...drawing.getImageData(x, y, 1, 1).data.slice(0, 3)];
+      return { top: at(799, 0), bottom: at(799, 15999) };
+    }, fitted.toString("base64"));
+    expect(pixels).toEqual({ top: [255, 0, 0], bottom: [0, 0, 255] });
+  });
+
+  test("a picture whose file is too large comes back whole and smaller", async ({ page }) => {
+    const noise = Buffer.from(
+      await page.evaluate(() => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1200;
+        canvas.height = 1500;
+        const drawing = canvas.getContext("2d");
+        const picture = drawing.createImageData(canvas.width, canvas.height);
+        for (let at = 0; at < picture.data.length; at += 65536) {
+          crypto.getRandomValues(picture.data.subarray(at, Math.min(at + 65536, picture.data.length)));
+        }
+        for (let at = 3; at < picture.data.length; at += 4) picture.data[at] = 255;
+        drawing.putImageData(picture, 0, 0);
+        return canvas.toDataURL("image/png").split(",")[1];
+      }),
+      "base64",
+    );
+    expect(noise.length).toBeGreaterThan(NOVA_MAX_IMAGE_BYTES);
+
+    const fitted = await withinImageLimits(page.context(), noise);
+
+    expect(fitted.length).toBeLessThanOrEqual(NOVA_MAX_IMAGE_BYTES);
+    const { width, height } = pngSize(fitted);
+    expect(width).toBeLessThan(1200);
+    expect(width / height).toBeCloseTo(1200 / 1500, 2);
+  });
+
   test("a picture within the limit comes back unchanged", async ({ page }) => {
     await page.setViewportSize({ width: 400, height: 300 });
     await page.setContent('<body style="margin:0"></body>');
     const png = await page.screenshot();
-    expect(await withinAspectLimit(page.context(), png)).toBe(png);
+    expect(await withinImageLimits(page.context(), png)).toBe(png);
   });
 });

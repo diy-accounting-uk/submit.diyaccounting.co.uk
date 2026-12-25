@@ -9727,9 +9727,9 @@ cy = '''Dewiswch y flwyddyn dreth. Mae CThEF yn cadw un cyflwyniad blynyddol ar 
 hash = "966c7252e138"
 cy = '''Senario prawf (Datblygwr/amgylchedd prawf yn unig)'''
 
-[strings."itsa-fp-annual.hmrc-s-retrieve-defaults-to-not-cace13"]
-hash = "cace1357b803"
-cy = '''Mae adalw CThEF yn ateb ‘heb ei ganfod’ yn ddiofyn, felly mae cyfrif synthetig bob amser yn anfon un.'''
+[strings."itsa-fp-annual.hmrc-s-retrieve-defaults-to-not-249ca9"]
+hash = "249ca91259a1"
+cy = '''Mae adalw CThEF yn ateb ‘heb ei ganfod’ yn ddiofyn, felly mae cyfrif synthetig yn anfon un ar gyfer pob dewis ac eithrio Not Found.'''
 
 [strings."itsa-fp-annual.validate-fraud-prevention-headers-ea7c94"]
 hash = "ea7c941445f7"

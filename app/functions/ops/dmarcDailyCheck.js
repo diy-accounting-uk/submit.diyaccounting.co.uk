@@ -15,7 +15,14 @@
 
 import { GetObjectCommand, ListObjectsV2Command, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { requestCustomerEmail } from "../../lib/customerEmailRequest.js";
-import { evaluateReports, findingsOf, reportEmailHeaders, reportFromEmail, REPORT_EMAIL_MAX_BYTES } from "../../lib/dmarcReport.js";
+import {
+  CI_SES_DKIM_SELECTORS,
+  evaluateReports,
+  findingsOf,
+  reportEmailHeaders,
+  reportFromEmail,
+  REPORT_EMAIL_MAX_BYTES,
+} from "../../lib/dmarcReport.js";
 import { openReportParser } from "../../lib/dmarcReportProcess.js";
 import { emitMetric } from "../../lib/emfMetrics.js";
 import { createLogger, withLambdaRequestId } from "../../lib/logger.js";
@@ -182,7 +189,8 @@ export async function runDailyCheck({ s3Client = getS3Client(), now = new Date()
   const sesSelectors = requiredEnv("DMARC_SES_DKIM_SELECTORS")
     .split(",")
     .map((selector) => selector.trim())
-    .filter(Boolean);
+    .filter(Boolean)
+    .concat(CI_SES_DKIM_SELECTORS);
   requiredEnv("ACTIVITY_BUS_NAME");
 
   const dailyKeys = (await objectsUnder(s3Client, bucket, DAILY_PREFIX)).map(({ Key }) => Key);

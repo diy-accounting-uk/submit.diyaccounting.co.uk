@@ -665,7 +665,8 @@
           "caption": "Preview both returns before anything is sent.",
           "headline": "Preview both returns",
           "keyWord": "Preview",
-          "instruction": "Choose Preview the return, then read both returns before anything is sent."
+          "instruction": "Choose Preview the return, then read both returns before anything is sent.",
+          "frame": { "step": 1 }
         },
         {
           "action": "await",

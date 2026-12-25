@@ -62,7 +62,7 @@ const STOCK_SECTION = {
   sheets: ["PurchasesStock"],
   cells: ["PurchasesStock!D5", "PurchasesStock!D30"],
   references: [],
-  videos: ["dQw4w9WgXcQ"],
+  videos: ["vat-from-excel-company"],
 };
 
 const MILEAGE_SECTION = {
@@ -256,8 +256,14 @@ A source connector reads records from a service.
       text: STOCK_SECTION.text,
       sheets: ["PurchasesStock"],
       cells: ["PurchasesStock!D5", "PurchasesStock!D30"],
-      videos: ["https://www.youtube.com/watch?v=dQw4w9WgXcQ"],
+      videos: ["https://submit.diyaccounting.co.uk/watch/vat-from-excel-company"],
     });
+  });
+
+  test("a manual section that names a video Submit does not publish stops the build", () => {
+    const [stock, ...others] = BST_SIDECAR.sections;
+    const sidecar = { ...BST_SIDECAR, sections: [{ ...stock, videos: ["introduction-to-bookkeeping-1"] }, ...others] };
+    expect(() => manualEntries(sidecar, referenceSources(REFERENCES_TOML))).toThrow("introduction-to-bookkeeping-1");
   });
 
   test("a manual section's cited reference becomes its claim and the title and address of each source", () => {

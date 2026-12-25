@@ -1,8 +1,8 @@
 {
   "$schema": "./scene-script.schema.json",
   "name": "itsa-foreign-property-year",
-  "title": "A foreign property year: France and Spain, annual submission and adjustments",
-  "description": "A signed-in walk through Making Tax Digital for Income Tax for a foreign property business: sign in, take out Resident Pro, then save the annual submission for two countries, France and Spain, and read and adjust the year-end summary HMRC works out.",
+  "title": "A foreign property year: France and Spain, annual submission and year-end summary",
+  "description": "A signed-in walk through Making Tax Digital for Income Tax for a foreign property business: sign in, take out Resident Pro, then save the annual submission for two countries, France and Spain, and read and confirm the year-end summary HMRC works out.",
   "auth": "user",
   "pages": [
     "web/public/index.html",
@@ -448,9 +448,9 @@
           "until": "#summaryContainer",
           "label": "Waiting for HMRC",
           "timeoutMs": 60000,
-          "caption": "France and Spain together: income, expenses and profit, as HMRC worked them out.",
-          "headline": "France and Spain together",
-          "keyWord": "together"
+          "caption": "HMRC's summary for the year. Its test service shows sample figures here.",
+          "headline": "HMRC's summary",
+          "keyWord": "summary"
         },
         {
           "action": "point",
@@ -459,42 +459,17 @@
         },
         {
           "scrollTo": "#booksImport",
-          "action": "dropFile",
-          "target": "#booksImportDrop",
-          "file": "videos/books/marlow-lettings-2025-26.json",
-          "caption": "If HMRC's figure is wrong, correct it with a journal in your book, then drop the book here.",
-          "headline": "Correct it in the book",
-          "keyWord": "book",
-          "instruction": "Enter a journal in your DIYA-GL book for the correction, then drop the book on the form."
-        },
-        {
-          "action": "await",
-          "until": "#booksImportStatus:has-text('marlow-lettings-2025-26.json'):not(:has-text('Reading'))",
-          "label": "Reading the book",
-          "timeoutMs": 30000
-        },
-        {
-          "scrollTo": "#adjustEntries",
           "action": "point",
-          "target": "#adjust-1-totalRentsReceived",
+          "target": "#zeroAdjustmentsBtn",
           "dwellMs": 900,
-          "caption": "The form shows the change: £50 paid back to a tenant, off HMRC's figure for France.",
-          "headline": "The change to HMRC's figure",
-          "keyWord": "change",
-          "instruction": "Read the change and the new figure under it."
-        },
-        {
-          "action": "point",
-          "target": "#submitAdjustmentBtn",
-          "dwellMs": 600,
-          "caption": "Press Submit adjustment to check it first.",
-          "headline": "Check before you submit",
-          "keyWord": "Check",
-          "instruction": "Choose Submit adjustment. The check page opens."
+          "caption": "If HMRC's figures match your records, choose Nothing to adjust.",
+          "headline": "Right as they stand",
+          "keyWord": "Right",
+          "instruction": "If HMRC's figures are right, choose Nothing to adjust. The check page opens. If one is wrong, enter a journal in your DIYA-GL book and drop the book on the form."
         },
         {
           "action": "click",
-          "target": "#submitAdjustmentBtn"
+          "target": "#zeroAdjustmentsBtn"
         },
         {
           "scrollTo": "#checkPage",
@@ -507,31 +482,21 @@
           "instruction": "Read the check page. HMRC gets nothing until you file from it."
         },
         {
-          "scrollTo": "#checkPage .review-table",
-          "action": "point",
-          "target": "#checkPage .review-table",
-          "dwellMs": 900,
-          "caption": "The change to HMRC's figure, with the account it came from.",
-          "headline": "The change, once more",
-          "keyWord": "change",
-          "instruction": "Check the change."
-        },
-        {
           "scrollTo": "#checkPage .send-step",
           "action": "click",
           "target": "#itsaCheckConfirmation",
-          "caption": "Confirm the change that you want HMRC to make.",
-          "headline": "Confirm the change",
+          "caption": "Confirm that HMRC's figures are right.",
+          "headline": "Confirm the figures",
           "keyWord": "Confirm",
-          "instruction": "Tick the box to confirm the change."
+          "instruction": "Tick the box to confirm that the figures are right."
         },
         {
           "action": "click",
           "target": "#itsaCheckFileBtn",
-          "caption": "Submit it. HMRC takes one adjustment to each summary.",
-          "headline": "Submit the adjustment",
-          "keyWord": "adjustment",
-          "instruction": "Choose the button that submits the adjustment."
+          "caption": "Send it. HMRC keeps its figures for the year.",
+          "headline": "Send it to HMRC",
+          "keyWord": "HMRC",
+          "instruction": "Choose the button that tells HMRC there is nothing to adjust."
         },
         {
           "action": "await",

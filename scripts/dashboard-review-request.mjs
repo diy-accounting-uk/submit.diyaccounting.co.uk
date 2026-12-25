@@ -15,6 +15,8 @@ export const NOVA_MAX_IMAGES = 20;
 export const NOVA_MAX_IMAGE_BYTES = 3_750_000;
 // Nova refuses an image whose longer side is more than 20 times its shorter side.
 export const NOVA_MAX_ASPECT = 20;
+// Nova refuses an image with a side longer than this, in pixels.
+export const NOVA_MAX_SIDE = 16_000;
 
 /** The width and height of a PNG, read from its header. */
 export function pngSize(png) {
@@ -27,6 +29,16 @@ export function paddedSize({ width, height }) {
     width: Math.max(width, Math.ceil(height / NOVA_MAX_ASPECT)),
     height: Math.max(height, Math.ceil(width / NOVA_MAX_ASPECT)),
   };
+}
+
+/**
+ * The size to draw the picture at, and the size of the canvas around it, that Nova accepts. A picture
+ * with a side over maxSide is drawn smaller, whole.
+ */
+export function acceptedSize({ width, height }, maxSide = NOVA_MAX_SIDE) {
+  const scale = Math.min(1, maxSide / Math.max(width, height));
+  const picture = { width: Math.max(1, Math.floor(width * scale)), height: Math.max(1, Math.floor(height * scale)) };
+  return { picture, canvas: paddedSize(picture) };
 }
 
 const ID_SHAPE = /^[A-Za-z0-9_.-]{1,120}$/;

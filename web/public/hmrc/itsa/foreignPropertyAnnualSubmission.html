@@ -90,7 +90,9 @@
           <!-- Developer Test Scenario Section -->
           <div id="developerSection" class="form-group" style="display: none">
             <label for="testScenario">Test scenario (Developer/Sandbox only)</label>
-            <p id="testScenario-hint" class="hint">HMRC's retrieve defaults to not-found, so a synthetic account always sends one.</p>
+            <p id="testScenario-hint" class="hint">
+              HMRC's retrieve defaults to not-found, so a synthetic account sends one for every choice but Not Found.
+            </p>
             <select id="testScenario" name="testScenario" aria-describedby="testScenario-hint" translate="no">
               <option value="">Default (loads a foreign property submission)</option>
               <option value="FOREIGN_ALL_OTHER_ALLOWANCES">Itemised allowances</option>

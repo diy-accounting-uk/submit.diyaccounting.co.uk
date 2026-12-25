@@ -437,9 +437,13 @@ async function loadAnnual(criteria, hmrcGrantId) {
       });
     }
   }
-  // HMRC's retrieve answers not-found when it is sent no Gov-Test-Scenario, so a synthetic account
-  // without a chosen scenario sends the named one. A live account never carries a sandbox header.
-  const scenario = window.resolveSyntheticTestScenario(criteria.testScenario, await window.readHmrcAccount(), "FOREIGN_PROPERTY");
+  // HMRC's retrieve answers not-found when it is sent no Gov-Test-Scenario, and refuses one named
+  // NOT_FOUND. So that choice sends none, and a synthetic account with no choice sends the named one.
+  // A live account never carries a sandbox header.
+  const scenario =
+    criteria.testScenario === "NOT_FOUND"
+      ? null
+      : window.resolveSyntheticTestScenario(criteria.testScenario, await window.readHmrcAccount(), "FOREIGN_PROPERTY");
   const { heldAnnual, nothingHeldText } = await import("../../lib/itsa-held-annual.js");
   const { submission, nothingHeld } = await heldAnnual(() =>
     window.getForeignPropertyAnnual(

@@ -34,6 +34,16 @@ export const REPORT_EMAIL_MAX_BYTES = 1024 * 1024;
 /** The DKIM selector Google Workspace signs our mail with. */
 export const GOOGLE_DKIM_SELECTOR = "google";
 
+/**
+ * The selectors SES signs our mail with when the ci account sends it. ci sends from the same domain, and
+ * a stack can read the selectors of its own account's identity alone. Each is a public DNS name.
+ */
+export const CI_SES_DKIM_SELECTORS = [
+  "c2hyg3dacchvrjeh73ummkfkiduewq3s",
+  "ielcfwxruovzhgpxbbkzn27bzo6tejrw",
+  "slxjfw2ucioa3h5wrqna3rpe5oncnfya",
+];
+
 /** The envelope (MAIL FROM) subdomain SES sends our mail from. */
 export const SES_MAIL_FROM_SUBDOMAIN = "bounce";
 

@@ -106,8 +106,13 @@ const typeOfBusinessIncorrect = {
   body: { code: "RULE_TYPE_OF_BUSINESS_INCORRECT", message: "The businessId is not a foreign property business" },
 };
 
+const incorrectTestScenario = {
+  status: 400,
+  body: { code: "RULE_INCORRECT_GOV_TEST_SCENARIO", message: "The supplied Gov-Test-Scenario is not valid" },
+};
+
 const getErrorScenarios = {
-  NOT_FOUND: notFound,
+  NOT_FOUND: incorrectTestScenario,
   UK_PROPERTY: typeOfBusinessIncorrect,
 };
 
@@ -134,7 +139,7 @@ const putErrorScenarios = {
 
 /**
  * Get the retrieve-an-annual-submission response for a Gov-Test-Scenario header. HMRC's retrieve
- * default is not-found, so a caller must send a scenario. STATEFUL answers the FOREIGN_PROPERTY
+ * default is not-found, and it refuses a scenario of that name. STATEFUL answers the FOREIGN_PROPERTY
  * submission: this simulator holds no annual submissions to reflect back.
  * @param {string|undefined} scenario - Gov-Test-Scenario header value
  * @param {string} taxYear - the tax year of the request, which picks the entry key and the sections
