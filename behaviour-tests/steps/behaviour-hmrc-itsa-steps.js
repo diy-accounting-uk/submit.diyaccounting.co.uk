@@ -439,11 +439,8 @@ export async function fillInItsaSelfEmploymentPeriod(page, periodQuery = {}, scr
 export async function submitItsaSelfEmploymentPeriodForm(page, screenshotPath = defaultScreenshotPath) {
   await test.step("The user submits the quarterly update form", async () => {
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-01-self-employment-period-submit.png`, readerView: true });
-    // Clicking submit may trigger HMRC OAuth redirect (if no valid token with sufficient scope).
-    await Promise.all([
-      page.waitForURL(/.*/, { timeout: 15000 }),
-      loggedClick(page, "#submitBtn", "Submitting quarterly update form", { screenshotPath }),
-    ]);
+    // Filing may go to HMRC's sign-in, when no token with the scopes is held.
+    await openAndFileCheckPage(page, "#submitBtn", "Checking the quarterly update", screenshotPath);
     await page.waitForLoadState("domcontentloaded");
     await page.waitForTimeout(500);
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-02-self-employment-period-submit.png`, readerView: true });
@@ -749,10 +746,7 @@ export async function fillInItsaAnnualEdits(page, annualEdits = {}, screenshotPa
 
 export async function submitItsaAnnualSaveForm(page, screenshotPath = defaultScreenshotPath) {
   await test.step("The user saves the Annual Submission", async () => {
-    await Promise.all([
-      page.waitForURL(/.*/, { timeout: 15000 }),
-      loggedClick(page, "#saveBtn", "Saving the Annual Submission", { screenshotPath }),
-    ]);
+    await openAndFileCheckPage(page, "#saveBtn", "Checking the Annual Submission", screenshotPath);
     await page.waitForLoadState("domcontentloaded");
     await page.waitForTimeout(500);
   });

@@ -43,6 +43,8 @@ document.getElementById("adjustmentFields").replaceChildren(...[...INCOME_FIELDS
 
 // The figures of HMRC's summary, by group and field. HMRC leaves out a figure that is nil.
 let heldFigures = {};
+let shownSummary = null;
+let accountingPeriod = {};
 
 for (const [group, fields] of [
   ["income", INCOME_FIELDS],
@@ -55,6 +57,8 @@ const statement = import("../../lib/records-statement.js").then(({ recordsStatem
   recordsStatement(document.getElementById("adjustmentRecords"), { dateText: (isoDate) => window.longDate.dayText(isoDate) }),
 );
 let fillSource = null;
+const endsWithUpdate = import("../../lib/self-employment-check.js").then(({ adjustmentEndsText }) => adjustmentEndsText());
+endsWithUpdate.then((text) => (document.getElementById("adjustmentEnds").textContent = text));
 
 function emptyAdjustments() {
   fillSource = null;
@@ -96,6 +100,7 @@ function changesOf(fields) {
 
 let triggeredNino = "";
 let triggeredTaxYear = "";
+let triggeredBusinessId = "";
 let triggeredCalculationId = "";
 
 // HMRC computes the triggered summary asynchronously, the same way it computes a tax
@@ -214,28 +219,39 @@ async function submitAdjustment(adjustDetails, testScenario, runFraudPreventionH
   );
 }
 
+function filedWords(zeroAdjustments) {
+  return zeroAdjustments
+    ? siteText("itsa.result-filed-se-confirmed", "Self-employment year-end summary, confirmed with no adjustments")
+    : siteText("itsa.result-filed-se-adjustment", "Self-employment year-end summary, adjusted");
+}
+
 // The result states what HMRC accepted: the tax year, the figures adjusted and HMRC's references.
 async function displayResult(result, adjustDetails = {}, adjustedFrom = null) {
   const { renderItsaFilingResult } = await import("../../lib/itsa-filing-result.js");
   renderItsaFilingResult(document.getElementById("adjustmentResults"), {
     heading: siteText("itsa.result-adjustment-submitted", "Adjustment submitted"),
-    filed: adjustDetails.zeroAdjustments
-      ? siteText("itsa.result-filed-se-confirmed", "Self-employment year-end summary, confirmed with no adjustments")
-      : siteText("itsa.result-filed-se-adjustment", "Self-employment year-end summary, adjusted"),
+    filed: filedWords(adjustDetails.zeroAdjustments),
     filing: adjustDetails,
     result,
     partOfTaxReturn: true,
     figures: [
       ...INCOME_FIELDS.map(({ field, label }) => ({ label, amount: adjustDetails.income?.[field] })),
       ...EXPENSE_FIELDS.map(({ field, label }) => ({ label, amount: adjustDetails.expenses?.[field] })),
-    ].filter(({ amount }) => amount !== undefined),
+    ]
+      .filter(({ amount }) => amount !== undefined)
+      .map(({ label, amount }) => ({ label: siteText("itsa.uk-adjustment-change", "{label}, change", { label }), amount })),
     idReference: { label: siteText("itsa.result-calculation-id", "HMRC calculation ID"), value: adjustDetails.calculationId },
   });
+  const ends = document.createElement("p");
+  ends.className = "hint";
+  ends.textContent = await endsWithUpdate;
+  document.querySelector("#adjustmentResults .filing-result").append(ends);
   const { showFiledRecords } = await import("../../lib/records-statement.js");
   await showFiledRecords(document.getElementById("adjustmentResults"), adjustDetails.zeroAdjustments ? null : adjustedFrom);
 }
 
 function displaySummary(bsas) {
+  shownSummary = bsas;
   heldFigures = bsas?.adjustableSummaryCalculation ?? {};
   HmrcFieldTable.mountFieldTable(
     document.getElementById("summaryDetails"),
@@ -263,9 +279,9 @@ async function ensureAuthorizedThen(pendingKey, pendingValue, run) {
       window.__correlation?.prepareRedirect?.();
     } catch {}
     window.location.href = authResponseUrl;
-    return;
+    return "leaving";
   }
-  await run(hmrcGrantId);
+  return run(hmrcGrantId);
 }
 
 async function runTriggerAndRetrieve(triggerDetails, testScenario, runFraudPreventionHeaderValidation, hmrcGrantId) {
@@ -275,6 +291,8 @@ async function runTriggerAndRetrieve(triggerDetails, testScenario, runFraudPreve
   triggeredNino = triggerDetails.nino;
   triggeredTaxYear = document.getElementById("taxYear").value.trim();
   triggeredCalculationId = triggerResult.calculationId;
+  accountingPeriod = { periodStart: triggerDetails.accountingPeriodStartDate, periodEnd: triggerDetails.accountingPeriodEndDate };
+  triggeredBusinessId = triggerDetails.businessId;
 
   showStatus(siteText("itsa.year-end-retrieving", "Retrieving year-end summary..."), "info");
   const bsas = await retrieveSummary(triggeredNino, triggeredCalculationId, triggeredTaxYear, hmrcGrantId, testScenario);
@@ -356,12 +374,44 @@ async function requestYearEndSummary(event) {
 // One filing at a time: a second press while one is in flight does nothing, and the button is disabled until it settles.
 const handleTriggerFormSubmission = window.guardOnce(requestYearEndSummary, "triggerBtn");
 
+function showFill(source) {
+  fillSource = source;
+  statement.then(({ showFilled }) => showFilled(source));
+  document.getElementById("booksImportChoose")?.dispatchEvent(new Event("change"));
+}
+
+// A person who comes back from HMRC's sign-in finds the summary and their changes as they were.
+function putFormBack({ adjustDetails, fillSource: adjustedFrom, summary, period, businessId }) {
+  if (!period) return;
+  triggeredNino = adjustDetails.nino;
+  triggeredTaxYear = adjustDetails.taxYear;
+  triggeredCalculationId = adjustDetails.calculationId;
+  triggeredBusinessId = businessId;
+  accountingPeriod = period;
+  displaySummary(summary);
+  emptyAdjustments();
+  if (adjustedFrom) {
+    fillAdjustments({ income: adjustDetails.income ?? {}, expenses: adjustDetails.expenses ?? {} });
+    showFill(adjustedFrom);
+  }
+  document.getElementById("triggerForm").style.display = "none";
+  document.getElementById("summaryContainer").style.display = "block";
+}
+
+function putFormBackWithoutGrant() {
+  const pendingAdjust = JSON.parse(sessionStorage.getItem("pendingBsasAdjustRequest") || "null");
+  if (!pendingAdjust) return;
+  sessionStorage.removeItem("pendingBsasAdjustRequest");
+  putFormBack(pendingAdjust);
+}
+
 async function continueAfterOAuth() {
   try {
     const hmrcGrantId = window.hmrcScopeCheck.storedGrantId();
     const pendingTrigger = JSON.parse(sessionStorage.getItem("pendingBsasTriggerRequest") || "null");
     const pendingAdjust = JSON.parse(sessionStorage.getItem("pendingBsasAdjustRequest") || "null");
 
+    if (pendingAdjust && !pendingTrigger) putFormBack(pendingAdjust);
     if ((pendingTrigger || pendingAdjust) && (await window.EntitlementStatus?.activityBundleHeld()) === false) {
       sessionStorage.removeItem("pendingBsasTriggerRequest");
       sessionStorage.removeItem("pendingBsasAdjustRequest");
@@ -412,6 +462,7 @@ async function continueAfterOAuth() {
 function handleOAuthCallback() {
   const hmrcGrantId = window.hmrcScopeCheck.storedGrantId();
   if (hmrcGrantId) continueAfterOAuth();
+  else putFormBackWithoutGrant();
 }
 
 async function fileAdjustment(zeroAdjustments) {
@@ -452,9 +503,35 @@ async function fileAdjustment(zeroAdjustments) {
     return;
   }
 
-  await ensureAuthorizedThen(
+  const { adjustmentSections, openSelfEmploymentCheck } = await import("../../lib/self-employment-check.js");
+  openSelfEmploymentCheck(
+    {
+      kind: "adjustment",
+      nothingToAdjust: zeroAdjustments,
+      form: document.getElementById("summaryContainer"),
+      filed: filedWords(zeroAdjustments),
+      filing: { nino: triggeredNino, businessId: triggeredBusinessId, taxYear: triggeredTaxYear, ...accountingPeriod },
+      sections: zeroAdjustments ? [] : adjustmentSections(adjustDetails, adjustedId),
+      onFile: () => sendCheckedAdjustment(adjustDetails, testScenario, runFraudPreventionHeaderValidation),
+    },
+    zeroAdjustments ? "zeroAdjustmentsBtn" : "submitAdjustmentBtn",
+    zeroAdjustments ? null : fillSource,
+  );
+}
+
+// Sends what the person checked, or goes to HMRC's sign-in with it and with the summary as it stands.
+function sendCheckedAdjustment(adjustDetails, testScenario, runFraudPreventionHeaderValidation) {
+  return ensureAuthorizedThen(
     "pendingBsasAdjustRequest",
-    { adjustDetails, testScenario, runFraudPreventionHeaderValidation, fillSource },
+    {
+      adjustDetails,
+      testScenario,
+      runFraudPreventionHeaderValidation,
+      fillSource,
+      summary: shownSummary,
+      period: accountingPeriod,
+      businessId: triggeredBusinessId,
+    },
     async (hmrcGrantId) => {
       try {
         showLoading();
@@ -463,6 +540,7 @@ async function fileAdjustment(zeroAdjustments) {
         document.getElementById("summaryContainer").style.display = "none";
         await displayResult(result, adjustDetails, fillSource);
         hideStatus();
+        return "filed";
       } catch (error) {
         if (window.EntitlementStatus?.isBundleRefusal(error)) window.EntitlementStatus.showPassNeeded("hmrc");
         else
@@ -473,6 +551,7 @@ async function fileAdjustment(zeroAdjustments) {
             ),
             "error",
           );
+        return "not-filed";
       } finally {
         hideLoading();
       }
@@ -516,9 +595,5 @@ window.booksImport.mount(document.getElementById("booksImport"), {
   kind: "itsa-adjustments",
   taxYear: () => triggeredTaxYear,
   fill: fillAdjustments,
-  onRecordsFill: (source) => {
-    fillSource = source;
-    statement.then(({ showFilled }) => showFilled(source));
-    document.getElementById("booksImportChoose")?.dispatchEvent(new Event("change"));
-  },
+  onRecordsFill: showFill,
 });

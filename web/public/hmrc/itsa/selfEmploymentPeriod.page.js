@@ -134,10 +134,27 @@ function initializePage() {
   window.addEventListener("developer-mode-changed", updateDeveloperSectionVisibility);
 }
 
+// A person who comes back from HMRC's sign-in finds the form as it was.
+async function putFormBack({ form, fillSource }) {
+  if (!form) return;
+  const { putFormValues } = await import("../../lib/self-employment-check.js");
+  const { restore } = await records;
+  putFormValues(form);
+  updateSubmissionModelUI();
+  if (fillSource) restore(fillSource);
+}
+
+async function putFormBackWithoutGrant() {
+  const pendingRequest = JSON.parse(sessionStorage.getItem("pendingSelfEmploymentPeriodRequest") || "null");
+  if (!pendingRequest) return;
+  sessionStorage.removeItem("pendingSelfEmploymentPeriodRequest");
+  await putFormBack(pendingRequest);
+}
+
 function handleOAuthCallback() {
   const hmrcGrantId = window.hmrcScopeCheck.storedGrantId();
   if (!hmrcGrantId) {
-    console.log("OAuth callback handler (no hmrcGrantId found)");
+    putFormBackWithoutGrant();
     return;
   }
   if (sessionStorage.getItem("pendingSelfEmploymentLoadTotalRequest")) {
@@ -403,6 +420,7 @@ async function continuePeriodSubmission() {
       return;
     }
 
+    await putFormBack(pendingRequest);
     if ((await window.EntitlementStatus?.activityBundleHeld()) === false) {
       sessionStorage.removeItem("pendingSelfEmploymentPeriodRequest");
       window.EntitlementStatus.showPassNeeded("hmrc");
@@ -509,6 +527,26 @@ async function fileQuarterlyUpdate(event) {
     return;
   }
 
+  const { openSelfEmploymentCheck, quarterlySections } = await import("../../lib/self-employment-check.js");
+  openSelfEmploymentCheck(
+    {
+      kind: "quarterly",
+      form: document.getElementById("selfEmploymentPeriodForm"),
+      filed: isCumulative
+        ? siteText("itsa.result-filed-year-so-far", "Self-employment figures for the tax year so far")
+        : siteText("itsa.result-filed-quarterly", "Self-employment quarterly update"),
+      filing: { ...periodData, periodStart: periodData.periodStartDate, periodEnd: periodData.periodEndDate },
+      yearSoFar: isCumulative,
+      sections: quarterlySections(periodData, fillSource),
+      onFile: () => sendCheckedUpdate({ periodData, testScenario, runFraudPreventionHeaderValidation, fillSource }),
+    },
+    "submitBtn",
+    fillSource,
+  );
+}
+
+// Sends what the person checked, or goes to HMRC's sign-in with it and with the form as it stands.
+async function sendCheckedUpdate({ periodData, testScenario, runFraudPreventionHeaderValidation, fillSource }) {
   const hmrcGrantId = window.hmrcScopeCheck.storedGrantId();
   const scopeSufficient = hmrcGrantId && window.hmrcScopeCheck ? await window.hmrcScopeCheck.isTokenSufficient() : !!hmrcGrantId;
 
@@ -522,7 +560,14 @@ async function fileQuarterlyUpdate(event) {
       showStatus(siteText("widget.hmrc-auth-starting", "Initiating HMRC authentication..."), "info");
 
       const state = generateRandomState();
-      const requestData = { periodData, testScenario, runFraudPreventionHeaderValidation, fillSource };
+      const { formValues } = await import("../../lib/self-employment-check.js");
+      const requestData = {
+        periodData,
+        testScenario,
+        runFraudPreventionHeaderValidation,
+        fillSource,
+        form: formValues(document.getElementById("selfEmploymentPeriodForm")),
+      };
 
       const hmrcAccount = await window.readHmrcAccount();
       const currentActivity = `${location.pathname}`;
@@ -544,10 +589,12 @@ async function fileQuarterlyUpdate(event) {
         window.__correlation?.prepareRedirect?.();
       } catch {}
       window.location.href = authResponseUrl;
+      return "leaving";
     } catch (error) {
       console.error("Authentication error:", error);
       showStatus(siteText("widget.hmrc-auth-failed", "Authentication failed: {reason}", { reason: error.message }), "error");
       hideLoading();
+      return "not-filed";
     }
   } else {
     try {
@@ -560,6 +607,7 @@ async function fileQuarterlyUpdate(event) {
       hideRequestForm();
       hideStatus();
       window.dispatchEvent(new CustomEvent("bundle-changed"));
+      return "filed";
     } catch (error) {
       console.error("Error filing quarterly update:", error);
       if (window.EntitlementStatus?.isBundleRefusal(error)) {
@@ -580,6 +628,7 @@ async function fileQuarterlyUpdate(event) {
           "error",
         );
       }
+      return "not-filed";
     } finally {
       hideLoading();
     }

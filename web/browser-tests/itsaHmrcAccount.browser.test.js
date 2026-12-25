@@ -169,7 +169,12 @@ async function openItsaPage(
 }
 
 // These forms open a check page, and the button there sends the request.
-const FILED_FROM_A_CHECK_PAGE = ["itsaUkPropertyPeriodForm", "itsaUkPropertyPeriodAmendForm"];
+const FILED_FROM_A_CHECK_PAGE = [
+  "itsaSelfEmploymentPeriodForm",
+  "itsaSelfEmploymentPeriodAmendForm",
+  "itsaUkPropertyPeriodForm",
+  "itsaUkPropertyPeriodAmendForm",
+];
 
 // Sends the page's form, or presses its button, with no HMRC grant held, so the page starts the HMRC sign-in.
 async function startSignIn(page, formId, buttonId, request = PENDING_REQUEST) {

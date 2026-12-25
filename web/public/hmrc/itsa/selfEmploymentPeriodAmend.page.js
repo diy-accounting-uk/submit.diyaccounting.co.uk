@@ -75,6 +75,7 @@ function hideSearchCriteria() {
 }
 
 function showSearchCriteria() {
+  document.getElementById("periodAmendForm").style.display = "";
   const container = document.getElementById("searchCriteriaContainer");
   const toggleBtn = document.getElementById("toggleSearchCriteriaBtn");
   const cancelBtn = document.getElementById("cancelRequestBtn");
@@ -118,9 +119,29 @@ function initializePage() {
   window.addEventListener("developer-mode-changed", updateDeveloperSectionVisibility);
 }
 
+// A person who comes back from HMRC's sign-in finds the form as it was.
+async function putFormBack({ form, fillSource }) {
+  if (!form) return;
+  const { putFormValues } = await import("../../lib/self-employment-check.js");
+  const { restore } = await records;
+  putFormValues(form);
+  updateSubmissionModelUI();
+  if (fillSource) restore(fillSource);
+}
+
+async function putFormBackWithoutGrant() {
+  const pendingRequest = JSON.parse(sessionStorage.getItem("pendingSelfEmploymentPeriodAmendRequest") || "null");
+  if (!pendingRequest) return;
+  sessionStorage.removeItem("pendingSelfEmploymentPeriodAmendRequest");
+  await putFormBack(pendingRequest);
+}
+
 function handleOAuthCallback() {
   const hmrcGrantId = window.hmrcScopeCheck.storedGrantId();
-  if (!hmrcGrantId) return;
+  if (!hmrcGrantId) {
+    putFormBackWithoutGrant();
+    return;
+  }
   if (sessionStorage.getItem("pendingSelfEmploymentLoadTotalRequest")) {
     continueLoadCurrentTotal();
   } else {
@@ -369,6 +390,7 @@ async function continuePeriodAmend() {
 
     if (!pendingRequest) return;
 
+    await putFormBack(pendingRequest);
     if ((await window.EntitlementStatus?.activityBundleHeld()) === false) {
       sessionStorage.removeItem("pendingSelfEmploymentPeriodAmendRequest");
       window.EntitlementStatus.showPassNeeded("hmrc");
@@ -453,6 +475,26 @@ async function fileAmendment(event) {
     return;
   }
 
+  const { openSelfEmploymentCheck, quarterlySections } = await import("../../lib/self-employment-check.js");
+  openSelfEmploymentCheck(
+    {
+      kind: "amend",
+      form: document.getElementById("periodAmendForm"),
+      filed: isCumulativeYear()
+        ? siteText("itsa.result-filed-year-so-far", "Self-employment figures for the tax year so far")
+        : siteText("itsa.result-filed-se-amendment", "Self-employment period summary, amended"),
+      filing: { ...amendData, periodStart: fillSource?.periodStart, periodEnd: fillSource?.periodEnd },
+      yearSoFar: isCumulativeYear(),
+      sections: quarterlySections(amendData, fillSource),
+      onFile: () => sendCheckedAmendment({ amendData, testScenario, runFraudPreventionHeaderValidation, fillSource }),
+    },
+    "submitBtn",
+    fillSource,
+  );
+}
+
+// Sends what the person checked, or goes to HMRC's sign-in with it and with the form as it stands.
+async function sendCheckedAmendment({ amendData, testScenario, runFraudPreventionHeaderValidation, fillSource }) {
   const hmrcGrantId = window.hmrcScopeCheck.storedGrantId();
   const scopeSufficient = hmrcGrantId && window.hmrcScopeCheck ? await window.hmrcScopeCheck.isTokenSufficient() : !!hmrcGrantId;
 
@@ -465,7 +507,14 @@ async function fileAmendment(event) {
       showStatus(siteText("widget.hmrc-auth-starting", "Initiating HMRC authentication..."), "info");
 
       const state = generateRandomState();
-      const requestData = { amendData, testScenario, runFraudPreventionHeaderValidation, fillSource };
+      const { formValues } = await import("../../lib/self-employment-check.js");
+      const requestData = {
+        amendData,
+        testScenario,
+        runFraudPreventionHeaderValidation,
+        fillSource,
+        form: formValues(document.getElementById("periodAmendForm")),
+      };
 
       const hmrcAccount = await window.readHmrcAccount();
       const currentActivity = `${location.pathname}`;
@@ -487,9 +536,11 @@ async function fileAmendment(event) {
         window.__correlation?.prepareRedirect?.();
       } catch {}
       window.location.href = authResponseUrl;
+      return "leaving";
     } catch (error) {
       showStatus(siteText("widget.hmrc-auth-failed", "Authentication failed: {reason}", { reason: error.message }), "error");
       hideLoading();
+      return "not-filed";
     }
   } else {
     try {
@@ -501,6 +552,7 @@ async function fileAmendment(event) {
       await displayResult(result, amendData, fillSource);
       hideStatus();
       window.dispatchEvent(new CustomEvent("bundle-changed"));
+      return "filed";
     } catch (error) {
       if (window.EntitlementStatus?.isBundleRefusal(error)) {
         hideStatus();
@@ -520,6 +572,7 @@ async function fileAmendment(event) {
           "error",
         );
       }
+      return "not-filed";
     } finally {
       hideLoading();
     }
@@ -553,6 +606,7 @@ async function displayResult(result, amendData = {}, fillSource = null) {
   });
   const { showFiledRecords } = await import("../../lib/records-statement.js");
   await showFiledRecords(document.getElementById("periodAmendResults"), fillSource);
+  document.getElementById("periodAmendForm").style.display = "none";
 }
 
 document.getElementById("toggleSearchCriteriaBtn")?.addEventListener("click", () => {

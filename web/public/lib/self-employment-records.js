@@ -32,7 +32,7 @@ function emptiedText({ wholeYear, taxYear, periodStart, periodEnd }) {
 /**
  * Mounts the card and the statement of a quarterly form.
  * @param {{periodEnd: () => string}} form - the period end the form names, or "" for none
- * @returns {{fillSource: () => object|null, requireFill: () => boolean, reset: () => void}}
+ * @returns {{fillSource: () => object|null, requireFill: () => boolean, restore: (fillSource: object) => void, reset: () => void}}
  */
 export function mountPeriodRecords({ periodEnd }) {
   const { EXPENSE_IDS, DISALLOWABLE_IDS } = window.selfEmploymentExpenses;
@@ -113,6 +113,8 @@ export function mountPeriodRecords({ periodEnd }) {
       ]);
       return false;
     },
+    /** Shows a fill whose figures are back in the fields. */
+    restore: filled,
     reset() {
       empty();
       emptied = null;

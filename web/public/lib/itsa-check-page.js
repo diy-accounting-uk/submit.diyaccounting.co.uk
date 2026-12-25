@@ -297,3 +297,43 @@ export function showItsaCheckPage(container, check) {
   heading.focus();
   heading.scrollIntoView?.({ block: "start" });
 }
+
+/** The words of a field's label, with its box and without what a form adds for a running total. */
+export function labelOf(fieldId) {
+  const label = document.querySelector(`label[for="${fieldId}"]`);
+  return label.dataset.baseLabel ?? label.textContent.trim();
+}
+
+/** A row for each claim for a building or a structure, from the rows of lib/structured-building-allowance-rows.js. */
+export function buildingClaims(claims, rowsId, title) {
+  const amounts = Array.from(document.querySelectorAll(`#${rowsId} input[id$="-amount"]`)).filter(({ value }) => value.trim() !== "");
+  return (claims ?? []).map(({ amount, building }, index) => ({
+    label: `${title}: ${[building.name, building.number, building.postcode].filter(Boolean).join(", ")}`,
+    amount,
+    typed: "claim",
+    fieldId: amounts[index].id,
+  }));
+}
+
+/**
+ * Opens the check page in the page's #checkPage, from the form's button.
+ * @param {object} check - as showItsaCheckPage takes it
+ * @param {string} openerId - the button that opened it, which takes the focus back
+ */
+export function openCheckPage(check, openerId) {
+  // The button is disabled while the form is read, and a disabled button holds no focus to come back to.
+  const opener = document.getElementById(openerId);
+  opener.disabled = false;
+  opener.focus();
+  showItsaCheckPage(document.getElementById("checkPage"), {
+    ...check,
+    onFile: async () => {
+      const answer = await check.onFile();
+      // Back from HMRC's sign-in, the browser can show this page as it was left, with nothing to press.
+      if (answer === "leaving") {
+        window.addEventListener("pageshow", (event) => event.persisted && window.location.reload(), { once: true });
+      }
+      return answer;
+    },
+  });
+}

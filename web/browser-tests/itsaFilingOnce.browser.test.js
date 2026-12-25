@@ -7,7 +7,7 @@
 // while the first press is being sent.
 
 import { fillFromForeignBook, posting } from "./foreignPropertyBooks.js";
-import { fillFromLandlordBook } from "./ukPropertyBooks.js";
+import { fileFromCheckPage, fillFromLandlordBook } from "./ukPropertyBooks.js";
 import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
@@ -126,7 +126,7 @@ test.describe("Income Tax filings sent once", () => {
       await fillIdentity(page);
       await fillFigure(page, figure);
       await page.locator("#submitBtn").dblclick();
-      if (figure === UK_PROPERTY_BOOK) await fileTwiceFromCheckPage(page);
+      await fileTwiceFromCheckPage(page);
       expect(await writesAfterSettling(page, writes), pagePath).toEqual([filing]);
     }
   });
@@ -154,7 +154,7 @@ test.describe("Income Tax filings sent once", () => {
       await fillIdentity(page);
       await fillFigure(page, figure);
       await page.locator("#submitBtn").dblclick();
-      if (figure === UK_PROPERTY_BOOK) await fileTwiceFromCheckPage(page);
+      await fileTwiceFromCheckPage(page);
       const sent = await writesAfterSettling(page, writes);
       expect(sent, pagePath).toHaveLength(1);
       expect(sent[0], pagePath).toMatch(/^(PUT|POST) \/api\/v1\/hmrc\/itsa\//);
@@ -303,6 +303,7 @@ test.describe("Income Tax filings whose outcome is not known", () => {
     await fillIdentity(page);
     await putRecordsFigures(page, { turnover: "1000" });
     await page.locator("#submitBtn").click();
+    await fileFromCheckPage(page);
   }
 
   const NOT_ANSWERED = { status: 504, body: { message: "Not known", code: "ANSWER_NOT_RECEIVED" } };
@@ -321,6 +322,7 @@ test.describe("Income Tax filings whose outcome is not known", () => {
     await page.fill("#accountingPeriodEndDate", "2026-04-05");
     await page.locator("#triggerBtn").click();
     await page.locator("#zeroAdjustmentsBtn").click({ timeout: 30000 });
+    await fileFromCheckPage(page);
     const panel = page.locator("#failureDetail");
     await expect(panel).toContainText("An adjustment has no receipt. HMRC takes one adjustment to a summary and refuses a second");
     await expect(panel).not.toContainText("your receipts");

@@ -14,6 +14,7 @@ import { loadDiyaGlData, parseDiyaGlData } from "@diy-accounting-uk/diya-gl/dist
 import { writeBookJson } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
 import { serveRealSite, declineConsent, SITE_ORIGIN } from "./serveRealSite.js";
+import { fileFromCheckPage } from "./ukPropertyBooks.js";
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
 
@@ -168,6 +169,7 @@ test.describe("the quarterly update", () => {
 
     await page.locator("#taxTakenOffTradingIncome").fill("125.50");
     await page.locator("#submitBtn").click();
+    await fileFromCheckPage(page);
     const result = page.locator("#selfEmploymentPeriodResults");
     await expect(result.getByRole("link", { name: "Open it in your DIYA-GL book" })).toBeVisible({ timeout: 30_000 });
     expect(sent).toHaveLength(1);
@@ -253,6 +255,7 @@ test.describe("the quarterly update", () => {
     await expect(status(page)).toContainText(`from ${FILE_NAME} for the whole of 2025-26, because the form has no period end date.`);
     await expect(page.locator("#turnover")).toHaveValue(pounds((await derived("2026-04-05")).periodIncome.turnover));
     await page.locator("#submitBtn").click();
+    await fileFromCheckPage(page);
     await expect.poll(() => sent.length).toBe(1);
     expect(sent[0].body.periodEndDate).toBeUndefined();
     expect(sent[0].body.periodStartDate).toBeUndefined();
@@ -264,6 +267,7 @@ test.describe("the quarterly update", () => {
     await page.locator("#periodEndDate").fill("2024-10-05");
     await expect(page.locator("#periodStartDate")).toHaveValue("2024-07-06");
     await page.locator("#submitBtn").click();
+    await fileFromCheckPage(page);
     await expect.poll(() => sent.length).toBe(2);
     expect(sent[1].body).toMatchObject({ taxYear: "2024-25", periodStartDate: "2024-07-06", periodEndDate: "2024-10-05" });
   });
@@ -298,6 +302,7 @@ test.describe("the amendment", () => {
     await expect(page.locator("#turnover")).toBeVisible({ timeout: 60_000 });
     await expectTypingRefused(page, "professionalFees");
     await page.locator("#submitBtn").click();
+    await fileFromCheckPage(page);
     await expect.poll(() => sent.length).toBe(1);
     const figures = await derived("2025-07-05");
     expect(sent[0]).toMatchObject({ method: "PUT", body: { periodStartDate: "2025-04-06", periodEndDate: "2025-07-05" } });
@@ -315,6 +320,7 @@ test.describe("the amendment", () => {
     await load(page, bookFile({ yearsBack: 1 }));
     await expect(status(page)).toContainText("for the period ending 5 October 2024", { timeout: 60_000 });
     await page.locator("#submitBtn").click();
+    await fileFromCheckPage(page);
     await expect.poll(() => sent.length).toBe(1);
     expect(sent[0].body.periodId).toBe("2024-07-06_2024-10-05");
     expect(sent[0].body.periodEndDate).toBeUndefined();
@@ -346,6 +352,7 @@ test.describe("the annual submission", () => {
     await expectTypingRefused(page, "annualInvestmentAllowance");
     await page.locator("#businessPremisesRenovationAllowance").fill("45");
     await page.locator("#saveBtn").click();
+    await fileFromCheckPage(page);
     await expect.poll(() => sent.length).toBe(1);
     expect(sent[0].body.adjustments).toEqual({ basisAdjustment: 250 });
     expect(sent[0].body.allowances).toEqual({ annualInvestmentAllowance: 12000, businessPremisesRenovationAllowance: 45 });
@@ -394,6 +401,7 @@ test.describe("the year-end adjustments", () => {
       await expect(row.locator('[data-figure="corrected"]'), id).toHaveText(corrected);
     }
     await page.locator("#submitAdjustmentBtn").click();
+    await fileFromCheckPage(page);
     await expect.poll(() => sent.length).toBe(2);
     expect(sent[1].body.income).toEqual({ turnover: 1000 });
     expect(sent[1].body.expenses).toEqual({ costOfGoods: -300, professionalFees: 100, advertisingCosts: 60.25 });
@@ -415,6 +423,7 @@ test.describe("the year-end adjustments", () => {
     await expect(page.locator("#adjustCostOfGoods")).toBeHidden();
     await expectTypingRefused(page, "adjustTurnover");
     await page.locator("#submitAdjustmentBtn").click();
+    await fileFromCheckPage(page);
     await expect.poll(() => sent.length).toBe(2);
     expect(sent[1].body).toMatchObject({ income: { turnover: -300 }, expenses: { professionalFees: 450.5 }, zeroAdjustments: false });
   });

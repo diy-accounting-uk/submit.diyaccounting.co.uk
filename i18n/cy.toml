@@ -40288,3 +40288,39 @@ cy = '''<strong>Cofnodion y gwnaethoch eu gwirio</strong>'''
 [strings."vat-submit.on-the-vat-flat-rate-or-b87dce"]
 hash = "b87dceb54d76"
 cy = '''Ar Gynllun Cyfradd Unffurf neu Gynllun Cyfrifyddu Arian Parod TAW? Darllenwch hyn cyn i chi gyflwyno'''
+
+[strings."itsa.se-source-records"]
+hash = "bc8f04d755fd"
+cy = '''Eich cofnodion'''
+
+[strings."itsa.se-source-bank"]
+hash = "c124e78f00ef"
+cy = '''Eich llinellau banc'''
+
+[strings."itsa.se-source-assets"]
+hash = "2ebc03221892"
+cy = '''Yr offer a’r cerbydau yn eich cofnodion'''
+
+[strings."itsa.se-source-all-expenses"]
+hash = "7472315ed1df"
+cy = '''Yr holl dreuliau a ganiateir yn eich cofnodion'''
+
+[strings."itsa.se-check-income"]
+hash = "51595db91914"
+cy = '''Incwm'''
+
+[strings."itsa.se-source-other-income"]
+hash = "e62128ba4c8d"
+cy = '''Yr incwm busnes arall yn eich cofnodion'''
+
+[strings."itsa.se-check-other"]
+hash = "9a63f6c5d5a5"
+cy = '''Manylion eraill'''
+
+[strings."itsa.se-source-journals"]
+hash = "32731e54bc8c"
+cy = '''Dyddlyfrau’r flwyddyn yn eich llyfr DIYA-GL'''
+
+[strings."itsa.se-check-changes"]
+hash = "46cc183793d3"
+cy = '''Y newidiadau i ffigurau CThEF'''

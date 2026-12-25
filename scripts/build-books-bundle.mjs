@@ -290,6 +290,7 @@ export { writeBookJson, writeDiyaGlZip } from "@diy-accounting-uk/diya-gl/dist/a
 export { propertyMarkRefusal } from "./app/services/propertyMarks.js";
 export { reportOfBook } from "./app/services/bookReport.js";
 export { selfEmploymentAdjustmentsFromBook } from "./app/services/selfEmploymentAdjustments.js";
+export { selfEmploymentSourcesFromBook } from "./app/services/selfEmploymentSources.js";
 export { canonicalBookToml, canonicalLinesJsonl } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-canonical.js";
 import JSZip from "jszip";
 import { buildSheetMap, loadSharedStrings, readCellValue } from "@diy-accounting-uk/diya-gl/dist/app/lib/xlsx-parts.js";

@@ -189,6 +189,12 @@ const statement = import("../../lib/records-statement.js").then(({ recordsStatem
   recordsStatement(document.getElementById("annualEditForm"), { dateText: (isoDate) => window.longDate.dayText(isoDate) }),
 );
 let fillSource = null;
+
+function showFill(source) {
+  fillSource = source;
+  workbookPicture.then((picture) => picture?.figuresFilled(source));
+  statement.then(({ showFilled }) => showFilled(source));
+}
 // The card's drop zone is there once this script has mounted the card. The form works with no picture.
 const workbookPicture = import("../../lib/itsa-workbook-picture.js")
   .then(({ mountItsaWorkbookPicture }) => mountItsaWorkbookPicture(document.getElementById("booksImportDrop"), { wholeYear: true }))
@@ -275,12 +281,37 @@ async function saveAnnualSubmission(annualDetails, testScenario, runFraudPrevent
   );
 }
 
+// A person who comes back from HMRC's sign-in finds the form as it was.
+async function putFormBack({ annualDetails, fillSource: savedFrom, form }) {
+  if (!form) return;
+  const { putFormValues } = await import("../../lib/self-employment-check.js");
+  loadedNino = annualDetails.nino;
+  loadedBusinessId = annualDetails.businessId;
+  loadedTaxYear = annualDetails.taxYear;
+  // The rows of the building claims stand before their values go in.
+  populateEditForm(annualDetails);
+  putFormValues(form);
+  updateAllowanceFieldsEnabled();
+  if (savedFrom) showFill(savedFrom);
+  else showNoFill();
+  document.getElementById("loadCriteriaForm").style.display = "none";
+  document.getElementById("annualEditForm").style.display = "block";
+}
+
+async function putFormBackWithoutGrant() {
+  const pendingSave = JSON.parse(sessionStorage.getItem("pendingAnnualSaveRequest") || "null");
+  if (!pendingSave) return;
+  sessionStorage.removeItem("pendingAnnualSaveRequest");
+  await putFormBack(pendingSave);
+}
+
 async function continueAfterOAuth() {
   try {
     const hmrcGrantId = window.hmrcScopeCheck.storedGrantId();
     const pendingLoad = JSON.parse(sessionStorage.getItem("pendingAnnualLoadRequest") || "null");
     const pendingSave = JSON.parse(sessionStorage.getItem("pendingAnnualSaveRequest") || "null");
 
+    if (pendingSave && !pendingLoad) await putFormBack(pendingSave);
     if ((pendingLoad || pendingSave) && (await window.EntitlementStatus?.activityBundleHeld()) === false) {
       sessionStorage.removeItem("pendingAnnualLoadRequest");
       sessionStorage.removeItem("pendingAnnualSaveRequest");
@@ -345,12 +376,13 @@ async function continueAfterOAuth() {
 function handleOAuthCallback() {
   const hmrcGrantId = window.hmrcScopeCheck.storedGrantId();
   if (hmrcGrantId) continueAfterOAuth();
+  else putFormBackWithoutGrant();
 }
 
 async function ensureAuthorizedThen(pendingKey, pendingValue, run) {
   if ((await window.EntitlementStatus?.activityBundleHeld()) === false) {
     window.EntitlementStatus.showPassNeeded("hmrc");
-    return;
+    return "not-filed";
   }
   const hmrcGrantId = window.hmrcScopeCheck.storedGrantId();
   const scopeSufficient = hmrcGrantId && window.hmrcScopeCheck ? await window.hmrcScopeCheck.isTokenSufficient() : !!hmrcGrantId;
@@ -370,9 +402,9 @@ async function ensureAuthorizedThen(pendingKey, pendingValue, run) {
       window.__correlation?.prepareRedirect?.();
     } catch {}
     window.location.href = authResponseUrl;
-    return;
+    return "leaving";
   }
-  await run(hmrcGrantId);
+  return run(hmrcGrantId);
 }
 
 async function handleLoadFormSubmission(event) {
@@ -435,9 +467,32 @@ async function handleSaveClick() {
   const testScenario = document.getElementById("testScenario")?.value;
   const runFraudPreventionHeaderValidation = document.getElementById("runFraudPreventionHeaderValidation")?.checked || false;
 
-  await ensureAuthorizedThen(
+  if ((await window.EntitlementStatus?.activityBundleHeld()) === false) {
+    window.EntitlementStatus.showPassNeeded("hmrc");
+    return;
+  }
+  const { annualSections, openSelfEmploymentCheck } = await import("../../lib/self-employment-check.js");
+  openSelfEmploymentCheck(
+    {
+      kind: "annual",
+      form: document.getElementById("annualEditForm"),
+      filed: siteText("itsa.result-filed-se-annual", "Self-employment annual submission"),
+      filing: { nino: loadedNino, businessId: loadedBusinessId, taxYear: loadedTaxYear },
+      sections: annualSections(annualDetails, fillSource),
+      onFile: () => sendCheckedAnnual(annualDetails, testScenario, runFraudPreventionHeaderValidation),
+    },
+    "saveBtn",
+    fillSource,
+  );
+}
+
+// Sends what the person checked, or goes to HMRC's sign-in with it and with the form as it stands.
+async function sendCheckedAnnual(annualDetails, testScenario, runFraudPreventionHeaderValidation) {
+  const { formValues } = await import("../../lib/self-employment-check.js");
+  const form = formValues(document.getElementById("annualEditForm"));
+  return ensureAuthorizedThen(
     "pendingAnnualSaveRequest",
-    { annualDetails, testScenario, runFraudPreventionHeaderValidation, fillSource },
+    { annualDetails, testScenario, runFraudPreventionHeaderValidation, fillSource, form },
     async (hmrcGrantId) => {
       try {
         showLoading();
@@ -445,6 +500,7 @@ async function handleSaveClick() {
         const saved = await saveAnnualSubmission(annualDetails, testScenario, runFraudPreventionHeaderValidation, hmrcGrantId);
         await showSavedRecord("self-employment", annualDetails, saved, fillSource);
         hideStatus();
+        return "filed";
       } catch (error) {
         if (window.EntitlementStatus?.isBundleRefusal(error)) window.EntitlementStatus.showPassNeeded("hmrc");
         else
@@ -455,6 +511,7 @@ async function handleSaveClick() {
             ),
             "error",
           );
+        return "not-filed";
       } finally {
         hideLoading();
       }
@@ -486,11 +543,7 @@ window.booksImport.mount(document.getElementById("booksImport"), {
   kind: "itsa-annual",
   taxYear: () => loadedTaxYear,
   holdsRecordsFigures: () => RECORDS_FIGURES.some((id) => numberOrUndefined(document.getElementById(id).value) !== undefined),
-  onRecordsFill: (source) => {
-    fillSource = source;
-    workbookPicture.then((picture) => picture?.figuresFilled(source));
-    statement.then(({ showFilled }) => showFilled(source));
-  },
+  onRecordsFill: showFill,
   // Brings the line that says why onto the screen: it stands under the picture.
   onNothingFilled: () => workbookPicture,
   fill: (figures) => {

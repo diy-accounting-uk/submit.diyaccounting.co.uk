@@ -20,6 +20,7 @@ import {
   serveSiteStyles,
   putRecordsFigures,
 } from "./hmrcFieldTableAssets.js";
+import { fileFromCheckPage } from "./ukPropertyBooks.js";
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
 
@@ -165,6 +166,7 @@ test.describe("the self-employment quarterly update", () => {
     }
     await putRecordsFigures(page, { turnover: "1000" });
     await page.click("#submitBtn");
+    await fileFromCheckPage(page);
 
     const panel = page.locator("#failureDetail");
     await expect(panel).toBeVisible();

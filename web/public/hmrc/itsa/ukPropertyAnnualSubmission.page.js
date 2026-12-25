@@ -408,18 +408,7 @@ async function handleLoadFormSubmission(event) {
   );
 }
 
-// The claims for buildings and structures, a row of the check page for each.
-function buildingClaims(claims, rowsId, title) {
-  const amounts = Array.from(document.querySelectorAll(`#${rowsId} input[id$="-amount"]`)).filter(({ value }) => value.trim() !== "");
-  return (claims ?? []).map(({ amount, building }, index) => ({
-    label: `${title}: ${[building.name, building.number, building.postcode].filter(Boolean).join(", ")}`,
-    amount,
-    typed: "claim",
-    fieldId: amounts[index].id,
-  }));
-}
-
-function checkSections({ adjustments, allowances }, { figureOf, labelOf }) {
+function checkSections({ adjustments, allowances }, { buildingClaims, figureOf, labelOf }) {
   const figuresIn = (ids, figures) => ids.filter((id) => figures[id] !== undefined).map((id) => figureOf({ id, amount: figures[id] }));
   const answer = (id, value) => ({
     label: labelOf(id),

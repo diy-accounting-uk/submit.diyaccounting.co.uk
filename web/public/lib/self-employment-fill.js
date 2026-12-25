@@ -10,6 +10,7 @@
 // `page` holds the card's helpers: fieldValue, setField, figureText, figureCount, poundsText, namedList, withoutFinalStop
 // and refusal. `hooks` are the options the page mounted the card with. Each fill gives { message, fillSource }.
 
+import "./records-fill-rules.js";
 import { bookFillSource, keepHandedBook, keepReadBook } from "./vat-fill.js";
 
 // page-chrome.js gives the text in the reader's language; without it the English stands.
@@ -31,6 +32,8 @@ function otherYear(page, fileName, taxYear, formTaxYear) {
     }),
   );
 }
+
+const businessOf = (book) => window.recordsFillRules.whoseBook(book).business || undefined;
 
 // --- The quarterly update ------------------------------------------------------------------------
 
@@ -154,7 +157,13 @@ export async function fillItsaQuarterly({ bundle, source, fileName, fileSha256, 
   const dates = { periodStart: periodStartDate, periodEnd: periodEndDate };
   return {
     message,
-    fillSource: { ...bookFillSource({ bundle, source, fileName, fileSha256 }, dates, keptBookId), taxYear: derived.taxYear, wholeYear },
+    fillSource: {
+      ...bookFillSource({ bundle, source, fileName, fileSha256 }, dates, keptBookId),
+      taxYear: derived.taxYear,
+      wholeYear,
+      businessName: businessOf(source.book),
+      sources: bundle.selfEmploymentSourcesFromBook(source.book, source.lines, dates),
+    },
   };
 }
 
@@ -227,7 +236,14 @@ export async function fillItsaAnnual({ bundle, source, fileName, fileSha256, boo
   const derived = await bundle.deriveItsaAnnualSubmission(source.book, source.lines, {});
   const message = applyAnnualFigures(derived, fileName, page, hooks);
   const keptBookId = await keepReadBook(bundle, source, bookId);
-  return { message, fillSource: { ...bookFillSource({ bundle, source, fileName, fileSha256 }, {}, keptBookId), taxYear: derived.taxYear } };
+  return {
+    message,
+    fillSource: {
+      ...bookFillSource({ bundle, source, fileName, fileSha256 }, {}, keptBookId),
+      taxYear: derived.taxYear,
+      businessName: businessOf(source.book),
+    },
+  };
 }
 
 /** Fills the annual submission from a file of figures that an assistant wrote. */
@@ -271,6 +287,10 @@ export async function fillItsaAdjustments({ bundle, source, fileName, fileSha256
       file: fileName,
       year: derived.taxYear,
     }),
-    fillSource: { ...bookFillSource({ bundle, source, fileName, fileSha256 }, {}, keptBookId), taxYear: derived.taxYear },
+    fillSource: {
+      ...bookFillSource({ bundle, source, fileName, fileSha256 }, {}, keptBookId),
+      taxYear: derived.taxYear,
+      businessName: businessOf(source.book),
+    },
   };
 }

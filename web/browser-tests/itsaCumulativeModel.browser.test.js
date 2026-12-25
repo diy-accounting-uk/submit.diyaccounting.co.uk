@@ -10,6 +10,7 @@ import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
 import { setTimeout as delay } from "timers/promises";
+import { fileFromCheckPage } from "./ukPropertyBooks.js";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
 import {
   serveCarriedIdentifiers,
@@ -141,6 +142,7 @@ test.describe("ITSA cumulative model - self-employment period", () => {
     await page.locator("#taxTakenOffTradingIncome").fill("250.50");
     await captureShots(page, "selfEmploymentPeriod-taxTakenOff");
     await page.locator("#submitBtn").click();
+    await fileFromCheckPage(page);
     await expect.poll(() => page.evaluate(() => window.__sentRequests.length)).toBe(1);
     const cumulative = await page.evaluate(() => window.__sentRequests[0].body);
     expect(cumulative.periodIncome).toEqual({ turnover: 5000, other: 0, taxTakenOffTradingIncome: 250.5 });
@@ -156,6 +158,7 @@ test.describe("ITSA cumulative model - self-employment period", () => {
     await putRecordsFigures(page, { turnover: "1000" });
     await page.locator("#taxTakenOffTradingIncome").fill("250.50");
     await page.locator("#submitBtn").click();
+    await fileFromCheckPage(page);
     await expect.poll(() => page.evaluate(() => window.__sentRequests.length)).toBe(1);
     const dated = await page.evaluate(() => window.__sentRequests[0].body);
     expect(dated.periodIncome.taxTakenOffTradingIncome).toBe(250.5);
@@ -168,6 +171,7 @@ test.describe("ITSA cumulative model - self-employment period", () => {
     await fillIdentity(page, "2025-26");
     await putRecordsFigures(page, { turnover: "5000" });
     await page.locator("#submitBtn").click();
+    await fileFromCheckPage(page);
     await expect.poll(() => page.evaluate(() => window.__sentRequests.length)).toBe(1);
     const sent = await page.evaluate(() => window.__sentRequests[0].body);
     expect(sent.periodIncome).toEqual({ turnover: 5000, other: 0 });
@@ -226,6 +230,7 @@ test.describe("ITSA cumulative model - self-employment amend", () => {
     await putRecordsFigures(page, { turnover: "7100" });
     await page.locator("#taxTakenOffTradingIncome").fill("300");
     await page.locator("button[type=submit]").click();
+    await fileFromCheckPage(page);
     await expect.poll(() => page.evaluate(() => window.__sentRequests.length)).toBe(2);
     const sent = await page.evaluate(() => window.__sentRequests[1].body);
     expect(sent.periodIncome.taxTakenOffTradingIncome).toBe(300);
