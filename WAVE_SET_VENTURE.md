@@ -112,7 +112,7 @@ Not in the set:
 | sheet | JNL5, JNL1, WCT1, RYT1, JNL6 | Opus; JNL5 and JNL6 Sonnet | `app/templates/ltd/`, `app/lib/diya-gl-roll-forward.js`, `app/lib/derivations/company-tax.js`, `app/templates-1/` (new), `app/products/ltd/`, `app/lib/calculators/ltd.js`, `app/lib/anchors/ltd.js`, `app/lib/app-resources.js`, `app/lib/diya-gl-view-server.js`, `scripts/build-diya-gl-bundle.mjs`, `scripts/build-runner.mjs`, `app/bin/write-sweep-set.js`, `diya-gl/README.md`, `diya-gl-docs.md` |
 | faults | SPF1, SPF2 | Sonnet; SPF2 Haiku | `app/products/se/`, `.githooks/`, `app/test/written-workbook-stored-today.test.js` |
 
-State: building since 2026-12-25 on `claude/venture-w01`, from 5dad049b2. sheet: linden (JNL1, then WCT1), pinnacle (WCT1's proof books), everest (RYT1's library part), dynamo (JNL5) and granite (JNL6's text). faults: mistral (SPF1) and dynamo (SPF2). Integrator: apex. The parts of W2 and W3 that share no file with W1 run beside it (operator, 2026-12-25: use every cloud session): jetty and kelp (JNL7), osprey and nadir (JNL8), fusion (JNL2's converter), husky (JNL9's generators), iota (JNL10's script). They land on W2's branch, after W1. The wave branch moved to 6769ecbbd (BMN10). A row is merged when its gates, unit and calc tiers pass; its browser tier runs on beside, and the wave's gate runs it again by shards. apex merges SPF1 and RYT1; blizzard merges W2's rows. Merged and in their long tests: SPF1, RYT1 and SPF2 (apex, then JNL5); both parts of JNL7, JNL8's checks and pages, JNL2's converter (blizzard, then JNL9's generators). Landed on `claude/venture-w01`: SPF1, RYT1, SPF2, JNL5 (02291ef3c). apex merges JNL1 (649db3416) with pinnacle's correction of its loans journal, and tests them once. WCT1 is down to 81 cells, each group tied to one of the four corrections. blizzard makes the tree for JNL2 (`claude/blizzard-integrate-jnl2-base`): W1, JNL1 and every row of JNL7, JNL8 and JNL2's order. Then fusion switches the ids (`target/venture/tasks/w3b-fusion.md`), and from its first push JNL9, JNL10 (two workers) and JNL11 run side by side. JNL1's workbook cells are all inside the operator's list (checked cell by cell).
+State: pull request #273 since 2026-12-25 20:00Z, `claude/venture-w01` at c3536e41b. One check is red, the round trip of the Company workbook (linden).
 
 **W2**
 
@@ -121,7 +121,7 @@ State: building since 2026-12-25 on `claude/venture-w01`, from 5dad049b2. sheet:
 | names-library | JNL7 | Sonnet | the files of its brief, all in `app/lib/` |
 | names-pages | JNL8 | Sonnet | the files of its brief: the checks, `app/products/`, the iXBRL files, `web/diya-gl.co.uk/public/products/`, `diya-gl-engine.js` |
 
-State: pending.
+State: pull request #273 since 2026-12-25 20:00Z, `claude/venture-w01` at c3536e41b. One check is red, the round trip of the Company workbook (linden).
 
 **W3**
 
@@ -129,7 +129,7 @@ State: pending.
 |---|---|---|---|
 | codes | JNL2, JNL9, JNL10 (two agents after its script, one for `app/test/` and one for `web/browser-tests/`), JNL11 | Opus for JNL2, then Sonnet | the whole repository, alone in its wave |
 
-State: pending.
+State: pull request #273 since 2026-12-25 20:00Z, `claude/venture-w01` at c3536e41b. One check is red, the round trip of the Company workbook (linden).
 
 **W4 (look wave)**
 
@@ -137,7 +137,7 @@ State: pending.
 |---|---|---|---|
 | look | the reconciliation pages; `visual-review` of the Journals sheet's picture, the manual's section, the pickers and the trial balance, at 1440, 390 and 320, light and dark; `ui-ux-pro-max` | Sonnet | the pages and pictures, the fixes that the review finds |
 
-State: pending.
+State: pull request #273 since 2026-12-25 20:00Z, `claude/venture-w01` at c3536e41b. One check is red, the round trip of the Company workbook (linden).
 
 ### submit
 
@@ -149,7 +149,7 @@ State: pending.
 | new-videos | YT23's four scripts: a VAT return, a confirmation statement, micro-entity accounts, a Company Tax Return | Opus | the four new `videos/*.json`, their entries in `videos/publish.json`, the option list of `video-capture.yml` |
 | pictures | what MKS2 to MKS6 need: a phone width, a Welsh locale, obligations dated this year, a practice with three clients, an affiliate with referrals | Sonnet | `scripts/site-video-capture.js`, `videos/scene-script.schema.json`, `scripts/lib/video/browserLocale.js`, `app/http-simulator/routes/vat-obligations.js`, `vat-liabilities.js`, `agent-authorisation.js`, the VAT files of `app/http-simulator/scenarios/`, `app/bin/simulatorCommissionRoutes.js` |
 
-State: building since 2026-12-25 on `claude/venture-w01`, from c95483745 (the tip of PR #1017). captions: bugle (CAP1), lantern (the scripts of VMF1 and VMF2), dusk (VMF1's pages and simulator) and nimbus (VMF1's recorder). new-videos: epoch (VAT return, done: `claude/venture-yt23-vat`), garnet (confirmation statement, done: `claude/venture-yt23-confirmation`), flint (micro-entity accounts, done: `claude/venture-yt23-micro`) and harbour (Company Tax Return, done but for its share capital). pictures: jasper (MKS2), indigo (MKS4), kestrel (MKS3, MKS5), onyx (MKS6, then the pictures) and bugle (the posts, done: the practice post is a draft until the catalogue lists the practice on prod). CAP1 is landed (06e9169a2, 7a718971b): cyclone plays its scripts. Beside W1: pebble (JNL12's list and test books). Landed to 8340707c3 (CAP1, MKS2 to MKS6, JNL12's test books, VMF1's pages and recorder, three of YT23's scripts). anvil has jasper's review and the recorder's last part next; then harbour's Company Tax Return, lantern's scripts, cyclone's captions, indigo's VAT scripts, onyx's correction of the practice's numbers and CIB1. The early gate on f10c3daeb: 5,171 browser tests passed; the content scan refuses three made-up VAT numbers (onyx corrects it); the unit, Java, Welsh and simulator parts run. The last gate runs on the wave's final head. Integrator: anvil. The task files are in `target/venture/tasks/`.
+State: landed on `claude/venture-w01` at 500e9f7bb and gated on 2026-12-25.
 
 **W2** (after spreadsheets W3; the pin is a packed diya-gl of that wave until npm has the release)
 
@@ -157,7 +157,7 @@ State: building since 2026-12-25 on `claude/venture-w01`, from c95483745 (the ti
 |---|---|---|---|
 | pin | JNL12 with RYT1's test (two agents: the code, then the tests), then JNL13 | Opus for JNL12's code, then Sonnet | both `package.json` files and lock files, the bundles, `mcp/`, `app/services/selfEmploymentAdjustments.js`, `web/public/lib/test-data-generator.js`, `scripts/write-video-books.js`, `videos/fixtures/ladder/`, `videos/books/`, `videos/manual-company.json`, `rolledBookPriorYear.test.js` and the tests of JNL12's brief |
 
-State: pending.
+State: merged by anvil (`integrate-w2g`, b37d95d63), written against a build of the engine. Browser 5,186 passed, 0 failed. The landing waits for the engine on npm.
 
 **W3 (look wave)**
 
@@ -165,7 +165,7 @@ State: pending.
 |---|---|---|---|
 | look | MKS2 to MKS6: the five pictures and a post for each on the marketing site; `visual-review`, English and Welsh; `ui-ux-pro-max` | Sonnet | `web/marketing/`, the fixes that the review finds |
 
-State: pending.
+State: the five pictures and four of the posts are landed on `claude/venture-w01`; the changes of the marketing site's review are merged by anvil (`integrate-w2c`). MKS5's post is a draft until the catalogue lists the practice on prod.
 
 ## Gates
 
