@@ -75,6 +75,7 @@ Not in the set:
 - **VMF2 is a caption.** The dormant accounts video says why the heading reads micro-entity: a dormant company files through that form. The form does not change.
 - **YT23 is four long videos, with no Shorts.** The confirmation statement starts from the company number, because no DIYA-GL book holds one; the other three start from records typed into a DIYA-GL book. The scripts are written in W1 and recorded after the deploy. The DIYA-GL pages show names and long codes from JNL11 on, so a script finds a field by its name and never by a code.
 - **The five pictures.** The capture script fixes the locale to `en-GB` and takes a viewport from the script. A Welsh page is an address under `/cy/`, so MKS4 needs no other locale if the page keeps its language through sign-in: try that first. The simulator holds two clients with an authority already given (`practiceLicence.behaviour.test.js` line 13); the third client of MKS5 shows as invited, or takes a third registration number. The affiliates are in `simulatorCommissionRoutes.js`. MKS3 gives the simulator a named case with dates of this year, and changes no default answer, because the VAT suites read those. Every picture shows made-up data.
+- **JNL12's list is `target/venture/keep/jnl12-list.md`** (pebble): every place in Submit that reads an account by number, with the ones that fail with no error. One is wrong today, in numbers: `summaryFieldOf` puts the twelve cost accounts of a Basic Sole Trader book on the taxi chart in the wrong HMRC field, or in none, in its year-end adjustments. JNL12 corrects it with the folded map, and a test on `every-account-bst-taxi-chart` holds it. No form that uses it is listed on prod.
 - diya-gl goes to npm with no stored token, by GitHub's identity token. The notice about npm tokens in its log needs no work here.
 - Before the spreadsheets push, `../submit-worktrees/books-toolkit` moves to 69b726af7 or later. Its engine refuses `diya-gl/5` before release A. JNL14 moves it again.
 
@@ -126,7 +127,7 @@ State: pending.
 | new-videos | YT23's four scripts: a VAT return, a confirmation statement, micro-entity accounts, a Company Tax Return | Opus | the four new `videos/*.json`, their entries in `videos/publish.json`, the option list of `video-capture.yml` |
 | pictures | what MKS2 to MKS6 need: a phone width, a Welsh locale, obligations dated this year, a practice with three clients, an affiliate with referrals | Sonnet | `scripts/site-video-capture.js`, `videos/scene-script.schema.json`, `scripts/lib/video/browserLocale.js`, `app/http-simulator/routes/vat-obligations.js`, `vat-liabilities.js`, `agent-authorisation.js`, the VAT files of `app/http-simulator/scenarios/`, `app/bin/simulatorCommissionRoutes.js` |
 
-State: building since 2026-12-25 on `claude/venture-w01`, from c95483745 (the tip of PR #1017). captions: bugle (CAP1), lantern (the scripts of VMF1 and VMF2), dusk (VMF1's pages and simulator) and nimbus (VMF1's recorder). new-videos: epoch (VAT return), garnet (confirmation statement), flint (micro-entity accounts) and harbour (Company Tax Return). pictures: jasper (MKS2), indigo (MKS4), kestrel (MKS3, MKS5), onyx (MKS6) and bugle (the five posts). CAP1 is done: cyclone plays its scripts. Beside W1: pebble (JNL12's list and test books). Integrator: anvil. The task files are in `target/venture/tasks/`.
+State: building since 2026-12-25 on `claude/venture-w01`, from c95483745 (the tip of PR #1017). captions: bugle (CAP1), lantern (the scripts of VMF1 and VMF2), dusk (VMF1's pages and simulator) and nimbus (VMF1's recorder). new-videos: epoch (VAT return), garnet (confirmation statement), flint (micro-entity accounts) and harbour (Company Tax Return). pictures: jasper (MKS2), indigo (MKS4), kestrel (MKS3, MKS5), onyx (MKS6, then the pictures) and bugle (the posts, done: the practice post is a draft until the catalogue lists the practice on prod). CAP1 is landed (06e9169a2, 7a718971b): cyclone plays its scripts. Beside W1: pebble (JNL12's list and test books). Integrator: anvil. The task files are in `target/venture/tasks/`.
 
 **W2** (after spreadsheets W3; the pin is a packed diya-gl of that wave until npm has the release)
 
@@ -164,7 +165,7 @@ State: pending.
 
 ## After the deploy
 
-- **24 recordings**: CAP1's 15, VMF1's `manual-basic-sole-trader`, `short-file-small-company-accounts` and `vat-return-due-date`, VMF2's `file-dormant-accounts`, YT23's four and JNL13's `manual-company`. They run one after another. Then `visual-review`, the publish and the guide's pictures.
+- **26 recordings**: CAP1's 15, and `accounts-and-tax-from-excel-company` and `mcp-harness`, whose captions named a test service too, VMF1's `manual-basic-sole-trader`, `short-file-small-company-accounts` and `vat-return-due-date`, VMF2's `file-dormant-accounts`, YT23's four and JNL13's `manual-company`. They run one after another. Then `visual-review`, the publish and the guide's pictures.
 - **YouTube takes at most 19 uploads with captions in a day** (500 of the day's 10,000 units each), so the uploads take two days.
 - **JNL14** in the private repository.
 - The sitting with the operator, on the day that they choose.
@@ -173,3 +174,10 @@ State: pending.
 
 - spreadsheets: W1 is a whole product, release B: the new Journals sheet, the Corporation Tax and the rolled year. It needs nothing of W2 and W3.
 - submit: W1 needs nothing of the spreadsheets release.
+
+## For the next set
+
+- The marketing page says that an affiliate is paid in cash, and `referrals.toml` has `payCash = false`: no job on prod moves cash.
+- Bundles page: the totals card of one pass is headed "All 1 passes" (`bundles.page.js`).
+- The affiliate's page adds credit and cash into one Held, Payable and Paid.
+- English on the signed-in Welsh VAT journey: "Day pass" in the bundles and the pass, "Toggle Developer Mode", and three messages of `submitVatCallback.page.js`. The list is `target/venture/keep/mks4-welsh-strings.md`.
