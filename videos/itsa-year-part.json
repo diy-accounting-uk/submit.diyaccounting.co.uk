@@ -2,7 +2,7 @@
   "$schema": "./scene-script.schema.json",
   "name": "itsa-year-part",
   "title": "An Income Tax year, quarter to adjustments",
-  "description": "A signed-in walk through the first part of Making Tax Digital for Income Tax across a tax year: sign in, take out Resident Pro, pick a business, file a quarterly update for a self-employment business and for a UK property business, then close the year out with the annual submission and its adjustable summary adjustments. This covers the year up to the adjustments step; losses and claims, the tax calculation and the final declaration are not in this recording.",
+  "description": "A signed-in walk through the first part of Making Tax Digital for Income Tax across a tax year: sign in, take out Resident Pro, pick a business, file a quarterly update for a self-employment business and for a UK property business, then close the year out with the annual submission and an adjustment to HMRC's year-end summary. This covers the year up to the adjustments step; losses and claims, the tax calculation and the final declaration are not in this recording.",
   "auth": "user",
   "pages": [
     "web/public/index.html",
@@ -162,7 +162,9 @@
           "keyWord": "signed",
           "instruction": "Check that the header shows you signed in; if it does not, choose Sign in first."
         },
-        { "action": "callToAction" },
+        {
+          "action": "callToAction"
+        },
         {
           "action": "click",
           "target": {
@@ -355,7 +357,7 @@
         {
           "action": "select",
           "target": "#taxYear",
-          "value": "2024-25",
+          "value": "2026-27",
           "caption": "The tax year this quarter falls in.",
           "headline": "Choose the tax year",
           "keyWord": "year",
@@ -364,38 +366,101 @@
         {
           "action": "fill",
           "target": "#periodStartDate",
-          "value": "2024-04-06"
+          "value": "2026-04-06"
         },
         {
           "action": "fill",
           "target": "#periodEndDate",
-          "value": "2024-07-05"
+          "value": "2026-07-05"
         },
         {
-          "action": "fill",
+          "scrollTo": "#booksImport",
+          "action": "dropFile",
+          "target": "#booksImportDrop",
+          "file": "videos/books/brickwork-pro-se-vat-2026-27.json",
+          "caption": "The figures come from your records. Drop your DIYA-GL book on the form.",
+          "headline": "Load your records",
+          "keyWord": "records",
+          "instruction": "Drop your DIYA-GL book on the box that says Drop a file here."
+        },
+        {
+          "action": "await",
+          "until": "#booksImportStatus:has-text('brickwork-pro-se-vat-2026-27.json'):not(:has-text('Reading'))",
+          "label": "Reading the book",
+          "timeoutMs": 30000,
+          "caption": "The income and expenses fill from the book.",
+          "headline": "Filled from your records",
+          "keyWord": "records",
+          "instruction": "Read the status line that says the figures are filled from your book."
+        },
+        {
+          "scrollTo": "#turnover",
+          "action": "point",
           "target": "#turnover",
-          "value": "1000",
-          "caption": "Then the quarter's income and expenses.",
-          "headline": "Income and expenses",
-          "keyWord": "expenses",
-          "instruction": "Enter the quarter's Turnover and the expenses beside it."
+          "dwellMs": 700,
+          "caption": "The quarter's sales. You type no figure here.",
+          "headline": "Sales from the book",
+          "keyWord": "Sales",
+          "instruction": "Check the turnover against your records."
         },
         {
-          "action": "fill",
+          "action": "point",
           "target": "#costOfGoods",
-          "value": "150"
+          "dwellMs": 700,
+          "caption": "Materials, wages and the other costs come from the same book.",
+          "headline": "Costs from the book",
+          "keyWord": "Costs",
+          "instruction": "Check each expense against your records."
         },
         {
-          "action": "hold",
-          "ms": 500
+          "action": "point",
+          "target": "#submitBtn",
+          "dwellMs": 600,
+          "caption": "Press File quarterly update to check it first.",
+          "headline": "Check before you file",
+          "keyWord": "Check",
+          "instruction": "Choose File quarterly update. The check page opens."
         },
         {
           "action": "click",
-          "target": "#submitBtn",
+          "target": "#submitBtn"
+        },
+        {
+          "scrollTo": "#checkPage",
+          "action": "await",
+          "until": "#itsaCheckHeading",
+          "label": "Opening the check page",
+          "caption": "The check page: nothing has gone to HMRC yet.",
+          "headline": "Nothing is sent yet",
+          "keyWord": "Nothing",
+          "instruction": "Read the check page. HMRC gets nothing until you file from it."
+        },
+        {
+          "scrollTo": "#checkPage .review-table",
+          "action": "point",
+          "target": "#checkPage .review-table",
+          "dwellMs": 900,
+          "caption": "Each figure, and the part of your records it came from.",
+          "headline": "Where each figure came from",
+          "keyWord": "figure",
+          "instruction": "Check each figure and where in your records it came from."
+        },
+        {
+          "scrollTo": "#checkPage .send-step",
+          "action": "click",
+          "target": "#itsaCheckConfirmation",
+          "caption": "Confirm that the figures match your records.",
+          "headline": "Confirm the figures",
+          "keyWord": "Confirm",
+          "instruction": "Tick the box to confirm that the figures match your records."
+        },
+        {
+          "action": "click",
+          "target": "#itsaCheckFileBtn",
           "caption": "File it with HMRC.",
-          "headline": "File with HMRC",
+          "headline": "File the quarter",
           "keyWord": "File",
-          "instruction": "Choose File quarterly update."
+          "instruction": "Choose File quarterly update on the check page."
         },
         {
           "action": "await",
@@ -450,41 +515,87 @@
         {
           "action": "select",
           "target": "#taxYear",
-          "value": "2024-25"
+          "value": "2026-27"
         },
         {
           "action": "fill",
           "target": "#fromDate",
-          "value": "2024-04-06"
+          "value": "2026-04-06"
         },
         {
           "action": "fill",
           "target": "#toDate",
-          "value": "2024-07-05"
+          "value": "2026-07-05"
         },
         {
-          "action": "fill",
+          "scrollTo": "#booksImport",
+          "action": "dropFile",
+          "target": "#booksImportDrop",
+          "file": "videos/books/hollis-lettings-2026-27.json",
+          "caption": "Rent and expenses come from the landlord's own DIYA-GL book.",
+          "headline": "Load the property book",
+          "keyWord": "property",
+          "instruction": "Drop the property business's DIYA-GL book on the box that says Drop a file here."
+        },
+        {
+          "action": "await",
+          "until": "#booksImportStatus:has-text('hollis-lettings-2026-27.json'):not(:has-text('Reading'))",
+          "label": "Reading the book",
+          "timeoutMs": 30000
+        },
+        {
+          "scrollTo": "#incomeFields",
+          "action": "point",
           "target": "#periodAmount",
-          "value": "800",
-          "caption": "Rent received, and the expenses against it.",
-          "headline": "Rent and expenses",
+          "dwellMs": 700,
+          "caption": "The rent for the year so far, from the book.",
+          "headline": "Rent from the book",
           "keyWord": "Rent",
-          "instruction": "Enter the Rental income and the Repairs and maintenance for the quarter."
+          "instruction": "Check the rental income against your records."
         },
         {
-          "action": "fill",
-          "target": "#repairsAndMaintenance",
-          "value": "100"
-        },
-        {
-          "action": "hold",
-          "ms": 500
+          "action": "point",
+          "target": "#submitBtn",
+          "dwellMs": 600,
+          "caption": "Press File quarterly update to check it first.",
+          "headline": "Check before you file",
+          "keyWord": "Check",
+          "instruction": "Choose File quarterly update. The check page opens."
         },
         {
           "action": "click",
-          "target": "#submitBtn",
+          "target": "#submitBtn"
+        },
+        {
+          "scrollTo": "#checkPage",
+          "action": "await",
+          "until": "#itsaCheckHeading",
+          "label": "Opening the check page"
+        },
+        {
+          "scrollTo": "#checkPage .review-table",
+          "action": "point",
+          "target": "#checkPage .review-table",
+          "dwellMs": 900,
+          "caption": "Each figure names the account it came from.",
+          "headline": "Where each figure came from",
+          "keyWord": "figure",
+          "instruction": "Check each figure and the account that it came from."
+        },
+        {
+          "scrollTo": "#checkPage .send-step",
+          "action": "click",
+          "target": "#itsaCheckConfirmation",
+          "caption": "Confirm that the figures match your records.",
+          "headline": "Confirm the figures",
+          "keyWord": "Confirm",
+          "instruction": "Tick the box to confirm that the figures match your records."
+        },
+        {
+          "action": "click",
+          "target": "#itsaCheckFileBtn",
           "caption": "File it with HMRC.",
-          "headline": "File with HMRC",
+          "headline": "File the quarter",
           "keyWord": "File",
           "instruction": "Choose File quarterly update."
         },
@@ -509,116 +620,6 @@
       ]
     },
     {
-      "id": "adjustments",
-      "chapter": "Year end: adjustable summary",
-      "still": true,
-      "steps": [
-        {
-          "action": "goto",
-          "url": "/hmrc/itsa/adjustments.html",
-          "waitFor": "#itsaBsasTriggerForm",
-          "caption": "HMRC works out a business source adjustable summary from the quarters filed.",
-          "headline": "HMRC works out a summary",
-          "keyWord": "summary",
-          "instruction": "Choose Go to year-end adjustments on the dashboard, then ask HMRC for a year-end summary of the quarters you filed."
-        },
-        {
-          "action": "type",
-          "target": "#nino",
-          "text": "{{hmrcNino}}",
-          "clear": true,
-          "secret": true
-        },
-        {
-          "action": "fill",
-          "target": "#businessId",
-          "value": "XBIS00000000001"
-        },
-        {
-          "action": "select",
-          "target": "#taxYear",
-          "value": "2024-25"
-        },
-        {
-          "action": "fill",
-          "target": "#accountingPeriodStartDate",
-          "value": "2024-04-06"
-        },
-        {
-          "action": "fill",
-          "target": "#accountingPeriodEndDate",
-          "value": "2025-04-05"
-        },
-        {
-          "action": "click",
-          "target": "#triggerBtn",
-          "caption": "Trigger the summary and read what HMRC calculated.",
-          "headline": "Trigger HMRC's summary",
-          "keyWord": "summary",
-          "instruction": "Choose Request year-end summary, then read what HMRC calculated."
-        },
-        {
-          "action": "await",
-          "until": "#summaryContainer",
-          "label": "Waiting for HMRC",
-          "timeoutMs": 60000,
-          "caption": "Turnover, expenses and the net profit HMRC worked out.",
-          "headline": "Turnover, expenses, net profit",
-          "keyWord": "profit",
-          "instruction": "Read the turnover, expenses and net profit in HMRC's summary."
-        },
-        {
-          "action": "point",
-          "target": "#summaryDetails",
-          "dwellMs": 500
-        },
-        {
-          "action": "fill",
-          "target": "#adjustTurnover",
-          "value": "100",
-          "caption": "If HMRC's figure is wrong, enter the change to it, then submit.",
-          "headline": "Enter the change",
-          "keyWord": "change",
-          "instruction": "Enter the change to any figure that HMRC's summary gets wrong, then choose Submit adjustment."
-        },
-        {
-          "action": "fill",
-          "target": "#adjustCostOfGoods",
-          "value": "10"
-        },
-        {
-          "action": "click",
-          "target": "#submitAdjustmentBtn"
-        },
-        {
-          "action": "await",
-          "until": "#adjustmentResults",
-          "label": "Waiting for HMRC",
-          "timeoutMs": 60000
-        },
-        {
-          "action": "scroll",
-          "target": "#adjustmentResults"
-        },
-        {
-          "action": "hold",
-          "ms": 600
-        },
-        {
-          "action": "hold",
-          "ms": 2500
-        },
-        {
-          "action": "still",
-          "name": "itsa-year-part-final"
-        },
-        {
-          "action": "hold",
-          "ms": 1200
-        }
-      ]
-    },
-    {
       "id": "annual-submission",
       "chapter": "Year end: annual submission",
       "still": true,
@@ -627,12 +628,11 @@
           "action": "goto",
           "url": "/hmrc/itsa/annualSubmission.html",
           "waitFor": "#itsaAnnualLoadForm",
-          "caption": "The last year-end step saves the annual submission.",
+          "caption": "Once every quarter is in, the year end starts with the annual submission.",
           "headline": "The annual submission",
           "keyWord": "annual",
           "instruction": "Choose Go to annual submission on the Self Assessment dashboard."
         },
-        { "action": "nextVideo" },
         {
           "action": "type",
           "target": "#nino",
@@ -648,7 +648,7 @@
         {
           "action": "select",
           "target": "#taxYear",
-          "value": "2024-25"
+          "value": "2026-27"
         },
         {
           "action": "click",
@@ -664,25 +664,86 @@
           "label": "Loading the annual submission"
         },
         {
-          "action": "click",
-          "target": "#allowanceTypeTrading",
-          "caption": "Claim the trading income allowance instead of itemised ones.",
-          "headline": "Claim the trading allowance",
-          "keyWord": "allowance",
-          "instruction": "Choose Trading income allowance, then enter the amount you claim."
-        },
-        {
+          "scrollTo": ".form-group:has(#basisAdjustment)",
           "action": "fill",
-          "target": "#tradingIncomeAllowance",
-          "value": "1000"
+          "target": "#basisAdjustment",
+          "value": "",
+          "caption": "HMRC's test service loads an example claim. Clear one that is not yours.",
+          "headline": "Clear a claim not yours",
+          "keyWord": "Clear",
+          "instruction": "Clear any claim on the form that is not yours."
+        },
+        {
+          "scrollTo": "#booksImport",
+          "action": "dropFile",
+          "target": "#booksImportDrop",
+          "file": "videos/books/brickwork-pro-se-vat-2026-27-year-end.json",
+          "caption": "The year's allowances come from your records. Drop your DIYA-GL book on the form.",
+          "headline": "Load your records",
+          "keyWord": "records",
+          "instruction": "Drop your DIYA-GL book on the box that says Drop a file here."
+        },
+        {
+          "action": "await",
+          "until": "#booksImportStatus:has-text('brickwork-pro-se-vat-2026-27-year-end.json'):not(:has-text('Reading'))",
+          "label": "Reading the book",
+          "timeoutMs": 30000
+        },
+        {
+          "scrollTo": "#itemisedAllowanceFields",
+          "action": "point",
+          "target": "#annualInvestmentAllowance",
+          "dwellMs": 700,
+          "caption": "The van bought this year fills as the annual investment allowance.",
+          "headline": "Allowances from your records",
+          "keyWord": "records",
+          "instruction": "Check the allowances against your records."
+        },
+        {
+          "action": "point",
+          "target": "#saveBtn",
+          "dwellMs": 600,
+          "caption": "Press Save annual submission to check it first.",
+          "headline": "Check the year",
+          "keyWord": "year",
+          "instruction": "Choose Save annual submission. The check page opens."
         },
         {
           "action": "click",
-          "target": "#saveBtn",
-          "caption": "Save the year's allowances and adjustments.",
-          "headline": "Save allowances and adjustments",
-          "keyWord": "adjustments",
-          "instruction": "Choose Save annual submission."
+          "target": "#saveBtn"
+        },
+        {
+          "scrollTo": "#checkPage",
+          "action": "await",
+          "until": "#itsaCheckHeading",
+          "label": "Opening the check page"
+        },
+        {
+          "scrollTo": "#checkPage .review-table",
+          "action": "point",
+          "target": "#checkPage .review-table",
+          "dwellMs": 900,
+          "caption": "The year's figures, and where in your records each came from.",
+          "headline": "The year's figures",
+          "keyWord": "figures",
+          "instruction": "Check each figure and each claim."
+        },
+        {
+          "scrollTo": "#checkPage .send-step",
+          "action": "click",
+          "target": "#itsaCheckConfirmation",
+          "caption": "Confirm the adjustments and claims you want to make.",
+          "headline": "Confirm your claims",
+          "keyWord": "claims",
+          "instruction": "Tick the box to confirm your adjustments and claims."
+        },
+        {
+          "action": "click",
+          "target": "#itsaCheckFileBtn",
+          "caption": "File the annual submission.",
+          "headline": "File the annual submission",
+          "keyWord": "annual",
+          "instruction": "Choose File annual submission."
         },
         {
           "action": "await",
@@ -693,6 +754,16 @@
           "headline": "HMRC accepts the year",
           "keyWord": "accepts",
           "instruction": "Read the result to check that HMRC accepted the annual submission."
+        },
+        {
+          "scrollTo": "#annualSubmissionResults",
+          "action": "point",
+          "target": "#annualSubmissionResults .filing-result-tax-return",
+          "dwellMs": 700,
+          "caption": "The annual submission is one part of the tax return. The final declaration still files it.",
+          "headline": "The return is still to make",
+          "keyWord": "return",
+          "instruction": "Read what is left to do for your tax return."
         },
         {
           "action": "point",
@@ -733,9 +804,186 @@
         {
           "action": "hold",
           "ms": 1200
+        }
+      ]
+    },
+    {
+      "id": "adjustments",
+      "chapter": "Year end: adjustable summary",
+      "still": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "/hmrc/itsa/adjustments.html",
+          "waitFor": "#itsaBsasTriggerForm",
+          "caption": "Then HMRC's year-end summary. Adjust last: a later submission cancels it.",
+          "headline": "The adjustment comes last",
+          "keyWord": "last",
+          "instruction": "Choose Go to year-end adjustments on the dashboard, then ask HMRC for a year-end summary of the quarters you filed."
         },
-        { "action": "subscribeAsk" },
-        { "action": "endCard" }
+        {
+          "action": "nextVideo"
+        },
+        {
+          "action": "type",
+          "target": "#nino",
+          "text": "{{hmrcNino}}",
+          "clear": true,
+          "secret": true
+        },
+        {
+          "action": "fill",
+          "target": "#businessId",
+          "value": "XBIS00000000001"
+        },
+        {
+          "action": "select",
+          "target": "#taxYear",
+          "value": "2026-27"
+        },
+        {
+          "action": "fill",
+          "target": "#accountingPeriodStartDate",
+          "value": "2026-04-06"
+        },
+        {
+          "action": "fill",
+          "target": "#accountingPeriodEndDate",
+          "value": "2027-04-05"
+        },
+        {
+          "action": "click",
+          "target": "#triggerBtn",
+          "caption": "Trigger the summary and read what HMRC calculated.",
+          "headline": "Trigger HMRC's summary",
+          "keyWord": "summary",
+          "instruction": "Choose Request year-end summary, then read what HMRC calculated."
+        },
+        {
+          "action": "await",
+          "until": "#summaryContainer",
+          "label": "Waiting for HMRC",
+          "timeoutMs": 60000,
+          "caption": "Turnover, expenses and the net profit HMRC worked out.",
+          "headline": "Turnover, expenses, net profit",
+          "keyWord": "profit",
+          "instruction": "Read the turnover, expenses and net profit in HMRC's summary."
+        },
+        {
+          "action": "point",
+          "target": "#summaryDetails",
+          "dwellMs": 500
+        },
+        {
+          "scrollTo": "#booksImport",
+          "action": "dropFile",
+          "target": "#booksImportDrop",
+          "file": "videos/books/brickwork-pro-se-vat-2026-27-year-end.json",
+          "caption": "If HMRC's figure is wrong, correct it with a journal in your book, then drop the book here.",
+          "headline": "Correct it in the book",
+          "keyWord": "book",
+          "instruction": "Enter a journal in your DIYA-GL book for the correction, then drop the book on the form."
+        },
+        {
+          "action": "await",
+          "until": "#booksImportStatus:has-text('brickwork-pro-se-vat-2026-27-year-end.json'):not(:has-text('Reading'))",
+          "label": "Reading the book",
+          "timeoutMs": 30000
+        },
+        {
+          "scrollTo": "#adjustmentRecords",
+          "action": "point",
+          "target": "#adjustmentFields",
+          "dwellMs": 900,
+          "caption": "The form shows the change: £600 off turnover, for an invoice counted twice.",
+          "headline": "The change to HMRC's figure",
+          "keyWord": "change",
+          "instruction": "Read what HMRC has, the change and the corrected figure."
+        },
+        {
+          "action": "point",
+          "target": "#submitAdjustmentBtn",
+          "dwellMs": 600,
+          "caption": "Press Submit adjustment to check it first.",
+          "headline": "Check the adjustment",
+          "keyWord": "adjustment",
+          "instruction": "Choose Submit adjustment. The check page opens."
+        },
+        {
+          "action": "click",
+          "target": "#submitAdjustmentBtn"
+        },
+        {
+          "scrollTo": "#checkPage",
+          "action": "await",
+          "until": "#itsaCheckHeading",
+          "label": "Opening the check page"
+        },
+        {
+          "scrollTo": "#checkPage .review-table",
+          "action": "point",
+          "target": "#checkPage .review-table",
+          "dwellMs": 900,
+          "caption": "The change to HMRC's figure, from the journal in your book.",
+          "headline": "The change, once more",
+          "keyWord": "change",
+          "instruction": "Check the change that HMRC adds to its figure."
+        },
+        {
+          "scrollTo": "#checkPage .send-step",
+          "action": "click",
+          "target": "#itsaCheckConfirmation",
+          "caption": "Confirm that the change matches your journals.",
+          "headline": "Confirm the change",
+          "keyWord": "Confirm",
+          "instruction": "Tick the box to confirm that the changes match the journals in your records."
+        },
+        {
+          "action": "click",
+          "target": "#itsaCheckFileBtn",
+          "caption": "File it. HMRC takes one adjustment to each summary.",
+          "headline": "File the adjustment",
+          "keyWord": "adjustment",
+          "instruction": "Choose File adjustment. HMRC takes one adjustment to each summary."
+        },
+        {
+          "action": "await",
+          "until": "#adjustmentResults",
+          "label": "Waiting for HMRC",
+          "timeoutMs": 60000
+        },
+        {
+          "scrollTo": "#adjustmentResults",
+          "action": "point",
+          "target": "#adjustmentResults .filing-result-tax-return",
+          "dwellMs": 900,
+          "caption": "The adjustment is one part of the tax return. The final declaration still files it.",
+          "headline": "The return is still to make",
+          "keyWord": "return",
+          "instruction": "Read what is left to do for your tax return."
+        },
+        {
+          "action": "hold",
+          "ms": 600
+        },
+        {
+          "action": "hold",
+          "ms": 2500
+        },
+        {
+          "action": "still",
+          "name": "itsa-year-part-final"
+        },
+        {
+          "action": "hold",
+          "ms": 1200
+        },
+        {
+          "action": "subscribeAsk"
+        },
+        {
+          "action": "endCard"
+        }
       ]
     }
   ]

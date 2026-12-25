@@ -21,6 +21,44 @@ const outputDirectory = path.join(repoRoot, "videos/books");
 const FIXTURE_BOOKS = ["brickwork-pro-ltd-vat", "brickwork-pro-se-vat"];
 // The same business a year on, for a video that files the period HMRC holds open now.
 const LATER_YEAR_BOOKS = [{ fixtureName: "brickwork-pro-se-vat", years: 1, bookName: "brickwork-pro-se-vat-2026-27" }];
+// The same business a year before, for a video whose HMRC test service holds the quarters of 2024-25 open.
+const EARLIER_YEAR_BOOKS = [{ fixtureName: "brickwork-pro-se-vat", years: -1, bookName: "brickwork-pro-se-vat-2024-25" }];
+
+// The builder's book as the year goes on: a bill for bricks that the first update left out, then the journal at the year
+// end that takes out an invoice counted twice.
+const LEFT_OUT_BRICKS = {
+  entryNumber: "TXN-9001",
+  sourceJournalID: "purchases",
+  postingDate: "2026-06-18",
+  accountMainID: "5000",
+  amount: 240,
+  documentType: "invoice",
+  documentReference: "PUR-318",
+  detailComment: "Jewson",
+  lineItemComment: "Bricks",
+  taxCode: "S",
+  taxRate: 0.2,
+  paymentMethod: "bank-transfer",
+};
+const INVOICE_COUNTED_TWICE = {
+  entryNumber: "J-1",
+  sourceJournalID: "journal",
+  postingDate: "2027-04-05",
+  accountMainID: "4000",
+  amount: 600,
+  debitCreditCode: "D",
+  documentType: "journal",
+  documentReference: "YEAR-END-1",
+  detailComment: "An invoice counted twice",
+};
+
+function builderBooks(load) {
+  const { book, lines } = shiftBookYears(load("brickwork-pro-se-vat"), 1);
+  return [
+    { bookName: "brickwork-pro-se-vat-2026-27-corrected", data: { book, lines: [...lines, LEFT_OUT_BRICKS] } },
+    { bookName: "brickwork-pro-se-vat-2026-27-year-end", data: { book, lines: [...lines, LEFT_OUT_BRICKS, INVOICE_COUNTED_TWICE] } },
+  ];
+}
 
 // The landlord's book as the year goes on: a gutter repair that the first update left out, then the journal at the
 // year end that takes a tenant's deposit out of the rent.
@@ -108,7 +146,11 @@ export function videoBooks() {
   const load = (fixtureName) => loadDiyaGlData(path.join(fixturesDirectory, fixtureName));
   const books = [
     ...FIXTURE_BOOKS.map((fixtureName) => ({ bookName: fixtureName, data: load(fixtureName) })),
-    ...LATER_YEAR_BOOKS.map(({ fixtureName, years, bookName }) => ({ bookName, data: shiftBookYears(load(fixtureName), years) })),
+    ...[...LATER_YEAR_BOOKS, ...EARLIER_YEAR_BOOKS].map(({ fixtureName, years, bookName }) => ({
+      bookName,
+      data: shiftBookYears(load(fixtureName), years),
+    })),
+    ...builderBooks(load),
     ...landlordBooks(load),
     foreignPropertyBook(),
   ];

@@ -2,7 +2,7 @@
   "$schema": "./scene-script.schema.json",
   "name": "itsa-quarterly-update",
   "title": "From business details to a quarterly update with HMRC",
-  "description": "A signed-in walk through Making Tax Digital for Income Tax: sign in, take out Resident Pro, ask HMRC which businesses and quarterly obligations sit against a National Insurance number, then open the form a quarterly update is filed on.",
+  "description": "A signed-in walk through Making Tax Digital for Income Tax: sign in, take out Resident Pro, ask HMRC which businesses and quarterly obligations sit against a National Insurance number, then fill a quarterly update from a DIYA-GL book and file it.",
   "auth": "user",
   "pages": [
     "web/public/index.html",
@@ -144,7 +144,9 @@
           "keyWord": "signed",
           "instruction": "Check that the header shows you signed in; if it does not, choose Sign in first."
         },
-        { "action": "callToAction" },
+        {
+          "action": "callToAction"
+        },
         {
           "action": "click",
           "target": {
@@ -374,34 +376,97 @@
           "value": "2024-10-05"
         },
         {
-          "action": "fill",
+          "scrollTo": "#booksImport",
+          "action": "dropFile",
+          "target": "#booksImportDrop",
+          "file": "videos/books/brickwork-pro-se-vat-2024-25.json",
+          "caption": "The figures come from your records. Drop your DIYA-GL book on the form.",
+          "headline": "Load your records",
+          "keyWord": "records",
+          "instruction": "Drop your DIYA-GL book on the box that says Drop a file here."
+        },
+        {
+          "action": "await",
+          "until": "#booksImportStatus:has-text('brickwork-pro-se-vat-2024-25.json'):not(:has-text('Reading'))",
+          "label": "Reading the book",
+          "timeoutMs": 30000,
+          "caption": "The income and expenses fill from the book.",
+          "headline": "Filled from your records",
+          "keyWord": "records",
+          "instruction": "Read the status line that says the figures are filled from your book."
+        },
+        {
+          "scrollTo": "#turnover",
+          "action": "point",
           "target": "#turnover",
-          "value": "1000",
-          "caption": "And the quarter's income and expenses.",
-          "headline": "Income and expenses",
-          "keyWord": "expenses",
-          "instruction": "Enter the quarter's Turnover and the expenses beside it."
+          "dwellMs": 700,
+          "caption": "The quarter's sales. You type no figure here.",
+          "headline": "Sales from the book",
+          "keyWord": "Sales",
+          "instruction": "Check the turnover against your records."
         },
         {
-          "action": "fill",
+          "action": "point",
           "target": "#costOfGoods",
-          "value": "150"
-        },
-        {
-          "action": "hold",
-          "ms": 1500
+          "dwellMs": 700,
+          "caption": "Materials, wages and the other costs come from the same book.",
+          "headline": "Costs from the book",
+          "keyWord": "Costs",
+          "instruction": "Check each expense against your records."
         },
         {
           "action": "still",
           "name": "itsa-quarterly-update-form"
         },
         {
-          "action": "click",
+          "action": "point",
           "target": "#submitBtn",
-          "caption": "File the quarter with HMRC.",
+          "dwellMs": 600,
+          "caption": "Press File quarterly update to check it first.",
+          "headline": "Check before you file",
+          "keyWord": "Check",
+          "instruction": "Choose File quarterly update. The check page opens."
+        },
+        {
+          "action": "click",
+          "target": "#submitBtn"
+        },
+        {
+          "scrollTo": "#checkPage",
+          "action": "await",
+          "until": "#itsaCheckHeading",
+          "label": "Opening the check page",
+          "caption": "The check page: nothing has gone to HMRC yet.",
+          "headline": "Nothing is sent yet",
+          "keyWord": "Nothing",
+          "instruction": "Read the check page. HMRC gets nothing until you file from it."
+        },
+        {
+          "scrollTo": "#checkPage .review-table",
+          "action": "point",
+          "target": "#checkPage .review-table",
+          "dwellMs": 900,
+          "caption": "Each figure, and the part of your records it came from.",
+          "headline": "Where each figure came from",
+          "keyWord": "figure",
+          "instruction": "Check each figure and where in your records it came from."
+        },
+        {
+          "scrollTo": "#checkPage .send-step",
+          "action": "click",
+          "target": "#itsaCheckConfirmation",
+          "caption": "Confirm that the figures match your records.",
+          "headline": "Confirm the figures",
+          "keyWord": "Confirm",
+          "instruction": "Tick the box to confirm that the figures match your records."
+        },
+        {
+          "action": "click",
+          "target": "#itsaCheckFileBtn",
+          "caption": "File it with HMRC.",
           "headline": "File the quarter",
           "keyWord": "File",
-          "instruction": "Choose File quarterly update."
+          "instruction": "Choose File quarterly update on the check page."
         },
         {
           "action": "await",
@@ -430,8 +495,13 @@
           "dwellMs": 600,
           "instruction": "Check the period and note the HMRC reference on the result."
         },
-        { "action": "rest" },
-        { "action": "hold", "ms": 2500 },
+        {
+          "action": "rest"
+        },
+        {
+          "action": "hold",
+          "ms": 2500
+        },
         {
           "action": "still",
           "name": "itsa-quarterly-update-filed"
@@ -456,7 +526,9 @@
           "keyWord": "record",
           "instruction": "Choose Go to view a period summary, then look up the quarter you filed."
         },
-        { "action": "nextVideo" },
+        {
+          "action": "nextVideo"
+        },
         {
           "action": "type",
           "target": "#nino",
@@ -516,7 +588,9 @@
           "dwellMs": 600,
           "instruction": "Check the quarter's income and expenses in the record below its heading."
         },
-        { "action": "rest" },
+        {
+          "action": "rest"
+        },
         {
           "action": "hold",
           "ms": 2500
@@ -533,8 +607,12 @@
           "action": "hold",
           "ms": 1200
         },
-        { "action": "subscribeAsk" },
-        { "action": "endCard" }
+        {
+          "action": "subscribeAsk"
+        },
+        {
+          "action": "endCard"
+        }
       ]
     }
   ]
