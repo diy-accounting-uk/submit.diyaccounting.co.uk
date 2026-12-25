@@ -1,8 +1,8 @@
 {
   "$schema": "./scene-script.schema.json",
   "name": "itsa-foreign-property-year",
-  "title": "A foreign property year: France and Spain, annual submission and adjustments",
-  "description": "A signed-in walk through Making Tax Digital for Income Tax for a foreign property business: sign in, take out Resident Pro, then save the annual submission for two countries, France and Spain, and read and adjust the year-end summary HMRC works out.",
+  "title": "A foreign property year: France and Spain, annual submission and year-end summary",
+  "description": "A signed-in walk through Making Tax Digital for Income Tax for a foreign property business: sign in, take out Resident Pro, then save the annual submission for two countries, France and Spain, and read and confirm the year-end summary HMRC works out.",
   "auth": "user",
   "pages": [
     "web/public/index.html",
