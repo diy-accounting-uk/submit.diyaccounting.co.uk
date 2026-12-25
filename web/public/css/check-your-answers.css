@@ -121,6 +121,11 @@
     flex: none;
   }
 
+  .review-table td.review-table__words {
+    flex: 1 1 100%;
+    text-align: left;
+  }
+
   .review-table--boxes td:first-child {
     flex: 0 0 5.25rem;
   }

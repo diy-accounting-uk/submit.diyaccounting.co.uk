@@ -105,7 +105,7 @@ function figureRow(figure) {
     {},
     create("th", { scope: "row" }, labelWithReference(figure)),
     sourceCell(figure),
-    create("td", { className: "amount" }, valueOf(figure)),
+    create("td", { className: figure.text ? "review-table__words" : "amount" }, valueOf(figure)),
   );
 }
 

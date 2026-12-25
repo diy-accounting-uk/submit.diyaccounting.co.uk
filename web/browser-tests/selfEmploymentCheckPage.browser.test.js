@@ -284,6 +284,25 @@ for (const { file, api, opener, form, result, fill, heading, says, typed, rows }
   });
 }
 
+for (const width of [1920, 390, 320]) {
+  test(`a claim that is words stands whole on the annual check page, ${width} pixels wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1000 });
+    const held = { nonFinancials: { class4NicsExemptionReason: "over-state-pension-age" } };
+    await openSignedInPage(page, "annualSubmission.html", { answers: { [ANNUAL_API]: held } });
+    await identify(page);
+    await page.locator("#loadBtn").click();
+    await page.locator("#saveBtn").click();
+    const claim = page.locator("#checkPage tbody td:last-child", { hasText: "Over State Pension age" });
+    await expect(claim).toBeVisible();
+    const [right, edge] = await claim.evaluate((cell) => {
+      const words = document.createRange();
+      words.selectNodeContents(cell);
+      return [words.getBoundingClientRect().right, cell.closest("table").getBoundingClientRect().right];
+    });
+    expect(right).toBeLessThanOrEqual(edge);
+  });
+}
+
 test("the annual check page shows each claim that HMRC held and that goes again", async ({ page }) => {
   const held = {
     adjustments: { basisAdjustment: 100, balancingChargeBpra: 20 },
