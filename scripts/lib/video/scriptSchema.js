@@ -48,7 +48,7 @@ const STEP_REQUIRED_FIELDS = {
   fill: ["target", "value"],
   press: ["key"],
   tab: [],
-  select: ["target", "value"],
+  select: ["target"],
   dropFile: ["target", "file"],
   testScenario: ["value"],
   checkHidden: ["target"],
@@ -202,6 +202,11 @@ function validateStep(step, scenePath, sceneId, stepIndex, auth, stepCount) {
   if (!(step.action in STEP_REQUIRED_FIELDS)) fail(path, `unknown action "${step.action}"`);
   requireKeys(step, STEP_REQUIRED_FIELDS[step.action], path);
   if ("target" in step) validateTarget(step.target, `${path}.target`);
+  if (step.action === "select" && "value" in step === "option" in step) {
+    fail(path, "a select step names its choice by value or by option, the name on the page, and not by both");
+  }
+  if ("option" in step && (typeof step.option !== "string" || step.option.trim() === ""))
+    fail(`${path}.option`, "must be a non-empty name");
   if ("headlineBeside" in step && typeof step.headlineBeside !== "boolean") fail(`${path}.headlineBeside`, "must be true or false");
   if ("scrollTo" in step) {
     if (NO_SCROLL_TO_ACTIONS.has(step.action)) fail(`${path}.scrollTo`, `a "${step.action}" step has no page to scroll`);

@@ -20,7 +20,7 @@ import { executeAction, SceneStepError } from "../../../scripts/lib/video/action
 function fakeSelect({ options, accepts }) {
   return {
     value: options[0],
-    options: options.map((value) => ({ value })),
+    options: options.map((option) => (typeof option === "string" ? { value: option, label: option } : option)),
     dispatched: [],
     dispatchEvent(event) {
       this.dispatched.push({ type: event.type, bubbles: event.bubbles });
@@ -80,6 +80,34 @@ describe("select action", () => {
       { type: "input", bubbles: true },
       { type: "change", bubbles: true },
     ]);
+  });
+
+  describe("by the option's name", () => {
+    const accounts = [
+      { value: "5500", label: "5500 \u2014 Advertising" },
+      { value: "5501", label: "5501 \u2014 General Admin (Telephone, Postage & Stationery)" },
+      { value: "5502-00", label: "Business entertainment" },
+      { value: "DR", label: "Amount received debtors (DR)" },
+    ];
+    const choose = async (option, options = accounts) => {
+      const page = pageWithSelect(fakeSelect({ options, accepts: true }));
+      await executeAction(page, { action: "select", target: "#account", option }, ctx);
+      return page.selectLocator.selectOption.mock.calls;
+    };
+
+    test("picks an account whatever its code, and one that shows its name alone", async () => {
+      expect(await choose("Advertising")).toEqual([["5500"]]);
+      expect(await choose("General Admin (Telephone, Postage & Stationery)")).toEqual([["5501"]]);
+      expect(await choose("Amount received debtors")).toEqual([["DR"]]);
+      expect(await choose("Business entertainment")).toEqual([["5502-00"]]);
+    });
+
+    test("fails on a name that no option has, and on one that two have", async () => {
+      await expect(choose("General Admin")).rejects.toThrow(/has no one option named "General Admin"/);
+      await expect(choose("Advertising", [...accounts, { value: "5599", label: "5599 \u2014 Advertising" }])).rejects.toBeInstanceOf(
+        SceneStepError,
+      );
+    });
   });
 
   test("fails with a SceneStepError when the element refuses the value", async () => {

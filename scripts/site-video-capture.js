@@ -215,7 +215,7 @@ function describeStep(step, waitMs, values, now) {
     case "rest":
       return "moves the pointer off the content";
     case "select":
-      return `selects "${step.value}" in ${describeTarget(step.target)}`;
+      return `selects "${step.option ?? step.value}" in ${describeTarget(step.target)}`;
     case "dropFile":
       return `drops ${step.name || path.basename(step.file)} onto ${describeTarget(step.target)}`;
     case "createPass":

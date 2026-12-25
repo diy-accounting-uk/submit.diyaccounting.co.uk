@@ -25,6 +25,7 @@ on:
           - 'view-payments'
           - 'view-penalties'
           - 'submit-return'
+          - 'vat-return-from-scratch'
           - 'vat-hmrc-assist'
           - 'itsa-business-details'
           - 'itsa-quarterly-update'

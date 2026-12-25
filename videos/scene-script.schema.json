@@ -524,13 +524,19 @@
           "if": { "properties": { "action": { "const": "select" } } },
           "then": {
             "additionalProperties": false,
-            "required": ["action", "target", "value"],
+            "required": ["action", "target"],
+            "oneOf": [{ "required": ["value"] }, { "required": ["option"] }],
             "properties": {
               "action": {},
               "crop": { "$ref": "#/definitions/crop" },
               "frame": { "$ref": "#/definitions/frame" },
               "target": { "$ref": "#/definitions/target" },
               "value": { "type": "string" },
+              "option": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The option's name as the page shows it, without an account's code: Advertising picks \"5500 \u2014 Advertising\". Use it in place of value where the value is a code."
+              },
               "caption": { "type": "string" },
               "instruction": {
                 "type": "string",

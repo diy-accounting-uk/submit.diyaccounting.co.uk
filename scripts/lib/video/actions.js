@@ -270,11 +270,32 @@ async function doTab(page) {
   return { waitMs: 0, rect: null };
 }
 
+// An account's option reads "5500 — Advertising" and a bank code's "Amount received debtors (DR)": the name is what is left
+// without the code.
+const optionNameOf = (label) =>
+  label
+    .replace(/^\S+ [\u2014\u2013-] /, "")
+    .replace(/ \([A-Z]{1,4}\)$/, "")
+    .trim();
+
+async function optionValueNamed(locator, name) {
+  const options = await locator.evaluate((el) => Array.from(el.options, ({ value, label }) => ({ value, label })));
+  const named = options.filter(({ label }) => label.trim() === name || optionNameOf(label) === name);
+  return named.length === 1 ? named[0].value : null;
+}
+
 async function doSelect(page, step, ctx) {
   const locator = await requireLocator(page, step, ctx);
   const rect = await pointAndReturnRect(page, locator, ctx.onTargetRect);
   await overlay.highlight(page, rect, 400);
-  const value = step.value;
+  const value = "option" in step ? await optionValueNamed(locator, step.option) : step.value;
+  if (value === null) {
+    await writeFailureStill(page, ctx);
+    throw new SceneStepError(
+      `scene "${ctx.sceneId}" step ${ctx.stepIndex} (select): ${JSON.stringify(step.target)} has no one option named ${JSON.stringify(step.option)}`,
+      { sceneId: ctx.sceneId, stepIndex: ctx.stepIndex, target: step.target },
+    );
+  }
   const listed = await locator.evaluate((el, wanted) => Array.from(el.options).some((option) => option.value === wanted), value);
   if (listed) {
     await locator.selectOption(value);

@@ -85,6 +85,7 @@ path = [
   "vat-return-due-date",
   "short-submit-return",
   "submit-return",
+  "vat-return-from-scratch",
   "vat-from-books",
   "vat-from-excel-self-employed",
   "vat-from-excel-company",

@@ -661,6 +661,48 @@
       "videoId": "4uy7TRmWahQ"
     },
     {
+      "id": "vat-return-from-scratch",
+      "catalogueActivity": "submit-vat",
+      "group": "vat",
+      "publish": false,
+      "pipelineVersion": 11,
+      "sourceRun": null,
+      "sourceArtifact": null,
+      "videoFile": "target/videos/vat-return-from-scratch/vat-return-from-scratch.mp4",
+      "captionFile": "target/videos/vat-return-from-scratch/vat-return-from-scratch.vtt",
+      "title": "How to submit a VAT return in the UK, from scratch",
+      "description": "Do this now: https://submit.diyaccounting.co.uk/go/vat-return-from-scratch\n\nDIY Accounting Submit sends VAT returns to HMRC under Making Tax Digital for 99p a month on Resident VAT, with a free day pass to try it. This video starts with no records and no account: it makes a DIYA-GL book (one business's sales, purchases and bank lines) in the browser at https://diya-gl.co.uk/ and types in a quarter's sales and purchases. The book works out the VAT return, then the video signs in, takes the day pass, connects to HMRC and submits the return. The filing goes to a local simulator of HMRC's service and is not a live filing. The HMRC sign-in and access step is shown in full at {{video:hmrc-authorise}}. It's a real recording of the product, not a mockup. Try it yourself at https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video.",
+      "localizations": {
+        "no": {
+          "title": "Slik leverer du en VAT-melding i Storbritannia, helt fra begynnelsen",
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/vat-return-from-scratch\n\nDIY Accounting Submit sender VAT-meldinger til HMRC under Making Tax Digital for 99p i måneden på Resident VAT, med et gratis dagspass for å prøve. Videoen starter uten regnskap og uten konto: den oppretter en DIYA-GL-bok (én virksomhets salg, kjøp og banklinjer) i nettleseren på https://diya-gl.co.uk/ og registrerer salg og kjøp for ett kvartal. Boken regner ut VAT-meldingen, og deretter logger videoen inn, tar dagspasset, kobler til HMRC og leverer meldingen. Innleveringen går til en lokal simulator av HMRCs tjeneste og er ikke en ekte innlevering. Trinnet der du logger inn hos HMRC og gir tilgang vises i sin helhet i {{video:hmrc-authorise}}. Dette er et ekte opptak av produktet, ikke en mockup. Prøv selv på https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video."
+        },
+        "nl": {
+          "title": "Een VAT-aangifte indienen in het Verenigd Koninkrijk, vanaf nul",
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/vat-return-from-scratch\n\nDIY Accounting Submit verstuurt VAT-aangiften naar HMRC onder Making Tax Digital voor 99p per maand met Resident VAT, met een gratis dagpas om het uit te proberen. Deze video begint zonder administratie en zonder account: hij maakt een DIYA-GL-boek (de verkopen, inkopen en bankregels van één bedrijf) in de browser op https://diya-gl.co.uk/ en voert de verkopen en inkopen van een kwartaal in. Het boek berekent de VAT-aangifte, en daarna logt de video in, neemt de dagpas, maakt verbinding met HMRC en dient de aangifte in. De aangifte gaat naar een lokale simulator van de dienst van HMRC en is geen live indiening. De HMRC-aanmelding en de toegangsstap staan volledig in {{video:hmrc-authorise}}. Het is een echte opname van het product, geen mockup. Probeer het zelf op https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video."
+        },
+        "es": {
+          "title": "Cómo presentar una declaración de VAT en el Reino Unido, desde cero",
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/vat-return-from-scratch\n\nDIY Accounting Submit envía declaraciones de VAT (IVA del Reino Unido) a HMRC con Making Tax Digital por 99p al mes con Resident VAT, con un pase de un día gratis para probarlo. Este vídeo empieza sin registros y sin cuenta: crea un archivo DIYA-GL (las ventas, las compras y las líneas bancarias de un negocio) en el navegador en https://diya-gl.co.uk/ e introduce las ventas y las compras de un trimestre. El archivo calcula la declaración de VAT y después el vídeo inicia sesión, toma el pase de un día, conecta con HMRC y presenta la declaración. La presentación va a un simulador local del servicio de HMRC y no es una presentación real. El paso de inicio de sesión y acceso en HMRC se muestra completo en {{video:hmrc-authorise}}. Es una grabación real del producto, no una maqueta. Pruébelo usted mismo en https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video."
+        },
+        "zh-CN": {
+          "title": "如何从零开始在英国提交 VAT 申报表",
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/vat-return-from-scratch\n\nDIY Accounting Submit 通过 Making Tax Digital 向 HMRC 提交 VAT（增值税）申报表，Resident VAT 套餐每月 99p，并提供免费日通行证供试用。本视频从没有任何记录、没有账户开始：在浏览器中打开 https://diya-gl.co.uk/ ，新建一个 DIYA-GL book（一家企业的销售、采购和银行明细），并录入一个季度的销售和采购。DIYA-GL book 算出 VAT 申报表，随后视频登录、领取日通行证、连接 HMRC 并提交申报表。申报发送到 HMRC 服务的本地模拟器，不是正式申报。HMRC 登录与授权步骤的完整演示见 {{video:hmrc-authorise}}。这是产品的真实录制，不是模型演示。亲自试用：https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video."
+        },
+        "ur": {
+          "title": "برطانیہ میں VAT ریٹرن شروع سے کیسے جمع کرائیں",
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/vat-return-from-scratch\n\nDIY Accounting Submit، Making Tax Digital کے تحت VAT ریٹرن HMRC کو Resident VAT پر 99p ماہانہ میں بھیجتا ہے، اور آزمانے کے لیے مفت ڈے پاس بھی ملتا ہے۔ یہ ویڈیو بغیر کسی ریکارڈ اور بغیر اکاؤنٹ کے شروع ہوتی ہے: براؤزر میں https://diya-gl.co.uk/ پر ایک DIYA-GL book (ایک کاروبار کی فروخت، خریداری اور بینک کی لائنیں) بناتی ہے اور ایک سہ ماہی کی فروخت اور خریداری درج کرتی ہے۔ DIYA-GL book سے VAT ریٹرن بنتا ہے، پھر ویڈیو سائن اِن کرتی ہے، ڈے پاس لیتی ہے، HMRC سے جڑتی ہے اور ریٹرن جمع کراتی ہے۔ یہ فائلنگ HMRC کی سروس کے مقامی سمیولیٹر کو جاتی ہے، یہ لائیو فائلنگ نہیں ہے۔ HMRC میں سائن اِن اور رسائی کا مرحلہ مکمل طور پر {{video:hmrc-authorise}} پر دکھایا گیا ہے۔ یہ پروڈکٹ کی اصل ریکارڈنگ ہے، کوئی ماک اپ نہیں۔ خود آزمائیں: https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video ۔"
+        },
+        "sv": {
+          "title": "Så lämnar du in en VAT-deklaration i Storbritannien, från början",
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/vat-return-from-scratch\n\nDIY Accounting Submit skickar VAT-deklarationer till HMRC enligt Making Tax Digital för 99p i månaden på Resident VAT, med ett gratis dagspass för att prova. Videon börjar utan bokföring och utan konto: den skapar en DIYA-GL-bok (ett företags försäljning, inköp och bankrader) i webbläsaren på https://diya-gl.co.uk/ och matar in försäljning och inköp för ett kvartal. Boken räknar ut VAT-deklarationen, och sedan loggar videon in, tar dagspasset, ansluter till HMRC och lämnar in deklarationen. Inlämningen går till en lokal simulator av HMRC:s tjänst och är ingen skarp inlämning. Inloggningen och åtkomststeget hos HMRC visas i sin helhet i {{video:hmrc-authorise}}. Det är en riktig inspelning av produkten, inte en mockup. Prova själv på https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video."
+        }
+      },
+      "landingPath": "/hmrc/vat/submitVat.html",
+      "tags": ["DIY Accounting", "how to submit a VAT return", "VAT return UK", "first VAT return", "making tax digital VAT", "HMRC"],
+      "categoryId": "27"
+    },
+    {
       "id": "view-return",
       "catalogueActivity": "view-vat-return",
       "group": "vat",
