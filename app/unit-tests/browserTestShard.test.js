@@ -60,4 +60,27 @@ describe("the browser test shards", () => {
     const printed = execFileSync("node", ["scripts/browser-test-shard.mjs", `1/${total}`], { encoding: "utf8" });
     expect(printed.trim().split("\n")).toEqual(shardsByTime(browserTestFiles(), times, total)[0]);
   });
+
+  it("run four tests at once, past Playwright's own cap of half the CPUs", () => {
+    expect(shardStep.env.PW_BROWSER_WORKERS).toBe("4");
+    expect(shardStep.run).toContain('npx playwright test --project=browser-tests --workers="$PW_BROWSER_WORKERS" $FILES');
+  });
+
+  it("keep a trace and a screenshot of a failed test, and nothing of a passed one", () => {
+    const readBrowserProject = (env) =>
+      JSON.parse(
+        execFileSync(
+          "node",
+          [
+            "--input-type=module",
+            "-e",
+            'const { default: config } = await import("./playwright.config.js"); const { workers, use } = config.projects.find(({ name }) => name === "browser-tests"); console.log(JSON.stringify({ workers, video: use.video, trace: use.trace, screenshot: use.screenshot }));',
+          ],
+          { encoding: "utf8", env: { PATH: process.env.PATH, ...env } },
+        ),
+      );
+    const { SHARD, ...recording } = shardStep.env;
+    expect(readBrowserProject(recording)).toEqual({ workers: 4, video: "off", trace: "retain-on-failure", screenshot: "only-on-failure" });
+    expect(readBrowserProject({ ...recording, TEST_AUTH_PASSWORD: "x" }).trace).toBeUndefined();
+  });
 });

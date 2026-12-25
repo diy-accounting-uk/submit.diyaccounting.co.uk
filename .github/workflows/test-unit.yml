@@ -164,7 +164,7 @@ jobs:
 
       - run: npm run test:web-unit
 
-  # The browser tests run on one worker, so three shards cut the wall time to about a third.
+  # Three shards, each with four tests at once: one for each CPU of the runner of a public repository.
   # `npm-browser-test` below keeps the job name and gathers the shards.
   npm-browser-test-shard:
     if: ${{ inputs.code == 'true' && inputs.build == 'true' }}
@@ -211,11 +211,15 @@ jobs:
       - name: Run the browser tests of the shard
         env:
           SHARD: ${{ matrix.shard }}/3
+          PW_BROWSER_WORKERS: '4'
+          PW_VIDEO: 'off'
+          PW_TRACE: 'retain-on-failure'
+          PW_SCREENSHOT: 'only-on-failure'
         run: |
           set -euo pipefail
           FILES=$(node scripts/browser-test-shard.mjs "$SHARD")
           # shellcheck disable=SC2086 # one path a line, none with a space
-          npx playwright test --project=browser-tests $FILES
+          npx playwright test --project=browser-tests --workers="$PW_BROWSER_WORKERS" $FILES
 
       # A failed shard keeps its screenshots and traces, so an intermittent failure can be read.
       - name: Save the browser test results of a failed shard
