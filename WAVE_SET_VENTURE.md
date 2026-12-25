@@ -193,3 +193,5 @@ State: pending.
 - **A Company book started on diya-gl.co.uk has no line for its share capital or an opening balance**, so the accounts that it makes show called up share capital of 0. Submit's micro-entity form takes the shares by hand. The page sends the person to the workbook.
 - The UTR typed in Business details on diya-gl.co.uk does not reach the Company Tax Return form.
 - A confirmed payroll line in a Basic Sole Trader or a Taxi Driver book counts in no figure and in no cell of the workbook. No page, command or tool can import one into such a book today.
+- **The sole trader workbook's boxes 5 and 6 are each one day out.** They say "started after 6 April 2026" and "ceased before 5 April 2027", where HMRC's SA103S for 2025-26 says after 5 April and before 6 April. It is a change of a workbook, so it needs the operator's yes.
+- A headline can stay over the page after HMRC's permission step in five more scripts, and the Save headline has no target in five (lantern's report on `claude/venture-vmf-scripts` names them). Look at them when each is recorded.
