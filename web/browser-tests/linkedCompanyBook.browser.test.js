@@ -274,14 +274,14 @@ test.describe("a link that holds a company's DIYA-GL book", () => {
       "",
       "2026-03-31",
       "Company Tax Return for 1 April 2025 to 31 March 2026, company 87654321.",
-      `from ${FILE_NAME} for the period 1 April 2025 to 31 March 2026. Check them,`,
+      `from ${FILE_NAME} for the period 1 April 2025 to 31 March 2026.`,
     ],
     [
       "en",
       "",
       "2026-06-30",
       "Company Tax Return for 1 April 2025 to 30 June 2026, company 87654321. This period of account files as two returns.",
-      `from ${FILE_NAME} for the period 1 April 2025 to 30 June 2026. Check them,`,
+      `from ${FILE_NAME} for the period 1 April 2025 to 30 June 2026.`,
     ],
     [
       "cy",
@@ -312,9 +312,7 @@ test.describe("a link that holds a company's DIYA-GL book", () => {
     });
     const splits = async (at) => {
       await filled(at);
-      await expect(at.locator("#booksImportStatus")).toContainText(
-        `from ${FILE_NAME} for the period 1 April 2025 to 30 June 2026. Check them,`,
-      );
+      await expect(at.locator("#booksImportStatus")).toContainText(`from ${FILE_NAME} for the period 1 April 2025 to 30 June 2026.`);
       await expect(at.locator("#periodEnd")).toHaveValue(period.periodEnd);
       await expect(at.locator("#longPeriodPanel")).toContainText("This period of account files as two returns");
       await expect(at.locator("#workedTax").getByRole("heading", { name: /Return 1 of 2/ })).toBeVisible();

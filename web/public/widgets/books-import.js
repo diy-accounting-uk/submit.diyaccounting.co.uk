@@ -632,8 +632,7 @@
       document.getElementById("companyTaxDifferences")?.remove();
       options.onFilled?.(undefined);
       window.handoffArrival.clear();
-      const values = { refused: refusedFile, file };
-      return ` ${siteText("widget.books-earlier-out", "{refused} filled nothing, so the figures from {file} are gone too: the form is as it was before that file.", values)}`;
+      return ` ${siteText("widget.books-earlier-out", "The figures from {file} are gone too: the form is as it was before that file.", { file })}`;
     }
 
     // The person says that there was nothing to declare for the period, and the boxes then fill with nil.

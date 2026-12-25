@@ -15487,8 +15487,8 @@ hash = "9783ab8c72d1"
 cy = '''Y cyfrifon a ffeiliwyd gyda’r Ffurflen'''
 
 [strings."ch.ct.record-accounts-explanation"]
-hash = "4f72908e606d"
-cy = '''Mae CThEF yn cymryd cyfrifon y cwmni gyda’r Ffurflen. Dyma’r un ffigurau a ffeiliwyd gennych yn Nhŷ’r Cwmnïau.'''
+hash = "d1d37de6896d"
+cy = '''Mae CThEF yn cymryd cyfrifon y cwmni gyda’r Ffurflen. Dyma’r cyfrifon a gafodd.'''
 
 [strings."ch.ct.record-accounts-frame"]
 hash = "46558954ed7a"
@@ -24496,8 +24496,8 @@ hash = "6f1d078e1d3f"
 cy = '''Dyma gyfrifon cyntaf y cwmni: mae’r cyfnod yn dechrau ar y diwrnod y cafodd ei gorffori, {date}, felly nid oes blwyddyn flaenorol.'''
 
 [strings."ch.first-accounts.prior-year-shown"]
-hash = "cf6d0bca4819"
-cy = '''Nid dyma gyfrifon cyntaf y cwmni, felly maent yn dangos ffigurau’r flwyddyn flaenorol wrth ochr ffigurau eleni. Dim ond cyfrifon cyntaf, sy’n dechrau ar y diwrnod y cafodd y cwmni ei gorffori, sy’n eu gadael allan.'''
+hash = "5b8ca8bff42f"
+cy = '''Nid dyma gyfrifon cyntaf y cwmni, felly mae’r blwch hwn yn aros wedi’i dicio.'''
 
 [strings."ch.filing.no-comparatives-why"]
 hash = "503f3e5ce5ba"
@@ -27463,8 +27463,8 @@ hash = "47818e36ba48"
 cy = '''Llenwyd {figures} o {file} ar gyfer y cyfnod {start} hyd at {end}. Gwiriwch nhw, yna cyflwynwch.'''
 
 [strings."ch.books-filled-ct-book"]
-hash = "46de5be7a8ee"
-cy = '''Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}. Gwiriwch nhw, ychwanegwch yr UTR, yr ateb am fusnes gweithredol, datganiadau’r cyfrifon a’r datganiad, yna ewch i’r rhagolwg.'''
+hash = "cef193a5ce07"
+cy = '''Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}.'''
 
 [strings."ch.books-filled-ct-figures"]
 hash = "a8cfa492a0d3"
@@ -27479,8 +27479,8 @@ hash = "729b19fe48df"
 cy = '''Gwiriwch y ffigurau, ychwanegwch yr UTR, yr ateb am fusnes gweithredol, datganiadau’r cyfrifon a’r datganiad, yna ewch i’r rhagolwg.'''
 
 [strings."ch.books-advice-micro"]
-hash = "60491d706c4a"
-cy = '''Gwiriwch nhw, ychwanegwch y dyddiad cymeradwyo a’r datganiadau, yna ewch i’r rhagolwg.'''
+hash = "985140c082dd"
+cy = '''Gwiriwch y ffigurau, ychwanegwch y dyddiad cymeradwyo a’r datganiadau, yna ewch i’r rhagolwg.'''
 
 [strings."ch.books-advice-dormant"]
 hash = "45bf12997407"
@@ -28707,8 +28707,8 @@ hash = "5da8406d574b"
 cy = '''Y cyfrifon byrraf, ar gyfer cwmni sydd o fewn dau o dri therfyn micro-endid.'''
 
 [strings."ch.ct600.micro-pl-turnover-hint"]
-hash = "780d15e2c5ce"
-cy = '''Gwerthiannau nwyddau a gwasanaethau yn y cyfnod, ar ôl gostyngiadau masnach a chyn TAW. Mae hefyd yn rhoi blwch 145.'''
+hash = "f1e742af6442"
+cy = '''Gwerthiannau nwyddau a gwasanaethau yn y cyfnod, ar ôl gostyngiadau masnach a chyn TAW.'''
 
 [strings."ch.ct600.micro-pl-other-income-hint"]
 hash = "122dcaccd3dc"
@@ -28747,8 +28747,8 @@ hash = "663b4f3dd42d"
 cy = '''Yr elw a gadwyd yn y cwmni dros y blynyddoedd, llai colledion a difidendau a dalwyd.'''
 
 [strings."ch.ct600.pl-turnover-hint"]
-hash = "780d15e2c5ce"
-cy = '''Gwerthiannau nwyddau a gwasanaethau yn y cyfnod, ar ôl gostyngiadau masnach a chyn TAW. Mae hefyd yn rhoi blwch 145.'''
+hash = "f1e742af6442"
+cy = '''Gwerthiannau nwyddau a gwasanaethau yn y cyfnod, ar ôl gostyngiadau masnach a chyn TAW.'''
 
 [strings."ch.ct600.pl-cost-of-sales-hint"]
 hash = "1e54f56d9a0f"
@@ -28759,8 +28759,8 @@ hash = "985a2e08f35f"
 cy = '''Costau eraill rhedeg y cwmni, fel rhent, cyflogau, dibrisiant a ffioedd proffesiynol.'''
 
 [strings."ch.ct600.pl-interest-receivable-hint"]
-hash = "072501cb9716"
-cy = '''Llog a gafodd y cwmni, fel llog banc. Mae hefyd yn rhoi blwch 170.'''
+hash = "7dbc3818e579"
+cy = '''Llog a gafodd y cwmni, fel llog banc.'''
 
 [strings."ch.ct600.pl-tax-hint"]
 hash = "a4f3d31d4c69"
@@ -38478,8 +38478,8 @@ hash = "37a9297323fb"
 cy = '''Mae’r cwmni yn {file} dros y terfynau ar gyfer cwmni bach, ac mae Submit yn ffeilio cyfrifon micro-endidau a chwmnïau bach yn unig. Ni lenwyd dim. Yn y flwyddyn gyntaf dros y terfynau, mae cwmni a oedd yn fach y llynedd yn dal yn fach: os yw eich cwmni chi felly, teipiwch ei ffigurau yn y ffurflen cyfrifon cwmni bach.'''
 
 [strings."ch.books-advice-micro-asked"]
-hash = "8fec7d02cd66"
-cy = '''Gwiriwch nhw, ychwanegwch y dyddiad cymeradwyo, yr ateb am fusnes gweithredol a’r datganiadau, yna ewch i’r rhagolwg.'''
+hash = "86af16237616"
+cy = '''Gwiriwch y ffigurau, ychwanegwch y dyddiad cymeradwyo, yr ateb am fusnes gweithredol a’r datganiadau, yna ewch i’r rhagolwg.'''
 
 [strings."ch.books-advice-small-asked"]
 hash = "b04a8e56bf33"
@@ -39616,8 +39616,8 @@ hash = "d56246eb1ea2"
 cy = '''Roedd y blychau’n dal y ffigurau o {file}. Ni lenwodd {refused} ddim, felly mae’r blychau nawr yn wag: llwythwch eich cofnodion eto.'''
 
 [strings."widget.books-earlier-out"]
-hash = "76c2e112c285"
-cy = '''Ni lenwodd {refused} ddim, felly mae’r ffigurau o {file} wedi mynd hefyd: mae’r ffurflen fel yr oedd cyn y ffeil honno.'''
+hash = "cb2fa047b94d"
+cy = '''Mae’r ffigurau o {file} wedi mynd hefyd: mae’r ffurflen fel yr oedd cyn y ffeil honno.'''
 
 [strings."vat.statement-after-filing"]
 hash = "940eefdd7e87"
@@ -39790,8 +39790,8 @@ hash = "263800d82180"
 cy = '''Nifer y cwmnïau cysylltiedig: {count}, o’r llyfr DIYA-GL. Newidiwch ef yn y ffurflen os nad dyma’r nifer ar gyfer y cyfnod hwn.'''
 
 [strings."ch.books-kept"]
-hash = "554bc108f517"
-cy = '''Nid yw {file} yn rhoi’r rhain, felly maent yn aros fel yr oeddent: {fields}. Gwiriwch eu bod yn gywir ar gyfer y cyfnod hwn.'''
+hash = "083025ea1f74"
+cy = '''Nid yw’r llyfr DIYA-GL yn rhoi’r rhain, felly maent yn aros fel yr oeddent: {fields}.'''
 
 [strings."ch.books-kept-prior"]
 hash = "4156319f5629"
@@ -40116,6 +40116,54 @@ cy = '''Mae’r ffigurau hyn yn cynnwys 1 llinell o ffeil arall ar gyfer y dyddi
 [strings."vat.other-file-lines"]
 hash = "5c297f364baf"
 cy = '''Mae’r ffigurau hyn yn cynnwys {count} llinell o ffeil arall ar gyfer y dyddiau hyn: {days}.'''
+
+[strings."ch.ct.review-nil-answers"]
+hash = "81f9acd667eb"
+cy = '''{count} o atebion sy’n £0 neu heb eu rhoi'''
+
+[strings."ch.ct.fold-directors-advance"]
+hash = "30fc5a4a12f5"
+cy = '''Arian yr oedd cyfarwyddwr yn ei ddyledu i’r cwmni'''
+
+[strings."ch.books-ct-next"]
+hash = "729b19fe48df"
+cy = '''Gwiriwch y ffigurau, ychwanegwch yr UTR, yr ateb am fusnes gweithredol, datganiadau’r cyfrifon a’r datganiad, yna ewch i’r rhagolwg.'''
+
+[strings."ch.ct600.pl-gives-box-145"]
+hash = "05c52b126b8a"
+cy = '''Mae hefyd yn rhoi blwch 145.'''
+
+[strings."ch.ct600.pl-gives-box-170"]
+hash = "5b0dd5050274"
+cy = '''Mae hefyd yn rhoi blwch 170.'''
+
+[strings."ch.ct.record-result-receipt-explanation"]
+hash = "fd2b7863430c"
+cy = '''Mae’r dderbynneb IRmark yn dangos bod CThEF wedi cael y Ffurflen heb newid. Yr ID cydberthynas yw’r cyfeirnod i’w ddyfynnu os byddwch yn holi CThEF am y ffeilio hwn.'''
+
+[strings."ch.fold-nothing"]
+hash = "4a92ec7f775c"
+cy = '''Dim wedi’i roi'''
+
+[strings."ch.small.fold-more-notes"]
+hash = "ed8fac839316"
+cy = '''Dyledion a sicrhawyd, eitemau eithriadol, digwyddiadau diweddarach a phartïon cysylltiedig'''
+
+[strings."widget.books-figures-no-period"]
+hash = "7b7fbd06646c"
+cy = '''Nid yw {file} yn enwi cyfnod yn ei ffigurau. Ni lenwyd dim.'''
+
+[strings."widget.books-choose-again"]
+hash = "42676387bd79"
+cy = '''Dewiswch y ffeiliau eto'''
+
+[strings."widget.books-set-unread"]
+hash = "da5b29b20b78"
+cy = '''Ni ellid darllen ffeiliau’r cyfrifon'''
+
+[strings."ch.ct600.pl-distribution-costs-source"]
+hash = "4859c3fef899"
+cy = '''Mae’r daenlen yn cadw’r costau gwerthu a danfon yn ei threuliau gweinyddol, felly mae Submit yn dechrau hyn ar 0.'''
 
 [strings."vat.not-covered-ask-else"]
 hash = "5d31e1a340e0"
@@ -40684,3 +40732,4 @@ cy = '''Ffigur CThEF {held}, ffigur newydd {sum}'''
 [strings."itsa.fill-entry-reference"]
 hash = "8d696b2fb67a"
 cy = '''{entry} ar gyfer {reference} ar {day}'''
+

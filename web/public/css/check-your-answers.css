@@ -122,11 +122,11 @@
   }
 
   .review-table--boxes td:first-child {
-    flex: 0 0 4rem;
+    flex: 0 0 5.25rem;
   }
 
   .review-table--boxes td:nth-child(2) {
-    flex: 1 1 calc(100% - 4rem - var(--space-3));
+    flex: 1 1 calc(100% - 5.25rem - var(--space-3));
     min-width: 0;
     font-weight: var(--weight-strong);
   }

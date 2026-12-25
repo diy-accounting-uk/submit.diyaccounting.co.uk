@@ -558,8 +558,14 @@ details.worked-tax__steps > summary {
   color: var(--c-brand);
 }
 
-details.form-fold > summary > h4.form-fold__title {
+/* A note of the accounts that is a fold alone takes its part's own space above and below. */
+.form-section > details.form-fold:only-child {
+  margin: 0;
+}
+
+details.form-fold > summary > :is(h3, h4).form-fold__title {
   display: inline;
+  color: inherit;
   margin: 0;
   font-size: inherit;
 }

@@ -773,27 +773,27 @@ window.WELSH_TEXT = {
     "Gwiriwch y ffigurau, ychwanegwch yr UTR, yr ateb am fusnes gweithredol, datganiadau’r cyfrifon a’r datganiad, yna ewch i’r rhagolwg.",
   "ch.books-advice-dormant":
     "Mae’r ddogfen ar gyfer cwmni segur, felly mae’r blwch segur wedi’i dicio: cadarnhewch yr hanes masnachu, y dosbarth cyfranddaliadau a’r gwerth enwol.",
-  "ch.books-advice-micro": "Gwiriwch nhw, ychwanegwch y dyddiad cymeradwyo a’r datganiadau, yna ewch i’r rhagolwg.",
+  "ch.books-advice-micro": "Gwiriwch y ffigurau, ychwanegwch y dyddiad cymeradwyo a’r datganiadau, yna ewch i’r rhagolwg.",
   "ch.books-advice-micro-asked":
-    "Gwiriwch nhw, ychwanegwch y dyddiad cymeradwyo, yr ateb am fusnes gweithredol a’r datganiadau, yna ewch i’r rhagolwg.",
+    "Gwiriwch y ffigurau, ychwanegwch y dyddiad cymeradwyo, yr ateb am fusnes gweithredol a’r datganiadau, yna ewch i’r rhagolwg.",
   "ch.books-advice-small":
     "Gwiriwch y ffigurau, ychwanegwch y polisïau cyfrifyddu, y dyddiad cymeradwyo a’r datganiadau, yna ewch i’r rhagolwg.",
   "ch.books-advice-small-asked":
     "Gwiriwch y ffigurau, ychwanegwch y polisïau cyfrifyddu, y dyddiad cymeradwyo, yr ateb am fusnes gweithredol a’r datganiadau, yna ewch i’r rhagolwg.",
   "ch.books-ct-associated":
     "Nifer y cwmnïau cysylltiedig: {count}, o’r llyfr DIYA-GL. Newidiwch ef yn y ffurflen os nad dyma’r nifer ar gyfer y cyfnod hwn.",
+  "ch.books-ct-next":
+    "Gwiriwch y ffigurau, ychwanegwch yr UTR, yr ateb am fusnes gweithredol, datganiadau’r cyfrifon a’r datganiad, yna ewch i’r rhagolwg.",
   "ch.books-dormant":
     "Nid yw’r llyfr yn dangos unrhyw drosiant, unrhyw gostau nac unrhyw newid yn y cronfeydd wrth gefn, felly mae’r blwch segur wedi’i dicio: cadarnhewch fod y cwmni’n segur, yna dewiswch ei hanes masnachu, y dosbarth cyfranddaliadau a’r gwerth enwol.",
   "ch.books-dormant-trading":
     "Mae’r blwch segur wedi’i dicio, ac mae’r llyfr yn dangos cofnodion yn y flwyddyn. A oedd y cwmni’n segur? Os nad oedd, dad-diciwch y blwch.",
   "ch.books-empty": "Nid oes gan {file} unrhyw gofnodion ar gyfer y cyfnod {start} i {end}. Ni lenwyd dim.",
-  "ch.books-filled-ct-book":
-    "Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}. Gwiriwch nhw, ychwanegwch yr UTR, yr ateb am fusnes gweithredol, datganiadau’r cyfrifon a’r datganiad, yna ewch i’r rhagolwg.",
+  "ch.books-filled-ct-book": "Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}.",
   "ch.books-filled-ct-figures":
     "Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}. Dim ond y cyfrif elw a cholled sydd yn y ffeil: llenwch y fantolen a gweddill y cyfrifon, yna ewch i’r rhagolwg.",
   "ch.books-filled-micro": "Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}.",
-  "ch.books-kept":
-    "Nid yw {file} yn rhoi’r rhain, felly maent yn aros fel yr oeddent: {fields}. Gwiriwch eu bod yn gywir ar gyfer y cyfnod hwn.",
+  "ch.books-kept": "Nid yw’r llyfr DIYA-GL yn rhoi’r rhain, felly maent yn aros fel yr oeddent: {fields}.",
   "ch.books-kept-loans": "y benthyciadau i gyfranogwyr",
   "ch.books-kept-more": "{shown}; a {count} arall",
   "ch.books-kept-prior": "ffigurau’r flwyddyn flaenorol",
@@ -1219,6 +1219,7 @@ window.WELSH_TEXT = {
   "ch.ct.first-return-locked":
     "Mae Ffurflen 1 wedi’i ffeilio gyda CThEF. Anfonwch Ffurflen 2 yn gyntaf, yna diwygiwch Ffurflen 1 o’i derbynneb.",
   "ch.ct.fixed-assets-note": "Nodyn asedau sefydlog diriaethol",
+  "ch.ct.fold-directors-advance": "Arian yr oedd cyfarwyddwr yn ei ddyledu i’r cwmni",
   "ch.ct.fold-many": "{count} wedi’u hateb",
   "ch.ct.fold-none": "Pob un yn 0",
   "ch.ct.fold-one": "1 wedi’i ateb",
@@ -1371,8 +1372,7 @@ window.WELSH_TEXT = {
   "ch.ct.receipt-proof-part": "Y dderbynneb isod yw prawf y cwmni ei fod wedi ffeilio Ffurflen {part} o 2.",
   "ch.ct.receipts-proof": "Y derbynebau isod yw prawf y cwmni ei fod wedi ffeilio’r Ffurflenni hyn.",
   "ch.ct.record-accepted": "Derbyniwyd gan CThEF",
-  "ch.ct.record-accounts-explanation":
-    "Mae CThEF yn cymryd cyfrifon y cwmni gyda’r Ffurflen. Dyma’r un ffigurau a ffeiliwyd gennych yn Nhŷ’r Cwmnïau.",
+  "ch.ct.record-accounts-explanation": "Mae CThEF yn cymryd cyfrifon y cwmni gyda’r Ffurflen. Dyma’r cyfrifon a gafodd.",
   "ch.ct.record-accounts-frame": "Y cyfrifon fel y cawsant eu ffeilio gyda’r Ffurflen",
   "ch.ct.record-accounts-with-return": "Y cyfrifon a ffeiliwyd gyda’r Ffurflen",
   "ch.ct.record-as-filed": "Y Ffurflen fel y’i ffeiliwyd",
@@ -1402,6 +1402,8 @@ window.WELSH_TEXT = {
   "ch.ct.record-receipt-title": "Derbynneb gan CThEF",
   "ch.ct.record-result-explanation":
     "Dyma’r ffigurau a gafodd CThEF: cyfnod y Ffurflen, y cyfrifiant treth sy’n cyfrifo’r elw, a’r dreth sy’n ddyledus. Gwiriwch nhw yn erbyn eich cofnodion.",
+  "ch.ct.record-result-receipt-explanation":
+    "Mae’r dderbynneb IRmark yn dangos bod CThEF wedi cael y Ffurflen heb newid. Yr ID cydberthynas yw’r cyfeirnod i’w ddyfynnu os byddwch yn holi CThEF am y ffeilio hwn.",
   "ch.ct.record-see-full": "Gweld y copi llawn a ffeiliwyd",
   "ch.ct.record-title-live": "Ffurflen Dreth y Cwmni (CT600){parts}",
   "ch.ct.record-title-test": "Ffurflen Dreth y Cwmni (CT600, gwasanaeth prawf CThEF){parts}",
@@ -1448,6 +1450,7 @@ window.WELSH_TEXT = {
   "ch.ct.return-title": "Ffurflen Dreth y Cwmni {part} o 2",
   "ch.ct.return-to-review": "Yn ôl i’r adolygiad",
   "ch.ct.return-word": "Ffurflen ",
+  "ch.ct.review-nil-answers": "{count} o atebion sy’n £0 neu heb eu rhoi",
   "ch.ct.review-record-title": "Ffurflen Dreth y Cwmni (CT600)",
   "ch.ct.say-amendments": "Dywedwch beth mae’r cyfrifon diwygiedig yn ei newid",
   "ch.ct.say-non-compliance": "Dywedwch beth oedd o’i le ar y cyfrifon gwreiddiol",
@@ -1829,8 +1832,7 @@ window.WELSH_TEXT = {
   "ch.ct600.micro-pl-tax": "Treth",
   "ch.ct600.micro-pl-tax-hint": "Y Dreth Gorfforaeth a godwyd ar elw’r cyfnod hwn.",
   "ch.ct600.micro-pl-turnover": "Trosiant",
-  "ch.ct600.micro-pl-turnover-hint":
-    "Gwerthiannau nwyddau a gwasanaethau yn y cyfnod, ar ôl gostyngiadau masnach a chyn TAW. Mae hefyd yn rhoi blwch 145.",
+  "ch.ct600.micro-pl-turnover-hint": "Gwerthiannau nwyddau a gwasanaethau yn y cyfnod, ar ôl gostyngiadau masnach a chyn TAW.",
   "ch.ct600.money-hint": "Er enghraifft, £600 neu £1,200",
   "ch.ct600.no": "Na",
   "ch.ct600.non-trading-loan-relationship-credits-hint": "Mae’n dechrau fel llog derbyniadwy’r cyfrifon.",
@@ -1855,17 +1857,20 @@ window.WELSH_TEXT = {
   "ch.ct600.pl-cost-of-sales-hint": "Costau uniongyrchol yr hyn a werthodd y cwmni, fel stoc a ddefnyddiwyd ac isgontractwyr.",
   "ch.ct600.pl-distribution-costs": "Costau dosbarthu",
   "ch.ct600.pl-distribution-costs-hint": "Costau gwerthu a danfon, pan fydd y cwmni’n eu dangos ar wahân i’r treuliau gweinyddol.",
+  "ch.ct600.pl-distribution-costs-source":
+    "Mae’r daenlen yn cadw’r costau gwerthu a danfon yn ei threuliau gweinyddol, felly mae Submit yn dechrau hyn ar 0.",
+  "ch.ct600.pl-gives-box-145": "Mae hefyd yn rhoi blwch 145.",
+  "ch.ct600.pl-gives-box-170": "Mae hefyd yn rhoi blwch 170.",
   "ch.ct600.pl-interest-payable": "Llog taladwy a threuliau tebyg",
   "ch.ct600.pl-interest-payable-hint": "Llog a dalodd y cwmni, fel ar orddrafft banc neu fenthyciad.",
   "ch.ct600.pl-interest-receivable": "Llog derbyniadwy arall ac incwm tebyg",
-  "ch.ct600.pl-interest-receivable-hint": "Llog a gafodd y cwmni, fel llog banc. Mae hefyd yn rhoi blwch 170.",
+  "ch.ct600.pl-interest-receivable-hint": "Llog a gafodd y cwmni, fel llog banc.",
   "ch.ct600.pl-other-operating-income": "Incwm gweithredol arall",
   "ch.ct600.pl-other-operating-income-hint": "Incwm y busnes nad yw’n werthiannau, fel grantiau. Gyda’r trosiant, mae’n rhoi blwch 145.",
   "ch.ct600.pl-tax": "Treth ar elw neu golled",
   "ch.ct600.pl-tax-hint": "Y Dreth Gorfforaeth a godwyd ar elw’r cyfnod hwn, fel yn y cyfrifon.",
   "ch.ct600.pl-turnover": "Trosiant",
-  "ch.ct600.pl-turnover-hint":
-    "Gwerthiannau nwyddau a gwasanaethau yn y cyfnod, ar ôl gostyngiadau masnach a chyn TAW. Mae hefyd yn rhoi blwch 145.",
+  "ch.ct600.pl-turnover-hint": "Gwerthiannau nwyddau a gwasanaethau yn y cyfnod, ar ôl gostyngiadau masnach a chyn TAW.",
   "ch.ct600.principal-activity": "Prif weithgarwch",
   "ch.ct600.principal-activity-hint": "Beth mae’r cwmni’n ei wneud, mewn ychydig eiriau.",
   "ch.ct600.prior-period-chargeable-profits": "Elw trethadwy’r cyfnod blaenorol (blwch 315 ar ei Ffurflen Dreth)",
@@ -2290,8 +2295,8 @@ window.WELSH_TEXT = {
   "ch.filing.subtitle-waiting": "Ble mae’r ffeilio hwn nawr",
   "ch.first-accounts.first":
     "Dyma gyfrifon cyntaf y cwmni: mae’r cyfnod yn dechrau ar y diwrnod y cafodd ei gorffori, {date}, felly nid oes blwyddyn flaenorol.",
-  "ch.first-accounts.prior-year-shown":
-    "Nid dyma gyfrifon cyntaf y cwmni, felly maent yn dangos ffigurau’r flwyddyn flaenorol wrth ochr ffigurau eleni. Dim ond cyfrifon cyntaf, sy’n dechrau ar y diwrnod y cafodd y cwmni ei gorffori, sy’n eu gadael allan.",
+  "ch.first-accounts.prior-year-shown": "Nid dyma gyfrifon cyntaf y cwmni, felly mae’r blwch hwn yn aros wedi’i dicio.",
+  "ch.fold-nothing": "Dim wedi’i roi",
   "ch.form.check-again": "Gwirio eto",
   "ch.form.failure-sent-held": "Mae gan Dŷ’r Cwmnïau y ffurflen (cyflwyniad {number}) ac ni allai Submit ddarllen ei benderfyniad.",
   "ch.form.failure-sent-none": "Nid oes gan Dŷ’r Cwmnïau unrhyw gyflwyniad o’r ffurflen hon. Ni chafodd dim ei ffeilio.",
@@ -3125,6 +3130,7 @@ window.WELSH_TEXT = {
   "ch.small.debtors-split":
     "Rhaid i ddyledwyr masnach, dyledwyr eraill, symiau dyledus gan gyfarwyddwyr, cyfalaf cyfranddaliadau wedi’i alw na thalwyd, dyledwyr sy’n ddyledus ar ôl mwy na blwyddyn a rhagdaliadau adio i’r dyledwyr ar gyfer pob blwyddyn cyn gweld y rhagolwg.",
   "ch.small.deferred-tax-too-big": "Ni all treth ohiriedig fod yn fwy na’r darpariaethau ar gyfer rhwymedigaethau.",
+  "ch.small.fold-more-notes": "Dyledion a sicrhawyd, eitemau eithriadol, digwyddiadau diweddarach a phartïon cysylltiedig",
   "ch.small.gross-profit": "Elw gros: {amount}.",
   "ch.small.matches-capital": "Yn cyfateb i’r cyfalaf cyfranddaliadau a chronfa wrth gefn y cyfrif elw a cholled.",
   "ch.small.matches-fixed": "Yn cyfateb i’r asedau sefydlog.",
@@ -5941,6 +5947,7 @@ window.WELSH_TEXT = {
   "widget.assist-seconds-short": "{seconds}e",
   "widget.back-to-activities": "Yn ôl i’r gweithgareddau",
   "widget.books-choose": "Dewis ffeil",
+  "widget.books-choose-again": "Dewiswch y ffeiliau eto",
   "widget.books-company-book": "Yn y llyfr DIYA-GL",
   "widget.books-company-form": "Ar y ffurflen hon",
   "widget.books-company-no": "Na, peidiwch â llenwi dim",
@@ -5961,8 +5968,8 @@ window.WELSH_TEXT = {
     "Methu mewnforio {file}: Google Sheet yw hwn. Dewiswch y llyfr DIYA-GL, y gweithlyfr taenlen (.xlsx) neu’r zip pecyn yn lle hynny.",
   "widget.books-drive-waiting": "Yn aros am Google Drive...",
   "widget.books-drop": "Gollyngwch ffeil yma",
-  "widget.books-earlier-out":
-    "Ni lenwodd {refused} ddim, felly mae’r ffigurau o {file} wedi mynd hefyd: mae’r ffurflen fel yr oedd cyn y ffeil honno.",
+  "widget.books-earlier-out": "Mae’r ffigurau o {file} wedi mynd hefyd: mae’r ffurflen fel yr oedd cyn y ffeil honno.",
+  "widget.books-figures-no-period": "Nid yw {file} yn enwi cyfnod yn ei ffigurau. Ni lenwyd dim.",
   "widget.books-file-label": "Ffeil i’w mewnforio",
   "widget.books-filed-boxes": "Mae atebion y Ffurflen ei hun fel y’u ffeiliwyd yn llenwi {count}.",
   "widget.books-filed-failed": "Ni ellid llenwi o {file}: {reason}. Dewiswch Llenwi o’r ffeilio hwn i roi cynnig arall arni.",
@@ -6012,6 +6019,7 @@ window.WELSH_TEXT = {
   "widget.books-saved-label": "Neu defnyddiwch un o lyfrau DIYA-GL cadw’r cleient",
   "widget.books-saved-option": "{title} (fersiwn {version})",
   "widget.books-saved-use": "Llenwi o’r llyfr hwn",
+  "widget.books-set-unread": "Ni ellid darllen ffeiliau’r cyfrifon",
   "widget.books-small-filled": "Llenwyd {count} maes o {file} ar gyfer y cyfnod {start} i {end}.",
   "widget.books-small-first-accounts": "Dyma gyfrifon cyntaf y cwmni, felly nid oes blwyddyn flaenorol i’w llenwi.",
   "widget.books-small-next":

@@ -926,9 +926,7 @@ test.describe("File Company Tax Return entry form", () => {
     await dropBook(page);
     await expect(page.locator("#includeComparatives")).toBeChecked();
     await expect(page.locator("#includeComparatives")).toBeDisabled();
-    await expect(page.locator("#firstAccountsLine")).toHaveText(
-      "These are not the company's first accounts, so they show the prior year's figures beside this year's. Only first accounts, which start on the day the company was incorporated, leave them out.",
-    );
+    await expect(page.locator("#firstAccountsLine")).toHaveText("These are not the company's first accounts, so this box stays ticked.");
     await expect(page.locator("#priorTurnover")).toBeVisible();
     await completeTheAnswersTheBookLeaves(page);
 
@@ -2768,7 +2766,8 @@ test.describe("File Company Tax Return entry form", () => {
       );
 
       await expect(page.locator("#receiptProof")).toContainText("proof that it filed this return");
-      await expect(copy).toContainText("This receipt is the company's proof that it filed the return");
+      await expect(copy).toContainText("The IRmark receipt shows HMRC received the return unchanged.");
+      await expect(copy).not.toContainText("company's proof that it filed the return");
       const help = page.locator("#supportHelp");
       await expect(help.getByRole("link", { name: "HMRC Online Services Helpdesk" })).toHaveAttribute(
         "href",
@@ -3285,6 +3284,7 @@ test.describe("File Company Tax Return entry form", () => {
   test("an advance fills the terms with a common arrangement until they are typed, and clears with every amount at 0", async ({ page }) => {
     await openForm(page);
     const terms = page.locator("#directorsAdvanceTerms");
+    await openFoldsAround(page, "directorsAdvanceTerms");
     await expect(terms).toHaveValue("");
     await page.locator("#directorsAdvanceMade").fill("500");
     await expect(terms).toHaveValue("Interest free if repaid within 12 months of the year end; unsecured; repayable on demand.");

@@ -262,7 +262,7 @@ test.describe("books import on the micro-entity accounts page", () => {
     const status = page.locator("#booksImportStatus");
     await expect(status).toContainText("rolled forward.", { timeout: 60_000 });
     expect((await status.innerText()).trim()).toMatch(
-      /^Filled .+ for the period 1 April 2026 to 31 March 2027\. The book's previous year is last year's, rolled forward\. Check them, add the date approved, the going concern answer and the statements, then preview\.$/,
+      /^Filled .+ for the period 1 April 2026 to 31 March 2027\. The book's previous year is last year's, rolled forward\. Check the figures, add the date approved, the going concern answer and the statements, then preview\.$/,
     );
   });
 
@@ -306,7 +306,7 @@ test.describe("books import on the small company accounts page", () => {
     await expect(page.locator("#currentAdministrativeExpenses")).toHaveValue("153625");
     await expect(page.locator("#currentInterestReceivable")).toHaveValue("275");
     await expect(page.locator("#currentTax")).toHaveValue("31282");
-    await expect(page.locator("#currentProfitAndLossTotals")).toContainText("Profit for the year: 138281.");
+    await expect(page.locator("#currentProfitAndLossTotals")).toContainText("Profit for the year: £138,281.");
     await expect(page.locator("#currentFixedAssets")).toHaveValue("208990");
     await expect(page.locator("#currentCashAtBank")).toHaveValue("192995");
     await expect(page.locator("#currentBankLoansOverdrafts")).toHaveValue("0");
@@ -616,7 +616,7 @@ test.describe("books import of an iXBRL accounts document", () => {
       "micro-entity",
       MICRO_URL,
       "micro-entity-accounts",
-      "Gwiriwch nhw, ychwanegwch y dyddiad cymeradwyo a’r datganiadau, yna ewch i’r rhagolwg.",
+      "Gwiriwch y ffigurau, ychwanegwch y dyddiad cymeradwyo a’r datganiadau, yna ewch i’r rhagolwg.",
     ],
     [
       "small company",

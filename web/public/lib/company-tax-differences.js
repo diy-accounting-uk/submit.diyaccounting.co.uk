@@ -249,14 +249,30 @@ function create(tag, attributes, ...children) {
 const poundsAndPence = (amount) =>
   `${amount < 0 ? "-" : ""}£${Math.abs(amount).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-function differenceRow({ figure, workbook, amount, reason }, names) {
+// Two figures can name the same claim, and the Company Tax Return says it once more beside the allowances it is about. The
+// table says each claim one time, or leaves it to that line.
+function reasonsWithEachClaimOnce(differences) {
+  const said = new Set(document.getElementById("allowancesBookNote") ? CLAIMS : []);
+  return differences.map(({ reason }) => {
+    let left = reason;
+    for (const claim of CLAIMS) {
+      const sentence = claim((id, english) => english);
+      if (!reason.includes(sentence)) continue;
+      if (said.has(claim)) left = left.replace(sentence, "").trim();
+      said.add(claim);
+    }
+    return left;
+  });
+}
+
+function differenceRow({ figure, workbook, amount }, reason, names, columns) {
   const inWords = reasonInWords(reason);
   return create(
     "tr",
     {},
     create("th", { scope: "row" }, names[figure] ?? figure),
-    create("td", { class: "amount" }, poundsAndPence(workbook)),
-    create("td", { class: "amount" }, poundsAndPence(amount)),
+    create("td", { "class": "amount", "data-column": columns[1] }, poundsAndPence(workbook)),
+    create("td", { "class": "amount", "data-column": columns[2] }, poundsAndPence(amount)),
     create("td", inWords ? {} : { lang: "en" }, inWords ?? reason),
   );
 }
@@ -274,6 +290,7 @@ export function showTaxDifferences(differences = []) {
   clearTaxDifferences();
   if (differences.length === 0) return;
   const names = figureNames();
+  const reasons = reasonsWithEachClaimOnce(differences);
   const columns = [
     siteText("ch.tax-difference.column-figure", "Figure"),
     siteText("ch.tax-difference.column-spreadsheet", "Spreadsheet"),
@@ -302,7 +319,7 @@ export function showTaxDifferences(differences = []) {
         "table",
         { class: "tax-differences__table" },
         create("thead", {}, create("tr", {}, ...headings)),
-        create("tbody", {}, ...differences.map((difference) => differenceRow(difference, names))),
+        create("tbody", {}, ...differences.map((difference, index) => differenceRow(difference, reasons[index], names, columns))),
       ),
     ),
   );

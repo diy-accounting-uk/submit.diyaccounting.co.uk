@@ -134,7 +134,7 @@ export function smallCompanyFill(page, accounts, fileName) {
     "widget.books-small-next",
     "Check the figures, add the principal activity, the accounting policies, the date approved, the going concern answer and the statements, then preview.",
   );
-  return { text: `${filledText} ${prior.sentence}`, toType: prior.toType, next };
+  return { text: filledText, prior: prior.sentence, toType: prior.toType, next };
 }
 
 // The prior year of the small company form from the book, when the form shows one: the balance

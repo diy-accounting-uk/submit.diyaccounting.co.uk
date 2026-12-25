@@ -41,8 +41,7 @@ test.describe("a file that is refused after another filled the form", () => {
 
       await chooseFile(page, "second.diya-gl.zip", await zippedFixtureBook("dormant-ltd"));
       await expect(status).toContainText(`second.diya-gl.zip is for company 87654321; this form is for company ${PRECISION.number}.`);
-      const gone =
-        "second.diya-gl.zip filled nothing, so the figures from first.diya-gl.zip are gone too: the form is as it was before that file.";
+      const gone = "The figures from first.diya-gl.zip are gone too: the form is as it was before that file.";
       await expect(status).toContainText(gone);
       expect(await formValues(page)).toEqual(before);
       await expect(page.locator(".prior-year-source", { hasText: "first.diya-gl.zip" })).toHaveCount(0);

@@ -92,6 +92,11 @@ let latestYearTotals = 0;
 let firstAccountsRule = null;
 // The terms of an advance to a director start from a common arrangement while the advance has an amount.
 import("../lib/advance-terms.js").then(({ followAdvanceTerms }) => followAdvanceTerms(document));
+// Notes that most companies have nothing to say in stay closed until they hold an answer.
+let updateNoteFolds = () => {};
+import("../lib/form-folds.js").then(({ foldAccountsNotes }) => {
+  updateNoteFolds = foldAccountsNotes(document.getElementById("accountsForm"));
+});
 // Boxes that most small companies fill with standard wording offer it as a button or a short choice.
 import("../lib/standard-wording.js").then(({ STANDARD_WORDING_FIELDS, offerStandardWordings }) =>
   offerStandardWordings(document, STANDARD_WORDING_FIELDS),
@@ -871,6 +876,7 @@ async function openRevision(module, source, profile, restoreStatus) {
     module.fillCarriedOver(source);
   }
   window.priorYearColumn.showClearedPriorYear(typedPriorYear);
+  updateNoteFolds();
   applyFirstAccountsRule();
   revision = { module, source, restoreStatus };
   module.showRevisionSection(revisionElements(), source);

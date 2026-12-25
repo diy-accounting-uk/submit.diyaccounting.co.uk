@@ -1517,10 +1517,8 @@ export const MICRO_PROFIT_AND_LOSS_FIELDS = [
   {
     id: "turnover",
     label: siteText("ch.ct600.micro-pl-turnover", "Turnover"),
-    hint: siteText(
-      "ch.ct600.micro-pl-turnover-hint",
-      "Sales of goods and services in the period, after trade discounts and before VAT. It also gives box 145.",
-    ),
+    hint: siteText("ch.ct600.micro-pl-turnover-hint", "Sales of goods and services in the period, after trade discounts and before VAT."),
+    boxHint: siteText("ch.ct600.pl-gives-box-145", "It also gives box 145."),
     reference: "μPL A; feeds box 145",
     termSource: REGULATIONS_URL,
     source: {
@@ -1720,10 +1718,8 @@ export const PROFIT_AND_LOSS_FIELDS = [
   {
     id: "turnover",
     label: siteText("ch.ct600.pl-turnover", "Turnover"),
-    hint: siteText(
-      "ch.ct600.pl-turnover-hint",
-      "Sales of goods and services in the period, after trade discounts and before VAT. It also gives box 145.",
-    ),
+    hint: siteText("ch.ct600.pl-turnover-hint", "Sales of goods and services in the period, after trade discounts and before VAT."),
+    boxHint: siteText("ch.ct600.pl-gives-box-145", "It also gives box 145."),
     reference: "PL1 1; feeds box 145",
     termSource: REGULATIONS_URL,
     source: {
@@ -1755,7 +1751,10 @@ export const PROFIT_AND_LOSS_FIELDS = [
       thisYear: sheetCell("PubP&L!F44"),
       lastYear: sheetCell("PubP&L!B44"),
       workbookLabel: "Administrative Expenses",
-      differenceNote: "The spreadsheet holds the selling and delivery costs in its administrative expenses, so Submit starts this at 0.",
+      differenceNote: siteText(
+        "ch.ct600.pl-distribution-costs-source",
+        "The spreadsheet holds the selling and delivery costs in its administrative expenses, so Submit starts this at 0.",
+      ),
     },
   },
   {
@@ -1783,7 +1782,8 @@ export const PROFIT_AND_LOSS_FIELDS = [
   {
     id: "interestReceivable",
     label: siteText("ch.ct600.pl-interest-receivable", "Other interest receivable and similar income"),
-    hint: siteText("ch.ct600.pl-interest-receivable-hint", "Interest the company received, such as bank interest. It also gives box 170."),
+    hint: siteText("ch.ct600.pl-interest-receivable-hint", "Interest the company received, such as bank interest."),
+    boxHint: siteText("ch.ct600.pl-gives-box-170", "It also gives box 170."),
     reference: "PL1 10; feeds box 170",
     termSource: REGULATIONS_URL,
     source: {
@@ -3407,6 +3407,7 @@ export function formEntriesFromBook(figures, accounts, microAccounts) {
 // The book's director's loan account: lent in the period when it is more overdrawn at the end than at the start.
 function loanEntries(figures, accounts) {
   const { directorsLoanOverdrawn: overdrawn = 0, directorsLoanOpeningOverdrawn: opening = 0 } = figures.accountingPeriods?.[0] ?? figures;
+  if (overdrawn === 0 && opening === 0) return [];
   const entries = [
     [
       "loansBookNote",
@@ -3935,6 +3936,9 @@ function returnOneLabel(label) {
 
 export function reviewAnswers(values) {
   const long = Boolean(longPeriodOf(values));
+  // The form asks about a repayment only when the company lent, so the review answers it only then.
+  const asked = ({ id }) =>
+    !/^(releasedBeforeEnd|repaidSince)/.test(id) || values[id.endsWith(SECOND_PERIOD_SUFFIX) ? "loansMadeAp2" : "loansMade"] === "yes";
   return SECTIONS.map(({ id, title }) => {
     const rows = CT600_FORM_FIELDS.filter((field) => field.section === id).flatMap((field) => {
       if (field.type === "dates") return periodRows(values);
@@ -3978,6 +3982,6 @@ export function reviewAnswers(values) {
         })),
       );
     }
-    return { id, title, rows };
+    return { id, title, rows: rows.filter(asked) };
   });
 }

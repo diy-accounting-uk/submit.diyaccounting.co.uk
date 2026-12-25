@@ -192,7 +192,7 @@ function namesOf(form, kept) {
   ];
 }
 
-function keptSentence(form, kept, fileName) {
+function keptSentence(form, kept) {
   const names = namesOf(form, kept);
   if (names.length === 0) return "";
   const shown = names.slice(0, MOST_NAMED).join("; ");
@@ -200,11 +200,7 @@ function keptSentence(form, kept, fileName) {
     names.length > MOST_NAMED
       ? siteText("ch.books-kept-more", "{shown}; and {count} more", { shown, count: names.length - MOST_NAMED })
       : shown;
-  return siteText(
-    "ch.books-kept",
-    "{file} does not give these, so they stay as they were: {fields}. Check that they are right for this period.",
-    { file: fileName, fields },
-  );
+  return siteText("ch.books-kept", "The DIYA-GL book does not give these, so they stay as they were: {fields}.", { fields });
 }
 
 /** The card's sentence for a book that states the number, which sets the limits of the tax rates; "" for one that does not. */
@@ -285,5 +281,5 @@ export async function loadIntoForm(form, { fileName, wholeBook, addsToLast = fal
     const first = filledFields.get(input)?.before ?? before.get(input)?.state ?? startState(form, input);
     filledFields.set(input, { before: first, fileValue: valueOf(input) });
   }
-  return { result, keptSentence: wholeBook ? keptSentence(form, kept, fileName) : "" };
+  return { result, keptSentence: wholeBook ? keptSentence(form, kept) : "" };
 }

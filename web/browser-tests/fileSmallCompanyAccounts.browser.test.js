@@ -139,7 +139,7 @@ test.describe("File small company accounts page", () => {
     await page.fill("#currentDistributionCosts", "1000");
     await page.fill("#currentOtherOperatingIncome", "400");
     await page.fill("#currentInterestPayable", "200");
-    await expect(page.locator("#currentProfitAndLossTotals")).toContainText("Operating profit: 2400");
+    await expect(page.locator("#currentProfitAndLossTotals")).toContainText("Operating profit: £2,400");
     const current = await page.evaluate(() => buildAccountsPayload().smallCompany.profitAndLoss.currentYear);
     expect(current).toMatchObject({ distributionCosts: 1000, otherOperatingIncome: 400, interestPayable: 200, operatingProfit: 2400 });
     expect(current.profitBeforeTax).toBe(current.operatingProfit + current.interestReceivable - 200);
@@ -148,9 +148,9 @@ test.describe("File small company accounts page", () => {
   test("the profit and loss subtotals and the balance sheet check follow what is typed", async ({ page }) => {
     await openFormView(page);
     await fillCurrentYear(page);
-    await expect(page.locator("#currentProfitAndLossTotals")).toContainText("Gross profit: 15000");
-    await expect(page.locator("#currentProfitAndLossTotals")).toContainText("Operating profit: 3000");
-    await expect(page.locator("#currentProfitAndLossTotals")).toContainText("Profit for the year: 2400");
+    await expect(page.locator("#currentProfitAndLossTotals")).toContainText("Gross profit: £15,000");
+    await expect(page.locator("#currentProfitAndLossTotals")).toContainText("Operating profit: £3,000");
+    await expect(page.locator("#currentProfitAndLossTotals")).toContainText("Profit for the year: £2,400");
     await expect(page.locator("#currentBalanceSheetTotals")).toContainText("Net assets: £4,000. Matches");
     await page.fill("#currentProfitAndLossAccount", "3000");
     await expect(page.locator("#currentBalanceSheetTotals")).toContainText("Does not match");
@@ -226,7 +226,7 @@ test.describe("File small company accounts page", () => {
     expect(payload.smallCompany.profitAndLoss.priorYear).toMatchObject({ turnover: 10000, grossProfit: 6000, operatingProfit: 1000 });
     expect(payload.smallCompany.balanceSheet.priorYear).toBeDefined();
     expect(Object.keys(payload.smallCompany.fixedAssetNote)).toEqual(["computerEquipment"]);
-    await expect(page.locator("#fixedAssetNoteTotals")).toContainText("Net book value: 1000. Matches fixed assets");
+    await expect(page.locator("#fixedAssetNoteTotals")).toContainText("Net book value: £1,000. Matches fixed assets");
   });
 
   test("the form refuses a fixed asset note that does not match the fixed assets", async ({ page }) => {
@@ -349,7 +349,7 @@ test.describe("File small company accounts page", () => {
     await page.fill("#intangibleNoteCostAtStart", "400");
     await page.fill("#intangibleNoteAmortisationAtStart", "100");
     await expect(page.locator("#intangibleAssetNoteTotals")).toContainText(
-      "Net book value: 300. With the tangible fixed assets note, matches",
+      "Net book value: £300. With the tangible fixed assets note, matches",
     );
     expect(await page.evaluate(() => formProblem())).toBeNull();
     const note = await page.evaluate(() => buildAccountsPayload().smallCompany.intangibleAssetNote);
@@ -1073,7 +1073,7 @@ test.describe("File small company accounts page - revising accounts from a recei
     await page.fill("#currentTurnover", "50000");
     await page.locator("#currentTurnover").dispatchEvent("input");
     await expect(page.locator("#currentProfitAndLossTotals")).toBeVisible();
-    await expect(page.locator("#currentProfitAndLossTotals")).toContainText("Gross profit: 50000");
+    await expect(page.locator("#currentProfitAndLossTotals")).toContainText("Gross profit: £50,000");
     await page.fill("#currentTurnover", "");
     await page.locator("#currentTurnover").dispatchEvent("input");
     await screenshot(page, "small-amend-filleted-note", 1280);

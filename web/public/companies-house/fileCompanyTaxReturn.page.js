@@ -69,7 +69,7 @@ import {
   reviewAnswers,
   targetOfModelProblem,
 } from "../lib/ct600-fields.js";
-import { parsePounds } from "../lib/pounds.js";
+import { fold, updateFolds as updateFoldsUnder } from "../lib/form-folds.js";
 import { BOOK_TAX_ANSWERS, followBookTax } from "../lib/company-tax-follow.js";
 import "../lib/guard-once.js";
 import { applyComparativesRule, companyFromProfile } from "../lib/first-accounts.js";
@@ -490,11 +490,11 @@ function ledgerCell(column, cell, describedBy) {
   );
 }
 
-function ledger({ caption, columns, rows, className }) {
+function ledger({ columns, rows, className }) {
   const head = create(
     "tr",
     {},
-    create("th", { scope: "col" }, caption ? visuallyHidden(siteText("ch.ct.column-line", "Line")) : siteText("ch.ct.column-line", "Line")),
+    create("th", { scope: "col" }, siteText("ch.ct.column-line", "Line")),
     ...columns.map((column) =>
       create("th", { scope: "col", class: ["ledger__figure", column.className].filter(Boolean).join(" ") }, column.title),
     ),
@@ -515,7 +515,6 @@ function ledger({ caption, columns, rows, className }) {
   return create(
     "table",
     { class: ["ledger", className].filter(Boolean).join(" ") },
-    ...(caption ? [create("caption", {}, caption)] : []),
     create("thead", {}, head),
     create("tbody", {}, ...body),
   );
@@ -533,7 +532,8 @@ const YEAR_COLUMNS = [
 
 // An accounts line's row heading: its label led by its reference, its note and its disclosure.
 function lineDetail(line, id) {
-  return { label: labelWithReference(line), detail: [noteOf(line, id), sourceDisclosure(line, { id })], noteId: `${id}-hint` };
+  const hint = [line.hint, line.boxHint].filter(Boolean).join(" ");
+  return { label: labelWithReference(line), detail: [noteOf({ ...line, hint }, id), sourceDisclosure(line, { id })], noteId: `${id}-hint` };
 }
 
 function yearLedger(fields, idOf) {
@@ -567,7 +567,6 @@ function noteLedger(assetClass) {
     "div",
     { class: "note-class" },
     ledger({
-      caption: labelWithReference(assetClass),
       columns: NOTE_COLUMNS,
       rows: NOTE_ROWS.map(([label, ...fields]) => ({
         label,
@@ -579,6 +578,12 @@ function noteLedger(assetClass) {
       id,
       rows: FIXED_ASSET_FIELDS.map((field) => ({ title: field.label, value: noteSheetCell(className, field.id) })),
     }),
+  );
+}
+
+function accountsTextGroups(among) {
+  return ACCOUNTS_TEXT_FIELDS.filter(({ id }) => among(id)).map((field) =>
+    field.smallOnly ? forRegime("small", accountsTextGroup(field)) : accountsTextGroup(field),
   );
 }
 
@@ -854,7 +859,9 @@ function accountsSection() {
       create(
         "div",
         { id: "fixedAssetNoteFields", style: "display: none" },
-        ...FIXED_ASSET_CLASSES.map((assetClass) => noteLedger(assetClass)),
+        ...FIXED_ASSET_CLASSES.map((assetClass) =>
+          fold(`foldAssetClass${assetClass.id}`, labelWithReference(assetClass), [noteLedger(assetClass)]),
+        ),
       ),
     ),
     forRegime(
@@ -878,7 +885,13 @@ function accountsSection() {
       microLedger(MICRO_BALANCE_SHEET_FIELDS, "ledger--micro-balance-sheet"),
     ),
     create("h4", {}, siteText("ch.ct.about-accounts", "About the accounts")),
-    ...ACCOUNTS_TEXT_FIELDS.map((field) => (field.smallOnly ? forRegime("small", accountsTextGroup(field)) : accountsTextGroup(field))),
+    ...accountsTextGroups((id) => !id.startsWith("directorsAdvance")),
+    fold(
+      "foldDirectorsAdvance",
+      siteText("ch.ct.fold-directors-advance", "Money that a director owed the company"),
+      accountsTextGroups((id) => id.startsWith("directorsAdvance")),
+      { words: true },
+    ),
     create("h4", {}, siteText("ch.ct.going-concern-heading", "Going concern")),
     goingConcernGroup(),
   ];
@@ -959,50 +972,9 @@ const TRADING_LOSS_IDS = [
 ];
 const OTHER_INCOME_IDS = ["frankedInvestmentIncome"];
 
-// A fold's summary reads "<title>, All 0" to a screen reader; a fold named as a heading (an allowance
-// class) keeps its title as that heading, so heading navigation still finds it.
-function fold(id, title, children, { heading } = {}) {
-  const titleNode = create(heading ?? "span", { class: "form-fold__title" }, title);
-  return create(
-    "details",
-    { id, "class": "form-fold", "data-fold": "" },
-    create("summary", {}, titleNode, create("span", { class: "visually-hidden" }, ","), " ", create("span", { class: "form-fold__count" })),
-    ...children,
-  );
-}
-
-// An answer other than the box's start: a figure other than 0 however it is written ("0.00", "£0"),
-// text other than its start, or a choice or tick changed.
-function answered(control) {
-  if (control.disabled) return false;
-  if (control.type === "radio" || control.type === "checkbox") return control.checked !== control.defaultChecked;
-  const value = control.value.trim();
-  if (value === "" || value === control.defaultValue) return false;
-  const amount = parsePounds(value);
-  return amount === null || amount !== 0;
-}
-
-// Each fold says "All 0" or how many of its boxes hold an answer, and opens itself when that count
-// grows (a value typed, a book or a file filling it, saved answers restored into it), and stays open
-// while one of its boxes shows a problem. A fold the reader closed stays closed until one of those happens.
 function updateFolds() {
   const shown = new Set(state.problems.filter((problem) => state.touched.has(problem.target)).map((problem) => problem.target));
-  for (const details of element("formSections").querySelectorAll("details[data-fold]")) {
-    const showsProblem = [...details.querySelectorAll("[data-error-target]")].some((control) => shown.has(control.dataset.errorTarget));
-    if (showsProblem) details.open = true;
-    const targets = new Set(
-      [...details.querySelectorAll("input[data-error-target], select[data-error-target]")]
-        .filter((control) => !control.closest("[hidden]") && answered(control))
-        .map((control) => control.dataset.errorTarget),
-    );
-    const count = targets.size;
-    let countText = siteText("ch.ct.fold-none", "All 0");
-    if (count === 1) countText = siteText("ch.ct.fold-one", "1 answered");
-    if (count > 1) countText = siteText("ch.ct.fold-many", "{count} answered", { count });
-    details.querySelector(".form-fold__count").textContent = countText;
-    if (count > Number(details.dataset.count ?? 0)) details.open = true;
-    details.dataset.count = String(count);
-  }
+  updateFoldsUnder(element("formSections"), (control) => shown.has(control.dataset.errorTarget));
 }
 
 // --- Loans to participators: rows the customer adds and removes -------------------------------
@@ -2603,6 +2575,21 @@ function companyChangeLink() {
   return changeLink("company", siteText("ch.ct.change-company", " company").trim());
 }
 
+// A few answers of £0 stand with the rest. More than that hide the answers that were given, so they fold under their number.
+const MOST_NIL_ANSWERS = 2;
+
+function answersTables(rows, caption = null) {
+  const isNil = ({ value }) => value === NOT_GIVEN_TEXT || value === "£0";
+  const nil = rows.filter(isNil);
+  if (nil.length <= MOST_NIL_ANSWERS) return [answersTable(rows, caption)];
+  const given = rows.filter((row) => !isNil(row));
+  const title = siteText("ch.ct.review-nil-answers", "{count} answers of £0 or not given", { count: nil.length });
+  return [
+    ...(given.length > 0 ? [answersTable(given, caption)] : []),
+    create("details", { class: "form-fold" }, create("summary", {}, title), answersTable(nil)),
+  ];
+}
+
 // The answers under the accounts' statements are the notes to those accounts, so they carry a caption as the statements do.
 function answersTable(rows, caption = null) {
   const body = rows.map((row) => {
@@ -2689,7 +2676,7 @@ function ledgerReviewTable(table, rows) {
 }
 
 function answersAfter(ledgers, answers) {
-  return ledgers.size > 0 ? answersTable(answers, ACCOUNTS_NOTES_TITLE) : answersTable(answers);
+  return ledgers.size > 0 ? answersTables(answers, ACCOUNTS_NOTES_TITLE) : answersTables(answers);
 }
 
 // A review section: its answers with their box, and the accounts' figures as their statements.
@@ -2702,7 +2689,7 @@ function reviewTable(id, title, rows) {
       answers.push(row);
       continue;
     }
-    if (answers.length > 0) parts.push(answersAfter(ledgers, answers));
+    if (answers.length > 0) parts.push(...answersAfter(ledgers, answers));
     answers = [];
     if (!ledgers.has(row.ledger.table)) {
       ledgers.set(row.ledger.table, []);
@@ -2710,7 +2697,7 @@ function reviewTable(id, title, rows) {
     }
     ledgers.get(row.ledger.table).push(row);
   }
-  if (answers.length > 0) parts.push(answersAfter(ledgers, answers));
+  if (answers.length > 0) parts.push(...answersAfter(ledgers, answers));
   return create(
     "section",
     { id: `review-${id}` },
@@ -3010,6 +2997,7 @@ const { companiesHouseErrorText, renderErrors, returnFailedText, showCheckFailed
 function focusReviewRow(fieldId) {
   const row = element(`review-row-${fieldId}`);
   if (!row) return;
+  row.closest("details")?.setAttribute("open", "");
   row.focus();
   row.scrollIntoView?.({ block: "center" });
 }
@@ -3100,12 +3088,14 @@ async function renderReturnRecord(outcome) {
     company,
     utr: previewRequest.utr,
     boxes: reviewedPreview.boxes,
-    computation: COMPUTATION_LINES.map(({ field, meaning, deduction, style }) => ({
-      label: meaning,
-      value: reviewedPreview.computationLines[field],
-      deduction,
-      style,
-    })),
+    computation: COMPUTATION_LINES.filter(({ field }) => reviewedPreview.computationLines[field] !== undefined).map(
+      ({ field, meaning, deduction, style }) => ({
+        label: meaning,
+        value: reviewedPreview.computationLines[field],
+        deduction,
+        style,
+      }),
+    ),
     outcome,
     dateText: todayText(),
   });

@@ -98,7 +98,7 @@ describe("when small company accounts may leave out the prior year", () => {
       }),
     ).toBe(false);
     expect(established.box).toEqual({ checked: true, disabled: true });
-    expect(established.line.textContent).toMatch(/^These are not the company's first accounts, so they show the prior year's figures/);
+    expect(established.line.textContent).toMatch(/^These are not the company's first accounts, so this box stays ticked\./);
 
     const first = { box: { checked: true, disabled: false }, line: { textContent: "" } };
     expect(applyComparativesRule({ ...first, company: { dateOfCreation: "2025-04-01" }, periodStart: "2025-04-01" })).toBe(true);

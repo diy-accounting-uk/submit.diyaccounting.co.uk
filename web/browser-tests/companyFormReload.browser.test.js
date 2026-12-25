@@ -71,7 +71,7 @@ test("losses, relief and policies that the person typed stay when a book is load
   await page.locator("#regimeSmall").check();
   await page.locator("#accountingPolicies").fill("Turnover is recognised when the work is done.");
   const line = await fill(page, bookFile([...trading, cost("2025-05-03", 5800, 500)]), "corrected.json");
-  expect(line).toMatch(/corrected\.json does not give these, so they stay as they were: .*losses brought forward.*already paid/i);
+  expect(line).toMatch(/The DIYA-GL book does not give these, so they stay as they were: .*losses brought forward.*already paid/i);
   await expect(page.locator("#accountingPolicies")).toHaveValue("Turnover is recognised when the work is done.");
   const { boxes, problems } = await returnSent(page, previews, { regime: "small" });
   expect(problems).toBeUndefined();
@@ -136,7 +136,7 @@ test("a note that the person typed on the accounts stays, and the card names its
   await type(page, "creditorsAfterFiveYears", "750");
   await type(page, "relatedPartyTransactions", "Rent paid to a director.");
   const line = await fill(page, bookFile(trading), "again.json");
-  expect(line).toContain("again.json does not give these, so they stay as they were");
+  expect(line).toContain("The DIYA-GL book does not give these, so they stay as they were");
   await expect(page.locator("#creditorsAfterFiveYears")).toHaveValue("750");
   await expect(page.locator("#relatedPartyTransactions")).toHaveValue("Rent paid to a director.");
 });

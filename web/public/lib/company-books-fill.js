@@ -57,12 +57,17 @@ export function companyFills(card) {
     );
     showTaxDifferences(workbookDifferences);
     hooks.onFilled(figures.workingSheet, taxFollower({ derive, derived, entriesOf, fileName, applyFormEntries }));
-    const filledText = siteText(
-      "ch.books-filled-ct-book",
-      "Filled {fields} from {file} for the period {start} to {end}. Check them, add the UTR, the going concern answer, the statements and the declaration, then preview.",
-      { fields: fieldCount(filled), file: fileName, start: dayText(accounts.periodStart), end: dayText(accounts.periodEnd) },
+    const filledText = siteText("ch.books-filled-ct-book", "Filled {fields} from {file} for the period {start} to {end}.", {
+      fields: fieldCount(filled),
+      file: fileName,
+      start: dayText(accounts.periodStart),
+      end: dayText(accounts.periodEnd),
+    });
+    const next = siteText(
+      "ch.books-ct-next",
+      "Check the figures, add the UTR, the going concern answer, the statements and the declaration, then preview.",
     );
-    return [filledText, associatedCompaniesText(figures), keptSentence].filter(Boolean).join(" ");
+    return { text: [filledText, associatedCompaniesText(figures), keptSentence].filter(Boolean).join(" "), next };
   }
 
   // Works the book's tax again when the person gives an answer that the book does not hold: the number of associated
@@ -93,7 +98,9 @@ export function companyFills(card) {
   // workbookDifferences }.
   async function applyCt600Figures(parsed, fileName, hooks) {
     if (!window.handoffArrival.isPlainObject(parsed.figures) || !parsed.figures.periodStart || !parsed.figures.periodEnd) {
-      throw new Refusal(`${fileName} names no period in its figures. Nothing filled.`);
+      throw new Refusal(
+        siteText("widget.books-figures-no-period", "{file} names no period in its figures. Nothing filled.", { file: fileName }),
+      );
     }
     await refuseOtherCompany(parsed.figures, fileName);
     await refuseRefunds(parsed);
@@ -294,9 +301,9 @@ export function companyFills(card) {
       const failure = new Error(cause);
       failure.failure = {
         cause,
-        next: { label: "Choose the files again", href: window.location.pathname },
+        next: { label: siteText("widget.books-choose-again", "Choose the files again"), href: window.location.pathname },
       };
-      window.showFailure(failure, "Could not read the accounts files");
+      window.showFailure(failure, siteText("widget.books-set-unread", "Could not read the accounts files"));
     }
     return noAccounts(error);
   }
@@ -382,10 +389,10 @@ export function companyFills(card) {
 
   function microAdvice() {
     return goingConcernAnswered()
-      ? siteText("ch.books-advice-micro", "Check them, add the date approved and the statements, then preview.")
+      ? siteText("ch.books-advice-micro", "Check the figures, add the date approved and the statements, then preview.")
       : siteText(
           "ch.books-advice-micro-asked",
-          "Check them, add the date approved, the going concern answer and the statements, then preview.",
+          "Check the figures, add the date approved, the going concern answer and the statements, then preview.",
         );
   }
 
@@ -467,9 +474,9 @@ export function companyFills(card) {
     return (await loadFormFill()).loadIntoForm(form, file, apply);
   }
 
-  function withKeptSentence(status, keptSentence) {
-    if (!keptSentence) return status;
-    return { ...status, text: `${status.text} ${keptSentence}` };
+  // The prior year's sentence ends by naming the figures to type, so it stands last, beside their list.
+  function withKeptSentence({ prior = "", ...status }, keptSentence) {
+    return { ...status, text: [status.text, keptSentence, prior].filter(Boolean).join(" ") };
   }
 
   async function applyMicroEntityAccounts(accounts, fileName, size) {

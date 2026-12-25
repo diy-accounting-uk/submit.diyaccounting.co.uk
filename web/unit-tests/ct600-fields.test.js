@@ -588,7 +588,7 @@ describe("the review", () => {
       .find((row) => row.id === id);
 
   test("lists the form's sections in order, each typed field once", () => {
-    const sections = reviewAnswers(values);
+    const sections = reviewAnswers({ ...values, loansMade: "yes" });
     expect(sections.map((section) => section.id)).toEqual([
       "company",
       "period",
@@ -603,6 +603,15 @@ describe("the review", () => {
     const ids = sections.flatMap((section) => section.rows.map((row) => row.id));
     expect(new Set(ids).size).toBe(ids.length);
     for (const field of CT600_FORM_FIELDS) expect(ids).toContain(field.id);
+  });
+
+  test("answers no question about a repayment when the company made no loan, for either return", () => {
+    const answered = (changes) =>
+      reviewAnswers({ ...values, ...changes })
+        .find(({ id }) => id === "loans")
+        .rows.map((row) => row.id);
+    expect(answered({ loansMade: "no" })).toEqual(["loansMade"]);
+    expect(answered({ loansMade: "yes" })).toEqual(expect.arrayContaining(["releasedBeforeEnd", "repaidSince"]));
   });
 
   test("shows answers as the customer reads them", () => {

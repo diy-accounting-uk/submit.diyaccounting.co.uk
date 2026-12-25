@@ -139,6 +139,32 @@ test("plant above the annual investment allowance names what the company could c
   await expect(page.locator("#allowancesBookNote")).toBeHidden();
   await fill(page, bookFile([sale("2025-05-01", 3_000_000), cost("2025-07-01", 5900, 1_500_000)]));
   await expect(page.locator("#allowancesBookNote")).toContainText("full expensing gives 100% of new plant");
+  await expect(panel(page)).not.toContainText("full expensing");
   await fill(page, bookFile(profit), "plain.json");
   await expect(page.locator("#allowancesBookNote")).toBeHidden();
 });
+
+test("the accounts say once what the company could claim, beside the first figure that it is about", async ({ page }) => {
+  await open(page, "small");
+  await fill(page, bookFile([sale("2025-05-01", 3_000_000), cost("2025-07-01", 5900, 1_500_000)]));
+  expect((await panel(page).innerText()).split("full expensing gives 100% of new plant")).toHaveLength(2);
+  await expect(rowOf(page, "Annual investment allowance")).toContainText("full expensing");
+});
+
+for (const language of ["en", "cy"]) {
+  test(`on a phone each figure of the table is a block that stands whole on the screen, ${language}`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    await page.addInitScript((choice) => localStorage.setItem("siteLanguage", choice), language);
+    await open(page, "small");
+    await page.locator("#booksImportFile").setInputFiles({ name: "precision.json", mimeType: "application/json", buffer: bookWithSale() });
+    await expect(panel(page)).toBeVisible({ timeout: 30_000 });
+    const wide = await panel(page)
+      .locator(".table-scroll")
+      .evaluate((box) => box.scrollWidth - box.clientWidth);
+    expect(wide).toBeLessThanOrEqual(0);
+    const cells = panel(page).locator("tbody tr").first().locator("th, td");
+    const [name, , , reason] = await cells.evaluateAll((all) => all.map((cell) => cell.getBoundingClientRect().toJSON()));
+    expect(reason.x).toBe(name.x);
+    expect(reason.top).toBeGreaterThan(name.bottom);
+  });
+}

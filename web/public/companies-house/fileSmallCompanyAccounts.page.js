@@ -378,6 +378,11 @@ function comparativesIncluded() {
 let firstAccountsRule = null;
 // The terms of an advance to a director start from a common arrangement while the advance has an amount.
 import("../lib/advance-terms.js").then(({ followAdvanceTerms }) => followAdvanceTerms(document));
+// Notes that most companies have nothing to say in stay closed until they hold an answer.
+let updateNoteFolds = () => {};
+import("../lib/form-folds.js").then(({ foldAccountsNotes }) => {
+  updateNoteFolds = foldAccountsNotes(document.getElementById("accountsForm"));
+});
 // Boxes that most small companies fill with standard wording offer it as a button or a short choice.
 import("../lib/standard-wording.js").then(({ STANDARD_WORDING_FIELDS, offerStandardWordings }) =>
   offerStandardWordings(document, STANDARD_WORDING_FIELDS),
@@ -409,7 +414,7 @@ async function renderTotals() {
     const profitAndLoss = readProfitAndLoss(prefix);
     const grossProfitText =
       profitAndLossFormat() === 1
-        ? `${window.siteText("ch.small.gross-profit", "Gross profit: {amount}.", { amount: profitAndLoss.grossProfit })} `
+        ? `${window.siteText("ch.small.gross-profit", "Gross profit: {amount}.", { amount: formatPounds(profitAndLoss.grossProfit) })} `
         : "";
     const totals = document.getElementById(prefix + "ProfitAndLossTotals");
     totals.hidden = PROFIT_AND_LOSS_INPUT_FIELDS[profitAndLossFormat()].every((field) => profitAndLoss[field] === 0);
@@ -419,9 +424,9 @@ async function renderTotals() {
         "ch.small.profit-totals",
         "Operating profit: {operating}. Profit before tax: {pretax}. Profit for the year: {profit}.",
         {
-          operating: profitAndLoss.operatingProfit,
-          pretax: profitAndLoss.profitBeforeTax,
-          profit: profitAndLoss.profit,
+          operating: formatPounds(profitAndLoss.operatingProfit),
+          pretax: formatPounds(profitAndLoss.profitBeforeTax),
+          profit: formatPounds(profitAndLoss.profit),
         },
       );
     const balanceSheet = readBalanceSheet(prefix);
@@ -453,13 +458,13 @@ async function renderTotals() {
       total === fixedAssets
         ? window.siteText("ch.small.matches-fixed", "Matches fixed assets.")
         : window.siteText("ch.small.mismatch-fixed", "Does not match fixed assets ({amount}) - correct this before previewing.", {
-            amount: fixedAssets,
+            amount: formatPounds(fixedAssets),
           });
     document.getElementById("fixedAssetNoteTotals").textContent = window.siteText(
       "ch.small.net-book-value",
       "Net book value: {amount}. {verdict}",
       {
-        amount: netBookValue,
+        amount: formatPounds(netBookValue),
         verdict,
       },
     );
@@ -473,13 +478,13 @@ async function renderTotals() {
         : window.siteText(
             "ch.small.mismatch-fixed-with-note",
             "With the tangible fixed assets note, does not match fixed assets ({amount}) - correct this before previewing.",
-            { amount: fixedAssets },
+            { amount: formatPounds(fixedAssets) },
           );
     document.getElementById("intangibleAssetNoteTotals").textContent = window.siteText(
       "ch.small.net-book-value",
       "Net book value: {amount}. {verdict}",
       {
-        amount: netBookValue,
+        amount: formatPounds(netBookValue),
         verdict,
       },
     );
@@ -1263,6 +1268,7 @@ async function openRevision(module, source, profile, restoreStatus) {
     module.fillCarriedOver(source);
   }
   window.priorYearColumn.showClearedPriorYear(typedPriorYear);
+  updateNoteFolds();
   toggleSections();
   renderTotals();
   revision = { module, source, restoreStatus };
