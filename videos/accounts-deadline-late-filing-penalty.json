@@ -103,7 +103,7 @@
           "caption": "A company files its accounts 9 months after its financial year ends.",
           "instruction": "Open the company filing deadlines page.",
           "headline": "9 months after the year end",
-          "keyWord": "9 months"
+          "keyWord": "9"
         },
         {
           "action": "type",
@@ -189,7 +189,7 @@
           "caption": "File the accounts now, before the deadline.",
           "instruction": "Choose File Micro-entity Accounts (Companies House) on the activities page.",
           "headline": "Open the activity",
-          "keyWord": "accounts"
+          "keyWord": "activity"
         },
         {
           "action": "await",

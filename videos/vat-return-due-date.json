@@ -103,7 +103,7 @@
           "caption": "A VAT return is due one calendar month and 7 days after the period ends.",
           "instruction": "Open the VAT return due date page.",
           "headline": "1 month and 7 days",
-          "keyWord": "7 days"
+          "keyWord": "7"
         },
         {
           "action": "callToAction"

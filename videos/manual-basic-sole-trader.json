@@ -77,7 +77,7 @@
           "cell": "Home!C8",
           "caption": "This is the Basic Sole Trader workbook. Each month has a sales sheet and a purchases sheet.",
           "headline": "The Basic Sole Trader workbook",
-          "keyWord": "Basic Sole Trader",
+          "keyWord": "workbook",
           "instruction": "Download the Basic Sole Trader workbook from the spreadsheets site and open it in Excel.",
           "crop": {
             "cells": "Home!B2:E19"
@@ -88,7 +88,7 @@
           "cell": "Business Details!C5",
           "caption": "Choose Enable Editing, then enter your name, what the business does and its postcode.",
           "headline": "Enable editing",
-          "keyWord": "Enable Editing",
+          "keyWord": "Enable",
           "instruction": "Choose Enable Editing, then fill in the Business Details sheet.",
           "crop": {
             "cells": "Business Details!A1:H17"
@@ -106,7 +106,7 @@
           "cell": "SalesApr!A8",
           "caption": "Each sale goes on the next empty row of its month's sheet.",
           "headline": "April's sales",
-          "keyWord": "sale",
+          "keyWord": "sales",
           "instruction": "Open the SalesApr sheet and go to the first empty row.",
           "crop": {
             "cells": "SalesApr!A1:F10"
@@ -145,7 +145,7 @@
           "then": "Tab",
           "caption": "Then how you were paid: cash or bank.",
           "headline": "How you were paid",
-          "keyWord": "Bank",
+          "keyWord": "paid",
           "crop": {
             "cells": "SalesApr!A1:F10"
           }
@@ -181,7 +181,7 @@
           "cell": "PurchasesApr!A10",
           "caption": "A purchase goes on the purchases sheet for the same month.",
           "headline": "April's purchases",
-          "keyWord": "purchase",
+          "keyWord": "purchases",
           "instruction": "Open the PurchasesApr sheet and go to the first empty row.",
           "crop": {
             "cells": "PurchasesApr!A1:G12"
@@ -263,7 +263,7 @@
           "cell": "PurchasesApr!J6",
           "caption": "Stock you buy to sell takes the letter S and goes in the stock column.",
           "headline": "Stock purchases",
-          "keyWord": "S",
+          "keyWord": "Stock",
           "instruction": "Use the letter s for goods you buy to sell.",
           "crop": {
             "cells": "PurchasesApr!A1:J12"
@@ -331,7 +331,7 @@
           "cell": "SE Short!D38",
           "caption": "SE Short gives the figures for the self-employment pages of your tax return.",
           "headline": "SE Short",
-          "keyWord": "SE Short",
+          "keyWord": "Short",
           "instruction": "Copy the SE Short figures to your Self Assessment return.",
           "crop": {
             "cells": "SE Short!A33:E39"

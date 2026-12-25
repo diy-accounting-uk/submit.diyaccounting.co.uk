@@ -144,7 +144,7 @@
           "crop": { "cells": "SalesApr!A1:F10" },
           "caption": "Open April's sales.",
           "headline": "April's sales",
-          "keyWord": "April",
+          "keyWord": "sales",
           "instruction": "Choose the sheet for April's sales.",
           "note": "The caption is on this step, after the click, so its still shows the drawn sheet; the click's own still shows an empty grid."
         },
@@ -279,7 +279,7 @@
           "crop": { "cells": "Profit & Loss Acc!A1:D28" },
           "caption": "£500 of sales, £200 of costs: £300 profit.",
           "headline": "Net profit: £300",
-          "keyWord": "£300",
+          "keyWord": "300",
           "instruction": "Read the net profit for the year so far in the total column."
         },
         {

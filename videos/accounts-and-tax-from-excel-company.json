@@ -95,7 +95,7 @@
           "then": "Tab",
           "caption": "The last sales of the year go on the March sheet.",
           "headline": "Date of the sale",
-          "keyWord": "March",
+          "keyWord": "date",
           "instruction": "Enter the date of the sale in the first empty row of the month's sheet.",
           "crop": {
             "cells": "Mar!A1:F8"
@@ -233,7 +233,7 @@
           "cell": "Mar!A5",
           "caption": "Now the Purchases workbook: an advert for the company.",
           "headline": "A purchase",
-          "keyWord": "Purchases",
+          "keyWord": "purchase",
           "instruction": "Open Purchases.xlsx and choose the month's sheet.",
           "crop": {
             "cells": "Mar!A1:F8"
@@ -425,24 +425,26 @@
       "id": "home",
       "chapter": "Home",
       "still": true,
-      "fastForward": true,
+      "walkthrough": false,
       "steps": [
         {
           "action": "goto",
           "url": "/",
           "waitFor": "#mainContent",
           "caption": "Now Submit, on local simulators of Companies House and HMRC. Nothing here is a live filing.",
-          "headline": "Now the filing",
-          "keyWord": "filing"
+          "headline": "A simulator, not a live filing",
+          "keyWord": "simulator"
         },
         {
           "action": "point",
           "target": "#dynamicActivities",
-          "dwellMs": 300
+          "dwellMs": 300,
+          "fastForward": true
         },
         {
           "action": "hold",
-          "ms": 600
+          "ms": 600,
+          "fastForward": true
         }
       ]
     },

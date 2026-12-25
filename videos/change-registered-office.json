@@ -108,7 +108,7 @@
           "expectsNavigation": true,
           "caption": "Open Change Registered Office Address to find the company.",
           "headline": "Open the activity",
-          "keyWord": "office",
+          "keyWord": "activity",
           "instruction": "Choose Change Registered Office Address (Companies House) on the activities page."
         },
         {

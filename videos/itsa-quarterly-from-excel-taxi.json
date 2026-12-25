@@ -220,7 +220,7 @@
           "cell": "PurchasesApr!A6",
           "caption": "A service at the garage: letter R, repairs and servicing.",
           "headline": "A service: £120",
-          "keyWord": "R",
+          "keyWord": "120",
           "instruction": "Enter each cost on its own row.",
           "crop": {
             "cells": "PurchasesApr!A1:J8"
@@ -261,7 +261,7 @@
           "cell": "PurchasesApr!G1",
           "caption": "The workbook puts each cost in its column: fuel here.",
           "headline": "Costs sorted",
-          "keyWord": "fuel",
+          "keyWord": "sorted",
           "instruction": "Read the column totals at the top of the sheet.",
           "crop": {
             "cells": "PurchasesApr!A1:J8"
@@ -288,24 +288,26 @@
       "id": "home",
       "chapter": "Home",
       "still": true,
-      "fastForward": true,
+      "walkthrough": false,
       "steps": [
         {
           "action": "goto",
           "url": "/",
           "waitFor": "#mainContent",
           "caption": "Now Submit, on a local simulator of HMRC. Nothing here is a live filing.",
-          "headline": "Now the quarterly update",
-          "keyWord": "quarterly"
+          "headline": "A simulator, not a live filing",
+          "keyWord": "simulator"
         },
         {
           "action": "point",
           "target": "#dynamicActivities",
-          "dwellMs": 300
+          "dwellMs": 300,
+          "fastForward": true
         },
         {
           "action": "hold",
-          "ms": 400
+          "ms": 400,
+          "fastForward": true
         }
       ]
     },
@@ -381,7 +383,7 @@
           "secret": true,
           "caption": "Type the National Insurance number.",
           "headline": "Enter your NI number",
-          "keyWord": "National",
+          "keyWord": "NI",
           "instruction": "Enter your National Insurance number."
         },
         {
@@ -399,7 +401,7 @@
           "value": "2026-07-05",
           "caption": "Choose the quarter: 6 April to 5 July.",
           "headline": "Choose the quarter end",
-          "keyWord": "ends",
+          "keyWord": "quarter",
           "instruction": "Enter the Period end date of the quarter."
         },
         {
@@ -426,7 +428,7 @@
           "note": "The sheet host writes the saved package to this path after each sheetSave."
         },
         {
-          "scrollTo": "h1",
+          "scrollTo": "#booksImport",
           "action": "await",
           "until": "#booksImportStatus:has-text('from GB Accounts Taxi Driver 2027-04-05 (Apr27) Excel 2007.zip')",
           "label": "Reading the workbook",

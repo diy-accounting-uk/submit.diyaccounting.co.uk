@@ -77,7 +77,7 @@
           "cell": "OpenAccounts!E2",
           "caption": "Choose the Company package for your year end. This one ends on 31 March 2027.",
           "headline": "The package for your year end",
-          "keyWord": "year end",
+          "keyWord": "package",
           "instruction": "Download the Company package whose year end matches your company's.",
           "crop": {
             "cells": "OpenAccounts!B1:E8"
@@ -240,7 +240,7 @@
           "cell": "Apr!G2",
           "caption": "The VAT rate at the top of the sheet works out the VAT in each sale.",
           "headline": "The VAT rate",
-          "keyWord": "VAT rate",
+          "keyWord": "rate",
           "instruction": "Enter your VAT rate in cell G2 of each month's sheet.",
           "crop": {
             "cells": "Apr!A1:H8"
@@ -304,7 +304,7 @@
           "cell": "Apr!E6",
           "caption": "On the bank sheet each receipt takes a code letter. DR is a customer paying.",
           "headline": "Code letters",
-          "keyWord": "DR",
+          "keyWord": "letters",
           "instruction": "Enter each bank receipt with its code letter, such as DR for a debtor paying.",
           "crop": {
             "cells": "Apr!A1:J9"
@@ -355,7 +355,7 @@
           "cell": "VATQtr1!G5",
           "caption": "Vatreturns.xlsx works out each quarter. Enter the quarter end here.",
           "headline": "The VAT return",
-          "keyWord": "VAT return",
+          "keyWord": "return",
           "instruction": "Open Vatreturns.xlsx and enter the quarter's end date.",
           "crop": {
             "cells": "VATQtr1!B2:G23"
@@ -523,7 +523,7 @@
           "cell": "Schedule!M38",
           "caption": "Column M takes a vehicle's private use.",
           "headline": "Private use",
-          "keyWord": "private use",
+          "keyWord": "Private",
           "crop": {
             "cells": "Schedule!B36:M44"
           }
@@ -533,7 +533,7 @@
           "cell": "HPfinance!B3",
           "caption": "Assets on hire purchase go on HPfinance, and leases on Leases.",
           "headline": "Hire purchase and leases",
-          "keyWord": "HPfinance",
+          "keyWord": "Hire",
           "instruction": "Enter hire purchase agreements on HPfinance and leases on Leases.",
           "crop": {
             "cells": "HPfinance!A1:F8"
@@ -584,7 +584,7 @@
           "cell": "TrialBalance!EJ91",
           "caption": "The trial balance brings every account together for the year.",
           "headline": "The trial balance",
-          "keyWord": "trial balance",
+          "keyWord": "balance",
           "instruction": "Check the TrialBalance sheet before the accounts.",
           "crop": {
             "cells": "TrialBalance!EF85:EJ91"
@@ -613,7 +613,7 @@
           "cell": "CorporationTax!C35",
           "caption": "CorporationTax works out the tax on the year's profit.",
           "headline": "Corporation Tax",
-          "keyWord": "Corporation Tax",
+          "keyWord": "Corporation",
           "instruction": "Check the Corporation Tax calculation.",
           "crop": {
             "cells": "CorporationTax!A30:K36"
@@ -650,7 +650,7 @@
           "cell": "OpenAccounts!E2",
           "caption": "A company with a December year end downloads the Dec package and works the same way.",
           "headline": "Other year ends",
-          "keyWord": "December",
+          "keyWord": "Other",
           "crop": {
             "cells": "OpenAccounts!B1:E8"
           }

@@ -295,7 +295,7 @@
           },
           "caption": "Back to the activities, to ask again.",
           "headline": "Back to ask again",
-          "keyWord": "activities",
+          "keyWord": "ask",
           "instruction": "Choose Activities to go back to the list of what you can do."
         },
         {
@@ -380,7 +380,7 @@
           },
           "caption": "Back to the activities, to view a return.",
           "headline": "Back to view a return",
-          "keyWord": "activities",
+          "keyWord": "view",
           "instruction": "Choose Activities to go back to the list of what you can do."
         },
         {

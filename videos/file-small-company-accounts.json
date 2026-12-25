@@ -56,7 +56,7 @@
           "waitFor": "#mainContent",
           "caption": "Filed straight to Companies House through its XML Gateway.",
           "headline": "Filed to Companies House",
-          "keyWord": "Companies House"
+          "keyWord": "Filed"
         },
         {
           "action": "caption",

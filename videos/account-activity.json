@@ -120,7 +120,7 @@
           "target": "#activityTable tbody tr",
           "caption": "Each sign-in and account action is listed, newest first.",
           "headline": "Newest first",
-          "keyWord": "sign-in",
+          "keyWord": "Newest",
           "dwellMs": 600,
           "instruction": "Check each sign-in and action. Write to support about any you do not recognise."
         },

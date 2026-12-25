@@ -240,7 +240,7 @@
             "from": "#companyBooksActions",
             "to": "#companyBooksCapitalForm"
           },
-          "keyWord": "optional",
+          "keyWord": "Shareholders",
           "dwellMs": 800,
           "instruction": "To add the shareholders and the share capital, enter the company authentication code and choose Add the shareholders and capital. The code is used for this one request and not kept."
         },

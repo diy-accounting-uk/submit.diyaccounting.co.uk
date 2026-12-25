@@ -95,7 +95,7 @@
           "cell": "Employee!D5",
           "caption": "Enter the business name and address once.",
           "headline": "The employer",
-          "keyWord": "business",
+          "keyWord": "employer",
           "instruction": "Enter the business details at the top of the Employee sheet.",
           "crop": {
             "cells": "Employee!B3:M10"
@@ -124,7 +124,7 @@
           "cell": "Employee!D24",
           "caption": "A starter's first day goes here. Someone already employed starts on 6 April.",
           "headline": "Starting date",
-          "keyWord": "starter",
+          "keyWord": "Starting",
           "instruction": "Enter a new employee's starting date.",
           "crop": {
             "cells": "Employee!B13:M30"
@@ -142,7 +142,7 @@
           "cell": "Apr!M51",
           "caption": "Each month's sheet has a monthly block: gross pay for each person.",
           "headline": "The monthly block",
-          "keyWord": "gross",
+          "keyWord": "monthly",
           "instruction": "Enter each person's gross pay in the month's monthly block.",
           "crop": {
             "cells": "Apr!B48:T56"
@@ -163,7 +163,7 @@
           "cell": "Apr!R53",
           "caption": "And the net pay to pay them.",
           "headline": "Net pay",
-          "keyWord": "net pay",
+          "keyWord": "Net",
           "crop": {
             "cells": "Apr!B48:T56"
           }
@@ -216,7 +216,7 @@
           "cell": "Apr!G3",
           "caption": "Statutory sick pay goes in the SSP column of the month.",
           "headline": "Statutory sick pay",
-          "keyWord": "SSP",
+          "keyWord": "sick",
           "instruction": "Enter statutory sick pay in the SSP column.",
           "crop": {
             "cells": "Apr!B3:G6"
@@ -234,7 +234,7 @@
           "cell": "Employee!D26",
           "caption": "When someone leaves, enter their leaving date.",
           "headline": "Leaving date",
-          "keyWord": "leaver",
+          "keyWord": "Leaving",
           "instruction": "Enter the leaving date in the employee's block.",
           "crop": {
             "cells": "Employee!B13:M30"

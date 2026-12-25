@@ -310,6 +310,36 @@ describe("fastForward scenes", () => {
   });
 });
 
+describe("the key word of a headline", () => {
+  const withHeadline = (headline, keyWord) =>
+    baseScript({ scenes: [{ id: "home", chapter: "Home", steps: [{ action: "goto", url: "/", caption: "Go.", headline, keyWord }] }] });
+
+  test.each([
+    ["Date of the sale", "date"],
+    ["Amount: £1,500", "1,500"],
+    ["A simulator, not a live filing", "simulator"],
+    ["Year-end steps start", "Year-end"],
+  ])("accepts a word of the headline: %s, %s", (headline, keyWord) => {
+    expect(() => validateScript(withHeadline(headline, keyWord))).not.toThrow();
+  });
+
+  test.each([
+    ["A purchase", "Purchases"],
+    ["The tax year", "tax year"],
+    ["Net profit: £300", "£300"],
+    ["April's sales", "April"],
+    [undefined, "sales"],
+    ["The tax year", ""],
+  ])("rejects a key word that lights no word: %s, %s", (headline, keyWord) => {
+    expect(() => validateScript(withHeadline(headline, keyWord))).toThrow(/steps\[0\]\.keyWord/);
+  });
+
+  test("a headline can have no key word", () => {
+    const { keyWord: _none, ...step } = withHeadline("The boxes fill").scenes[0].steps[0];
+    expect(() => validateScript(baseScript({ scenes: [{ id: "home", chapter: "Home", steps: [step] }] }))).not.toThrow();
+  });
+});
+
 describe("scenes that the walkthrough leaves out", () => {
   const withScene = (sceneOverrides) =>
     baseScript({ scenes: [{ id: "home", chapter: "Home", steps: [{ action: "goto", url: "/" }], ...sceneOverrides }] });

@@ -1101,7 +1101,7 @@
           "cell": "Apr!A3",
           "caption": "Now take the closing balance from the bank's own statement, and type it here.",
           "headline": "The statement's balance",
-          "keyWord": "statement",
+          "keyWord": "balance",
           "instruction": "Type the closing balance of the bank statement in cell A3."
         },
         {
