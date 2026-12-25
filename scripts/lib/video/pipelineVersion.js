@@ -18,8 +18,8 @@ export function manifestPathFor(videoFile) {
   return videoFile.replace(/\.mp4$/, ".manifest.json");
 }
 
-export function buildCaptureManifest({ scriptName, pipelineVersion = PIPELINE_VERSION }) {
-  return { script: scriptName, pipelineVersion };
+export function buildCaptureManifest({ scriptName, pipelineVersion = PIPELINE_VERSION, phone = false }) {
+  return { script: scriptName, pipelineVersion, phone };
 }
 
 export function writeCaptureManifest(filePath, manifest) {

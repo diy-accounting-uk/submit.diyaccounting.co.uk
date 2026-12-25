@@ -62,14 +62,34 @@ describe("readBeforeLeaving", () => {
 });
 
 describe("a headline with no target", () => {
-  const placed = async (options) => {
-    const evaluate = vi.fn().mockImplementation(async (fn, args) => (typeof args === "boolean" ? [] : args));
-    await headline({ evaluate }, "Grant HMRC access", null, null, { width: 1920, height: 1080 }, options);
+  const placed = async (options, viewport = { width: 1920, height: 1080 }) => {
+    order.splice(0);
+    const evaluate = vi.fn().mockImplementation(async (fn, args) => {
+      order.push("evaluate");
+      return typeof args === "boolean" ? [] : args;
+    });
+    await headline(
+      { evaluate, waitForLoadState: async (state) => void order.push(state) },
+      "Grant HMRC access",
+      null,
+      null,
+      viewport,
+      options,
+    );
     return evaluate.mock.calls[0][1];
   };
 
   test("keeps off the page's h1 alone, or off all its text when it is asked to", async () => {
     expect(await placed()).toBe(false);
     expect(await placed({ clearOfText: true })).toBe(true);
+  });
+
+  test("keeps off the h1 alone in a portrait frame, which has no margin beside the text", async () => {
+    expect(await placed({ clearOfText: true }, { width: 360, height: 640 })).toBe(false);
+  });
+
+  test("reads the text of a page only once the page is parsed", async () => {
+    await placed({ clearOfText: true });
+    expect(order[0]).toBe("domcontentloaded");
   });
 });

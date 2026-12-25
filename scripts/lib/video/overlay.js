@@ -88,7 +88,9 @@ export async function headline(page, text, keyWord, rect, viewport, { beside = f
   if (!text) return svcCall(page, "headline", null, null, null);
   const width = Math.min(DEFAULT_HEADLINE_CONFIG.maxWidth, HEADLINE_PADDING_WIDTH + text.length * HEADLINE_CHAR_WIDTH);
   if (!rect) {
-    const pageContent = await probePageContent(page, clearOfText);
+    // Only a landscape frame has a margin for the tag to move to. In a portrait one, clear of the text
+    // in its band means lower down, over the page's heading.
+    const pageContent = await probePageContent(page, clearOfText && viewport.width > viewport.height);
     return svcCall(
       page,
       "headline",
@@ -116,6 +118,8 @@ async function probePageContent(page, allText) {
       .filter((r) => r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight)
       .map((r) => ({ left: r.left, top: r.top, width: r.width, height: r.height, weight: 1 }));
   };
+  // A page that a click has just opened can have no body yet, and no text to keep off.
+  if (allText) await page.waitForLoadState("domcontentloaded");
   try {
     return await page.evaluate(probe, allText);
   } catch (err) {

@@ -41,6 +41,7 @@ import {
 } from "./lib/video/checks.js";
 import { captionMinMs, groupFor, pauseForGroup } from "./lib/video/pacing.js";
 import { captionTextForStep } from "./lib/video/captions.js";
+import { phoneScript } from "./lib/video/phoneRun.js";
 
 const NARRATION_TAIL_MARGIN_MS = 2000;
 
@@ -116,6 +117,12 @@ function checkVtt(vttPath, transcriptPath) {
     .filter(Boolean);
   const missing = cueTextLines.filter((text) => !transcript.includes(text));
   return { cueCount: cueTextLines.length, missing };
+}
+
+/** The script as the run in outDir played it: a phone run's manifest says so, and its frames are a phone's. */
+export function scriptOfRun(script, outDir) {
+  const { phone } = readJson(path.join(outDir, `${script.name}.manifest.json`));
+  return phone ? phoneScript(script) : script;
 }
 
 // The last captioned step's narration, plus a margin, must end before the video does.
@@ -202,7 +209,7 @@ function main() {
   const outDir = path.dirname(timelinePath);
   const name = path.basename(timelinePath).replace(/\.timeline\.json$/, "");
   const scriptPath = path.join("videos", `${name}.json`);
-  const script = fillScriptFromCells(validateScript(readJson(scriptPath)));
+  const script = scriptOfRun(fillScriptFromCells(validateScript(readJson(scriptPath))), outDir);
 
   const { steps: timelineSteps } = readJson(timelinePath);
   const overlayEventsPath = path.join(outDir, `${name}.overlay-events.json`);

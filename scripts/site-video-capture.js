@@ -601,6 +601,7 @@ async function main() {
           readerViewIgnore: script.readerViewIgnore ?? [],
           waitPhase: waitPhaseCtl.run,
           onTargetRect: null,
+          readBeforeLeaving: null,
         };
         const startMs = elapsed();
         const frameStart = capture?.frames.length ?? null;
@@ -634,11 +635,45 @@ async function main() {
         // Every other step's headline (if it has one) shows immediately against no target at
         // all, the same as goto's own caption does after its navigation lands.
         let headlineHideAt = null;
-        const holdHeadline = (text, keyWord, rect) => {
+        const holdHeadline = (text, keyWord, rect, { clearOfText = false } = {}) => {
           const minMs = fastForward ? 0 : captionMinMs(text, script.captions);
           headlineHideAt = () => elapsed() + minMs;
-          return overlayHeadline(page, text, keyWord, rect, currentViewport, { beside: step.headlineBeside === true });
+          return overlayHeadline(page, text, keyWord, rect, currentViewport, { beside: step.headlineBeside === true, clearOfText });
         };
+        // Holds the caption and the headline until they are read, then takes the headline down.
+        const holdUntilRead = async () => {
+          if (captionHideAt) {
+            const remaining = captionHideAt() - elapsed();
+            if (remaining > 0) await new Promise((resolve) => setTimeout(resolve, remaining));
+            const last = captionEvents[captionEvents.length - 1];
+            last.endMs = elapsed();
+            captionHideAt = null;
+          }
+          if (headlineHideAt) {
+            const remaining = headlineHideAt() - elapsed();
+            if (remaining > 0) await new Promise((resolve) => setTimeout(resolve, remaining));
+            await overlayHeadline(page, null, null, null, currentViewport);
+            headlineHideAt = null;
+          }
+        };
+        // The still is the page as the action left it, before the pause and the headline's hold, in which a request
+        // the action started can answer and show the next step's result.
+        const takeStepStill = async () => {
+          if (!headlineHideAt || fastForward) return;
+          const clip = step.crop ? await stillClip(page, step.crop, currentViewport) : null;
+          await writeCardFreeStill(page, stillsDir, scene.id, stepIndex, clip);
+        };
+        // An authorisation or a sign-in ends on a page that its caption and headline do not describe, so
+        // its action has them read out on its own pages and the page it ends on shows neither.
+        let readOut = false;
+        if (!offCamera) {
+          ctx.readBeforeLeaving = async () => {
+            if (step.headline) await holdHeadline(step.headline, step.keyWord, null, { clearOfText: true });
+            await takeStepStill();
+            await holdUntilRead();
+            readOut = true;
+          };
+        }
         const moment = !offCamera && step.headline ? headlineMoment(step.action) : null;
         if (moment === "before") {
           await holdHeadline(step.headline, step.keyWord, null);
@@ -723,7 +758,7 @@ async function main() {
             if (!offCamera) {
               await overlayChapter(page, scene.chapter);
               await overlaySuppress(page, overlayConfig.suppress);
-              if (step.caption) {
+              if (step.caption && !readOut) {
                 if (!captionHideAt) {
                   const hold = fastForward ? { minMs: 0, audioPath: null } : await resolveCaptionHold(step.caption, scene.id);
                   if (hold.audioPath) narrationClips.push({ path: hold.audioPath, startMs });
@@ -743,17 +778,12 @@ async function main() {
               // gone from the fresh one and has to be put back, the same as the chapter label
               // above. Against no target: whatever box a locator resolved to on
               // the old page means nothing on the new one.
-              if (step.headline) await holdHeadline(step.headline, step.keyWord, null);
+              if (step.headline && !readOut) await holdHeadline(step.headline, step.keyWord, null, { clearOfText: true });
             }
           }
         }
 
-        // The still is the page as the action left it, before the pause and the headline's hold, in which a request
-        // the action started can answer and show the next step's result.
-        if (headlineHideAt && !fastForward) {
-          const clip = step.crop ? await stillClip(page, step.crop, currentViewport) : null;
-          await writeCardFreeStill(page, stillsDir, scene.id, stepIndex, clip);
-        }
+        await takeStepStill();
 
         let residualMs = null;
         if (group === 2 || group === 3) {
@@ -762,18 +792,7 @@ async function main() {
           await new Promise((resolve) => setTimeout(resolve, residualMs));
         }
 
-        if (captionHideAt) {
-          const remaining = captionHideAt() - elapsed();
-          if (remaining > 0) await new Promise((resolve) => setTimeout(resolve, remaining));
-          const last = captionEvents[captionEvents.length - 1];
-          last.endMs = elapsed();
-        }
-
-        if (headlineHideAt) {
-          const remaining = headlineHideAt() - elapsed();
-          if (remaining > 0) await new Promise((resolve) => setTimeout(resolve, remaining));
-          await overlayHeadline(page, null, null, null, currentViewport);
-        }
+        await holdUntilRead();
 
         // Only a WAIT_CAPABLE_ACTIONS step can navigate or draw the timer pill, so this is the
         // only place a flush is needed — every other action leaves the current document alone,
@@ -861,7 +880,10 @@ async function main() {
   writeTimeline(path.join(outDir, `${script.name}.timeline.json`), stepRecords);
   fs.writeFileSync(path.join(outDir, `${script.name}.overlay-events.json`), JSON.stringify(overlayEvents, null, 2));
   writeVtt(path.join(outDir, `${script.name}.vtt`), captionEvents);
-  writeCaptureManifest(path.join(outDir, `${script.name}.manifest.json`), buildCaptureManifest({ scriptName: script.name }));
+  writeCaptureManifest(
+    path.join(outDir, `${script.name}.manifest.json`),
+    buildCaptureManifest({ scriptName: script.name, phone: args.phone }),
+  );
   writeTranscript(path.join(outDir, `${script.name}.transcript.md`), {
     title: script.title,
     description: script.description,
