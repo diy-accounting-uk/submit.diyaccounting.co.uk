@@ -51,7 +51,7 @@ import {
 import * as asyncApiServices from "../../services/asyncApiServices.js";
 import { filingAcceptedAt, filingMayBeWithHmrc, oncePerFiling } from "../../services/hmrcFiling.js";
 import { polledFiling } from "../../services/hmrcFilingOutcome.js";
-import { receiptPeriodOf } from "../../services/filedReceipt.js";
+import { quarterlyReceipt } from "../../services/quarterlyReceipt.js";
 import { processFiling, sendFiling } from "../../services/hmrcFilingSend.js";
 import { getAsyncRequest } from "../../data/dynamoDbAsyncRequestRepository.js";
 import { filedAnswer } from "../../services/filedAnswer.js";
@@ -306,7 +306,7 @@ export function extractAndValidateParameters(event, errorMessages) {
 
 // The send of one filing to HMRC, and the receipt that it keeps when HMRC accepts it.
 async function sendToHmrc(payload) {
-  const { periodSummary, hmrcResponse, hmrcResponseBody, receiptBody } = await createForeignPropertyPeriod(
+  const { periodSummary, hmrcResponse, hmrcResponseBody, sent } = await createForeignPropertyPeriod(
     payload.nino,
     payload.businessId,
     payload.taxYear,
@@ -344,8 +344,7 @@ async function sendToHmrc(payload) {
     receiptKind: "itsa-period-foreign-property",
     receipt: {
       receiptId: `${filingAcceptedAt() ?? new Date().toISOString()}-${receiptKey}`,
-      receipt: receiptBody,
-      ...(payload.toDate ? { receiptPeriod: receiptPeriodOf(payload.fromDate, payload.toDate) } : {}),
+      ...quarterlyReceipt({ payload, periodSummary, sent, headers: serializableHmrcResponse.headers }),
       actor: resolveActorClass(),
       synthetic: payload.hmrcAccount === "synthetic",
     },
@@ -748,13 +747,5 @@ export async function createForeignPropertyPeriod(
     model: submissionModel,
     ...(hmrcResponseBody?.submissionId ? { submissionId: hmrcResponseBody.submissionId } : {}),
   };
-  // The figures as HMRC took them, for the person's copy.
-  const receiptBody = {
-    businessId,
-    taxYear,
-    ...periodSummary,
-    ...hmrcRequestBody,
-    correlationId: hmrcResponse.headers?.get?.("x-correlationid") ?? undefined,
-  };
-  return { hmrcResponse, hmrcResponseBody, periodSummary, receiptBody, hmrcRequestUrl };
+  return { hmrcResponse, hmrcResponseBody, periodSummary, sent: hmrcRequestBody, hmrcRequestUrl };
 }

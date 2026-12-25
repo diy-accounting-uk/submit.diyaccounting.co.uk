@@ -116,6 +116,7 @@ caption {
 
 /* A receipt's file name has no space to break at, and unbroken it pushes every value out of a narrow screen. */
 .field-row[data-hmrc-field="receiptName"] td {
+  white-space: normal;
   overflow-wrap: anywhere;
 }
 

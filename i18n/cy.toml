@@ -40733,3 +40733,22 @@ cy = '''Ffigur CThEF {held}, ffigur newydd {sum}'''
 hash = "8d696b2fb67a"
 cy = '''{entry} ar gyfer {reference} ar {day}'''
 
+[strings."receipts.kept-no-figures"]
+hash = "5371c1f9afb2"
+cy = '''Derbyniodd CThEF y diweddariad hwn. Ni chadwodd y dderbynneb hon unrhyw ffigurau.'''
+
+[strings."receipts.see-held-figures"]
+hash = "28ff23d4c891"
+cy = '''Gweld y ffigurau sydd gan CThEF'''
+
+[strings."itsa.record-sent-no-income"]
+hash = "19c3abf4f543"
+cy = '''Ni wnaethoch anfon unrhyw incwm ar gyfer y cyfnod hwn.'''
+
+[strings."itsa.record-sent-no-expenses"]
+hash = "8a9d0397b7d3"
+cy = '''Ni wnaethoch anfon unrhyw dreuliau ar gyfer y cyfnod hwn.'''
+
+[strings."itsa.record-explain-sent"]
+hash = "e9b3673c6cdc"
+cy = '''Dyma’r ffigurau a anfonwyd gennych ac a dderbyniwyd gan CThEF. O flwyddyn dreth 2025-26 ymlaen, pob ffigur yw’r cyfanswm o ddechrau’r flwyddyn dreth.'''

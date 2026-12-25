@@ -4872,6 +4872,8 @@ window.WELSH_TEXT = {
     "Dyma’r colledion y gwnaethoch roi gwybod i CThEF amdanynt ar gyfer y flwyddyn. Ni anfonwyd ffigur a adawyd gennych ar 0, felly nid yw’n ymddangos.",
   "itsa.record-explain-other-details":
     "Nid yw’r manylion hyn yn newid y symiau. Mae CThEF yn eu defnyddio i roi’r rheolau cywir ar waith ar gyfer y flwyddyn.",
+  "itsa.record-explain-sent":
+    "Dyma’r ffigurau a anfonwyd gennych ac a dderbyniwyd gan CThEF. O flwyddyn dreth 2025-26 ymlaen, pob ffigur yw’r cyfanswm o ddechrau’r flwyddyn dreth.",
   "itsa.record-explain-total":
     "Dyma’r swm y mae CThEF yn cyfrifo sydd arnoch ar gyfer y flwyddyn dreth, sef Treth Incwm ac Yswiriant Gwladol gyda’i gilydd. Mae’n newid pan fyddwch yn anfon rhagor o ffigurau i CThEF.",
   "itsa.record-held-by-hmrc": "Wedi’i gadw gan CThEF",
@@ -4904,6 +4906,8 @@ window.WELSH_TEXT = {
   "itsa.record-retrieved": "Adalwyd {date}",
   "itsa.record-saved": "Wedi’i gadw gyda CThEF",
   "itsa.record-saved-on": "Wedi’i gadw gyda CThEF ar {date}",
+  "itsa.record-sent-no-expenses": "Ni wnaethoch anfon unrhyw dreuliau ar gyfer y cyfnod hwn.",
+  "itsa.record-sent-no-income": "Ni wnaethoch anfon unrhyw incwm ar gyfer y cyfnod hwn.",
   "itsa.record-tax-and-nics": "Treth Incwm ac Yswiriant Gwladol",
   "itsa.record-tax-year": "Blwyddyn dreth {year}",
   "itsa.record-update-copy": "Eich copi o’r diweddariad {kind}",
@@ -5265,6 +5269,7 @@ window.WELSH_TEXT = {
   "receipts.filing-not-received": "Ni chafodd Tŷ’r Cwmnïau ef",
   "receipts.filing-pending-tag": "Yn aros",
   "receipts.filing-rejected": "Gwrthodwyd gan Dŷ’r Cwmnïau",
+  "receipts.kept-no-figures": "Derbyniodd CThEF y diweddariad hwn. Ni chadwodd y dderbynneb hon unrhyw ffigurau.",
   "receipts.kind-accounting-reference-date": "Newid dyddiad cyfeirnod cyfrifyddu",
   "receipts.kind-accounts": "Cyfrifon",
   "receipts.kind-allotment-of-shares": "Dychwelyd cyfrannau a glustnodwyd",
@@ -5312,6 +5317,7 @@ window.WELSH_TEXT = {
   "receipts.load-failed": "Methu llwytho’r derbynebau",
   "receipts.none": "Dim derbynebau eto.",
   "receipts.part-of": "{part} o {parts}",
+  "receipts.see-held-figures": "Gweld y ffigurau sydd gan CThEF",
   "receipts.see-obligations": "Gweld eich rhwymedigaethau TAW",
   "receipts.see-payments": "Gweld eich taliadau TAW",
   "receipts.submission-number": "rhif cyflwyniad {number}",

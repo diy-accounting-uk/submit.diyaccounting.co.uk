@@ -550,14 +550,23 @@ async function mountVatReceiptCopy(container, data) {
   container.replaceChildren(...parsed.body.childNodes);
 }
 
-// The customer copy of a foreign property filing, or null for any other receipt. The receipt's name starts with its time.
-async function foreignPropertyCopy(data, name) {
-  if (!data?.receiptKind?.endsWith("-foreign-property")) return null;
-  const { foreignPropertyReceiptHtml } = await import("../../lib/itsa-receipt-copy.js");
-  return foreignPropertyReceiptHtml(data, /^[\d-]+T[\d:.]+Z/.exec(name)?.[0], [
+// The customer copy of an Income Tax filing, or null for any other receipt. The receipt's name starts with its time.
+function incomeTaxCopy({ incomeTaxReceiptHtml }, data, name, answer) {
+  const links = [
     { href: "receipts.html", text: siteText("receipts.back", "Back to your receipts") },
     { href: "../itsa/dashboard.html", text: siteText("itsa.link-back", "Back to Income Tax") },
-  ]);
+  ];
+  return incomeTaxReceiptHtml(data, /^[\d-]+T[\d:.]+Z/.exec(name)?.[0], links, answer);
+}
+
+function keptNoFiguresNote({ text, link }) {
+  const note = document.createElement("p");
+  note.id = "receiptKeptNoFigures";
+  const anchor = document.createElement("a");
+  anchor.href = link.href;
+  anchor.textContent = link.text;
+  note.append(text, " ", anchor);
+  return note;
 }
 
 async function displayReceiptTable(data, name) {
@@ -599,19 +608,24 @@ async function displayReceiptTable(data, name) {
   });
   const rows = [{ field: "receiptName", label: siteText("receipts.field-file-name", "File name"), value: name, kind: "text" }, ...dataRows];
 
-  const incomeTaxCopy = await foreignPropertyCopy(data, name);
+  const incomeTax = data?.receiptKind?.startsWith("itsa-") ? await import("../../lib/itsa-receipt-copy.js") : null;
+  const incomeTaxHtml = incomeTax && incomeTaxCopy(incomeTax, data, name, data.notRefunds ? vatNotRefundsText(data) : "");
   const showCopy = isVatReceipt(data);
-  document.getElementById("receiptHeading").hidden = showCopy || Boolean(incomeTaxCopy);
-  if (incomeTaxCopy) {
+  document.getElementById("receiptHeading").hidden = showCopy || Boolean(incomeTaxHtml);
+  if (incomeTaxHtml) {
     const { mountCopy } = await import("../../lib/itsa-submission-record.js");
-    mountCopy(receiptContent, incomeTaxCopy);
+    mountCopy(receiptContent, incomeTaxHtml);
   } else if (showCopy) {
     await mountVatReceiptCopy(receiptContent, data);
     const { filedBook, receiptBookSection } = await import("../../lib/receipt-book.js");
     const book = filedBook(data.fillSource);
     if (book) receiptContent.append(await receiptBookSection(book));
   } else {
-    HmrcFieldTable.mountFieldTable(receiptContent, rows, { caption: siteText("receipts.details", "Receipt details") });
+    const noFigures = incomeTax?.keptNoFigures(data);
+    // The kind and the model of the tax year are the program's own names, and the note says what they would.
+    const shownRows = noFigures ? rows.filter(({ field }) => !["model", "receiptKind"].includes(field)) : rows;
+    HmrcFieldTable.mountFieldTable(receiptContent, shownRows, { caption: siteText("receipts.details", "Receipt details") });
+    if (noFigures) receiptContent.prepend(keptNoFiguresNote(noFigures));
   }
 
   receiptDisplay.style.display = "block";

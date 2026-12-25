@@ -251,6 +251,10 @@ describe("hmrcItsaUkPropertyPeriodPut ingestHandler - cumulative tax year", () =
     );
     expect(response.statusCode).toBe(200);
     expect(JSON.parse(response.body)).toEqual({ model: "cumulative", correlationId: null, receiptId: expect.any(String) });
+    const lib = await import("@aws-sdk/lib-dynamodb");
+    const stored = mockSend.mock.calls.filter(([cmd]) => cmd instanceof lib.PutCommand && cmd.input.Item?.receiptId);
+    const { ukProperty } = JSON.parse(calledInit.body);
+    expect(stored[0][0].input.Item.receipt).toMatchObject({ model: "cumulative", taxYear: VALID_CUMULATIVE_TAX_YEAR, ukProperty });
   });
 
   test("a zero the caller entered survives into the body, a field never answered is omitted", async () => {
