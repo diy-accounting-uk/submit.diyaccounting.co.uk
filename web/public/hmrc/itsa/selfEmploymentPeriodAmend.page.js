@@ -328,6 +328,7 @@ function readAmendData(source, fillSource) {
     },
     periodExpenses: expenses.periodExpenses,
     periodDisallowableExpenses: expenses.periodDisallowableExpenses,
+    ...(fillSource?.notRefunds ? { notRefunds: fillSource.notRefunds } : {}),
   };
 }
 

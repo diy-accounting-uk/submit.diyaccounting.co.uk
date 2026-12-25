@@ -15,7 +15,7 @@
 //                         fill: (figures) => { imported, unmapped }, holdsRecordsFigures: () => boolean }
 //   kind "itsa-adjustments"  gives the page's fill the year-end adjustments that the book's journals make:
 //                         { taxYear: () => string, fill: ({ income, expenses }) => number }
-//                         The page's hook { onRecordsFill: (fillSource) => void } on these three kinds receives where the
+//                         The page's hook { onRecordsFill: (fillSource, notes) => void } on these three kinds receives where the
 //                         figures came from
 //   kind "uk-property-period"  fills the rental income and expense fields for the period of the page's hook
 //                         { period: () => { periodStart, periodEnd }, periodProblem: () => { message } | null }
@@ -242,7 +242,7 @@
 
   // The self-employment forms: lib/self-employment-fill.js fills them, and the page shows where the figures came from.
   const loadSelfEmploymentFill = () => import("../lib/self-employment-fill.js");
-  async function selfEmploymentFill(fillerName, given, hooks) {
+  async function selfEmploymentFill(fillerName, given, hooks, answers) {
     const page = {
       fieldValue,
       setField,
@@ -252,14 +252,15 @@
       namedList,
       withoutFinalStop,
       withoutNilFigures,
+      loadBundle,
       refusal: (text) => new Refusal(text),
     };
-    const { message, fillSource } = await (await loadSelfEmploymentFill())[fillerName](given, page, hooks);
-    hooks.onRecordsFill?.(fillSource);
+    const { message, fillSource, notes } = await (await loadSelfEmploymentFill())[fillerName](given, page, hooks, answers);
+    hooks.onRecordsFill?.(fillSource, notes);
     return message;
   }
   const fillsSelfEmployment = (fillerName) => (loadedFile) => selfEmploymentFill(fillerName, loadedFile, loadedFile.hooks);
-  const takesSelfEmploymentLink = (fillerName) => (handoff, hooks) => selfEmploymentFill(fillerName, handoff, hooks);
+  const takesSelfEmploymentLink = (fillerName) => (handoff, hooks, answers) => selfEmploymentFill(fillerName, handoff, hooks, answers);
 
   // What the UK property fills use of the card (lib/uk-property-fill.js).
   const UK_PROPERTY_CARD = {
@@ -558,7 +559,7 @@
     // The period changed during a read or a fill, so the source fills again when that one ends.
     let refillWaits = false;
     let statusSaid = 0;
-    // The questions of a VAT return that is not whole; null until the first of them.
+    // The questions that a VAT return or a quarterly update leaves open; null until the first of them.
     let questions = null;
     const cardQuestions = async () =>
       (questions ??= (await import("../lib/vat-card-questions.js")).questionsOfCard({
@@ -566,6 +567,7 @@
         accept: fileInput.accept,
         hooks: options,
         page: VAT_PAGE,
+        periodFields: kind === "vat" ? ["periodStart", "periodEnd"] : ["periodStartDate", "periodEndDate"],
         loadBundle,
         readFile,
         say,

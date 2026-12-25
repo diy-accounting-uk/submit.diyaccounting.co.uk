@@ -40250,8 +40250,8 @@ hash = "ceead6218456"
 cy = '''A yw’r cofnod hwn yn ad-daliad?'''
 
 [strings."vat.side-unclear-none"]
-hash = "104718397afa"
-cy = '''Na. Llenwi’r blychau o’m cofnodion fel y maent'''
+hash = "be8fc90a8c74"
+cy = '''Na. Llenwi’r ffurflen o’m cofnodion fel y maent'''
 
 [strings."vat.left-out-no-code"]
 hash = "f784753c6905"
@@ -40324,3 +40324,75 @@ cy = '''Dyddlyfrau’r flwyddyn yn eich llyfr DIYA-GL'''
 [strings."itsa.se-check-changes"]
 hash = "46cc183793d3"
 cy = '''Y newidiadau i ffigurau CThEF'''
+
+[strings."itsa.left-out-other-year"]
+hash = "17a4bbe2bb37"
+cy = '''mae ei dyddiad y tu allan i flwyddyn eich cofnodion.'''
+
+[strings."itsa.left-out-other-days"]
+hash = "d658a2c4df96"
+cy = '''mae ei dyddiad y tu allan i’r flwyddyn y mae’r diweddariad yn ei chwmpasu.'''
+
+[strings."itsa.left-out-no-figure"]
+hash = "c3de6a6ecf23"
+cy = '''nid oes yr un ffigur yn y diweddariad yn cymryd ei chyfrif.'''
+
+[strings."itsa.left-out-once-a-year"]
+hash = "fe08b4672fc0"
+cy = '''mae’n mynd i CThEF unwaith y flwyddyn, yn y cyflwyniad blynyddol, fel “{field}”.'''
+
+[strings."itsa.left-out-one"]
+hash = "cba8612599ce"
+cy = '''Nid yw 1 llinell o’ch cofnodion yn y ffigurau hyn'''
+
+[strings."itsa.left-out-heading"]
+hash = "f75d19c8ffc0"
+cy = '''Nid yw {count} llinell o’ch cofnodion yn y ffigurau hyn'''
+
+[strings."itsa.difference-paid-back"]
+hash = "ddfeff47f4ec"
+cy = '''mae llog neu dâl a ad-dalwyd wedi’i dynnu yma.'''
+
+[strings."itsa.difference-cash-charge"]
+hash = "9881d294c9d5"
+cy = '''mae tâl ar y cyfrif arian parod wedi’i gyfrif yma.'''
+
+[strings."itsa.difference-amounts"]
+hash = "4f87db3ffffb"
+cy = '''{figure}: {here} yma, {there} yn eich taenlen'''
+
+[strings."itsa.difference-one"]
+hash = "0b79ee585bae"
+cy = '''Nid ffigur eich taenlen yw 1 ffigur'''
+
+[strings."itsa.difference-heading"]
+hash = "054f1e7c4804"
+cy = '''Nid ffigurau eich taenlen yw {count} ffigur'''
+
+[strings."itsa.books-answer-question"]
+hash = "441559bf8308"
+cy = '''Atebwch y cwestiwn am {file} a bydd y ffigurau’n cael eu llenwi. Ni lenwyd dim eto.'''
+
+[strings."itsa.records-answer-first"]
+hash = "c622cbc51e8d"
+cy = '''Atebwch y cwestiwn am eich cofnodion yn gyntaf'''
+
+[strings."itsa.difference-loan-interest"]
+hash = "25e57b3d14a8"
+cy = '''mae’n cyfrif llog benthyciad gyda ffioedd proffesiynol.'''
+
+[strings."itsa.difference-entertainment-twice"]
+hash = "e95aa4143675"
+cy = '''mae’n tynnu rhan hysbysebu oddi ar adloniant busnes hefyd.'''
+
+[strings."itsa.difference-entertainment"]
+hash = "b6b2fdc5faf8"
+cy = '''nid oes ganddi golofn ar gyfer adloniant busnes. Ni ellir hawlio dim ohono.'''
+
+[strings."itsa.difference-share"]
+hash = "240d193d8719"
+cy = '''nid oes ganddi golofn ar gyfer y rhan o draul na ellir ei hawlio.'''
+
+[strings."itsa.difference-whole-pounds"]
+hash = "4bcdf9ba859c"
+cy = '''mae’r flwyddyn ynddi mewn punnoedd cyfan.'''

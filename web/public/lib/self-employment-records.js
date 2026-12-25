@@ -6,6 +6,7 @@
 // read-only figures and where they came from. Figures for one period never go to HMRC under another: a change of the
 // tax year or the period empties them, and a change back puts them there again.
 
+import { showDifferences, showLeftOut, showQuestion } from "./records-questions.js";
 import { recordsStatement } from "./records-statement.js";
 
 // page-chrome.js gives the text in the reader's language; without it the English stands.
@@ -38,8 +39,12 @@ export function mountPeriodRecords({ periodEnd }) {
   const { EXPENSE_IDS, DISALLOWABLE_IDS } = window.selfEmploymentExpenses;
   const figures = ["turnover", "otherIncome", ...EXPENSE_IDS, ...DISALLOWABLE_IDS].map(byId);
   const statement = recordsStatement(byId("recordsFigures"), { dateText: dayText });
+  const questionBox = byId("recordsQuestion");
   let fill = null;
+  let notes = {};
   let emptied = null;
+  let question = null;
+  let isAnswering = false;
   // The card's drop zone is there once this function has mounted the card. The form works with no picture.
   const picture = import("./itsa-workbook-picture.js")
     .then(({ mountItsaWorkbookPicture }) => mountItsaWorkbookPicture(byId("booksImportDrop")))
@@ -57,30 +62,53 @@ export function mountPeriodRecords({ periodEnd }) {
     return periodEnd() === fillSource.periodEnd && (!start || start.value === fillSource.periodStart);
   }
 
+  function showNotes({ leftOut = [], differences = [] } = {}) {
+    showLeftOut(byId("recordsLeftOut"), leftOut, { dateText: dayText, isUpdate: true });
+    showDifferences(byId("recordsDifferences"), differences);
+  }
+
+  function ask(asked, actions) {
+    question = asked;
+    showQuestion(questionBox, asked, actions, { dateText: dayText, isAnswering, setAnswering: (isOn) => (isAnswering = isOn) });
+  }
+
+  // The figures of the records before go while the person has a question to answer.
+  function emptyForQuestion() {
+    empty();
+    emptied = null;
+    window.handoffArrival?.clear();
+    statement.showEmpty();
+  }
+
   function empty() {
     figures.forEach((input) => (input.value = ""));
     fill = null;
+    showNotes();
     showPicture();
   }
 
   function periodChanged() {
     if (fill && !isForTheForm(fill)) {
-      emptied = { fill, values: figures.map((input) => input.value) };
+      emptied = { fill, notes, values: figures.map((input) => input.value) };
       empty();
       window.handoffArrival?.clear();
       byId("booksImportStatus")?.replaceChildren();
       statement.showEmpty(emptiedText(emptied.fill));
     } else if (emptied && isForTheForm(emptied.fill)) {
       figures.forEach((input, index) => (input.value = emptied.values[index]));
-      filled(emptied.fill);
+      filled(emptied.fill, emptied.notes);
     }
   }
 
-  function filled(fillSource) {
+  function filled(fillSource, fillNotes = {}) {
     fill = fillSource;
+    notes = fillNotes;
     emptied = null;
     putPictureAway(fillSource);
     statement.showFilled(fillSource);
+    showNotes(fillNotes);
+    // The question goes with its answer, so the focus goes to the line that says that the figures show.
+    if (isAnswering) byId("recordsFigures").querySelector("[data-records-line]").focus({ preventScroll: true });
     // The error summary clears a line on its field's change event; a fill is the change for the choose button.
     byId("booksImportChoose")?.dispatchEvent(new Event("change"));
   }
@@ -95,6 +123,8 @@ export function mountPeriodRecords({ periodEnd }) {
     kind: "itsa-quarterly",
     periodEnd,
     onRecordsFill: filled,
+    onFillWaits: emptyForQuestion,
+    onQuestion: ask,
     // Brings the line that says why onto the screen: it stands under the picture.
     onNothingFilled: () => picture,
   });
@@ -104,6 +134,16 @@ export function mountPeriodRecords({ periodEnd }) {
     /** Whether the form holds figures to send; when it holds none, says so at the top with a link to the card. */
     requireFill() {
       if (byId("turnover").value !== "") return true;
+      if (question) {
+        window.formErrors.showFormErrors([
+          {
+            input: questionBox.querySelector("input"),
+            message: siteText("itsa.records-answer-first", "Answer the question about your records first"),
+            passes: () => question === null,
+          },
+        ]);
+        return false;
+      }
       window.formErrors.showFormErrors([
         {
           input: byId("booksImportChoose") ?? byId("turnover"),

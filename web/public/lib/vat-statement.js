@@ -10,7 +10,7 @@
 // HMRC's VAT Notice 700/22 para 3.2.1 does not permit typed figures, so the boxes never take typing.
 
 import { vatDaysOutsideText, vatFillSourceText, vatNotRefundsText } from "./vat-return-record.js";
-import { showLeftOut } from "./vat-whole-period.js";
+import { showLeftOut } from "./records-questions.js";
 import { vatBox, vatBoxFigure } from "./vat-box-labels.js";
 import { readBook } from "./book-store.js";
 import { keptBookAddress } from "./diya-gl-link.js";

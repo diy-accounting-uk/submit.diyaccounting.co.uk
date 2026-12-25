@@ -51,6 +51,7 @@ import { buildFraudHeaders, detectVendorPublicIp } from "../../lib/buildFraudHea
 import { initializeSalt } from "../../services/subHasher.js";
 import { publishActivityEvent, publishActivityFailureEvent, resolveActorClass } from "../../lib/activityAlert.js";
 import { emitMetric } from "../../lib/emfMetrics.js";
+import { receiptWithAnswer, validatedNotRefunds } from "../../services/recordsAnswer.js";
 
 const logger = createLogger({ source: "app/functions/hmrc/hmrcItsaSelfEmploymentPeriodPost.js" });
 
@@ -205,6 +206,7 @@ export function extractAndValidateParameters(event, errorMessages) {
     periodIncome,
     periodExpenses,
     periodDisallowableExpenses,
+    notRefunds,
     runFraudPreventionHeaderValidation,
   } = parsedBody || {};
 
@@ -261,6 +263,7 @@ export function extractAndValidateParameters(event, errorMessages) {
     periodIncome: periodIncome || {},
     periodExpenses: periodExpenses || {},
     periodDisallowableExpenses: periodDisallowableExpenses || {},
+    notRefunds: validatedNotRefunds(notRefunds, errorMessages),
     hmrcAccount,
     runFraudPreventionHeaderValidation: runFraudPreventionHeaderValidationBool,
   };
@@ -306,7 +309,7 @@ async function sendToHmrc(payload) {
     receiptKind: "itsa-period-self-employment",
     receipt: {
       receiptId: `${filingAcceptedAt() ?? new Date().toISOString()}-${receiptKey}`,
-      receipt: periodSummary,
+      receipt: receiptWithAnswer(periodSummary, payload.notRefunds),
       actor: resolveActorClass(),
       synthetic: payload.hmrcAccount === "synthetic",
     },
@@ -400,6 +403,7 @@ export async function ingestHandler(event) {
     periodIncome,
     periodExpenses,
     periodDisallowableExpenses,
+    notRefunds,
     hmrcAccount,
     runFraudPreventionHeaderValidation,
   } = extractAndValidateParameters(event, errorMessages);
@@ -448,6 +452,7 @@ export async function ingestHandler(event) {
     periodIncome,
     periodExpenses,
     periodDisallowableExpenses,
+    notRefunds,
     hmrcAccessToken,
     govClientHeaders,
     testScenario: govTestScenarioHeader,

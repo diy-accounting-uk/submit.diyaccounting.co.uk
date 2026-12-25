@@ -30,13 +30,13 @@ const status = (page) => page.locator("#booksImportStatus");
 test("a year to December fills the update that it covers", async ({ page }) => {
   await load(page, { yearEnd: "2026-12-31" }, "2026-07-05");
   await expect(status(page)).toContainText("for the period ending 5 July 2026");
-  await expect(page.locator("#turnover")).toHaveValue("500");
+  await expect(page.locator("#turnover")).toHaveValue("500.00");
 });
 
 test("a year to December says why it fills no update that runs past it", async ({ page }) => {
   await load(page, { yearEnd: "2026-12-31" }, "2027-01-05");
   await expect(status(page)).toHaveText(/The rest of the update's records are in another book, .* Nothing filled\.$/);
-  await expect(page.locator("#turnover")).toHaveValue("0");
+  await expect(page.locator("#turnover")).toHaveValue("");
 });
 
 test("a book that covers no update in full says why, with no period end on the form", async ({ page }) => {
@@ -47,5 +47,5 @@ test("a book that covers no update in full says why, with no period end on the f
 test("a partnership's book fills nothing, and the form says whose return it is", async ({ page }) => {
   await load(page, { product: "se", yearEnd: "2027-04-05", businessStructure: "partnership" }, "2026-07-05");
   await expect(status(page)).toContainText("The partnership sends its own tax return");
-  await expect(page.locator("#turnover")).toHaveValue("0");
+  await expect(page.locator("#turnover")).toHaveValue("");
 });

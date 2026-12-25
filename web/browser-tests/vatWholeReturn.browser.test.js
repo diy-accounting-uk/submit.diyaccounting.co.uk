@@ -97,7 +97,7 @@ const load = async (page, file) => page.locator("#booksImportFile").setInputFile
 
 async function answer(page, words) {
   await page.getByRole("radio", { name: words }).check();
-  await page.locator("#vatQuestionContinue").click();
+  await page.locator("#recordsQuestionContinue").click();
 }
 
 async function expectAsked(page) {
@@ -138,7 +138,7 @@ test.describe("a period that the DIYA-GL book does not hold whole", () => {
     const sent = await openVatForm(page);
     await enterPeriod(page, OVER_THE_YEAR_END);
     await load(page, oldYear());
-    await expect(page.locator("#vatQuestionIntro")).toHaveText(
+    await expect(page.locator("#recordsQuestionIntro")).toHaveText(
       "This VAT period runs to 30 April 2026, and this DIYA-GL book ends on 31 March 2026.",
     );
     await expect(page.locator("#vatQuestion legend")).toHaveText("Did the business sell or buy anything from 1 to 30 April 2026?");
@@ -151,8 +151,8 @@ test.describe("a period that the DIYA-GL book does not hold whole", () => {
     expect(violations).toEqual([]);
     await page.locator("#vatBoxes").screenshot({ path: "target/browser-test-results/vat-whole-return/days.png" });
 
-    await page.locator("#vatQuestionContinue").click();
-    await expect(page.locator("#vatQuestionProblem")).toHaveText("Choose an answer.");
+    await page.locator("#recordsQuestionContinue").click();
+    await expect(page.locator("#recordsQuestionProblem")).toHaveText("Choose an answer.");
     await answer(page, /^No\./);
     await expect(page.locator("#vatDueSales")).toHaveValue("200.00");
     await expect(page.locator("#vatQuestion")).toBeHidden();
@@ -200,7 +200,7 @@ test.describe("a period that the DIYA-GL book does not hold whole", () => {
       const chooser = page.waitForEvent("filechooser");
       await answer(page, /another DIYA-GL book or spreadsheet/);
       await (await chooser).setFiles(file);
-      await expect(page.locator("#vatQuestionProblem")).toContainText(words);
+      await expect(page.locator("#recordsQuestionProblem")).toContainText(words);
       await expectAsked(page);
     }
   });
@@ -211,7 +211,9 @@ test.describe("a period that the DIYA-GL book does not hold whole", () => {
     await load(page, oldYear());
     await expectAsked(page);
     await answer(page, /not recorded yet/);
-    await expect(page.locator("#vatQuestionProblem")).toHaveText("Record those days first, then load your records again. Nothing filled.");
+    await expect(page.locator("#recordsQuestionProblem")).toHaveText(
+      "Record those days first, then load your records again. Nothing filled.",
+    );
     await expectAsked(page);
     await enterPeriod(page, INSIDE_THE_YEAR);
     await expect(page.locator("#vatDueSales")).toHaveValue("200.00");
@@ -228,7 +230,7 @@ test.describe("a period that the DIYA-GL book does not hold whole", () => {
     await expect(page.locator("#vatDueSales")).toHaveValue("200.00");
     await load(page, newYear());
     await expectAsked(page);
-    await expect(page.locator("#vatQuestionIntro")).toContainText(
+    await expect(page.locator("#recordsQuestionIntro")).toContainText(
       "starts on 1 February 2026, and this DIYA-GL book starts on 1 April 2026.",
     );
   });
@@ -252,7 +254,7 @@ test.describe("a period that the DIYA-GL book does not hold whole", () => {
     await openVatForm(page, "", "cy");
     await enterPeriod(page, OVER_THE_YEAR_END);
     await load(page, oldYear());
-    await expect(page.locator("#vatQuestionIntro")).toContainText("Mae’r cyfnod TAW hwn yn rhedeg hyd at");
+    await expect(page.locator("#recordsQuestionIntro")).toContainText("Mae’r cyfnod TAW hwn yn rhedeg hyd at");
     await expect(page.locator("#submitOffReason")).toContainText("Ni allwch gyflwyno");
   });
 });
@@ -266,7 +268,7 @@ test.describe("an entry on the side of a refund", () => {
     await expect(page.locator("#vatQuestion li")).toHaveText("20 February 2026, Acme Ltd, £240.00");
     await page.locator("#vatBoxes").screenshot({ path: "target/browser-test-results/vat-whole-return/side.png" });
     await answer(page, "Yes");
-    await expect(page.locator("#vatQuestionProblem")).toContainText("Enter each refund in your records as a credit note");
+    await expect(page.locator("#recordsQuestionProblem")).toContainText("Enter each refund in your records as a credit note");
     await expectAsked(page);
     await answer(page, /^No\./);
     await expect(page.locator("#vatDueSales")).toHaveValue("200.00");

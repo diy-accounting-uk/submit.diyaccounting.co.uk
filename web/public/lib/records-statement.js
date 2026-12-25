@@ -16,7 +16,7 @@
 // vat-boxes--empty, and no data-records-figures: each empty field then says that it fills from the records.
 
 import { bookLink, recordsLinks } from "./vat-statement.js";
-import { vatFillSourceText } from "./vat-return-record.js";
+import { vatFillSourceText, vatNotRefundsText } from "./vat-return-record.js";
 
 // page-chrome.js gives the text in the reader's language; without it the English stands.
 function siteText(id, english, values) {
@@ -138,8 +138,10 @@ export function recordsStatement(section, { dateText }) {
     } else {
       nameEmptyFields(section, true);
     }
+    const checked = vatNotRefundsText(fillSource);
     source.replaceChildren(
       element("p", { class: "vat-source-line" }, vatFillSourceText(fillSource, dateText)),
+      ...(checked ? [element("p", { class: "vat-source-line" }, checked)] : []),
       linkList(recordsLinks(fillSource)),
     );
     source.hidden = false;
@@ -151,12 +153,14 @@ export function recordsStatement(section, { dateText }) {
 }
 
 /**
- * Puts the links to the records that a filing was made from at the end of the page's result.
+ * Puts what the person said of the records that a filing was made from, and the links to them, at the end of the page's result.
  * @param {HTMLElement} container - the page's result container
  * @param {object|undefined} fillSource
  */
 export async function showFiledRecords(container, fillSource) {
-  container.querySelector(".vat-records-links")?.remove();
+  container.querySelectorAll(".vat-records-links, .records-checked").forEach((node) => node.remove());
+  const checked = vatNotRefundsText(fillSource);
+  if (checked) container.append(element("p", { class: "records-checked" }, checked));
   const book = fillSource && (await bookLink(fillSource, { afterFiling: true }));
   if (!book) return;
   const heading = siteText("itsa.records-filed-heading", "Your records for this filing");

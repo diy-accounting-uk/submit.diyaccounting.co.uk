@@ -576,6 +576,14 @@ test.describe("Receipts page - receipt details", () => {
     expectCleanFigures(expect, await page.locator("#receiptContent").innerText());
   });
 
+  test("says what the person answered about their records on the receipt of a quarterly update", async ({ page }) => {
+    await showReceipt(page, "2026-10-01T09:00:00.000Z-2026-27", { model: "cumulative", correlationId: "a1b2", notRefunds: 2 });
+
+    const row = page.locator("#receiptContent .field-table tr", { hasText: "Entries you checked" });
+    await expect(row).toContainText("You said that none of the 2 entries on the side of a refund is a refund.");
+    await expect(page.locator("#receiptContent")).not.toContainText("notRefunds");
+  });
+
   test("heads the value column of a receipt with text values Value, not Amount", async ({ page }) => {
     await showReceipt(page, "2026-10-01T09:00:00.000Z-2026-27-Q1", ITSA_RECEIPT);
 

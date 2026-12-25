@@ -571,7 +571,12 @@ async function displayReceiptTable(data, name) {
 
   const { vatBox, vatBoxPounds } = await import("../../lib/vat-box-labels.js");
   const vatBoxes = Object.fromEntries(HmrcFieldTable.VAT_RETURN_BOXES.map((box) => [box.field, box]));
+  const { vatNotRefundsText } = await import("../../lib/vat-return-record.js");
   const dataRows = receiptRows(dataToDisplay).map((entry) => {
+    if (entry.field === "notRefunds") {
+      const answer = vatNotRefundsText({ notRefunds: entry.value });
+      return { ...entry, label: siteText("receipt.entries-checked", "Entries you checked"), value: answer, kind: "text" };
+    }
     const isAmount = typeof entry.value === "number" && Number.isFinite(entry.value);
     // A VAT Assist report keeps the return's boxes under "figures".
     const box = vatBoxes[entry.field] || vatBoxes[entry.field.replace(/^figures\./, "")];

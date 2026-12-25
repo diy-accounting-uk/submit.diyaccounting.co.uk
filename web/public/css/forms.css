@@ -671,7 +671,7 @@ details.form-fold > summary > h4.form-fold__title {
   background: var(--c-paper);
 }
 
-.vat-boxes .vat-question:not([hidden]) {
+.vat-boxes .records-question:not([hidden]) {
   margin-top: var(--space-4);
 }
 
@@ -686,8 +686,8 @@ details.form-fold > summary > h4.form-fold__title {
 }
 
 /* A question that the form asks before it fills, and the lines that no box holds. */
-.vat-question:not([hidden]),
-.vat-left-out:not([hidden]) {
+.records-question:not([hidden]),
+.records-note:not([hidden]) {
   margin: 0 0 var(--space-4);
   padding: var(--space-3) var(--space-4);
   border-left: 4px solid var(--c-warn);
@@ -695,42 +695,42 @@ details.form-fold > summary > h4.form-fold__title {
   overflow-wrap: anywhere;
 }
 
-.vat-question-answers {
+.records-question-answers {
   margin: 0 0 var(--space-3);
   padding: 0;
   border: 0;
 }
 
-.vat-question-answers legend {
+.records-question-answers legend {
   padding: 0;
   font-weight: 600;
 }
 
-.vat-question > button {
+.records-question > button {
   margin: 0;
 }
 
-.vat-boxes .vat-question > ul {
+.vat-boxes .records-question > ul {
   margin-bottom: var(--space-4);
 }
 
-.vat-question-choice {
+.records-question-choice {
   display: block;
   margin: var(--space-2) 0 0;
   font-weight: 400;
 }
 
-.vat-question-choice input {
+.records-question-choice input {
   width: auto;
 }
 
-.vat-boxes .vat-left-out h4 {
+.vat-boxes .records-note h4 {
   margin: 0 0 var(--space-2);
   color: inherit;
 }
 
-.vat-left-out ul,
-.vat-question ul {
+.records-note ul,
+.records-question ul {
   margin: 0;
   padding-left: var(--space-4);
 }

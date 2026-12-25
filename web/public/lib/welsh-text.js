@@ -4254,6 +4254,7 @@ window.WELSH_TEXT = {
   "itsa.books-annual-cleared":
     "Nid yw {file} yn rhoi unrhyw lwfansau nac addasiadau uwchlaw dim ar gyfer {year}, felly mae’r ffigurau o’ch cofnodion a oedd gan CThEF bellach yn wag.",
   "itsa.books-annual-left": "Nid oedd rhai meysydd ar y ffurflen hon.",
+  "itsa.books-answer-question": "Atebwch y cwestiwn am {file} a bydd y ffigurau’n cael eu llenwi. Ni lenwyd dim eto.",
   "itsa.books-choose-period":
     "Rhowch ddyddiad gorffen y cyfnod ac mae’r ffigurau’n llenwi o {file}. Mae cyfnodau’r cofnodion hyn yn dod i ben ar {ends}.",
   "itsa.books-filled-adjustments": "Llenwyd {figures} o gofnodion dyddlyfr {year} yn {file}. Gwiriwch nhw, yna cyflwynwch.",
@@ -4382,6 +4383,16 @@ window.WELSH_TEXT = {
   "itsa.definition-total-rents-received": "Cyfanswm yr incwm o rentu eiddo.",
   "itsa.definition-turnover":
     "Yr enillion, y ffioedd, y gwerthiannau neu’r arian a enillwyd gan eich busnes. Incwm sy’n gysylltiedig â rhedeg y busnes.",
+  "itsa.difference-amounts": "{figure}: {here} yma, {there} yn eich taenlen",
+  "itsa.difference-cash-charge": "mae tâl ar y cyfrif arian parod wedi’i gyfrif yma.",
+  "itsa.difference-entertainment": "nid oes ganddi golofn ar gyfer adloniant busnes. Ni ellir hawlio dim ohono.",
+  "itsa.difference-entertainment-twice": "mae’n tynnu rhan hysbysebu oddi ar adloniant busnes hefyd.",
+  "itsa.difference-heading": "Nid ffigurau eich taenlen yw {count} ffigur",
+  "itsa.difference-loan-interest": "mae’n cyfrif llog benthyciad gyda ffioedd proffesiynol.",
+  "itsa.difference-one": "Nid ffigur eich taenlen yw 1 ffigur",
+  "itsa.difference-paid-back": "mae llog neu dâl a ad-dalwyd wedi’i dynnu yma.",
+  "itsa.difference-share": "nid oes ganddi golofn ar gyfer y rhan o draul na ellir ei hawlio.",
+  "itsa.difference-whole-pounds": "mae’r flwyddyn ynddi mewn punnoedd cyfan.",
   "itsa.due-date": "Dyddiad dyledus",
   "itsa.end-date": "Dyddiad gorffen",
   "itsa.expense-basis": "Sut ydych yn rhoi gwybod am dreuliau?",
@@ -4612,6 +4623,12 @@ window.WELSH_TEXT = {
   "itsa.kind-phrase-foreign-property": "eiddo tramor",
   "itsa.kind-phrase-self-employment": "hunangyflogaeth",
   "itsa.kind-phrase-uk-property": "eiddo yn y DU",
+  "itsa.left-out-heading": "Nid yw {count} llinell o’ch cofnodion yn y ffigurau hyn",
+  "itsa.left-out-no-figure": "nid oes yr un ffigur yn y diweddariad yn cymryd ei chyfrif.",
+  "itsa.left-out-once-a-year": "mae’n mynd i CThEF unwaith y flwyddyn, yn y cyflwyniad blynyddol, fel “{field}”.",
+  "itsa.left-out-one": "Nid yw 1 llinell o’ch cofnodion yn y ffigurau hyn",
+  "itsa.left-out-other-days": "mae ei dyddiad y tu allan i’r flwyddyn y mae’r diweddariad yn ei chwmpasu.",
+  "itsa.left-out-other-year": "mae ei dyddiad y tu allan i flwyddyn eich cofnodion.",
   "itsa.link-back": "Yn ôl i Dreth Incwm",
   "itsa.link-losses": "Gwirio’ch colledion a’ch hawliadau",
   "itsa.link-obligations": "Gweld eich rhwymedigaethau",
@@ -4786,6 +4803,7 @@ window.WELSH_TEXT = {
   "itsa.records-amounts-only": "Dim ond y ffigurau sydd â swm sy’n dangos.",
   "itsa.records-annual-pending":
     "Y ffigurau isod yw’r rhai sydd gan CThEF ar gyfer y flwyddyn. Mae’ch cofnodion yn cymryd lle’r ffigurau busnes pan fyddwch yn eu llwytho.",
+  "itsa.records-answer-first": "Atebwch y cwestiwn am eich cofnodion yn gyntaf",
   "itsa.records-emptied":
     "Roedd y ffigurau ar gyfer {filled}, ac mae’r ffurflen bellach ar gyfer cyfnod arall, felly maent yn wag. Llwythwch eich cofnodion ar gyfer y cyfnod hwn.",
   "itsa.records-filed-heading": "Eich cofnodion ar gyfer y ffeiliad hwn",
@@ -5696,7 +5714,7 @@ window.WELSH_TEXT = {
   "vat.side-unclear-intro": "Mae’ch cofnodion yn cyfrif y rhain fel gwerthiannau neu bryniannau, ond maent wedi’u rhoi ar ochr ad-daliad.",
   "vat.side-unclear-intro-one":
     "Mae’ch cofnodion yn cyfrif y cofnod hwn fel gwerthiant neu bryniant, ond mae wedi’i roi ar ochr ad-daliad.",
-  "vat.side-unclear-none": "Na. Llenwi’r blychau o’m cofnodion fel y maent",
+  "vat.side-unclear-none": "Na. Llenwi’r ffurflen o’m cofnodion fel y maent",
   "vat.side-unclear-record": "Rhowch bob ad-daliad yn eich cofnodion fel nodyn credyd, yna llwythwch eich cofnodion eto. Ni lenwyd dim.",
   "vat.side-unclear-refund": "Oes",
   "vat.side-unclear-refund-one": "Ydy",

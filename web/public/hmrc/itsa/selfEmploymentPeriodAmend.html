@@ -126,8 +126,9 @@
                 >. They come through a digital link: load your DIY Accounting spreadsheet or your DIYA-GL book (one business's sales,
                 purchases and bank lines). To change a figure, change your records and load them again.
               </p>
+              <div id="recordsQuestion" class="records-question" role="region" aria-labelledby="recordsQuestionIntro" hidden></div>
               <div id="booksImport"></div>
-              <p data-records-line class="vat-loaded__line" role="status"></p>
+              <p data-records-line class="vat-loaded__line" role="status" tabindex="-1"></p>
               <div data-records-figures hidden>
                 <table class="ledger ledger--one-year">
                   <thead>
@@ -190,6 +191,8 @@
                 </table>
                 <div id="expenseFields"></div>
               </div>
+              <div id="recordsLeftOut" class="records-note" hidden></div>
+              <div id="recordsDifferences" class="records-note" hidden></div>
               <div data-records-source hidden></div>
             </section>
 
@@ -274,6 +277,7 @@
     <script src="../../widgets/signed-out-panel.js"></script>
     <script src="../../widgets/pass-redeemer.js"></script>
     <script src="../../lib/long-date.js"></script>
+    <script src="../../lib/records-fill-rules.js"></script>
     <script src="../../widgets/books-import.js"></script>
     <script src="../../widgets/handoff-arrival.js"></script>
     <script src="../../widgets/submission-cost.js"></script>

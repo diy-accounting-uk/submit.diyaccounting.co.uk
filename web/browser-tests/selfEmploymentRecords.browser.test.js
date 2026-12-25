@@ -9,9 +9,11 @@
 import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
+import { deflateRawSync } from "node:zlib";
 import { deriveItsaQuarterlyUpdate } from "@diy-accounting-uk/diya-gl";
 import { loadDiyaGlData, parseDiyaGlData } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-loader.js";
 import { writeBookJson } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
+import { savePackageZip } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
 import { serveRealSite, declineConsent, SITE_ORIGIN } from "./serveRealSite.js";
 import { fileFromCheckPage } from "./ukPropertyBooks.js";
@@ -324,6 +326,165 @@ test.describe("the amendment", () => {
     await expect.poll(() => sent.length).toBe(1);
     expect(sent[0].body.periodId).toBe("2024-07-06_2024-10-05");
     expect(sent[0].body.periodEndDate).toBeUndefined();
+  });
+});
+
+test.describe("records that leave something open", () => {
+  const entry = (entryNumber, sourceJournalID, accountMainID, amount, more = {}) => ({
+    entryNumber,
+    sourceJournalID,
+    postingDate: "2025-06-12",
+    accountMainID,
+    amount,
+    documentType: "invoice",
+    documentReference: `REF-${entryNumber}`,
+    detailComment: "HomeStyle Renovations",
+    ...more,
+  });
+  const LIKE_A_REFUND = entry("X-1", "sales", "4000", 240, { debitCreditCode: "D" });
+  const declare = (book) => {
+    book.accounts.sales["4004"] = { accountMainDescription: "Grants" };
+    book.accounts.purchases["7100"] = { accountMainDescription: "Trade show stands" };
+  };
+  const LEFT_OUT = [
+    entry("X-2", "sales", "4004", 500, { detailComment: "Sheffield City Council" }),
+    entry("X-3", "purchases", "7100", 80, { detailComment: "Northern Trade Shows" }),
+    entry("X-4", "sales", "4000", 300, { postingDate: "2025-03-02" }),
+  ];
+  const notes = ["#recordsQuestion", "#recordsLeftOut", "#recordsDifferences"];
+
+  async function openForm(page, path = PERIOD_PAGE, options = {}) {
+    const sent = await serveAccount(page, options);
+    await page.goto(SITE_ORIGIN + (options.language === "cy" ? "/cy" : "") + path);
+    await identify(page, "2025-26");
+    await page.locator("#periodEndDate").fill("2025-07-05");
+    return sent;
+  }
+
+  async function answer(page, value) {
+    await page.locator(`#recordsQuestion input[value="${value}"]`).check();
+    await page.locator("#recordsQuestionContinue").click();
+  }
+
+  for (const [name, path, results] of [
+    ["the update", PERIOD_PAGE, "#selfEmploymentPeriodResults"],
+    ["the amendment", AMEND_PAGE, "#periodAmendResults"],
+  ]) {
+    test(`${name} asks about an entry on the side of a refund, and the answer goes with the filing`, async ({ page }) => {
+      const sent = await openForm(page, path);
+      await load(page, bookFile({ more: [LIKE_A_REFUND] }));
+      const question = page.locator("#recordsQuestion");
+      await expect(question.locator("li")).toHaveText("12 June 2025, HomeStyle Renovations, £240.00", { timeout: 60_000 });
+      await expect(question.locator("legend")).toHaveText("Is this entry a refund?");
+      await expect(status(page)).toHaveText(`Answer the question about ${FILE_NAME} and the figures fill. Nothing filled yet.`);
+      await expect(page.locator("#turnover")).toBeHidden();
+      expect(await axeViolations(page)).toEqual([]);
+      await page.screenshot({ path: `${SCREENSHOT_DIR}/question-${name.replace(/ /g, "-")}.png`, fullPage: true });
+
+      await page.locator("#submitBtn").click();
+      await expect(page.getByText("Answer the question about your records first").first()).toBeVisible();
+      await answer(page, "refund");
+      await expect(question.locator("[role=alert]")).toContainText("Enter each refund in your records as a credit note");
+      expect(sent).toEqual([]);
+
+      await answer(page, "none");
+      await expect(page.locator("#turnover")).toBeVisible();
+      await expect(question).toBeHidden();
+      const words = "You said that the 1 entry on the side of a refund is not a refund.";
+      await expect(page.locator("[data-records-source]")).toContainText(words);
+      await page.locator("#submitBtn").click();
+      await fileFromCheckPage(page);
+      await expect.poll(() => sent.length).toBe(1);
+      expect(sent[0].body.notRefunds).toBe(1);
+      await expect(page.locator(results)).toContainText(words);
+    });
+  }
+
+  test("lists each line that no figure holds, with the reason, and lists them again when the period comes back", async ({ page }) => {
+    const sent = await openForm(page);
+    await load(page, bookFile({ change: declare, more: LEFT_OUT }));
+    const leftOut = page.locator("#recordsLeftOut");
+    await expect(leftOut.locator("h4")).toHaveText("3 lines of your records are not in these figures", { timeout: 60_000 });
+    await expect(leftOut.locator("li")).toHaveText([
+      "2 March 2025, HomeStyle Renovations, £300.00: its date is outside the year of your records.",
+      "12 June 2025, Northern Trade Shows, £80.00: no figure of the update takes its account.",
+      "12 June 2025, Sheffield City Council, £500.00: it goes to HMRC once a year, in the annual submission, as “Outstanding business income”.",
+    ]);
+    await expect(page.locator("#recordsQuestion")).toBeHidden();
+    await expect(page.locator("#recordsDifferences")).toBeHidden();
+    expect(await axeViolations(page)).toEqual([]);
+    await page.screenshot({ path: `${SCREENSHOT_DIR}/left-out.png`, fullPage: true });
+    await page.locator("#taxYear").selectOption("2024-25");
+    await expect(leftOut).toBeHidden();
+    await page.locator("#taxYear").selectOption("2025-26");
+    await expect(leftOut.locator("li")).toHaveCount(3);
+    await page.locator("#submitBtn").click();
+    await fileFromCheckPage(page);
+    await expect.poll(() => sent.length).toBe(1);
+    expect(sent[0].body).not.toHaveProperty("notRefunds");
+  });
+
+  test("gives the reasons in Welsh on the Welsh form", async ({ page }) => {
+    await openForm(page, PERIOD_PAGE, { language: "cy" });
+    await load(page, bookFile({ change: declare, more: LEFT_OUT }));
+    const leftOut = page.locator("#recordsLeftOut");
+    await expect(leftOut.locator("li")).toHaveCount(3, { timeout: 60_000 });
+    await expect(leftOut).toContainText("mae ei dyddiad y tu allan i flwyddyn eich cofnodion.");
+    await expect(leftOut).not.toContainText("figure");
+  });
+
+  const LOAN = entry("X-5", "purchases", "5803", 120, { detailComment: "High Street Bank" });
+  const declareLoan = (book) => {
+    book.accounts.purchases["5803"] = { accountMainDescription: "Loan interest" };
+  };
+
+  test("names the figures that are not the spreadsheet's, for a spreadsheet alone", async ({ page }) => {
+    await openForm(page);
+    await load(page, bookFile({ change: declareLoan, more: [LOAN] }));
+    await expect(page.locator("#turnover")).toBeVisible({ timeout: 60_000 });
+    await expect(page.locator("#recordsDifferences")).toBeHidden();
+
+    const { book, lines } = loadDiyaGlData(FIXTURE);
+    declareLoan(book);
+    const { zip } = await savePackageZip(book, [...lines, LOAN], {});
+    await load(page, { name: "Self Employed.zip", mimeType: "application/zip", buffer: Buffer.from(zip) });
+    const differences = page.locator("#recordsDifferences");
+    await expect(differences.locator("h4")).toHaveText("2 figures are not your spreadsheet's", { timeout: 60_000 });
+    await expect(differences.locator("li").first()).toHaveText(
+      "Interest on bank and other loans: £100.00 here, £0.00 in your spreadsheet: it counts loan interest with professional fees.",
+    );
+    await page.screenshot({ path: `${SCREENSHOT_DIR}/differences.png`, fullPage: true });
+  });
+
+  test("shows nothing of this for a plain update", async ({ page }) => {
+    await openForm(page);
+    await load(page, bookFile());
+    await expect(page.locator("#turnover")).toBeVisible({ timeout: 60_000 });
+    for (const note of notes) await expect(page.locator(note)).toBeHidden();
+  });
+
+  test("asks about the DIYA-GL book that a link carries, also after a reload", async ({ page }) => {
+    const { book, lines } = loadDiyaGlData(FIXTURE);
+    const all = [...lines, LIKE_A_REFUND];
+    const period = (await deriveItsaQuarterlyUpdate(book, all, {})).periods[0];
+    const handoff = {
+      kind: "itsa-quarterly",
+      sourceFileName: "BrickWork Pro",
+      packageVersion: "1.2.123",
+      product: "se",
+      bookDeflated: deflateRawSync(writeBookJson(book, all)).toString("base64url"),
+      period: { taxYear: "2025-26", ...period.periodDates },
+      figures: { periodIncome: period.periodIncome, periodExpenses: period.periodExpenses },
+    };
+    await serveAccount(page);
+    await page.goto(`${SITE_ORIGIN}${PERIOD_PAGE}#books=${Buffer.from(JSON.stringify(handoff)).toString("base64url")}`);
+    await expect(page.locator("#recordsQuestion li")).toHaveCount(1, { timeout: 60_000 });
+    await page.reload();
+    await expect(page.locator("#recordsQuestion li")).toHaveCount(1, { timeout: 60_000 });
+    await expect(page.locator("#turnover")).toBeHidden();
+    await answer(page, "none");
+    await expect(page.locator("#turnover")).toBeVisible();
+    await expect(page.locator("[data-records-source]")).toContainText("is not a refund");
   });
 });
 

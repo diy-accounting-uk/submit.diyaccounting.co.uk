@@ -2,8 +2,8 @@
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
 // web/public/lib/vat-card-questions.js
-// The books card's part in the questions of a VAT return that is not whole (lib/vat-whole-return.js says which are open): it
-// holds the open question, gives it to the page to ask, and goes on with the fill when the person answers. The page shows
+// The books card's part in the questions that a VAT return (lib/vat-whole-return.js) or a quarterly update
+// (lib/self-employment-fill.js) leaves open: it holds the open question, gives it to the page to ask, and goes on with the fill when the person answers. The page shows
 // it through the card's hooks: onFillWaits() takes the figures before it out, and onQuestion(question, { answer, chooseFile })
 // shows the question, or takes it away when question is null.
 
@@ -21,6 +21,7 @@ function siteText(id, english, values) {
  * @param {string} card.accept - the files that the card reads
  * @param {{onFillWaits?: () => void, onQuestion?: (question: object|null, act?: object) => void}} card.hooks
  * @param {object} card.page - the form's helpers, as lib/vat-fill.js takes them
+ * @param {[string, string]} card.periodFields - the ids of the form's start and end of the period
  * @param {(answers: object) => Promise<void>} card.fillAgain - fills from the book that the card holds
  * @param {(handoff: object, keptFragment: object, answers: object) => Promise<void>} card.fillFromHandoff
  */
@@ -70,7 +71,9 @@ export function questionsOfCard(card) {
   function leaveOtherPeriod() {
     if (!asked?.handoff) return;
     const { periodStart, periodEnd } = asked.question.period;
-    if (page.fieldValue("periodStart") !== periodStart || page.fieldValue("periodEnd") !== periodEnd) card.say("");
+    const isOther = (id, day) => document.getElementById(id) && page.fieldValue(id) !== day;
+    const [start, end] = card.periodFields;
+    if (isOther(start, periodStart) || isOther(end, periodEnd)) card.say("");
   }
 
   async function takeOtherFile() {

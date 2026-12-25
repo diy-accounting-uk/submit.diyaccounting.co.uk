@@ -521,6 +521,7 @@ async function fileQuarterlyUpdate(event) {
   const { requireFill, fillSource: currentFill } = await records;
   if (!requireFill()) return;
   const fillSource = currentFill();
+  if (fillSource?.notRefunds) periodData.notRefunds = fillSource.notRefunds;
 
   if ((await window.EntitlementStatus?.activityBundleHeld()) === false) {
     window.EntitlementStatus.showPassNeeded("hmrc");

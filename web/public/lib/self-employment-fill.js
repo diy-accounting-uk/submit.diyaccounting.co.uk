@@ -8,9 +8,11 @@
 // (one total of expenses, the part of an expense that cannot be claimed) fills its field with no change here.
 //
 // `page` holds the card's helpers: fieldValue, setField, figureText, figureCount, poundsText, namedList, withoutFinalStop
-// and refusal. `hooks` are the options the page mounted the card with. Each fill gives { message, fillSource }.
+// refusal and loadBundle. `hooks` are the options the page mounted the card with. Each fill gives { message, fillSource }, and a
+// quarterly one gives `notes` too: what the records leave out of the figures, and how the figures part from the spreadsheet's.
 
 import "./records-fill-rules.js";
+import { validBookFields } from "./book-store.js";
 import { bookFillSource, keepHandedBook, keepReadBook } from "./vat-fill.js";
 
 // page-chrome.js gives the text in the reader's language; without it the English stands.
@@ -110,8 +112,58 @@ async function periodEndingOn(bundle, { book, lines }, derived, periodEnd, page)
   return undefined;
 }
 
-/** Fills the quarterly update, or its amendment, for the period the form names. */
-export async function fillItsaQuarterly({ bundle, source, fileName, fileSha256, bookId }, page, hooks) {
+const INCOME_LABELS = {
+  "periodIncome.turnover": () => siteText("itsa.result-turnover", "Turnover"),
+  "periodIncome.other": () => siteText("itsa.result-other-income", "Other income"),
+  "adjustments.outstandingBusinessIncome": () => siteText("itsa.field-outstanding-business-income", "Outstanding business income"),
+};
+
+// The form's label of a figure that the library names by HMRC's path.
+function labelOf(path) {
+  const { ITEMISED_FIELDS, DISALLOWABLE_FIELDS, CONSOLIDATED_FIELD } = window.selfEmploymentExpenses;
+  const id = path.split(".").at(-1);
+  if (id === CONSOLIDATED_FIELD) return siteText("itsa.current-total-expenses", "Total expenses");
+  return INCOME_LABELS[path]?.() ?? [...ITEMISED_FIELDS, ...DISALLOWABLE_FIELDS].find((field) => field.id === id)?.label;
+}
+
+// A spreadsheet of the whole year in whole pounds parts from the update by pence in every figure, which says nothing.
+const isMoreThanRounding = ({ figure, workbookFigure, causes }) =>
+  Math.abs(figure - workbookFigure) >= 1 || causes.some(({ reason }) => !reason.startsWith("the workbook prints the year in whole pounds"));
+
+// What the records leave open for a period, once the person has said that no entry on the side of a refund is one. Until
+// then the fill is refused with the question.
+function settledPeriod(period, { answers, taxYear, fileName, lines, isSpreadsheet }, page) {
+  const { periodStartDate: periodStart, periodEndDate: periodEnd } = period.periodDates;
+  const { sideUnclear = [], leftOut = [], workbookDifferences = [] } = period;
+  const isForThis = answers?.taxYear === taxYear && answers.periodStart === periodStart && answers.periodEnd === periodEnd;
+  if (sideUnclear.length > 0 && !(isForThis && answers.noneIsARefund)) {
+    const text = siteText("itsa.books-answer-question", "Answer the question about {file} and the figures fill. Nothing filled yet.", {
+      file: fileName,
+    });
+    const question = { kind: "side", lines: sideUnclear, count: sideUnclear.length, period: { taxYear, periodStart, periodEnd } };
+    throw Object.assign(page.refusal(text), { question });
+  }
+  const inFormWords = (sentence) => window.recordsFillRules.inFormWords(sentence, { lines, labelOf });
+  const differences = isSpreadsheet ? workbookDifferences.filter(isMoreThanRounding) : [];
+  return {
+    said: sideUnclear.length > 0 ? { notRefunds: sideUnclear.length } : {},
+    notes: {
+      leftOut: leftOut.map((line) => ({ ...line, reason: inFormWords(line.reason) })),
+      differences: differences.map(({ field, figure, workbookFigure, causes }) => ({
+        label: labelOf(field) ?? field,
+        figure,
+        workbookFigure,
+        reasons: causes.map(({ reason }) => inFormWords(reason)),
+      })),
+    },
+  };
+}
+
+/**
+ * Fills the quarterly update, or its amendment, for the period the form names. Records with an entry on the side of a refund
+ * are refused with a question, until answers has the person's answer.
+ */
+export async function fillItsaQuarterly({ bundle, source, fileName, fileSha256, bookId, answers }, page, hooks) {
   const derived = await bundle.deriveItsaQuarterlyUpdate(source.book, source.lines, {});
   const formTaxYear = page.fieldValue("taxYear");
   if (formTaxYear && formTaxYear !== derived.taxYear) throw otherYear(page, fileName, derived.taxYear, formTaxYear);
@@ -144,8 +196,13 @@ export async function fillItsaQuarterly({ bundle, source, fileName, fileSha256, 
       }),
     );
   }
-  const keptBookId = await keepReadBook(bundle, source, bookId);
   const { periodStartDate, periodEndDate } = period.periodDates;
+  const dates = { periodStart: periodStartDate, periodEnd: periodEndDate };
+  const origin = bookFillSource({ bundle, source, fileName, fileSha256 }, dates);
+  const isSpreadsheet = origin.route === "spreadsheet";
+  const about = { answers, taxYear: derived.taxYear, fileName, lines: source.lines, isSpreadsheet };
+  const { said, notes } = settledPeriod(period, about, page);
+  const keptBookId = await keepReadBook(bundle, source, bookId);
   if (!formTaxYear) page.setField("taxYear", derived.taxYear);
   // The start goes with the figures, so a start that the person typed for another period does not stay.
   if (!wholeYear) page.setField("periodStartDate", periodStartDate);
@@ -154,16 +211,18 @@ export async function fillItsaQuarterly({ bundle, source, fileName, fileSha256, 
     period,
     wholeYear ? filledForYear(fileName, derived.taxYear) : filledForPeriod(fileName, periodEndDate),
   );
-  const dates = { periodStart: periodStartDate, periodEnd: periodEndDate };
   return {
     message,
     fillSource: {
-      ...bookFillSource({ bundle, source, fileName, fileSha256 }, dates, keptBookId),
+      ...origin,
+      ...(keptBookId ? { bookId: keptBookId } : {}),
       taxYear: derived.taxYear,
       wholeYear,
       businessName: businessOf(source.book),
       sources: bundle.selfEmploymentSourcesFromBook(source.book, source.lines, dates),
+      ...said,
     },
+    notes,
   };
 }
 
@@ -181,17 +240,39 @@ function sourceOfHandoff(handoff, { bookId, product }, period = {}) {
   );
 }
 
-/** Fills the quarterly update from the figures and the period of a link. */
-export async function applyQuarterlyHandoff(handoff, page) {
+// The period of a link as its own DIYA-GL book has it, or one with nothing open for a link that carries no book.
+async function periodOfCarriedBook({ carried, period: { taxYear, ...periodDates } }, page) {
+  const { book: document } = await validBookFields(carried);
+  if (!document) return { period: { periodDates }, lines: [] };
+  try {
+    const bundle = await page.loadBundle();
+    const { book, lines } = await bundle.readBookSource(new TextEncoder().encode(JSON.stringify(document)), "book.json");
+    for (const quarterlyPeriodType of ["standard", "calendar"]) {
+      const { periods } = await bundle.deriveItsaQuarterlyUpdate(book, lines, { taxYear, quarterlyPeriodType });
+      const period = periods.find((candidate) => candidate.periodDates.periodEndDate === periodDates.periodEndDate);
+      if (period) return { period: { ...period, periodDates }, lines };
+    }
+  } catch (error) {
+    console.warn("The DIYA-GL book of the link could not be read for what it leaves out:", error);
+  }
+  return { period: { periodDates }, lines: [] };
+}
+
+/** Fills the quarterly update from the figures and the period of a link, with the question of fillItsaQuarterly. */
+export async function applyQuarterlyHandoff(handoff, page, _hooks, answers) {
   const { taxYear, periodStartDate, periodEndDate } = handoff.period;
-  const kept = await keepHandedBook(handoff.carried);
+  const { period, lines } = await periodOfCarriedBook(handoff, page);
   page.setField("taxYear", taxYear);
   page.setField("periodStartDate", periodStartDate);
   page.setField("periodEndDate", periodEndDate);
   if (!isCumulative(taxYear)) page.setField("periodId", `${periodStartDate}_${periodEndDate}`);
+  const about = { answers, taxYear, fileName: handoff.sourceFileName, lines, isSpreadsheet: false };
+  const { said, notes } = settledPeriod(period, about, page);
+  const kept = await keepHandedBook(handoff.carried);
   return {
     message: fillQuarter(page, handoff.figures, filledForPeriod(handoff.sourceFileName, periodEndDate)),
-    fillSource: sourceOfHandoff(handoff, kept, { periodStart: periodStartDate, periodEnd: periodEndDate }),
+    fillSource: sourceOfHandoff(handoff, kept, { periodStart: periodStartDate, periodEnd: periodEndDate, ...said }),
+    notes,
   };
 }
 

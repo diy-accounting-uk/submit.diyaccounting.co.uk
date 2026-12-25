@@ -286,7 +286,7 @@ async function serveRecordsStatement(page) {
     "ct600-source-cells",
     "accounts-page-lines",
     "vat-statement",
-    "vat-whole-period",
+    "records-questions",
     "vat-return-record",
     "vat-box-labels",
     "book-store",
