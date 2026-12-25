@@ -1,0 +1,409 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
+# Copyright (C) 2006-2026 DIY Accounting Limited
+[documentInfo]
+entriesType = "journal"
+language = "en"
+creationDate = 2026-04-05
+periodCoveredStart = 2025-04-06
+periodCoveredEnd = 2026-04-05
+defaultCurrency = "GBP"
+entriesComment = "A posting and a year-end journal on every account that takes one"
+"diya-gl:formatVersion" = "diya-gl/4"
+
+[entityInformation]
+organizationIdentifier = "Harbour Joinery"
+"diya-gl:product" = "SelfEmployed"
+"diya-gl:vatRegistered" = false
+
+[accounts.sales."4000"]
+accountMainDescription = "Sales product A"
+"diya-gl:accountClass" = "income"
+
+[accounts.sales."4001"]
+accountMainDescription = "Sales product B"
+"diya-gl:accountClass" = "income"
+
+[accounts.sales."4002"]
+accountMainDescription = "Sales product C"
+"diya-gl:accountClass" = "income"
+
+[accounts.sales."4003"]
+accountMainDescription = "Other income"
+"diya-gl:accountClass" = "income"
+
+[accounts.sales."4004"]
+accountMainDescription = "Investment grants received"
+"diya-gl:accountClass" = "income"
+
+[accounts.sales."4005"]
+accountMainDescription = "Bad debts written off"
+"diya-gl:accountClass" = "expense"
+
+[accounts.sales."4006"]
+accountMainDescription = "Fixed asset sales"
+"diya-gl:accountClass" = "income"
+
+[accounts.sales."4100"]
+accountMainDescription = "Total rent"
+"diya-gl:ukPropertyField" = "income.periodAmount"
+"diya-gl:accountClass" = "income"
+
+[accounts.sales."4101"]
+accountMainDescription = "Premiums for the grant of a lease"
+"diya-gl:ukPropertyField" = "income.premiumsOfLeaseGrant"
+"diya-gl:accountClass" = "income"
+
+[accounts.sales."4102"]
+accountMainDescription = "Reverse premiums and inducements"
+"diya-gl:ukPropertyField" = "income.reversePremiums"
+"diya-gl:accountClass" = "income"
+
+[accounts.sales."4103"]
+accountMainDescription = "Other income from property"
+"diya-gl:ukPropertyField" = "income.otherIncome"
+"diya-gl:accountClass" = "income"
+
+[accounts.sales."4104"]
+accountMainDescription = "Tax taken off rent"
+"diya-gl:ukPropertyField" = "income.taxDeducted"
+"diya-gl:accountClass" = "income"
+
+[accounts.sales."4105"]
+accountMainDescription = "Rent a room: rents received"
+"diya-gl:ukPropertyField" = "income.rentARoom.rentsReceived"
+"diya-gl:accountClass" = "income"
+
+[accounts.sales."4106"]
+accountMainDescription = "Private use adjustment"
+"diya-gl:ukPropertyField" = "adjustments.privateUseAdjustment"
+"diya-gl:accountClass" = "income"
+
+[accounts.sales."4107"]
+accountMainDescription = "Balancing charge"
+"diya-gl:ukPropertyField" = "adjustments.balancingCharge"
+"diya-gl:accountClass" = "income"
+
+[accounts.sales."4150"]
+accountMainDescription = "Foreign rents and other receipts"
+"diya-gl:foreignPropertyField" = "income.rentIncome.rentAmount"
+"diya-gl:accountClass" = "income"
+
+[accounts.sales."4151"]
+accountMainDescription = "Foreign premiums for the grant of a lease"
+"diya-gl:foreignPropertyField" = "income.premiumsOfLeaseGrant"
+"diya-gl:accountClass" = "income"
+
+[accounts.sales."4152"]
+accountMainDescription = "Other foreign property income"
+"diya-gl:foreignPropertyField" = "income.otherPropertyIncome"
+"diya-gl:accountClass" = "income"
+
+[accounts.sales."4153"]
+accountMainDescription = "Foreign tax taken off or paid"
+"diya-gl:foreignPropertyField" = "income.foreignTaxPaidOrDeducted"
+"diya-gl:accountClass" = "income"
+
+[accounts.sales."4154"]
+accountMainDescription = "UK tax taken off foreign rent"
+"diya-gl:foreignPropertyField" = "income.specialWithholdingTaxOrUkTaxPaid"
+"diya-gl:accountClass" = "income"
+
+[accounts.purchases."5000"]
+accountMainDescription = "Purchases of stock and materials"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."5001"]
+accountMainDescription = "Subcontractors"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."5002"]
+accountMainDescription = "Other direct costs"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."5100"]
+accountMainDescription = "Directors wages"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."5101"]
+accountMainDescription = "Wages and salaries"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."5200"]
+accountMainDescription = "Rent and rates"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."5201"]
+accountMainDescription = "Premises costs"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."5300"]
+accountMainDescription = "Distribution and transport"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."5301"]
+accountMainDescription = "Equipment, tools and plant hire"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."5400"]
+accountMainDescription = "Repairs and maintenance"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."5401"]
+accountMainDescription = "Consumable materials"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."5500"]
+accountMainDescription = "Advertising and promotion"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."5501"]
+accountMainDescription = "General admin"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."5502"]
+accountMainDescription = "Business entertainment"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."5600"]
+accountMainDescription = "Travel and hotels"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."5601"]
+accountMainDescription = "Motor vehicle expenses"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."5700"]
+accountMainDescription = "Insurance"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."5701"]
+accountMainDescription = "Leasing charges"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."5800"]
+accountMainDescription = "Legal and professional fees"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."5801"]
+accountMainDescription = "Other expenses"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."5802"]
+accountMainDescription = "Goodwill written off"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."5803"]
+accountMainDescription = "Interest payable"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."5900"]
+accountMainDescription = "Fixed asset purchases"
+"diya-gl:accountClass" = "asset"
+
+[accounts.purchases."6500"]
+accountMainDescription = "Rent, rates, insurance and ground rents"
+"diya-gl:ukPropertyField" = "expenses.premisesRunningCosts"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."6501"]
+accountMainDescription = "Property repairs and maintenance"
+"diya-gl:ukPropertyField" = "expenses.repairsAndMaintenance"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."6502"]
+accountMainDescription = "Non-residential property finance costs"
+"diya-gl:ukPropertyField" = "expenses.financialCosts"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."6503"]
+accountMainDescription = "Residential property finance costs"
+"diya-gl:ukPropertyField" = "expenses.residentialFinancialCost"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."6504"]
+accountMainDescription = "Legal, management and other professional fees"
+"diya-gl:ukPropertyField" = "expenses.professionalFees"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."6505"]
+accountMainDescription = "Costs of services provided, including wages"
+"diya-gl:ukPropertyField" = "expenses.costOfServices"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."6506"]
+accountMainDescription = "Travel expenses"
+"diya-gl:ukPropertyField" = "expenses.travelCosts"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."6507"]
+accountMainDescription = "Other allowable property expenses"
+"diya-gl:ukPropertyField" = "expenses.other"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."6508"]
+accountMainDescription = "Property expenses (one total, under £90,000)"
+"diya-gl:ukPropertyField" = "expenses.consolidatedExpenses"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."6510"]
+accountMainDescription = "Replacing domestic items"
+"diya-gl:ukPropertyField" = "allowances.costOfReplacingDomesticItems"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."6511"]
+accountMainDescription = "Property plant and machinery"
+"diya-gl:ukPropertyField" = "allowances.annualInvestmentAllowance"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."6512"]
+accountMainDescription = "Zero-emission cars for the property business"
+"diya-gl:ukPropertyField" = "allowances.zeroEmissionsCarAllowance"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."6550"]
+accountMainDescription = "Rent, rates, insurance and ground rents, foreign property"
+"diya-gl:foreignPropertyField" = "expenses.premisesRunningCosts"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."6551"]
+accountMainDescription = "Property repairs and maintenance, foreign property"
+"diya-gl:foreignPropertyField" = "expenses.repairsAndMaintenance"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."6552"]
+accountMainDescription = "Non-residential property finance costs, foreign property"
+"diya-gl:foreignPropertyField" = "expenses.financialCosts"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."6553"]
+accountMainDescription = "Residential property finance costs, foreign property"
+"diya-gl:foreignPropertyField" = "expenses.residentialFinancialCost"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."6554"]
+accountMainDescription = "Legal, management and other professional fees, foreign property"
+"diya-gl:foreignPropertyField" = "expenses.professionalFees"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."6555"]
+accountMainDescription = "Costs of services provided, including wages, foreign property"
+"diya-gl:foreignPropertyField" = "expenses.costOfServices"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."6556"]
+accountMainDescription = "Travel expenses, foreign property"
+"diya-gl:foreignPropertyField" = "expenses.travelCosts"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."6557"]
+accountMainDescription = "Other allowable property expenses, foreign property"
+"diya-gl:foreignPropertyField" = "expenses.other"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."6558"]
+accountMainDescription = "Property expenses (one total), foreign property"
+"diya-gl:foreignPropertyField" = "expenses.consolidatedExpenses"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."6560"]
+accountMainDescription = "Replacing domestic items, foreign property"
+"diya-gl:foreignPropertyField" = "allowances.costOfReplacingDomesticItems"
+"diya-gl:accountClass" = "expense"
+
+[accounts.bank."1200"]
+accountMainDescription = "Current account"
+accountType = "bank"
+"diya-gl:accountClass" = "asset"
+
+[accounts.bank."1220"]
+accountMainDescription = "Cash account"
+accountType = "bank"
+"diya-gl:accountClass" = "asset"
+
+[accounts.assets."0000"]
+accountMainDescription = "Land and buildings"
+"diya-gl:accountClass" = "asset"
+
+[accounts.assets."0010"]
+accountMainDescription = "Plant and machinery"
+"diya-gl:accountClass" = "asset"
+
+[accounts.assets."0020"]
+accountMainDescription = "Fixtures and fittings"
+"diya-gl:accountClass" = "asset"
+
+[accounts.assets."0030"]
+accountMainDescription = "Computer equipment"
+"diya-gl:accountClass" = "asset"
+
+[accounts.assets."0040"]
+accountMainDescription = "Motor vehicles"
+"diya-gl:accountClass" = "asset"
+
+[["diya-gl:statementBalances"."1200"]]
+date = 2025-05-31
+balance = 101.00
+
+[["diya-gl:properties"]]
+propertyRef = "QUAY"
+name = "Quay Street flat"
+location = "uk"
+
+[["diya-gl:properties"]]
+propertyRef = "LYON"
+name = "Lyon apartment"
+location = "foreign"
+countryCode = "FRA"
+
+[[budget]]
+accountMainID = "4000"
+month = "2025-05"
+amount = 500.00
+kind = "budget"
+
+[[budget]]
+accountMainID = "5000"
+month = "2025-05"
+amount = 200.00
+kind = "budget"
+
+[["diya-gl:matchRules"]]
+ruleID = "RULE-1"
+contains = "Harbour Supplies"
+direction = "out"
+costKind = "Stock and materials"
+accountMainID = "5000"
+
+[["diya-gl:importLog"]]
+importID = "IMP-0001"
+importedAt = "2025-06-01T09:00:00Z"
+bankAccountID = "1200"
+fileName = "may.csv"
+format = "csv"
+hash = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+rowCount = 1
+newRowCount = 1
+alreadyInBookCount = 0
+fromDate = 2025-05-20
+toDate = 2025-05-20
+balanceCheck = "agrees"
+accepted = true
+entryNumbers = ["E-063"]
+
+[["diya-gl:bankReconciliations"]]
+account = "1200"
+date = 2025-05-31
+statementBalance = 101.00
+ledgerBalance = 101.00
+openItems = []
+signedOffBy = "Sam Harbour"
+signedOffDate = 2025-06-02
+
+[["diya-gl:history"]]
+seq = 1
+at = "2025-06-03T10:00:00Z"
+by = "Sam Harbour"
+via = "site"
+op = "changeLineAccount"
+lines = [{ after = { accountMainID = "5000" }, before = { accountMainID = "5001" }, change = "changed", entryNumber = "E-019" }]
+book = [{ after = "Purchases of stock and materials", before = "Purchases of stock and materials (old name)", path = "/accounts/purchases/5000/accountMainDescription" }]

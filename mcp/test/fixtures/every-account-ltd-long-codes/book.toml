@@ -1,0 +1,417 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
+# Copyright (C) 2006-2026 DIY Accounting Limited
+[documentInfo]
+entriesType = "journal"
+language = "en"
+creationDate = 2026-03-31
+periodCoveredStart = 2025-04-01
+periodCoveredEnd = 2026-03-31
+defaultCurrency = "GBP"
+entriesComment = "A posting and a year-end journal on every account that takes one"
+"diya-gl:formatVersion" = "diya-gl/5"
+
+[entityInformation]
+organizationIdentifier = "Harbour Joinery Ltd"
+"diya-gl:product" = "Company"
+"diya-gl:vatRegistered" = false
+"diya-gl:companyNumber" = "12345678"
+
+[accounts.sales."bad-debts-written-off"]
+accountMainDescription = "Bad debts written off"
+"diya-gl:accountClass" = "expense"
+"diya-gl:summaryConcept" = "AdministrativeExpenses"
+
+[accounts.sales."exchange-differences"]
+accountMainDescription = "Exchange gains and losses"
+"diya-gl:accountClass" = "income"
+"diya-gl:summaryConcept" = "AdministrativeExpenses"
+
+[accounts.sales."fixed-asset-sales"]
+accountMainDescription = "Fixed asset sales"
+"diya-gl:accountClass" = "income"
+"diya-gl:summaryConcept" = "AdministrativeExpenses"
+
+[accounts.sales."investment-grants-received"]
+accountMainDescription = "Investment grants received"
+"diya-gl:accountClass" = "income"
+"diya-gl:summaryConcept" = "TurnoverRevenue"
+
+[accounts.sales."other-income"]
+accountMainDescription = "Other income"
+"diya-gl:accountClass" = "income"
+"diya-gl:summaryConcept" = "TurnoverRevenue"
+
+[accounts.sales."sales-product-a"]
+accountMainDescription = "Sales product A"
+"diya-gl:accountClass" = "income"
+"diya-gl:summaryConcept" = "TurnoverRevenue"
+
+[accounts.sales."sales-product-b"]
+accountMainDescription = "Sales product B"
+"diya-gl:accountClass" = "income"
+"diya-gl:summaryConcept" = "TurnoverRevenue"
+
+[accounts.sales."sales-product-c"]
+accountMainDescription = "Sales product C"
+"diya-gl:accountClass" = "income"
+"diya-gl:summaryConcept" = "TurnoverRevenue"
+
+[accounts.purchases."advertising"]
+accountMainDescription = "Advertising and promotion"
+"diya-gl:accountClass" = "expense"
+"diya-gl:summaryConcept" = "AdministrativeExpenses"
+
+[accounts.purchases."business-entertainment"]
+accountMainDescription = "Business entertainment"
+"diya-gl:accountClass" = "expense"
+"diya-gl:summaryConcept" = "AdministrativeExpenses"
+
+[accounts.purchases."casual-wages"]
+accountMainDescription = "Casual wages (non-PAYE)"
+"diya-gl:accountClass" = "expense"
+"diya-gl:summaryConcept" = "AdministrativeExpenses"
+
+[accounts.purchases."charitable-donations"]
+accountMainDescription = "Charitable donations"
+"diya-gl:accountClass" = "expense"
+"diya-gl:summaryConcept" = "AdministrativeExpenses"
+
+[accounts.purchases."consumable-materials"]
+accountMainDescription = "Consumable materials"
+"diya-gl:accountClass" = "expense"
+"diya-gl:summaryConcept" = "AdministrativeExpenses"
+
+[accounts.purchases."directors-wages"]
+accountMainDescription = "Directors wages"
+"diya-gl:accountClass" = "expense"
+"diya-gl:summaryConcept" = "AdministrativeExpenses"
+
+[accounts.purchases."distribution-and-transport"]
+accountMainDescription = "Distribution and transport"
+"diya-gl:accountClass" = "expense"
+"diya-gl:summaryConcept" = "AdministrativeExpenses"
+
+[accounts.purchases."equipment-hire"]
+accountMainDescription = "Equipment, tools and plant hire"
+"diya-gl:accountClass" = "expense"
+"diya-gl:summaryConcept" = "AdministrativeExpenses"
+
+[accounts.purchases."fixed-asset-purchases"]
+accountMainDescription = "Fixed asset purchases"
+"diya-gl:accountClass" = "asset"
+"diya-gl:summaryConcept" = "AdditionsOtherThanThroughBusinessCombinationsPropertyPlantEquipment"
+
+[accounts.purchases."goodwill-written-off"]
+accountMainDescription = "Goodwill written off"
+"diya-gl:accountClass" = "expense"
+"diya-gl:summaryConcept" = "AdministrativeExpenses"
+
+[accounts.purchases."insurance"]
+accountMainDescription = "Insurance"
+"diya-gl:accountClass" = "expense"
+"diya-gl:summaryConcept" = "AdministrativeExpenses"
+
+[accounts.purchases."interest-payable"]
+accountMainDescription = "Interest payable"
+"diya-gl:accountClass" = "expense"
+"diya-gl:summaryConcept" = "AdministrativeExpenses"
+
+[accounts.purchases."leasing-charges"]
+accountMainDescription = "Leasing charges"
+"diya-gl:accountClass" = "expense"
+"diya-gl:summaryConcept" = "AdministrativeExpenses"
+
+[accounts.purchases."legal-and-professional"]
+accountMainDescription = "Legal and professional fees"
+"diya-gl:accountClass" = "expense"
+"diya-gl:summaryConcept" = "AdministrativeExpenses"
+
+[accounts.purchases."light-and-heat"]
+accountMainDescription = "Light and heat"
+"diya-gl:accountClass" = "expense"
+"diya-gl:summaryConcept" = "AdministrativeExpenses"
+
+[accounts.purchases."motor-expenses"]
+accountMainDescription = "Motor vehicle expenses"
+"diya-gl:accountClass" = "expense"
+"diya-gl:summaryConcept" = "AdministrativeExpenses"
+
+[accounts.purchases."other-direct-costs"]
+accountMainDescription = "Other direct costs"
+"diya-gl:accountClass" = "expense"
+"diya-gl:summaryConcept" = "CostSales"
+
+[accounts.purchases."rent-and-rates"]
+accountMainDescription = "Rent and rates"
+"diya-gl:accountClass" = "expense"
+"diya-gl:summaryConcept" = "AdministrativeExpenses"
+
+[accounts.purchases."repairs-and-maintenance"]
+accountMainDescription = "Repairs and maintenance"
+"diya-gl:accountClass" = "expense"
+"diya-gl:summaryConcept" = "AdministrativeExpenses"
+
+[accounts.purchases."stock-and-materials"]
+accountMainDescription = "Purchases of stock and materials"
+"diya-gl:accountClass" = "expense"
+"diya-gl:summaryConcept" = "CostSales"
+
+[accounts.purchases."subcontractors"]
+accountMainDescription = "Subcontractors"
+"diya-gl:accountClass" = "expense"
+"diya-gl:summaryConcept" = "CostSales"
+
+[accounts.purchases."telephone-postage-and-stationery"]
+accountMainDescription = "Telephone, postage and stationery"
+"diya-gl:accountClass" = "expense"
+"diya-gl:summaryConcept" = "AdministrativeExpenses"
+
+[accounts.purchases."travel-and-hotels"]
+accountMainDescription = "Travel and hotels"
+"diya-gl:accountClass" = "expense"
+"diya-gl:summaryConcept" = "AdministrativeExpenses"
+
+[accounts.bank."cash-account"]
+accountMainDescription = "Cash account"
+accountType = "bank"
+"diya-gl:accountClass" = "asset"
+"diya-gl:summaryConcept" = "CashBankOnHand"
+
+[accounts.bank."credit-card-account"]
+accountMainDescription = "Credit card account"
+accountType = "bank"
+"diya-gl:accountClass" = "asset"
+"diya-gl:summaryConcept" = "CashBankOnHand"
+
+[accounts.bank."current-account"]
+accountMainDescription = "Current account"
+accountType = "bank"
+"diya-gl:accountClass" = "asset"
+"diya-gl:summaryConcept" = "CashBankOnHand"
+
+[accounts.bank."savings-account"]
+accountMainDescription = "Savings account"
+accountType = "bank"
+"diya-gl:accountClass" = "asset"
+"diya-gl:summaryConcept" = "CashBankOnHand"
+
+[accounts.capital."capital-reserves"]
+accountMainDescription = "Capital reserves"
+"diya-gl:accountClass" = "equity"
+"diya-gl:summaryConcept" = "Equity"
+
+[accounts.capital."dividends"]
+accountMainDescription = "Dividends"
+"diya-gl:accountClass" = "liability"
+"diya-gl:summaryConcept" = "TradeCreditorsTradePayables"
+
+[accounts.capital."retained-earnings"]
+accountMainDescription = "Retained earnings"
+"diya-gl:accountClass" = "equity"
+"diya-gl:summaryConcept" = "Equity"
+
+[accounts.capital."share-capital"]
+accountMainDescription = "Share capital"
+"diya-gl:accountClass" = "equity"
+"diya-gl:summaryConcept" = "Equity"
+
+[accounts.assets."computer-equipment"]
+accountMainDescription = "Computer equipment"
+"diya-gl:accountClass" = "asset"
+"diya-gl:summaryConcept" = "PropertyPlantEquipment"
+
+[accounts.assets."doubtful-debts-provision"]
+accountMainDescription = "Doubtful debts provision"
+"diya-gl:accountClass" = "liability"
+"diya-gl:summaryConcept" = "Debtors"
+
+[accounts.assets."fixtures-and-fittings"]
+accountMainDescription = "Fixtures and fittings"
+"diya-gl:accountClass" = "asset"
+"diya-gl:summaryConcept" = "PropertyPlantEquipment"
+
+[accounts.assets."intangible-assets"]
+accountMainDescription = "Intangible assets"
+"diya-gl:accountClass" = "asset"
+"diya-gl:summaryConcept" = "IntangibleAssets"
+
+[accounts.assets."land-and-buildings"]
+accountMainDescription = "Land and buildings"
+"diya-gl:accountClass" = "asset"
+"diya-gl:summaryConcept" = "PropertyPlantEquipment"
+
+[accounts.assets."long-term-debtors"]
+accountMainDescription = "Long term debtors"
+"diya-gl:accountClass" = "asset"
+"diya-gl:summaryConcept" = "Debtors"
+
+[accounts.assets."motor-vehicles"]
+accountMainDescription = "Motor vehicles"
+"diya-gl:accountClass" = "asset"
+"diya-gl:summaryConcept" = "PropertyPlantEquipment"
+
+[accounts.assets."plant-and-machinery"]
+accountMainDescription = "Plant and machinery"
+"diya-gl:accountClass" = "asset"
+"diya-gl:summaryConcept" = "PropertyPlantEquipment"
+
+[accounts.assets."prepayments-and-accrued-income"]
+accountMainDescription = "Prepayments and accrued income"
+"diya-gl:accountClass" = "asset"
+"diya-gl:summaryConcept" = "PrepaymentsAccruedIncome"
+
+[accounts.assets."share-capital-not-paid"]
+accountMainDescription = "Share capital not paid"
+"diya-gl:accountClass" = "asset"
+"diya-gl:summaryConcept" = "CalledUpShareCapitalNotPaidNotExpressedAsCurrentAsset"
+
+[accounts.assets."stock"]
+accountMainDescription = "Stock"
+"diya-gl:accountClass" = "asset"
+"diya-gl:summaryConcept" = "TotalInventories"
+
+[accounts.assets."trade-debtors"]
+accountMainDescription = "Trade debtors"
+"diya-gl:accountClass" = "asset"
+"diya-gl:summaryConcept" = "Debtors"
+
+[accounts.liabilities."accruals-and-deferred-income"]
+accountMainDescription = "Accruals and deferred income"
+"diya-gl:accountClass" = "liability"
+"diya-gl:summaryConcept" = "AccruedLiabilities"
+
+[accounts.liabilities."cis-liability"]
+accountMainDescription = "CIS liability"
+"diya-gl:accountClass" = "liability"
+"diya-gl:summaryConcept" = "TaxationSocialSecurityPayable"
+
+[accounts.liabilities."corporation-tax-liability"]
+accountMainDescription = "Corporation tax liability"
+"diya-gl:accountClass" = "liability"
+"diya-gl:summaryConcept" = "CorporationTaxPayable"
+
+[accounts.liabilities."deferred-tax"]
+accountMainDescription = "Deferred tax"
+"diya-gl:accountClass" = "liability"
+"diya-gl:summaryConcept" = "DeferredTaxLiabilities"
+
+[accounts.liabilities."directors-loan-account"]
+accountMainDescription = "Directors loan account"
+"diya-gl:accountClass" = "liability"
+"diya-gl:summaryConcept" = "AmountsOwedToDirectors"
+
+[accounts.liabilities."finance-lease-liabilities"]
+accountMainDescription = "Finance lease liabilities"
+"diya-gl:accountClass" = "liability"
+"diya-gl:summaryConcept" = "Creditors"
+
+[accounts.liabilities."loans-due-within-one-year"]
+accountMainDescription = "Loans due within one year"
+"diya-gl:accountClass" = "liability"
+"diya-gl:summaryConcept" = "OtherCreditors"
+
+[accounts.liabilities."long-term-creditors"]
+accountMainDescription = "Long term creditors"
+"diya-gl:accountClass" = "liability"
+"diya-gl:summaryConcept" = "Creditors"
+
+[accounts.liabilities."net-wages-due"]
+accountMainDescription = "Net wages due"
+"diya-gl:accountClass" = "liability"
+"diya-gl:summaryConcept" = "TradeCreditorsTradePayables"
+
+[accounts.liabilities."paye-and-ni-liability"]
+accountMainDescription = "PAYE and NI liability"
+"diya-gl:accountClass" = "liability"
+"diya-gl:summaryConcept" = "TaxationSocialSecurityPayable"
+
+[accounts.liabilities."pension-contributions-due"]
+accountMainDescription = "Pension contributions due"
+"diya-gl:accountClass" = "liability"
+"diya-gl:summaryConcept" = "TradeCreditorsTradePayables"
+
+[accounts.liabilities."provisions-for-liabilities"]
+accountMainDescription = "Provisions for liabilities"
+"diya-gl:accountClass" = "liability"
+"diya-gl:summaryConcept" = "ProvisionsForLiabilitiesBalanceSheetSubtotal"
+
+[accounts.liabilities."trade-creditors"]
+accountMainDescription = "Trade creditors"
+"diya-gl:accountClass" = "liability"
+"diya-gl:summaryConcept" = "TradeCreditorsTradePayables"
+
+[accounts.liabilities."vat-liability"]
+accountMainDescription = "VAT liability"
+"diya-gl:accountClass" = "liability"
+"diya-gl:summaryConcept" = "TaxationSocialSecurityPayable"
+
+[accounts.liabilities."wage-deductions-due"]
+accountMainDescription = "Deductions from wages due"
+"diya-gl:accountClass" = "liability"
+"diya-gl:summaryConcept" = "TradeCreditorsTradePayables"
+
+[openingBalances]
+stock = 500.00
+shareCapital = 100.00
+retainedEarnings = 2150.00
+
+[openingBalances.bankAccounts]
+"current-account" = 1500.00
+"savings-account" = 250.00
+
+[["diya-gl:statementBalances"."current-account"]]
+date = 2025-05-31
+balance = 1601.00
+
+[[budget]]
+accountMainID = "sales-product-a"
+month = "2025-05"
+amount = 500.00
+kind = "budget"
+
+[[budget]]
+accountMainID = "stock-and-materials"
+month = "2025-05"
+amount = 200.00
+kind = "budget"
+
+[["diya-gl:matchRules"]]
+ruleID = "RULE-1"
+contains = "Harbour Supplies"
+direction = "out"
+costKind = "Stock and materials"
+accountMainID = "stock-and-materials"
+
+[["diya-gl:importLog"]]
+importID = "IMP-0001"
+importedAt = "2025-06-01T09:00:00Z"
+bankAccountID = "current-account"
+fileName = "may.csv"
+format = "csv"
+hash = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+rowCount = 1
+newRowCount = 1
+alreadyInBookCount = 0
+fromDate = 2025-05-20
+toDate = 2025-05-20
+balanceCheck = "agrees"
+accepted = true
+entryNumbers = ["E-030"]
+
+[["diya-gl:bankReconciliations"]]
+account = "current-account"
+date = 2025-05-31
+statementBalance = 1601.00
+ledgerBalance = 1601.00
+openItems = []
+signedOffBy = "Sam Harbour"
+signedOffDate = 2025-06-02
+
+[["diya-gl:history"]]
+seq = 1
+at = "2025-06-03T10:00:00Z"
+by = "Sam Harbour"
+via = "site"
+op = "changeLineAccount"
+lines = [{ after = { accountMainID = "stock-and-materials" }, before = { accountMainID = "subcontractors" }, change = "changed", entryNumber = "E-006" }]
+book = [{ after = "Purchases of stock and materials", before = "Purchases of stock and materials (old name)", path = "/accounts/purchases/stock-and-materials/accountMainDescription" }]
