@@ -181,3 +181,4 @@ State: pending.
 - Bundles page: the totals card of one pass is headed "All 1 passes" (`bundles.page.js`).
 - The affiliate's page adds credit and cash into one Held, Payable and Paid.
 - English on the signed-in Welsh VAT journey: "Day pass" in the bundles and the pass, "Toggle Developer Mode", and three messages of `submitVatCallback.page.js`. The list is `target/venture/keep/mks4-welsh-strings.md`.
+- `videos/vat-hmrc-assist.json` stops on the simulator at its scene "authorise-again": `#connectHmrcBtn` is in the page and is not visible. The cause is not known.
