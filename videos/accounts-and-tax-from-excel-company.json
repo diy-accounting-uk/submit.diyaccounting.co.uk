@@ -2,7 +2,7 @@
   "$schema": "./scene-script.schema.json",
   "name": "accounts-and-tax-from-excel-company",
   "title": "File your company accounts and Company Tax Return from your Excel spreadsheet",
-  "description": "A limited company enters its last sales, a purchase and two bank lines of the year in the Company Excel package, saves it, drops the saved package on Submit's Company Tax Return form, sends the accounts to Companies House and the return to HMRC as one filing on the test services, and sees both accepted. The workbooks are shown in Collabora Online, which runs the real .xlsx files.",
+  "description": "A limited company enters its last sales, a purchase and two bank lines of the year in the Company Excel package, saves it, drops the saved package on Submit's Company Tax Return form, sends the accounts to Companies House and the return to HMRC as one filing on local simulators, and sees both accepted. The workbooks are shown in Collabora Online, which runs the real .xlsx files.",
   "auth": "user",
   "environments": ["simulator"],
   "pages": [
@@ -431,9 +431,9 @@
           "action": "goto",
           "url": "/",
           "waitFor": "#mainContent",
-          "caption": "Now Submit, against the Companies House and HMRC test services.",
+          "caption": "Now Submit, on local simulators of Companies House and HMRC. Nothing here is a live filing.",
           "headline": "Now the filing",
-          "keyWord": "test"
+          "keyWord": "filing"
         },
         {
           "action": "point",
