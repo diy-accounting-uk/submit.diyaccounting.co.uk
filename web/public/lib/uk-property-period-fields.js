@@ -117,8 +117,14 @@
     return node;
   }
 
-  function group(field, hint = window.ukPropertyRecords.recordsHint()) {
-    return window.selfEmploymentExpenses.moneyGroup(field, hint);
+  // A figure from the records has no hint: the form says once where the figures come from.
+  function group(field, hint) {
+    const made = window.selfEmploymentExpenses.moneyGroup(field, hint ?? "");
+    if (hint === undefined) {
+      made.querySelector(".hint").remove();
+      made.querySelector("input").removeAttribute("aria-describedby");
+    }
+    return made;
   }
 
   function section(id, title, children, open) {

@@ -99,7 +99,7 @@ test.describe("UK property quarterly update fields", () => {
     }
     await page.locator("#periodAmount").focus();
     await page.keyboard.type("999");
-    await expect(page.locator("#periodAmount")).toHaveValue("1000");
+    await expect(page.locator("#periodAmount")).toHaveValue("1,000.00");
   });
 
   test("an update with no fill is not sent, and the message leads to the book", async ({ page }) => {
@@ -141,7 +141,7 @@ test.describe("UK property quarterly update fields", () => {
     await page.locator("#expenseBasisTotal").check();
 
     await expect(page.locator("#repairsAndMaintenance")).toBeDisabled();
-    await expect(page.locator("#consolidatedExpenses")).toHaveValue("630");
+    await expect(page.locator("#consolidatedExpenses")).toHaveValue("630.00");
     await expect(page.locator("#consolidatedExpenses")).not.toBeEditable();
     await expect(page.locator("#residentialFinancialCost")).toBeVisible();
     await shoot(page, "period-total");
@@ -197,7 +197,7 @@ test.describe("UK property quarterly update fields", () => {
     // A year's income for a quarter in which the only line is an expense.
     const quarter = { figures: { "expenses.repairsAndMaintenance": 60 }, day: "2025-05-01" };
     await fillFromLandlordBook(page, { ...quarter, later: { figures: { "income.periodAmount": 90000 }, day: "2025-12-01" } });
-    await expect(page.locator("#periodAmount")).toHaveValue("0");
+    await expect(page.locator("#periodAmount")).toHaveValue("0.00");
     await expect(page.locator("#expenseBasisTotal")).toBeDisabled();
   });
 
@@ -212,7 +212,7 @@ test.describe("UK property quarterly update fields", () => {
     await shoot(page, "period-held");
 
     await page.locator("#toDate").fill("2026-04-05");
-    await expect(page.locator("#repairsAndMaintenance")).toHaveValue("60");
+    await expect(page.locator("#repairsAndMaintenance")).toHaveValue("60.00");
     await expect(page.locator("#recordsHeld")).toHaveCount(0);
   });
 
@@ -253,7 +253,7 @@ test.describe("UK property quarterly update fields", () => {
 
     await page.locator("#toDate").fill("2025-10-05");
     await expect(page.locator("#recordsSourceLine")).toContainText("5 October 2025");
-    await expect(page.locator("#periodAmount")).toHaveValue("800");
+    await expect(page.locator("#periodAmount")).toHaveValue("800.00");
 
     await page.locator("#toDate").fill("2025-04-30");
     await expect(page.locator("#booksImportStatus")).toContainText("no line for these figures from 6 April 2025 to 30 April 2025");
@@ -330,12 +330,12 @@ test.describe("UK property period amend fields", () => {
     await expect(page.locator("#recordsSourceLine")).toHaveText(
       "These are the figures HMRC holds, to 5 July 2025. Load your records to replace them.",
     );
-    await expect(page.locator("#taxDeducted")).toHaveValue("2");
-    await expect(page.locator("#rentARoomRentsReceived")).toHaveValue("3");
+    await expect(page.locator("#taxDeducted")).toHaveValue("2.00");
+    await expect(page.locator("#rentARoomRentsReceived")).toHaveValue("3.00");
     await expect(page.locator("#rentARoomRentsReceived")).not.toBeEditable();
     await expect(page.locator("#expenseBasisTotal")).toBeChecked();
-    await expect(page.locator("#consolidatedExpenses")).toHaveValue("4");
-    await expect(page.locator("#residentialFinancialCost")).toHaveValue("6");
+    await expect(page.locator("#consolidatedExpenses")).toHaveValue("4.00");
+    await expect(page.locator("#residentialFinancialCost")).toHaveValue("6.00");
     await expect(page.locator("#residentialFinancialCostsCarriedForward")).toHaveValue("5");
     await expect(page.locator("details#moreIncome")).toHaveAttribute("open", "");
   });

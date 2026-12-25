@@ -56,10 +56,11 @@ describe("the rules of a fill from records", () => {
 
   test("a field's path becomes its label, and an entry gets its reference and its day", () => {
     expect(inFormWords("income.periodAmount comes to -£80.00 (S-1, S-12, 80). HMRC takes no amount under nil there", words)).toBe(
-      "Rental income comes to -£80.00 (S-1 (R-9 of 1 May 2026), S-12 of 13 May 2026, 80 of 14 May 2026). HMRC takes no amount under nil there",
+      "Rental income comes to -£80.00 (S-1 for R-9 of 1 May 2026, S-12 of 13 May 2026, 80 of 14 May 2026). HMRC takes no amount under nil there",
     );
     expect(inFormWords("property entries are in the wrong journal: S-12. Rents go in the sales journal", words)).toBe(
-      "property entries are in the wrong journal: S-12 of 13 May 2026. Rents go in the sales journal",
+      "These entries are in the wrong journal: S-12 of 13 May 2026. Rents go in the sales journal and costs in the purchases journal. " +
+        "Record money given back as a credit note in the journal of the rent or the cost it takes from",
     );
   });
 

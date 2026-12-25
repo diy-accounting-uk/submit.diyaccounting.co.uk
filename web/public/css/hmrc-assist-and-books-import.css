@@ -125,13 +125,13 @@ input.hmrc-assist-highlight {
   background: var(--c-brand-tint);
 }
 
-.books-import-status:not(:empty) {
-  margin-top: var(--space-3);
-}
-
 .books-import-status {
   white-space: pre-line;
   overflow-wrap: anywhere;
+}
+
+.books-import-status:not(:empty) {
+  margin-top: var(--space-3);
 }
 
 /* The two companies of the question about a DIYA-GL book that gives no company number, beside each other */

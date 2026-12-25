@@ -39,7 +39,7 @@ test("the figures of the book show read-only, refuse typing and are the ones sen
   }
   await page.locator("#balancingCharge").focus();
   await page.keyboard.type("9");
-  await expect(page.locator("#balancingCharge")).toHaveValue("40");
+  await expect(page.locator("#balancingCharge")).toHaveValue("40.00");
   await expect(page.locator("#zeroEmissionsCarAllowance")).toBeHidden();
   await page.screenshot({ path: "target/browser-test-results/uk-property-annual-filled.png", fullPage: true });
 
@@ -53,10 +53,10 @@ test("the figures of the book show read-only, refuse typing and are the ones sen
 test("the book's figures replace the ones HMRC holds", async ({ page }) => {
   await openForm(page, { adjustments: { balancingCharge: 5, businessPremisesRenovationAllowanceBalancingCharges: 7 } });
   await expect(page.locator("#recordsSourceLine")).toContainText("These are the figures HMRC holds");
-  await expect(page.locator("#balancingCharge")).toHaveValue("5");
+  await expect(page.locator("#balancingCharge")).toHaveValue("5.00");
 
   await fillFromLandlordBook(page, { figures: FIGURES, day: "2025-05-01" });
-  await expect(page.locator("#balancingCharge")).toHaveValue("40");
+  await expect(page.locator("#balancingCharge")).toHaveValue("40.00");
   await expect(page.locator("#businessPremisesRenovationAllowanceBalancingCharges")).toHaveValue("");
 });
 

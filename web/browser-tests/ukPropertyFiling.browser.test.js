@@ -97,9 +97,7 @@ async function expectPanel(page, notSent) {
 }
 
 test.describe("the UK property pages' fields", () => {
-  test("each money field's label ends with its UK property box in brackets, with a note that links to the SA105 notes", async ({
-    page,
-  }) => {
+  test("each money field's label ends with its UK property box in brackets, and one note links to the SA105 notes", async ({ page }) => {
     await serveSite(page, {});
     await page.goto(`${SITE}/hmrc/itsa/ukPropertyPeriod.html`, { waitUntil: "domcontentloaded" });
 
@@ -108,10 +106,9 @@ test.describe("the UK property pages' fields", () => {
     await expect(page.locator('label[for="residentialFinancialCost"]')).toHaveText(
       "Residential property finance costs (UK property box 44)",
     );
-    const note = page.locator("#repairsAndMaintenance-term-hint a");
+    const note = page.locator("#ukPropertyBoxes-hint a");
     await expect(note).toHaveText("UK property notes (SA105)");
     await expect(note).toHaveAttribute("href", "https://www.gov.uk/government/publications/self-assessment-uk-property-sa105");
-    await expect(page.locator("#repairsAndMaintenance")).toHaveAttribute("aria-describedby", /repairsAndMaintenance-term-hint/);
     await page.locator("#moreExpenses summary").click();
     await page.screenshot({ path: "target/browser-test-results/ukPropertyFiling-period-fields.png", fullPage: true });
   });

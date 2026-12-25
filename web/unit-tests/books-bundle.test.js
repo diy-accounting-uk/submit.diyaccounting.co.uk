@@ -31,6 +31,7 @@ describe("books-bundle.js", () => {
     const bundle = await import(bundleUrl);
     expect(Object.keys(bundle).sort()).toEqual([
       "PROPERTY_ACCOUNT_WELSH_NAMES",
+      "PROPERTY_CHARTS",
       "RegisterBookError",
       "accountingPeriodsOf",
       "annualInvestmentAllowanceMaximum",
@@ -71,7 +72,7 @@ describe("books-bundle.js", () => {
       "writeDiyaGlZip",
     ]);
     for (const name of Object.keys(bundle)) {
-      if (name !== "PROPERTY_ACCOUNT_WELSH_NAMES") expect(typeof bundle[name]).toBe("function");
+      if (!name.startsWith("PROPERTY_")) expect(typeof bundle[name]).toBe("function");
     }
   });
 

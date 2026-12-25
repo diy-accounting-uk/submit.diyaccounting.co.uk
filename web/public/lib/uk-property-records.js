@@ -53,9 +53,17 @@
     return siteText("widget.date-range", "{start} to {end}", { start: dayText(periodStart), end: dayText(periodEnd) });
   }
 
+  // A figure of the records reads as a sum of money: with its pence, and a comma in its thousands.
+  function toThePenny(input) {
+    if (input.value.trim() === "") return;
+    const amount = window.parseMoneyInput(input.value);
+    if (amount !== null) input.value = amount.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
   function drawFigures() {
     page.figureIds.forEach((id) => {
       const group = groupOf(id);
+      toThePenny(document.getElementById(id));
       group.classList.toggle("vat-boxes--empty", !fill);
       group.classList.toggle("vat-boxes--filled", Boolean(fill));
       group.hidden = Boolean(fill) && !(hasFigure(id) && page.isShown(id));
@@ -95,7 +103,7 @@
 
   // held: [{ amount, label, property }], each an expense of a joint let that the person counts at the year end.
   function heldExpenses() {
-    const box = element("div", { id: "recordsHeld" });
+    const box = element("div", { id: "recordsHeld", class: "records-aside" });
     const list = element("ul", { class: "vat-records-links-list" });
     held.forEach(({ amount, label, property }) => {
       const values = { amount: window.formatGbp(amount), label, property };
@@ -110,7 +118,7 @@
   }
 
   function figureList(heading, items) {
-    const box = element("div", { id: "recordsHeldByHmrc" });
+    const box = element("div", { id: "recordsHeldByHmrc", class: "records-aside" });
     const list = element("ul", { class: "vat-records-links-list" });
     items.forEach((text) => list.append(element("li", {}, text)));
     box.append(element("p", {}, heading), list);
@@ -157,10 +165,11 @@
     const links = element("ul", { class: "vat-records-links-list" });
     if (fill.route === "spreadsheet") links.append(spreadsheetLink());
     page.source.append(element("p", { id: "recordsSourceLine", class: "vat-source-line" }, vatFillSourceText(fill, dayText)));
-    page.source.append(element("p", { id: "recordsWhoseBook" }, window.recordsFillRules.whoseBookText(fill)), links);
+    page.source.append(element("p", { id: "recordsWhoseBook" }, window.recordsFillRules.whoseBookText(fill)));
     const lost = lostAtHmrc().map(({ field, amount }) => `${labelOf(field)}: ${window.formatGbp(amount)}`);
     if (lost.length > 0) page.source.append(figureList(window.recordsFillRules.heldByHmrcAloneText(), lost));
     if (held.length > 0) page.source.append(heldExpenses());
+    page.source.append(links);
     const book = await bookLink(fill, { afterFiling: true });
     if (!book || thisFill !== shown) return;
     if (!book.download) bookHref = book.href;
@@ -182,6 +191,8 @@
     fill = fillSource && { ...formNow(), ...fillSource };
     refused = false;
     if (fill?.route === HMRC_ROUTE) hmrcFigures = amountsNow();
+    // The page's line about HMRC's total asks for the records, and they are here.
+    if (isFromBook()) window.hideStatus?.();
     sources = from;
     held = waiting;
     drawFigures();
@@ -225,6 +236,7 @@
     figureIds.forEach((id) => {
       const input = document.getElementById(id);
       input.readOnly = true;
+      groupOf(id).classList.add("records-figure");
       input.autocomplete = "off";
     });
     show(null);
@@ -386,6 +398,5 @@
     problemsAfterRefusal: () => (refused ? problems() : []),
     businessOfFill: () => fill?.business,
     markClaim,
-    recordsHint: () => siteText("itsa.uk-records-hint", "Pounds and pence, from your records."),
   };
 })();

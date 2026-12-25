@@ -60,9 +60,7 @@ async function openPage(page, relativePath) {
 
 for (const relativePath of PAGES) {
   test.describe(`Money inputs - ${relativePath}`, () => {
-    test("every pounds box is a text box with a £ prefix and a hint: an example, or that the figure comes from records", async ({
-      page,
-    }) => {
+    test("every pounds box is a text box with a £ prefix and an example, except a figure from the records", async ({ page }) => {
       await openPage(page, relativePath);
       const report = await page.evaluate(() =>
         Array.from(document.querySelectorAll("input[data-money]")).map((input) => ({
@@ -78,7 +76,6 @@ for (const relativePath of PAGES) {
         })),
       );
       expect(report.length).toBeGreaterThan(1);
-      const isUkProperty = relativePath.includes("ukProperty");
       for (const box of report) {
         expect(box.type, box.id).toBe("text");
         expect(box.inputMode, box.id).toBe("decimal");
@@ -86,8 +83,7 @@ for (const relativePath of PAGES) {
           expect(box.hintText, box.id).toContain("For example, 600 or 1,200.50");
         } else {
           expect(box.prefix, box.id).toBe("£");
-          const fromRecords = isUkProperty ? "your records" : "";
-          expect(box.hintText, box.id).toContain(box.readOnly ? fromRecords : "For example, £600 or £");
+          if (!box.readOnly) expect(box.hintText, box.id).toContain("For example, £600 or £");
         }
       }
     });

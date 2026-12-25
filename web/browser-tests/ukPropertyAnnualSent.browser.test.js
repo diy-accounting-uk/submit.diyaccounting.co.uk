@@ -137,7 +137,7 @@ test("a credit note over the cost gives no allowance under nil, and the entry is
   await choose(page, bookFile([rent("2025-09-12", 40, { account: 4107 }), creditNote]));
   const line = await cardLine(page);
   expect(line).toContain("Cost of replacing domestic items comes to -£100.00");
-  expect(line).toContain("(CN-7 of 12 September 2025)");
+  expect(line).toContain("for CN-7 of 12 September 2025");
   expect(await save(page, sent)).toBeNull();
 });
 

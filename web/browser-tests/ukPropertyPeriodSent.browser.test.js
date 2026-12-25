@@ -95,7 +95,7 @@ test("a running total whose start is the second quarter's start does not go out 
   expect(await press(page, sent)).toBeNull();
   await expect(page.locator(".error-summary")).toContainText("the period starts on 6 April 2025");
   await page.locator("#fromDate").fill("2025-04-06");
-  await expect(page.locator("#periodAmount")).toHaveValue("1500");
+  await expect(page.locator("#periodAmount")).toHaveValue("1,500.00");
 });
 
 test("a jointly let property's expenses wait for the fourth update, and the person is told", async ({ page }) => {
@@ -108,8 +108,8 @@ test("a jointly let property's expenses wait for the fourth update, and the pers
   const book = bookFile([rent("2025-05-01", 700, mill), cost("2025-05-02", 6501, 90, mill)], { set });
   const sent = await openPeriod(page);
   await identify(page, "2025-26", "2025-04-06", "2025-07-05");
-  const line = await fill(page, book);
-  expect(line).toContain("£90.00 of expenses on 2 Mill Lane waits for the year's fourth update");
+  await fill(page, book);
+  await expect(page.locator("#recordsHeld li")).toHaveText(["Repairs and maintenance (UK property box 25), 2 Mill Lane: £90.00"]);
   expect(hmrcBody(await press(page, sent)).ukProperty).toEqual({
     income: { periodAmount: 700, otherIncome: 0 },
     expenses: { repairsAndMaintenance: 0, other: 0 },
@@ -121,7 +121,7 @@ test("a later end date fills again for the new period", async ({ page }) => {
   await identify(page, "2025-26", "2025-04-06", "2025-07-05");
   await fill(page, bookFile(everyAccount(2025)));
   await page.locator("#toDate").fill("2025-10-05");
-  await expect(page.locator("#periodAmount")).toHaveValue("1500");
+  await expect(page.locator("#periodAmount")).toHaveValue("1,500.00");
   expect(hmrcBody(await press(page, sent)).ukProperty).toEqual(H1);
 });
 
@@ -140,7 +140,7 @@ test("reports annually, ticked after a quarter's fill, sends the year", async ({
   await identify(page, "2025-26", "2025-04-06", "2025-07-05");
   await fill(page, bookFile(everyAccount(2025)));
   await page.locator("#reportsAnnually").check();
-  await expect(page.locator("#periodAmount")).toHaveValue("1500");
+  await expect(page.locator("#periodAmount")).toHaveValue("1,500.00");
   expect(hmrcBody(await press(page, sent))).toEqual({ ukProperty: H1 });
 });
 
@@ -324,7 +324,7 @@ test("rent paid back is more than rent received: nothing fills, and the figure a
   await choose(page, bookFile([rent("2025-05-01", 100), paidBack]));
   const line = await cardLine(page);
   expect(line).toContain("Rental income comes to -£200.00");
-  expect(line).toContain("(CN-3 of 2 May 2025)");
+  expect(line).toContain("for CN-3 of 2 May 2025");
   expect(line).not.toContain("periodAmount");
   expect(await press(page, sent)).toBeNull();
 });
@@ -416,4 +416,17 @@ test("a line that is proposed or cancelled is in no figure", async ({ page }) =>
     income: { periodAmount: 1000, otherIncome: 0 },
     expenses: { repairsAndMaintenance: 0, other: 0 },
   });
+});
+
+test("a Welsh reader meets a refusal of the library in Welsh, with the figure and its entry named", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("siteLanguage", "cy"));
+  await openPeriod(page);
+  await identify(page, "2025-26", "2025-04-06", "2025-07-05");
+  const paidBack = rent("2025-05-02", 300, { documentType: "credit-note", documentReference: "CN-3" });
+  await choose(page, bookFile([rent("2025-05-01", 100), paidBack]));
+  await expect(page.locator("#booksImportStatus")).toContainText("Ni lenwyd dim.", { timeout: 20_000 });
+  const line = await cardLine(page);
+  expect(line).toContain("Cyfanswm Incwm rhent yw -£200.00");
+  expect(line).toContain("ar gyfer CN-3 ar 2 Mai 2025");
+  expect(line).not.toMatch(/HMRC|comes to|Nothing filled/);
 });

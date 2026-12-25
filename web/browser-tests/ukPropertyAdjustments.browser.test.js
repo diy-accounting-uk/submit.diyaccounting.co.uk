@@ -218,7 +218,7 @@ test.describe("UK property adjustments from the journals of a DIYA-GL book", () 
     await fillFromLandlordBook(page, { figures: { "income.periodAmount": 5000 }, journals: JOURNALS, day: "2025-04-05" });
 
     await expect(page.locator("#adjustTotalRentsReceived")).toHaveValue("100.50");
-    await expect(page.locator("#adjustProfessionalFees")).toHaveValue("-40");
+    await expect(page.locator("#adjustProfessionalFees")).toHaveValue("-40.00");
     await expect(page.locator("#adjustTravelCosts")).toHaveValue("");
     await expect(page.locator("#adjustTravelCosts")).toBeHidden();
     await expect(page.locator("#adjustTotalRentsReceived")).not.toBeEditable();
@@ -249,7 +249,7 @@ test.describe("UK property adjustments from the journals of a DIYA-GL book", () 
       side: "C",
       id: "adjustTotalRentsReceived",
       change: 50,
-      sum: "£5,000.00, change +£50.00, new figure £5,050.00",
+      sum: "£5,000.00, new figure £5,050.00",
     },
     {
       kind: "a debit to income",
@@ -257,7 +257,7 @@ test.describe("UK property adjustments from the journals of a DIYA-GL book", () 
       side: "D",
       id: "adjustTotalRentsReceived",
       change: -50,
-      sum: "£5,000.00, change -£50.00, new figure £4,950.00",
+      sum: "£5,000.00, new figure £4,950.00",
     },
     {
       kind: "a debit to an expense",
@@ -265,7 +265,7 @@ test.describe("UK property adjustments from the journals of a DIYA-GL book", () 
       side: "D",
       id: "adjustRepairsAndMaintenance",
       change: 50,
-      sum: "£250.00, change +£50.00, new figure £300.00",
+      sum: "£250.00, new figure £300.00",
     },
     {
       kind: "a credit to an expense",
@@ -273,7 +273,7 @@ test.describe("UK property adjustments from the journals of a DIYA-GL book", () 
       side: "C",
       id: "adjustRepairsAndMaintenance",
       change: -50,
-      sum: "£250.00, change -£50.00, new figure £200.00",
+      sum: "£250.00, new figure £200.00",
     },
     {
       kind: "a debit to an expense HMRC has no figure for",
@@ -281,13 +281,13 @@ test.describe("UK property adjustments from the journals of a DIYA-GL book", () 
       side: "D",
       id: "adjustTravelCosts",
       change: 50,
-      sum: "£0.00, change +£50.00, new figure £50.00",
+      sum: "£0.00, new figure £50.00",
     },
   ]) {
     test(`${kind} is the change of ${change}, shown with HMRC's figure and their sum, and sent as the change`, async ({ page }) => {
       const sent = await openSummary(page);
       await fillFromLandlordBook(page, { journals: [{ field, amount: 50, side }], day: "2025-04-05" });
-      await expect(page.locator(`#${id}`)).toHaveValue(String(change));
+      await expect(page.locator(`#${id}`)).toHaveValue(change.toFixed(2));
       await expect(page.locator(`#${id}-sum`)).toHaveText(`HMRC's figure ${sum}`);
 
       await page.locator("#submitAdjustmentBtn").click();

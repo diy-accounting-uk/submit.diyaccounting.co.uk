@@ -30,7 +30,6 @@ function updateSubmissionModelUI() {
   const submissionIdInput = document.getElementById("submissionId");
   const propertyTypeGroup = document.getElementById("propertyTypeGroup");
   const cumulativeMoneyNote = document.getElementById("cumulativeMoneyNote");
-  const periodAmountHint = document.getElementById("periodAmount-money-hint");
   const loadCurrentTotalGroup = document.getElementById("loadCurrentTotalGroup");
 
   const isCumulative =
@@ -51,13 +50,6 @@ function updateSubmissionModelUI() {
     label.dataset.baseLabel = baseText;
     label.textContent = isCumulative ? siteText("itsa.year-to-date-label", "{label} (year to date)", { label: baseText }) : baseText;
   });
-  periodAmountHint.textContent = isCumulative
-    ? siteText(
-        "itsa.uk-records-income-hint-cumulative",
-        "The total for the tax year so far, up to the period end date above, from your records.",
-      )
-    : siteText("itsa.uk-records-income-hint", "The rent received in this period, from your records.");
-
   loadCurrentTotalGroup.style.display = isCumulative ? "block" : "none";
 }
 

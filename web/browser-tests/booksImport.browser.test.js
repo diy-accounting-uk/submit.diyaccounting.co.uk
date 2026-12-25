@@ -610,12 +610,12 @@ test.describe("books import on the UK property period page", () => {
     await expect(page.locator("#booksImportStatus")).toHaveText(
       "Filled 6 figures from landlord.diya-gl.zip for the period 6 April 2025 to 5 July 2025. Check them, then submit.",
     );
-    await expect(page.locator("#premiumsOfLeaseGrant")).toHaveValue("500");
-    await expect(page.locator("#professionalFees")).toHaveValue("120");
-    await expect(page.locator("#periodAmount")).toHaveValue("2000");
+    await expect(page.locator("#premiumsOfLeaseGrant")).toHaveValue("500.00");
+    await expect(page.locator("#professionalFees")).toHaveValue("120.00");
+    await expect(page.locator("#periodAmount")).toHaveValue("2,000.00");
     await expect(page.locator("#otherIncome")).toHaveValue("75.50");
     await expect(page.locator("#repairsAndMaintenance")).toHaveValue("450.25");
-    await expect(page.locator("#otherExpenses")).toHaveValue("15");
+    await expect(page.locator("#otherExpenses")).toHaveValue("15.00");
   });
 
   test("fills all thirteen income and expense fields a book can supply", async ({ page }) => {
@@ -629,19 +629,19 @@ test.describe("books import on the UK property period page", () => {
       "Filled 13 figures from landlord.diya-gl.zip for the period 6 April 2025 to 5 July 2025. Check them, then submit.",
     );
     const expected = {
-      periodAmount: "100",
-      premiumsOfLeaseGrant: "200",
-      reversePremiums: "300",
-      otherIncome: "400",
-      taxDeducted: "500",
-      repairsAndMaintenance: "10",
-      otherExpenses: "20",
-      premisesRunningCosts: "30",
-      financialCosts: "40",
-      professionalFees: "50",
-      costOfServices: "60",
-      residentialFinancialCost: "70",
-      travelCosts: "80",
+      periodAmount: "100.00",
+      premiumsOfLeaseGrant: "200.00",
+      reversePremiums: "300.00",
+      otherIncome: "400.00",
+      taxDeducted: "500.00",
+      repairsAndMaintenance: "10.00",
+      otherExpenses: "20.00",
+      premisesRunningCosts: "30.00",
+      financialCosts: "40.00",
+      professionalFees: "50.00",
+      costOfServices: "60.00",
+      residentialFinancialCost: "70.00",
+      travelCosts: "80.00",
     };
     for (const [id, value] of Object.entries(expected)) await expect(page.locator(`#${id}`), id).toHaveValue(value);
     await expect(page.locator("#expenseBasisItemised")).toBeChecked();
@@ -656,7 +656,7 @@ test.describe("books import on the UK property period page", () => {
     await chooseFile(page, "landlord.diya-gl.zip", await zippedBook("landlord-uk-property-period-total-expenses"));
 
     await expect(page.locator("#expenseBasisTotal")).toBeChecked();
-    await expect(page.locator("#consolidatedExpenses")).toHaveValue("10");
+    await expect(page.locator("#consolidatedExpenses")).toHaveValue("10.00");
     await expect(page.locator("#repairsAndMaintenance")).toBeDisabled();
   });
 
@@ -670,7 +670,7 @@ test.describe("books import on the UK property period page", () => {
 
     await page.locator("#fromDate").fill("2025-04-06");
     await page.locator("#toDate").fill("2025-07-05");
-    await expect(page.locator("#periodAmount")).toHaveValue("2000");
+    await expect(page.locator("#periodAmount")).toHaveValue("2,000.00");
   });
 
   test("a company book is refused and nothing fills", async ({ page }) => {
@@ -702,12 +702,12 @@ test.describe("books import on the UK property annual submission page", () => {
     await chooseFile(page, "landlord.diya-gl.zip", await zippedBook("landlord-uk-property"));
 
     await expect(page.locator("#booksImportStatus")).toHaveText("Imported 4 figures from landlord.diya-gl.zip for 2025-26.");
-    await expect(page.locator("#balancingCharge")).toHaveValue("40");
-    await expect(page.locator("#privateUseAdjustment")).toHaveValue("120");
+    await expect(page.locator("#balancingCharge")).toHaveValue("40.00");
+    await expect(page.locator("#privateUseAdjustment")).toHaveValue("120.00");
     await expect(page.locator("#allowanceTypeItemised")).toBeChecked();
-    await expect(page.locator("#annualInvestmentAllowance")).toHaveValue("1800");
+    await expect(page.locator("#annualInvestmentAllowance")).toHaveValue("1,800.00");
     await expect(page.locator("#annualInvestmentAllowance")).toBeEnabled();
-    await expect(page.locator("#costOfReplacingDomesticItems")).toHaveValue("640");
+    await expect(page.locator("#costOfReplacingDomesticItems")).toHaveValue("640.00");
     await expect(page.locator("#nonResidentLandlord")).toBeChecked();
     await expect(page.locator("#rentARoomJointlyLet")).not.toBeChecked();
   });

@@ -838,6 +838,64 @@ details.form-fold > summary > h4.form-fold__title {
   max-width: none;
 }
 
+/* A figure from the records among fields that a person types: its label at the left and its amount at the right,
+   on one line where there is room, with the pound sign against the amount. */
+.records-figure:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  padding-bottom: var(--space-2);
+  margin-bottom: var(--space-3);
+  border-bottom: 1px solid var(--c-rule-subtle);
+}
+
+/* A section after a figure starts with its own rule. */
+.records-figure:has(+ details:not([hidden])) {
+  border-bottom: 0;
+}
+
+.records-figure > label {
+  flex: 1 1 18rem;
+  margin-bottom: 0;
+}
+
+.records-figure > .hint,
+.records-figure > .vat-pay-by {
+  flex: 1 0 100%;
+}
+
+.records-figure > .hint {
+  order: 1;
+}
+
+.records-figure .input-prefix--amount {
+  flex: 0 0 auto;
+  align-items: baseline;
+  margin-left: auto;
+}
+
+.records-figure .input-prefix input[readonly] {
+  width: 9.5em;
+  padding-left: var(--space-1);
+}
+
+@supports (field-sizing: content) {
+  .records-figure .input-prefix input[readonly] {
+    width: auto;
+    field-sizing: content;
+  }
+}
+
+#loadCurrentTotalGroup > .secondary-button {
+  margin: 0 0 var(--space-2);
+}
+
+.records-aside {
+  margin: var(--space-3) 0;
+}
+
 .vat-boxes--filled .input-prefix .prefix {
   background: none;
   border: 0;

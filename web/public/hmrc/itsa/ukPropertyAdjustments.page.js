@@ -70,9 +70,17 @@ const ADJUSTMENT_FIELDS = [
   { id: "adjustTravelCosts", name: "expenses.travelCosts", label: siteText("itsa.field-travel-costs", "Travel costs") },
 ];
 
+function changeLabel(label) {
+  return siteText("itsa.uk-adjustment-change", "{label}, change", { label });
+}
+
 function mountAdjustmentFields() {
-  const hint = siteText("itsa.uk-adjustment-hint", "The change to HMRC's figure, from your records. A minus sign takes it down.");
-  const groups = ADJUSTMENT_FIELDS.map((field) => window.selfEmploymentExpenses.moneyGroup(field, hint));
+  const groups = ADJUSTMENT_FIELDS.map(({ id, label }) => {
+    const group = window.selfEmploymentExpenses.moneyGroup({ id, label: changeLabel(label) }, "");
+    group.querySelector(".hint").remove();
+    group.querySelector("input").removeAttribute("aria-describedby");
+    return group;
+  });
   document.getElementById("adjustmentFields").replaceChildren(...groups);
   ADJUSTMENT_FIELDS.forEach(({ id, name }) => (document.getElementById(id).dataset.hmrcField = name));
   window.ukPropertyRecords.mount({
@@ -88,9 +96,7 @@ mountAdjustmentFields();
 // HMRC's own figures of the year-end summary, which each adjustment changes.
 let summaryFigures = {};
 
-const changeText = (amount) => (amount < 0 ? `-${window.formatGbp(-amount)}` : `+${window.formatGbp(amount)}`);
-
-// Under each change: HMRC's figure, the change and what they come to.
+// Under each change: HMRC's figure, and what it comes to with the change.
 function showSums() {
   ADJUSTMENT_FIELDS.forEach(({ id, name }) => {
     document.getElementById(`${id}-sum`)?.remove();
@@ -101,9 +107,8 @@ function showSums() {
     const line = document.createElement("p");
     line.id = `${id}-sum`;
     line.className = "vat-pay-by";
-    line.textContent = siteText("itsa.uk-adjustment-sum", "HMRC's figure {held}, change {change}, new figure {sum}", {
+    line.textContent = siteText("itsa.uk-adjustment-sum", "HMRC's figure {held}, new figure {sum}", {
       held: window.formatGbp(held),
-      change: changeText(change),
       sum: window.formatGbp(Math.round((held + change) * 100) / 100),
     });
     document.getElementById(id).closest(".form-group").append(line);
@@ -187,7 +192,7 @@ async function displayResult(result, adjustDetails = {}) {
     figures: ADJUSTMENT_FIELDS.map(({ name, label }) => {
       const [group, key] = name.split(".");
       return {
-        label: siteText("itsa.uk-adjustment-change", "{label}, change", { label }),
+        label: changeLabel(label),
         amount: adjustDetails[group]?.[key],
       };
     }).filter(({ amount }) => amount !== undefined),

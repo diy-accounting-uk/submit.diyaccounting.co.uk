@@ -45,13 +45,26 @@ const inFormWords = (sentence, { lines }) =>
 // A trade account with a property mark would count its lines twice; the words say what to do in the book.
 function refusalOf(error, { bundle, source }, card) {
   const markRefusal = bundle.propertyMarkRefusal(error, source.book, "uk");
-  if (!markRefusal) return card.noAccounts({ message: inFormWords(error.message, source) });
+  if (!markRefusal) return card.noAccounts({ message: card.upperFirst(inFormWords(error.message, source)) });
   return card.refusal(`${markRefusal} ${siteText("itsa.nothing-filled", "Nothing filled.")}`);
 }
 
+// A property account's name in the reader's language. One that the person renamed keeps the person's name.
+function accountNames({ bundle, source }) {
+  const inWelsh = window.siteLanguage?.chrome?.() === "cy";
+  const { sales, purchases } = bundle.PROPERTY_CHARTS.uk;
+  const given = { ...sales, ...purchases };
+  return new Map(
+    accountsOf(source.book).map(([id, { accountMainDescription: name }]) => [
+      id,
+      inWelsh && given[id]?.accountMainDescription === name ? (bundle.PROPERTY_ACCOUNT_WELSH_NAMES[id] ?? name) : name,
+    ]),
+  );
+}
+
 // The names of the accounts behind each field of the form, from the lines that a derivation counted.
-function sourcesOf(book, lines, fieldIds) {
-  const names = new Map(accountsOf(book).map(([id, account]) => [id, account.accountMainDescription]));
+function sourcesOf(loadedFile, lines, fieldIds) {
+  const names = accountNames(loadedFile);
   const sources = {};
   lines.forEach(({ account, field }) => {
     const id = fieldIds[field];
@@ -159,14 +172,18 @@ export async function fillUkPropertyPeriod(loadedFile, card) {
   const filled = setUkPropertyFigures(figures, card);
   window.ukPropertyPeriodFields.showFill(fillSource, {
     offersTotal: derived.oneTotal.offered,
-    sources: sourcesOf(source.book, derived.lines, UK_PROPERTY_PERIOD_FIELDS),
+    sources: sourcesOf(loadedFile, derived.lines, UK_PROPERTY_PERIOD_FIELDS),
     held: heldExpenses(source.book, derived.heldToYearEnd),
   });
   const lacking = entries
     .filter(([name, value]) => !(name in UK_PROPERTY_PERIOD_FIELDS) && name !== BROUGHT_FORWARD.name && typeof value === "number")
     .map(([name, value]) => `${name} ${card.poundsText(value)}`);
-  const lackingText = lacking.length ? ` The form has no field for these figures from the book: ${card.namedList(lacking)}.` : "";
+  const lackingText = lacking.length
+    ? ` ${siteText("itsa.books-no-field", "The form has no field for these figures from the book: {figures}.", { figures: card.namedList(lacking) })}`
+    : "";
+  // The form lists the held expenses under the figures, so the card's line leaves the library's warning of them out.
   const warningText = derived.warnings
+    .filter((warning) => !warning.endsWith("waits for the year's fourth update"))
     .map((warning) => ` ${card.upperFirst(card.withoutFinalStop(inFormWords(warning, source)))}.`)
     .join("");
   const filledText = siteText(
@@ -252,7 +269,13 @@ function totalsByField(lines) {
 export async function fillUkPropertyAnnual(loadedFile, card) {
   const { bundle, source, fileName, hooks } = loadedFile;
   const taxYear = hooks.taxYear();
-  if (!taxYear) throw card.refusal(`Load the annual submission for a tax year and the figures fill from ${fileName}.`);
+  if (!taxYear) {
+    throw card.refusal(
+      siteText("itsa.uk-annual-load-first", "Load the annual submission for a tax year and the figures fill from {file}.", {
+        file: fileName,
+      }),
+    );
+  }
   const { periodStartDate, periodEndDate } = taxYearAround(`${taxYear.slice(0, 4)}-04-06`);
   const year = { periodStart: periodStartDate, periodEnd: periodEndDate };
   let derived;
@@ -263,11 +286,20 @@ export async function fillUkPropertyAnnual(loadedFile, card) {
   } catch (error) {
     const markRefusal = bundle.propertyMarkRefusal(error, source.book, "uk");
     if (markRefusal) throw card.refusal(`${markRefusal} ${siteText("itsa.nothing-imported", "Nothing imported.")}`);
-    throw card.refusal(`${card.withoutFinalStop(inFormWords(error.message, source))}. Nothing imported.`);
+    throw card.refusal(
+      `${card.upperFirst(card.withoutFinalStop(inFormWords(error.message, source)))}. ${siteText("itsa.nothing-imported", "Nothing imported.")}`,
+    );
   }
   const lines = [...derived.lines, ...annualJournalLines(source.book, source.lines, yearInBook(source.book, taxYear))];
   const isBookOfYear = lines.length > 0 || quarters.lines.length > 0 || quarters.heldToYearEnd.length > 0;
-  if (!isBookOfYear) throw card.refusal(`${fileName} carries no allowances and no adjustments for ${derived.taxYear}. Nothing imported.`);
+  if (!isBookOfYear) {
+    throw card.refusal(
+      siteText("itsa.uk-annual-no-book-of-year", "{file} carries no allowances and no adjustments for {year}. Nothing imported.", {
+        file: fileName,
+        year: derived.taxYear,
+      }),
+    );
+  }
 
   const totals = totalsByField(lines);
   refuseUnderNil(totals, lines, loadedFile, card);
@@ -280,7 +312,7 @@ export async function fillUkPropertyAnnual(loadedFile, card) {
     });
   hooks.fill(figures);
   const fieldIds = Object.fromEntries(lines.map(({ field }) => [field, field.split(".").at(-1)]));
-  window.ukPropertyRecords.showFill(await recordOfBookFill(loadedFile, year), { sources: sourcesOf(source.book, lines, fieldIds) });
+  window.ukPropertyRecords.showFill(await recordOfBookFill(loadedFile, year), { sources: sourcesOf(loadedFile, lines, fieldIds) });
 
   const count = Object.keys(figures.adjustments).length + Object.keys(figures.allowances).length;
   const values = { file: fileName, figures: card.figureCount(count), year: taxYear };
@@ -296,7 +328,7 @@ export async function fillUkPropertyAnnual(loadedFile, card) {
       allowances: card.namedList(
         [...totals.keys()]
           .filter((field) => field.startsWith("allowances."))
-          .map((field) => sourcesOf(source.book, lines, { [field]: "name" }).name),
+          .map((field) => sourcesOf(loadedFile, lines, { [field]: "name" }).name),
       ),
     },
   );

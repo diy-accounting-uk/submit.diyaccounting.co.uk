@@ -124,6 +124,9 @@ function updateAllowanceFieldsEnabled() {
   const allowanceType = document.querySelector('input[name="allowanceType"]:checked')?.value || "";
   const propertyIncomeFields = document.querySelectorAll("#propertyIncomeAllowanceFields input");
   const itemisedFields = document.querySelectorAll("#itemisedAllowanceFields input");
+  // Only the claim that the person chose shows: a box that takes no typing beside one that does reads as live.
+  document.getElementById("propertyIncomeAllowanceFields").hidden = allowanceType !== "propertyIncome";
+  document.getElementById("itemisedAllowanceFields").hidden = allowanceType !== "itemised";
   propertyIncomeFields.forEach((field) => (field.disabled = allowanceType !== "propertyIncome"));
   itemisedFields.forEach((field) => (field.disabled = allowanceType !== "itemised"));
   structuredBuildingAllowance.setDisabled(allowanceType !== "itemised");

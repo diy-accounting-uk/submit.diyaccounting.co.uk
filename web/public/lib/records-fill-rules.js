@@ -101,17 +101,77 @@
     if (!documentReference || documentReference === entryNumber) {
       return siteText("itsa.fill-entry", "{entry} of {day}", { entry: entryNumber, day });
     }
-    return siteText("itsa.fill-entry-reference", "{entry} ({reference} of {day})", {
+    return siteText("itsa.fill-entry-reference", "{entry} for {reference} of {day}", {
       entry: entryNumber,
       reference: documentReference,
       day,
     });
   }
 
+  // The library's sentences that a person can meet on a form, each with its text for the reader's language. One that
+  // the library words anew matches none, and shows as the library has it.
+  const SENTENCES = [
+    [
+      /^(.+ comes to .+)\. HMRC takes no amount under nil there\. Check these entries and the year each one belongs to$/,
+      ([, named]) =>
+        `${underNilFigures(named)}. ${siteText("itsa.fill-under-nil", "HMRC takes no amount under nil there. Check these entries and the year each one belongs to")}`,
+    ],
+    [
+      /^property entries are in the wrong journal: (.+)\. Rents go in the sales journal/,
+      ([, entries]) =>
+        siteText(
+          "itsa.fill-wrong-journal",
+          "These entries are in the wrong journal: {entries}. Rents go in the sales journal and costs in the purchases journal. Record money given back as a credit note in the journal of the rent or the cost it takes from",
+          { entries },
+        ),
+    ],
+    [
+      /^the period carries one total of expenses \(.+?\) and single expenses \((.+)\); HMRC takes/,
+      ([, figures]) =>
+        siteText(
+          "itsa.fill-total-and-single",
+          "The book has one total of expenses for the period and single expenses too: {figures}. HMRC takes the total beside the residential finance costs alone",
+          { figures },
+        ),
+    ],
+    [
+      /^(-?£[\d,.]+) on account (\S+) is in no figure, because the account names no HMRC field: (.+)$/,
+      ([, amount, account, entries]) =>
+        siteText(
+          "itsa.fill-no-hmrc-field",
+          "{amount} on account {account} is in no figure, because the account names no HMRC field: {entries}",
+          {
+            amount,
+            account,
+            entries,
+          },
+        ),
+    ],
+  ];
+
+  function underNilFigures(named) {
+    return named
+      .split("; ")
+      .map((one) =>
+        one.replace(/^(.+) comes to (-£[\d,.]+) \((.+)\)$/, (whole, figure, amount, entries) =>
+          siteText("itsa.fill-under-nil-figure", "{figure} comes to {amount} ({entries})", { figure, amount, entries }),
+        ),
+      )
+      .join("; ");
+  }
+
+  function inReadersLanguage(sentence) {
+    for (const [pattern, words] of SENTENCES) {
+      const match = pattern.exec(sentence);
+      if (match) return words(match);
+    }
+    return sentence;
+  }
+
   /**
    * A sentence of the library in the form's words: HMRC's path of a field becomes the form's label, the
    * country code or HMRC property ID before it becomes the property, and each entry number in a list gets its
-   * reference and its day.
+   * reference and its day. The sentences that the forms can meet are in the reader's language.
    * @param {string} sentence - a refusal's message or a warning
    * @param {object} words
    * @param {object[]} words.lines - the book's lines
@@ -128,11 +188,11 @@
       return id ? siteText("itsa.fill-figure-place", "{figure}, {place}", { figure: label, place: places[id] }) : label;
     });
     const named = new Map(lines.map((line) => [String(line.entryNumber), line]).filter(([entry]) => labelled.includes(entry)));
-    if (named.size === 0) return labelled;
+    if (named.size === 0) return inReadersLanguage(labelled);
     // An entry number stands in a list: after a bracket, a colon or a comma, and before the next sign of the list.
     const numbers = [...named.keys()].sort((one, other) => other.length - one.length).map(escaped);
     const inList = new RegExp(`(?<=[(:,] ?)(?:${numbers.join("|")})(?=[,).]|$| \\()`, "g");
-    return labelled.replace(inList, (entry) => entryText(named.get(entry)));
+    return inReadersLanguage(labelled.replace(inList, (entry) => entryText(named.get(entry))));
   }
 
   window.recordsFillRules = { whoseBook, whoseBookText, changedParts, emptyBookText, heldByHmrcAlone, heldByHmrcAloneText, inFormWords };
