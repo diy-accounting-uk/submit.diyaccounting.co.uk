@@ -25,34 +25,34 @@ const VAT = { taxCode: "S", taxRate: 0.2 };
 const year = [sale("2025-05-01", 10000)];
 const outside = [...year, sale("2024-08-01", 300), sale("2026-04-20", 700)];
 
-test.fixme("lines dated outside the year are in no figure of the micro-entity accounts", async ({ page }) => {
+test("lines dated outside the year are in no figure of the micro-entity accounts", async ({ page }) => {
   await open(page, "micro");
   await fill(page, bookFile(outside));
   const { currentYear } = (await accountsSent(page)).balanceSheet;
   expect([currentYear.currentAssets, currentYear.capitalAndReserves]).toEqual([10000, 8100]);
 });
 
-test.fixme("lines dated outside the year are in no figure of the small company accounts", async ({ page }) => {
+test("lines dated outside the year are in no figure of the small company accounts", async ({ page }) => {
   await open(page, "small");
   await fill(page, bookFile(outside));
   const { smallCompany } = await accountsSent(page);
   expect(smallCompany.profitAndLoss.currentYear.turnover).toBe(10000);
 });
 
-test.fixme("lines dated outside the year are in no box of the return", async ({ page }) => {
+test("lines dated outside the year are in no box of the return", async ({ page }) => {
   const previews = await open(page, "tax");
   await fill(page, bookFile(outside));
   const { boxes } = await returnSent(page, previews);
   expect([boxes[145], boxes[315], boxes[525]]).toEqual([10000, 10000, 1900]);
 });
 
-for (const [run, name, cells, net] of [
-  [test.fixme, "a cost outside the scope of VAT goes in full", { taxCode: "OS", taxRate: 0 }, 600],
-  [test.fixme, "a cost at 5% goes net of 5%", { taxCode: "R", taxRate: 0.05 }, 571],
-  [test, "a zero-rated cost goes in full", { taxCode: "Z", taxRate: 0 }, 600],
-  [test, "a cost that states its own VAT goes net of it", { taxCode: "R", taxRate: 0.05, taxAmount: 28.57 }, 571],
+for (const [name, cells, net] of [
+  ["a cost outside the scope of VAT goes in full", { taxCode: "OS", taxRate: 0 }, 600],
+  ["a cost at 5% goes net of 5%", { taxCode: "R", taxRate: 0.05 }, 571],
+  ["a zero-rated cost goes in full", { taxCode: "Z", taxRate: 0 }, 600],
+  ["a cost that states its own VAT goes net of it", { taxCode: "R", taxRate: 0.05, taxAmount: 28.57 }, 571],
 ]) {
-  run(`in a VAT-registered company ${name}`, async ({ page }) => {
+  test(`in a VAT-registered company ${name}`, async ({ page }) => {
     const previews = await open(page, "tax");
     await fill(page, bookFile([sale("2025-05-01", 12000, VAT), cost("2025-05-02", 5200, 600, cells)], { vatRegistered: true }));
     const { boxes } = await returnSent(page, previews);
