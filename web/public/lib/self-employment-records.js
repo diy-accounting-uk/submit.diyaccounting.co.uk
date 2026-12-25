@@ -8,6 +8,7 @@
 
 import { showDifferences, showLeftOut, showQuestion } from "./records-questions.js";
 import { recordsStatement } from "./records-statement.js";
+import { mountExpenseBasis } from "./self-employment-expense-basis.js";
 
 // page-chrome.js gives the text in the reader's language; without it the English stands.
 function siteText(id, english, values) {
@@ -39,6 +40,10 @@ export function mountPeriodRecords({ periodEnd }) {
   const { EXPENSE_IDS, DISALLOWABLE_IDS } = window.selfEmploymentExpenses;
   const figures = ["turnover", "otherIncome", ...EXPENSE_IDS, ...DISALLOWABLE_IDS].map(byId);
   const statement = recordsStatement(byId("recordsFigures"), { dateText: dayText });
+  const basis = mountExpenseBasis(byId("expenseBasis"), () => {
+    statement.showFilled(fill);
+    showNotes(notes);
+  });
   const questionBox = byId("recordsQuestion");
   let fill = null;
   let notes = {};
@@ -62,7 +67,9 @@ export function mountPeriodRecords({ periodEnd }) {
     return periodEnd() === fillSource.periodEnd && (!start || start.value === fillSource.periodStart);
   }
 
-  function showNotes({ leftOut = [], differences = [] } = {}) {
+  // What the records leave open belongs to the expenses on the form: each by itself, or one total.
+  function showNotes({ single = {}, total = {} } = {}) {
+    const { leftOut = [], differences = [] } = basis.isTotal() ? total : single;
     showLeftOut(byId("recordsLeftOut"), leftOut, { dateText: dayText, isUpdate: true });
     showDifferences(byId("recordsDifferences"), differences);
   }
@@ -83,6 +90,7 @@ export function mountPeriodRecords({ periodEnd }) {
   function empty() {
     figures.forEach((input) => (input.value = ""));
     fill = null;
+    basis.show();
     showNotes();
     showPicture();
   }
@@ -105,6 +113,7 @@ export function mountPeriodRecords({ periodEnd }) {
     notes = fillNotes;
     emptied = null;
     putPictureAway(fillSource);
+    basis.show(fillSource.expenses);
     statement.showFilled(fillSource);
     showNotes(fillNotes);
     // The question goes with its answer, so the focus goes to the line that says that the figures show.
@@ -130,7 +139,7 @@ export function mountPeriodRecords({ periodEnd }) {
   });
 
   return {
-    fillSource: () => fill,
+    fillSource: () => fill && { ...fill, choseTotal: basis.choseTotal() },
     /** Whether the form holds figures to send; when it holds none, says so at the top with a link to the card. */
     requireFill() {
       if (byId("turnover").value !== "") return true;
@@ -154,9 +163,13 @@ export function mountPeriodRecords({ periodEnd }) {
       return false;
     },
     /** Shows a fill whose figures are back in the fields. */
-    restore: filled,
+    restore(fillSource) {
+      basis.choose(Boolean(fillSource.choseTotal));
+      filled(fillSource);
+    },
     reset() {
       empty();
+      basis.reset();
       emptied = null;
       byId("booksImportStatus")?.replaceChildren();
       statement.showEmpty();

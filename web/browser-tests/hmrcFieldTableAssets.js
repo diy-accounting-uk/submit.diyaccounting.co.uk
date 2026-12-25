@@ -278,6 +278,7 @@ async function serveRecordsStatement(page) {
     "records-statement",
     "self-employment-records",
     "self-employment-check",
+    "self-employment-expense-basis",
     "itsa-check-page",
     "review-change",
     "field-detail",

@@ -6915,10 +6915,6 @@ cy = '''Traul'''
 hash = "2d7841b4ecc5"
 cy = '''Swm (£)'''
 
-[strings."itsa.se-total-expenses-instead"]
-hash = "f80209ded72a"
-cy = '''Cyfanswm y treuliau (yn lle eu rhestru)'''
-
 [strings."itsa.se-itemised-expenses"]
 hash = "70db0237735c"
 cy = '''Treuliau wedi’u rhestru'''
@@ -40061,10 +40057,6 @@ cy = '''Dim ond y ffigurau sydd â swm sy’n dangos.'''
 hash = "fba6cc94add8"
 cy = '''Eich cofnodion ar gyfer y ffeiliad hwn'''
 
-[strings."itsa.se-total-expenses-records-hint"]
-hash = "7916fd6be819"
-cy = '''Mae’ch cofnodion yn anfon un cyfanswm o’r treuliau, felly nid oes yr un wedi’i restru.'''
-
 [strings."itsa.se-disallowable-records-hint"]
 hash = "9bfc260a36d5"
 cy = '''Y rhan o bob traul wedi’i rhestru na ellir ei hawlio ar gyfer treth.'''
@@ -40561,6 +40553,26 @@ cy = '''Dyddlyfrau’r flwyddyn yn eich llyfr DIYA-GL'''
 hash = "46cc183793d3"
 cy = '''Y newidiadau i ffigurau CThEF'''
 
+[strings."itsa.se-one-total-leaves-out"]
+hash = "878d09eef76e"
+cy = '''Mae’r cyfanswm yn gadael {amount} allan, sef y rhan o’ch treuliau na chaniateir.'''
+
+[strings."itsa.se-one-total-from-book"]
+hash = "47c1bceedadf"
+cy = '''Mae eich llyfr DIYA-GL yn gofyn am un cyfanswm ar gyfer y treuliau.'''
+
+[strings."itsa.se-basis-limit"]
+hash = "25b7db554956"
+cy = '''Gallwch anfon un cyfanswm pan fydd eich trosiant am y flwyddyn o dan £90,000.'''
+
+[strings."itsa.se-total-expenses-hint"]
+hash = "5534d8d833da"
+cy = '''Y treuliau a ganiateir yn eich cofnodion, wedi’u hadio at ei gilydd. Mae CThEF yn cael y cyfanswm hwn a dim un draul unigol.'''
+
+[strings."itsa.se-one-total-refused"]
+hash = "46c9650bc099"
+cy = '''Mae gan eich cofnodion drosiant o {turnover}, ac mae CThEF yn derbyn un cyfanswm ar gyfer treuliau dim ond pan fydd y trosiant o dan {limit}.'''
+
 [strings."itsa.left-out-other-year"]
 hash = "17a4bbe2bb37"
 cy = '''mae ei dyddiad y tu allan i flwyddyn eich cofnodion.'''
@@ -40632,3 +40644,7 @@ cy = '''nid oes ganddi golofn ar gyfer y rhan o draul na ellir ei hawlio.'''
 [strings."itsa.difference-whole-pounds"]
 hash = "4bcdf9ba859c"
 cy = '''mae’r flwyddyn ynddi mewn punnoedd cyfan.'''
+
+[strings."itsa.se-one-total-change-book"]
+hash = "625b576e56bc"
+cy = '''Mae eich llyfr DIYA-GL yn gofyn am un cyfanswm: newidiwch ef i anfon pob traul ar ei phen ei hun, yna llwythwch ef eto.'''

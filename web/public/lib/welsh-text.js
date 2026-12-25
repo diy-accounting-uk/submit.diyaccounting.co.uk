@@ -4951,6 +4951,7 @@ window.WELSH_TEXT = {
   "itsa.sba-postcode": "Cod post yr adeilad",
   "itsa.sba-postcode-hint": "Er enghraifft, SW1A 2AA.",
   "itsa.sba-remove-claim": "Dileu’r hawliad",
+  "itsa.se-basis-limit": "Gallwch anfon un cyfanswm pan fydd eich trosiant am y flwyddyn o dan £90,000.",
   "itsa.se-check-changes": "Y newidiadau i ffigurau CThEF",
   "itsa.se-check-income": "Incwm",
   "itsa.se-check-other": "Manylion eraill",
@@ -4962,6 +4963,12 @@ window.WELSH_TEXT = {
   "itsa.se-expense": "Traul",
   "itsa.se-itemised-expenses": "Treuliau wedi’u rhestru",
   "itsa.se-itemised-hint": "Mae cost nwyddau a threuliau eraill yn cael eu hanfon hyd yn oed pan fyddant yn 0.",
+  "itsa.se-one-total-change-book":
+    "Mae eich llyfr DIYA-GL yn gofyn am un cyfanswm: newidiwch ef i anfon pob traul ar ei phen ei hun, yna llwythwch ef eto.",
+  "itsa.se-one-total-from-book": "Mae eich llyfr DIYA-GL yn gofyn am un cyfanswm ar gyfer y treuliau.",
+  "itsa.se-one-total-leaves-out": "Mae’r cyfanswm yn gadael {amount} allan, sef y rhan o’ch treuliau na chaniateir.",
+  "itsa.se-one-total-refused":
+    "Mae gan eich cofnodion drosiant o {turnover}, ac mae CThEF yn derbyn un cyfanswm ar gyfer treuliau dim ond pan fydd y trosiant o dan {limit}.",
   "itsa.se-period-dates-hint": "Mae CThEF yn adnabod y chwarter hwn yn ôl ei ddyddiad dechrau a’i ddyddiad gorffen.",
   "itsa.se-period-dates-hint-year":
     "Gadewch y ddau ddyddiad yn wag os yw’r busnes hwn yn rhoi gwybod bob blwyddyn, ac mae’r ffigurau ar gyfer y flwyddyn gyfan. Llenwch nhw dim ond os ydych yn rhoi gwybod am chwarter.",
@@ -4971,8 +4978,8 @@ window.WELSH_TEXT = {
   "itsa.se-source-journals": "Dyddlyfrau’r flwyddyn yn eich llyfr DIYA-GL",
   "itsa.se-source-other-income": "Yr incwm busnes arall yn eich cofnodion",
   "itsa.se-source-records": "Eich cofnodion",
-  "itsa.se-total-expenses-instead": "Cyfanswm y treuliau (yn lle eu rhestru)",
-  "itsa.se-total-expenses-records-hint": "Mae’ch cofnodion yn anfon un cyfanswm o’r treuliau, felly nid oes yr un wedi’i restru.",
+  "itsa.se-total-expenses-hint":
+    "Y treuliau a ganiateir yn eich cofnodion, wedi’u hadio at ei gilydd. Mae CThEF yn cael y cyfanswm hwn a dim un draul unigol.",
   "itsa.se-total-or-itemised": "Nodwch naill ai cyfanswm y treuliau neu’r treuliau wedi’u rhestru, nid y ddau. Cliriwch un ohonynt.",
   "itsa.se-turnover-hint-period": "Y derbyniadau, ffioedd, gwerthiannau neu’r arian a enillwyd gan y busnes ar gyfer y cyfnod hwn.",
   "itsa.se-turnover-hint-year-so-far": "Cyfanswm y trosiant ar gyfer y flwyddyn dreth hyd yma, hyd at ddyddiad gorffen y cyfnod uchod.",

@@ -205,11 +205,14 @@
   function mountFields(container) {
     const total = fromRecords({
       id: CONSOLIDATED_FIELD,
-      label: siteText("itsa.se-total-expenses-instead", "Total expenses (instead of itemising)"),
+      label: siteText("itsa.field-total-expenses", "Total expenses"),
     });
     const totalGroup = moneyGroup(
       total,
-      siteText("itsa.se-total-expenses-records-hint", "Your records send one total of the expenses, so none is itemised."),
+      siteText(
+        "itsa.se-total-expenses-hint",
+        "The allowable expenses in your records, added up. HMRC gets this total and no single expense.",
+      ),
     );
     const itemised = fieldSection({
       id: "itemisedExpenses",

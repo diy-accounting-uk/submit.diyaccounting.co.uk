@@ -98,6 +98,52 @@ function refusalOfUnanswered(page, { reason }) {
   return page.refusal(`${page.withoutFinalStop(reason)}. ${siteText("widget.books-nothing-filled", "Nothing filled.")}`);
 }
 
+const ONE_TOTAL_REFUSED =
+  /^Your records have turnover of (£[\d,]+), and HMRC takes one total of expenses only when turnover is under (£[\d,]+)\./;
+
+// The library's reason for no total, or undefined for another error.
+function reasonForNoTotal({ message }) {
+  const [, turnover, limit] = ONE_TOTAL_REFUSED.exec(message) ?? [];
+  if (!turnover) return undefined;
+  return siteText(
+    "itsa.se-one-total-refused",
+    "Your records have turnover of {turnover}, and HMRC takes one total of expenses only when turnover is under {limit}.",
+    { turnover, limit },
+  );
+}
+
+const asksForOneTotal = (book) => book.tax?.selfEmployment?.consolidatedExpenses === true;
+
+function deriveQuarters(bundle, { book, lines }, oneTotal, options = {}) {
+  const selfEmployment = { ...book.tax?.selfEmployment, consolidatedExpenses: oneTotal };
+  return bundle.deriveItsaQuarterlyUpdate({ ...book, tax: { ...book.tax, selfEmployment } }, lines, options);
+}
+
+const singleExpenses = ({ periodExpenses, periodDisallowableExpenses = {} }) => ({ periodExpenses, periodDisallowableExpenses });
+
+/**
+ * Both ways that HMRC takes the expenses of a period: each by itself with the part of it that is not allowable, and one
+ * total of what is allowable. The library answers the period for each.
+ * @returns {Promise<{expenses: {single: object, total?: number, givesTotal: boolean, noTotalReason?: string}, singlePeriod: object,
+ *   totalPeriod?: object}>} givesTotal: the book asks for the total. noTotalReason: why HMRC takes none.
+ */
+async function expensesOf(bundle, source, period, quarterlyPeriodType) {
+  const givesTotal = asksForOneTotal(source.book);
+  const { periodEndDate } = period.periodDates;
+  let other;
+  try {
+    const { periods } = await deriveQuarters(bundle, source, !givesTotal, { quarterlyPeriodType });
+    other = periods.find(({ periodDates }) => periodDates.periodEndDate === periodEndDate);
+  } catch (error) {
+    const noTotalReason = reasonForNoTotal(error);
+    if (!noTotalReason) throw error;
+    return { expenses: { single: singleExpenses(period), givesTotal, noTotalReason }, singlePeriod: period };
+  }
+  const [singlePeriod, totalPeriod] = givesTotal ? [other, period] : [period, other];
+  const total = totalPeriod.periodExpenses.consolidatedExpenses;
+  return { expenses: { single: singleExpenses(singlePeriod), total, givesTotal }, singlePeriod, totalPeriod };
+}
+
 // A business that chose calendar quarters has periods that end on the last day of a month. The standard ones end on the 5th.
 async function periodEndingOn(bundle, { book, lines }, derived, periodEnd, page) {
   const endsThen = ({ periodDates }) => periodDates.periodEndDate === periodEnd;
@@ -105,11 +151,11 @@ async function periodEndingOn(bundle, { book, lines }, derived, periodEnd, page)
     const { periods, notAnswered } =
       quarterlyPeriodType === "standard" ? derived : await bundle.deriveItsaQuarterlyUpdate(book, lines, { quarterlyPeriodType });
     const period = periods.find(endsThen);
-    if (period) return period;
+    if (period) return { period, quarterlyPeriodType };
     const unanswered = notAnswered.find(endsThen);
     if (unanswered) throw refusalOfUnanswered(page, unanswered);
   }
-  return undefined;
+  return {};
 }
 
 const INCOME_LABELS = {
@@ -130,11 +176,11 @@ function labelOf(path) {
 const isMoreThanRounding = ({ figure, workbookFigure, causes }) =>
   Math.abs(figure - workbookFigure) >= 1 || causes.some(({ reason }) => !reason.startsWith("the workbook prints the year in whole pounds"));
 
-// What the records leave open for a period, once the person has said that no entry on the side of a refund is one. Until
+// What the person said of a period, once they have said that no entry on the side of a refund is one. Until
 // then the fill is refused with the question.
-function settledPeriod(period, { answers, taxYear, fileName, lines, isSpreadsheet }, page) {
+function settledPeriod(period, { answers, taxYear, fileName }, page) {
   const { periodStartDate: periodStart, periodEndDate: periodEnd } = period.periodDates;
-  const { sideUnclear = [], leftOut = [], workbookDifferences = [] } = period;
+  const { sideUnclear = [] } = period;
   const isForThis = answers?.taxYear === taxYear && answers.periodStart === periodStart && answers.periodEnd === periodEnd;
   if (sideUnclear.length > 0 && !(isForThis && answers.noneIsARefund)) {
     const text = siteText("itsa.books-answer-question", "Answer the question about {file} and the figures fill. Nothing filled yet.", {
@@ -143,19 +189,21 @@ function settledPeriod(period, { answers, taxYear, fileName, lines, isSpreadshee
     const question = { kind: "side", lines: sideUnclear, count: sideUnclear.length, period: { taxYear, periodStart, periodEnd } };
     throw Object.assign(page.refusal(text), { question });
   }
+  return sideUnclear.length > 0 ? { notRefunds: sideUnclear.length } : {};
+}
+
+// The lines that no figure of a period holds, and the figures that are not the spreadsheet's, in the form's words.
+function notesOf({ leftOut = [], workbookDifferences = [] }, { lines, isSpreadsheet }) {
   const inFormWords = (sentence) => window.recordsFillRules.inFormWords(sentence, { lines, labelOf });
   const differences = isSpreadsheet ? workbookDifferences.filter(isMoreThanRounding) : [];
   return {
-    said: sideUnclear.length > 0 ? { notRefunds: sideUnclear.length } : {},
-    notes: {
-      leftOut: leftOut.map((line) => ({ ...line, reason: inFormWords(line.reason) })),
-      differences: differences.map(({ field, figure, workbookFigure, causes }) => ({
-        label: labelOf(field) ?? field,
-        figure,
-        workbookFigure,
-        reasons: causes.map(({ reason }) => inFormWords(reason)),
-      })),
-    },
+    leftOut: leftOut.map((line) => ({ ...line, reason: inFormWords(line.reason) })),
+    differences: differences.map(({ field, figure, workbookFigure, causes }) => ({
+      label: labelOf(field) ?? field,
+      figure,
+      workbookFigure,
+      reasons: causes.map(({ reason }) => inFormWords(reason)),
+    })),
   };
 }
 
@@ -164,7 +212,18 @@ function settledPeriod(period, { answers, taxYear, fileName, lines, isSpreadshee
  * are refused with a question, until answers has the person's answer.
  */
 export async function fillItsaQuarterly({ bundle, source, fileName, fileSha256, bookId, answers }, page, hooks) {
-  const derived = await bundle.deriveItsaQuarterlyUpdate(source.book, source.lines, {});
+  let derived;
+  try {
+    derived = await bundle.deriveItsaQuarterlyUpdate(source.book, source.lines, {});
+  } catch (error) {
+    const reason = reasonForNoTotal(error);
+    if (!reason) throw error;
+    const change = siteText(
+      "itsa.se-one-total-change-book",
+      "Your DIYA-GL book asks for one total: change it to send each expense by itself, then load it again.",
+    );
+    throw page.refusal(`${reason} ${change} ${siteText("widget.books-nothing-filled", "Nothing filled.")}`);
+  }
   const formTaxYear = page.fieldValue("taxYear");
   if (formTaxYear && formTaxYear !== derived.taxYear) throw otherYear(page, fileName, derived.taxYear, formTaxYear);
   const periodEnd = hooks.periodEnd ? hooks.periodEnd() : page.fieldValue("periodEndDate");
@@ -186,7 +245,9 @@ export async function fillItsaQuarterly({ bundle, source, fileName, fileSha256, 
   // The whole year is the last update's total, so a book that does not answer the last update does not hold the year.
   const lastUpdate = derived.notAnswered.find(({ periodDates }) => periodDates.periodEndDate.endsWith("-04-05"));
   if (wholeYear && lastUpdate) throw refusalOfUnanswered(page, lastUpdate);
-  const period = wholeYear ? derived.periods.at(-1) : await periodEndingOn(bundle, source, derived, periodEnd, page);
+  const { period, quarterlyPeriodType } = wholeYear
+    ? { period: derived.periods.at(-1), quarterlyPeriodType: "standard" }
+    : await periodEndingOn(bundle, source, derived, periodEnd, page);
   if (!period) {
     throw page.refusal(
       siteText("itsa.books-no-period", "No period in {file} ends on {end}. Its periods end on {ends}. Nothing filled.", {
@@ -201,7 +262,8 @@ export async function fillItsaQuarterly({ bundle, source, fileName, fileSha256, 
   const origin = bookFillSource({ bundle, source, fileName, fileSha256 }, dates);
   const isSpreadsheet = origin.route === "spreadsheet";
   const about = { answers, taxYear: derived.taxYear, fileName, lines: source.lines, isSpreadsheet };
-  const { said, notes } = settledPeriod(period, about, page);
+  const said = settledPeriod(period, about, page);
+  const { expenses, singlePeriod, totalPeriod } = await expensesOf(bundle, source, period, quarterlyPeriodType);
   const keptBookId = await keepReadBook(bundle, source, bookId);
   if (!formTaxYear) page.setField("taxYear", derived.taxYear);
   // The start goes with the figures, so a start that the person typed for another period does not stay.
@@ -220,9 +282,10 @@ export async function fillItsaQuarterly({ bundle, source, fileName, fileSha256, 
       wholeYear,
       businessName: businessOf(source.book),
       sources: bundle.selfEmploymentSourcesFromBook(source.book, source.lines, dates),
+      expenses,
       ...said,
     },
-    notes,
+    notes: { single: notesOf(singlePeriod, about), ...(totalPeriod ? { total: notesOf(totalPeriod, about) } : {}) },
   };
 }
 
@@ -267,12 +330,12 @@ export async function applyQuarterlyHandoff(handoff, page, _hooks, answers) {
   page.setField("periodEndDate", periodEndDate);
   if (!isCumulative(taxYear)) page.setField("periodId", `${periodStartDate}_${periodEndDate}`);
   const about = { answers, taxYear, fileName: handoff.sourceFileName, lines, isSpreadsheet: false };
-  const { said, notes } = settledPeriod(period, about, page);
+  const said = settledPeriod(period, about, page);
   const kept = await keepHandedBook(handoff.carried);
   return {
     message: fillQuarter(page, handoff.figures, filledForPeriod(handoff.sourceFileName, periodEndDate)),
     fillSource: sourceOfHandoff(handoff, kept, { periodStart: periodStartDate, periodEnd: periodEndDate, ...said }),
-    notes,
+    notes: { single: notesOf(period, about) },
   };
 }
 

@@ -31,14 +31,14 @@ const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const SCREENSHOT_DIR = "target/browser-test-results/self-employment-records";
 
 // The fixture's book, moved back by whole years, with a change to it and with more lines.
-function bookFile({ yearsBack = 0, change = () => {}, more = [] } = {}) {
+function bookFile({ yearsBack = 0, change = () => {}, more = [], keep = () => true } = {}) {
   const moved = (text) => text.replace(/\b(20\d\d)(-\d\d-\d\d)/g, (_, year, rest) => `${Number(year) - yearsBack}${rest}`);
   const { book, lines } = parseDiyaGlData(
     moved(fs.readFileSync(path.join(FIXTURE, "book.toml"), "utf8")),
     moved(fs.readFileSync(path.join(FIXTURE, "lines.jsonl"), "utf8")),
   );
   change(book);
-  return { name: FILE_NAME, mimeType: "application/json", buffer: Buffer.from(writeBookJson(book, [...lines, ...more])) };
+  return { name: FILE_NAME, mimeType: "application/json", buffer: Buffer.from(writeBookJson(book, [...lines.filter(keep), ...more])) };
 }
 
 const journal = (reference, legs) =>
@@ -329,6 +329,100 @@ test.describe("the amendment", () => {
   });
 });
 
+// The fixture's turnover is over £90,000, and that of its sales under £4,000 is not.
+const keep = (line) => line.accountMainID !== "4000" || Number(line.amount) < 4000;
+
+test.describe("one total of the expenses", () => {
+  const asksForTotal = (book) => (book.tax.selfEmployment = { ...book.tax.selfEmployment, consolidatedExpenses: true });
+  const pounds = (amount) => amount.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const amountIn = async (page, id) => Number((await page.locator(`#${id}`).inputValue()).replace(/,/g, ""));
+
+  async function fill(page, file, answers) {
+    const sent = await serveAccount(page, { answers });
+    await page.goto(SITE_ORIGIN + PERIOD_PAGE);
+    await identify(page, "2025-26");
+    await page.locator("#periodEndDate").fill("2025-07-05");
+    await load(page, file);
+    return sent;
+  }
+
+  async function sumOfExpenses(page) {
+    const ids = await page.evaluate(() => window.selfEmploymentExpenses.ITEMISED_FIELDS.map(({ id }) => id));
+    let sum = 0;
+    for (const id of ids) sum += await amountIn(page, id);
+    return sum;
+  }
+
+  test("is the person's choice under £90,000, says what it leaves out, and goes to HMRC alone", async ({ page }) => {
+    const sent = await fill(page, bookFile({ keep }), { "POST /api/v1/hmrc/itsa/self-employment/period": { model: "cumulative" } });
+    await expect(page.locator("#expenseBasisItemised")).toBeChecked({ timeout: 60_000 });
+    await expect(page.locator("#expenseBasis-hint")).toHaveText("You can send one total when your turnover for the year is under £90,000.");
+    await expect(page.locator("#consolidatedExpenses")).toBeHidden();
+    const sum = await sumOfExpenses(page);
+    const depreciation = await amountIn(page, "depreciation");
+    expect(depreciation).toBeGreaterThan(0);
+
+    await page.locator("#expenseBasisTotal").check();
+    await expect(page.locator("#expenseBasisTotal")).toBeFocused();
+    await expect(page.locator("#consolidatedExpenses")).toHaveValue(pounds(sum - depreciation));
+    await expect(page.locator("#costOfGoods")).toBeHidden();
+    await expect(page.locator("#expenseBasisLeftOut")).toHaveText(
+      `The total leaves out £${pounds(depreciation)}, the part of your expenses that is not allowable.`,
+    );
+    await expectTypingRefused(page, "consolidatedExpenses");
+
+    await page.locator("#expenseBasisItemised").check();
+    expect(await sumOfExpenses(page)).toBeCloseTo(sum, 2);
+    await expect(page.locator("#consolidatedExpenses")).toBeHidden();
+
+    await page.locator("#expenseBasisTotal").check();
+    await page.locator("#periodEndDate").fill("2025-10-05");
+    await expect(status(page)).toContainText("for the period ending 5 October 2025", { timeout: 60_000 });
+    await expect(page.locator("#expenseBasisTotal")).toBeChecked();
+    const total = await amountIn(page, "consolidatedExpenses");
+    expect(total).toBeGreaterThan(sum - depreciation);
+    await page.locator("#submitBtn").click();
+    await expect(page.locator("#checkPage")).toContainText("All the allowable expenses in your records");
+    await fileFromCheckPage(page);
+    await expect.poll(() => sent.length).toBe(1);
+    expect(sent[0].body.periodExpenses).toEqual({ consolidatedExpenses: total });
+    expect(sent[0].body.periodDisallowableExpenses).toEqual({});
+  });
+
+  test("fills with no choice when the book asks for it", async ({ page }) => {
+    await fill(page, bookFile({ keep, change: asksForTotal }));
+    await expect(page.locator("#expenseBasis-hint")).toHaveText("Your DIYA-GL book asks for one total of the expenses.", {
+      timeout: 60_000,
+    });
+    await expect(page.locator("#expenseBasisTotal")).toHaveCount(0);
+    await expect(page.locator("#consolidatedExpenses")).toBeVisible();
+    await expect(page.locator("#expenseBasisLeftOut")).toContainText("the part of your expenses that is not allowable");
+    await expect(page.locator("#itemisedExpenses")).toBeHidden();
+    await expect(page.locator("#disallowableExpenses")).toBeHidden();
+  });
+
+  test("is not offered from £90,000, with the reason, and a book that asks for it then fills nothing", async ({ page }) => {
+    await fill(page, bookFile());
+    const reason = "Your records have turnover of £112,500, and HMRC takes one total of expenses only when turnover is under £90,000.";
+    await expect(page.locator("#expenseBasis-hint")).toHaveText(reason, { timeout: 60_000 });
+    await expect(page.locator("#expenseBasisTotal")).toHaveCount(0);
+    await expect(page.locator("#costOfGoods")).toBeVisible();
+
+    await load(page, bookFile({ change: asksForTotal }));
+    await expect(status(page)).toHaveText(
+      `${reason} Your DIYA-GL book asks for one total: change it to send each expense by itself, then load it again. Nothing filled.`,
+      { timeout: 60_000 },
+    );
+  });
+
+  test("gives way to each expense with the share of it that the book says is not allowable", async ({ page }) => {
+    await fill(page, bookFile({ change: (book) => (book.tax.selfEmployment = { carVanTravelExpenses: 0.2 }) }));
+    await expect(page.locator("#carVanTravelExpensesDisallowable")).toBeVisible({ timeout: 60_000 });
+    const [cost, share] = [await amountIn(page, "carVanTravelExpenses"), await amountIn(page, "carVanTravelExpensesDisallowable")];
+    expect(share).toBeCloseTo(cost * 0.2, 2);
+  });
+});
+
 test.describe("records that leave something open", () => {
   const entry = (entryNumber, sourceJournalID, accountMainID, amount, more = {}) => ({
     entryNumber,
@@ -454,6 +548,29 @@ test.describe("records that leave something open", () => {
       "Interest on bank and other loans: £100.00 here, £0.00 in your spreadsheet: it counts loan interest with professional fees.",
     );
     await page.screenshot({ path: `${SCREENSHOT_DIR}/differences.png`, fullPage: true });
+  });
+
+  test("asks first, then offers the choice of one total, whose own differences show with it", async ({ page }) => {
+    await openForm(page);
+    const { book, lines } = loadDiyaGlData(FIXTURE);
+    declareLoan(book);
+    const { zip } = await savePackageZip(book, [...lines.filter(keep), LOAN], {});
+    await load(page, { name: "Self Employed.zip", mimeType: "application/zip", buffer: Buffer.from(zip) });
+    const differences = page.locator("#recordsDifferences");
+    await expect(differences).toContainText("Interest on bank and other loans", { timeout: 60_000 });
+    await page.locator("#expenseBasisTotal").check();
+    // The interest is in the total under either name, so the total is the spreadsheet's.
+    await expect(differences).toBeHidden();
+    await page.locator("#expenseBasisItemised").check();
+    await expect(differences).toContainText("Interest on bank and other loans");
+
+    await load(page, bookFile({ keep, more: [LIKE_A_REFUND] }));
+    await expect(page.locator("#recordsQuestion li")).toHaveCount(1, { timeout: 60_000 });
+    await expect(page.locator("#expenseBasisTotal")).toHaveCount(0);
+    await answer(page, "none");
+    await expect(page.locator("#expenseBasisItemised")).toBeChecked();
+    await page.locator("#expenseBasisTotal").check();
+    await expect(page.locator("[data-records-source]")).toContainText("is not a refund");
   });
 
   test("shows nothing of this for a plain update", async ({ page }) => {
