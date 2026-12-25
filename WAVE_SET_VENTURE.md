@@ -95,7 +95,6 @@ Not in the set:
 - **A taxi driver's Basic Sole Trader book reports bank charges as bad debts, and road tax as other expenses, in the quarterly update** (nadir; live today). husky corrects the boxes in the set (`taxi-chart-boxes`). The totals do not move.
 - **Between the two releases, Submit on prod refuses 21 of 456 taxi-chart books that the new site writes** (pebble): a Basic Sole Trader book on the taxi chart with an account of the owner's own. Submit's engine, 1.2.123, says so with an error and gives no figure. The window ends when Submit's push of this set is on prod.
 - **pebble's review of Submit: 10.8 million figures of 1,328 older files, 2,636 calls of the assistant's tools and 1,086 filled forms.** One wrong figure of this tree, the chart of a book whose numbers fit both charts (mistral, `chart-by-names`).
-- **The set of spreadsheets is pull request #273**, `claude/venture-w01` at c3536e41b. The browser suite, the unit tier and the calculations ran on 75799c73e, and the parts that the last fixes reach run again on c3536e41b.
 - **JNL9 never runs `scripts/generate-precision-code-data.cjs`.** `examples/precision-code-ltd/lines.jsonl` is kept by hand, and the script writes an old book over it (blizzard, 2026-12-25). Its master takes the long codes by `migrateToV5`.
 - **A spreadsheets worker runs `git fetch --unshallow` before `npm test`.** Its clone is shallow, so the router sees no merge base and runs the full set: over two hours in place of 44 minutes for JNL8's checks. After the set, the line goes in the `collaborate` skill of both repositories; a change of that skill now would ask for a setup of every worker.
 - diya-gl goes to npm with no stored token, by GitHub's identity token. The notice about npm tokens in its log needs no work here.
@@ -112,7 +111,7 @@ Not in the set:
 | sheet | JNL5, JNL1, WCT1, RYT1, JNL6 | Opus; JNL5 and JNL6 Sonnet | `app/templates/ltd/`, `app/lib/diya-gl-roll-forward.js`, `app/lib/derivations/company-tax.js`, `app/templates-1/` (new), `app/products/ltd/`, `app/lib/calculators/ltd.js`, `app/lib/anchors/ltd.js`, `app/lib/app-resources.js`, `app/lib/diya-gl-view-server.js`, `scripts/build-diya-gl-bundle.mjs`, `scripts/build-runner.mjs`, `app/bin/write-sweep-set.js`, `diya-gl/README.md`, `diya-gl-docs.md` |
 | faults | SPF1, SPF2 | Sonnet; SPF2 Haiku | `app/products/se/`, `.githooks/`, `app/test/written-workbook-stored-today.test.js` |
 
-State: pull request #273 since 2026-12-25 20:00Z, `claude/venture-w01` at c3536e41b. One check is red, the round trip of the Company workbook (linden).
+State: on `main` since 2026-12-25 21:51Z (PR #273, a6032f19a), with every ci proof passed. The deploy and the four generators run; the Excel sweep (XLS1) and the npm release follow.
 
 **W2**
 
@@ -121,7 +120,7 @@ State: pull request #273 since 2026-12-25 20:00Z, `claude/venture-w01` at c3536e
 | names-library | JNL7 | Sonnet | the files of its brief, all in `app/lib/` |
 | names-pages | JNL8 | Sonnet | the files of its brief: the checks, `app/products/`, the iXBRL files, `web/diya-gl.co.uk/public/products/`, `diya-gl-engine.js` |
 
-State: pull request #273 since 2026-12-25 20:00Z, `claude/venture-w01` at c3536e41b. One check is red, the round trip of the Company workbook (linden).
+State: on `main` since 2026-12-25 21:51Z (PR #273, a6032f19a), with every ci proof passed. The deploy and the four generators run; the Excel sweep (XLS1) and the npm release follow.
 
 **W3**
 
@@ -129,7 +128,7 @@ State: pull request #273 since 2026-12-25 20:00Z, `claude/venture-w01` at c3536e
 |---|---|---|---|
 | codes | JNL2, JNL9, JNL10 (two agents after its script, one for `app/test/` and one for `web/browser-tests/`), JNL11 | Opus for JNL2, then Sonnet | the whole repository, alone in its wave |
 
-State: pull request #273 since 2026-12-25 20:00Z, `claude/venture-w01` at c3536e41b. One check is red, the round trip of the Company workbook (linden).
+State: on `main` since 2026-12-25 21:51Z (PR #273, a6032f19a), with every ci proof passed. The deploy and the four generators run; the Excel sweep (XLS1) and the npm release follow.
 
 **W4 (look wave)**
 
@@ -137,7 +136,7 @@ State: pull request #273 since 2026-12-25 20:00Z, `claude/venture-w01` at c3536e
 |---|---|---|---|
 | look | the reconciliation pages; `visual-review` of the Journals sheet's picture, the manual's section, the pickers and the trial balance, at 1440, 390 and 320, light and dark; `ui-ux-pro-max` | Sonnet | the pages and pictures, the fixes that the review finds |
 
-State: pull request #273 since 2026-12-25 20:00Z, `claude/venture-w01` at c3536e41b. One check is red, the round trip of the Company workbook (linden).
+State: on `main` since 2026-12-25 21:51Z (PR #273, a6032f19a), with every ci proof passed. The deploy and the four generators run; the Excel sweep (XLS1) and the npm release follow.
 
 ### submit
 
@@ -157,7 +156,7 @@ State: landed on `claude/venture-w01` at 500e9f7bb and gated on 2026-12-25.
 |---|---|---|---|
 | pin | JNL12 with RYT1's test (two agents: the code, then the tests), then JNL13 | Opus for JNL12's code, then Sonnet | both `package.json` files and lock files, the bundles, `mcp/`, `app/services/selfEmploymentAdjustments.js`, `web/public/lib/test-data-generator.js`, `scripts/write-video-books.js`, `videos/fixtures/ladder/`, `videos/books/`, `videos/manual-company.json`, `rolledBookPriorYear.test.js` and the tests of JNL12's brief |
 
-State: merged by anvil (`integrate-w2g`, b37d95d63), written against a build of the engine. Browser 5,186 passed, 0 failed. The landing waits for the engine on npm.
+State: landed on `claude/venture-w01` at aade10c19, written against a build of the engine. Browser 5,186, the 38 simulator suites, unit, mcp and Java passed. The pin waits for the engine on npm; anvil rehearsed it (`pin-rehearsal`).
 
 **W3 (look wave)**
 
@@ -165,7 +164,7 @@ State: merged by anvil (`integrate-w2g`, b37d95d63), written against a build of 
 |---|---|---|---|
 | look | MKS2 to MKS6: the five pictures and a post for each on the marketing site; `visual-review`, English and Welsh; `ui-ux-pro-max` | Sonnet | `web/marketing/`, the fixes that the review finds |
 
-State: the five pictures and four of the posts are landed on `claude/venture-w01`; the changes of the marketing site's review are merged by anvil (`integrate-w2c`). MKS5's post is a draft until the catalogue lists the practice on prod.
+State: landed on `claude/venture-w01`. MKS5's post is a draft until the catalogue lists the practice on prod.
 
 ## Gates
 
