@@ -161,8 +161,17 @@ export function referenceSources(tomlText) {
   );
 }
 
-const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
-const videoUrlOf = (video) => (YOUTUBE_ID.test(video) ? `https://www.youtube.com/watch?v=${video}` : video);
+const PUBLISHED_VIDEOS = new Set(
+  JSON.parse(readFileSync(join(ROOT, "videos", "publish.json"), "utf8"))
+    .videos.filter((video) => video.publish && video.videoId)
+    .map((video) => video.id),
+);
+
+// A video's /watch/ address opens its current recording, whatever YouTube id that has.
+function videoUrlOf(video) {
+  if (!PUBLISHED_VIDEOS.has(video)) throw new Error(`${video} is no video of videos/publish.json`);
+  return `${SUBMIT_ORIGIN}/watch/${video}`;
+}
 
 /** The fields a manual or course section carries beyond the text: its cells, its rules' sources and its videos. */
 function sectionDetails(section, references) {
