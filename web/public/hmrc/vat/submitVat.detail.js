@@ -129,7 +129,28 @@ function numberNotHeldCause(body, vrn) {
   return hmrcErrorOf(body?.responseBody)?.code === "CLIENT_OR_AGENT_NOT_AUTHORISED" ? vrnNotHeldCause(vrn) : null;
 }
 
-window.vatFilingFailure = { show: showFailure, isAlreadyFiled, isKnownNotFiled, outcomeStatus, refusalStatus, numberNotHeldCause };
+let isLeavingPage = false;
+window.addEventListener("beforeunload", () => {
+  isLeavingPage = true;
+});
+
+// A page that is left or reloaded drops its request, and HMRC can still have the return. The wait keeps the pending
+// return for the page that comes back, which asks again. A person who stays reads the failure when it ends.
+async function waitWhilePageIsLeft() {
+  if (!isLeavingPage) return;
+  await new Promise((resolve) => setTimeout(resolve, 5000));
+  isLeavingPage = false;
+}
+
+window.vatFilingFailure = {
+  show: showFailure,
+  isAlreadyFiled,
+  isKnownNotFiled,
+  outcomeStatus,
+  refusalStatus,
+  numberNotHeldCause,
+  waitWhilePageIsLeft,
+};
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => addBoxDetail(document));
 else addBoxDetail(document);

@@ -441,17 +441,24 @@ test.describe("VAT return that did not go through", () => {
     },
   };
 
-  test("a reload during the wait, after HMRC took the return, never says that nothing was filed", async ({ page }) => {
-    const returnAnswer = { ...TAKEN };
-    const hmrcRequests = await openSubmitVat(page, { bundles: HELD_DAY_PASS, returnAnswer, session: grantSession() });
-    await fillReturn(page);
-    await page.locator("#submitBtn").click();
-    await expect.poll(() => hmrcRequests.filter((request) => request.startsWith("POST")).length).toBeGreaterThan(0);
-    page.once("framenavigated", () => Object.assign(returnAnswer, PERIOD_FILED));
-    await page.reload({ waitUntil: "load" });
-    await expectAlreadyFiled({ status: page.locator("#statusMessagesContainer"), panel: page.locator("#failureDetail") });
-    await expect(page.locator("#receiptDisplay")).toBeHidden();
-  });
+  for (const [when, answered] of [
+    ["before the first answer", false],
+    ["during the wait", true],
+  ]) {
+    test(`a reload ${when}, after HMRC took the return, says that HMRC already has it`, async ({ page }) => {
+      const returnAnswer = { ...TAKEN };
+      await openSubmitVat(page, { bundles: HELD_DAY_PASS, returnAnswer, session: grantSession() });
+      await fillReturn(page);
+      const isReturn = (message) => message.url().endsWith("/api/v1/hmrc/vat/return");
+      const sent = answered ? page.waitForResponse(isReturn) : page.waitForRequest(isReturn);
+      await page.locator("#submitBtn").click();
+      await sent;
+      page.once("framenavigated", () => Object.assign(returnAnswer, PERIOD_FILED));
+      await page.reload({ waitUntil: "load" });
+      await expectAlreadyFiled({ status: page.locator("#statusMessagesContainer"), panel: page.locator("#failureDetail") });
+      await expect(page.locator("#receiptDisplay")).toBeHidden();
+    });
+  }
 
   test("a second press after an outcome that is not known says that HMRC already has a return", async ({ page }) => {
     const pollAnswers = [{ status: 504, body: { message: "Not known", code: "ANSWER_NOT_RECEIVED" } }, PERIOD_FILED];

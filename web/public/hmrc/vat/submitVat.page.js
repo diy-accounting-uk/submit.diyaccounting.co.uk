@@ -618,6 +618,7 @@ async function sendPendingReturn() {
     // Keep hmrcGrantId and hmrcAccount for subsequent operations (view return, obligations)
     console.log("Continue submission handler (success, session storage cleared)");
   } catch (error) {
+    await window.vatFilingFailure?.waitWhilePageIsLeft();
     console.error("Submission error:", error);
     const refusedForNoPass = isBundleRefusal(error);
     if (refusedForNoPass) showPassNeeded();
