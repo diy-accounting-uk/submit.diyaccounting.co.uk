@@ -115,6 +115,7 @@ function generateIndexHtml(baseUrl, specFiles) {
     <li><code>DUPLICATE_SUBMISSION</code> - Returns 403</li>
     <li><code>QUARTERLY_NONE_MET</code> - Obligations with none fulfilled</li>
     <li><code>QUARTERLY_ONE_MET</code> - Obligations with one fulfilled</li>
+    <li><code>CURRENT_YEAR</code> - Obligations, liabilities and penalties of one business over the year to today</li>
     <li>... and more</li>
   </ul>
 </body>

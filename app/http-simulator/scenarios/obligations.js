@@ -5,6 +5,7 @@
 // Gov-Test-Scenario handlers for VAT obligations endpoint
 
 import { periodKeyFor } from "../state/store.js";
+import { currentYearObligations } from "./current-year.js";
 
 /**
  * Generate a random period key in HMRC format.
@@ -348,6 +349,11 @@ export function getObligationsForScenario(scenario, vrn) {
       ...slowScenarios[scenarioUpper],
       obligations: withPeriodKeys(slowScenarios[scenarioUpper].obligations, vrn, scenarioUpper),
     };
+  }
+
+  if (scenarioUpper === "CURRENT_YEAR") {
+    console.log(`[http-simulator:scenarios] Applying obligation scenario: ${scenario}`);
+    return { obligations: withPeriodKeys(currentYearObligations(), vrn, scenarioUpper) };
   }
 
   // Check for obligation-specific scenarios

@@ -461,6 +461,12 @@ test("Click through: View VAT liabilities from HMRC", async ({ page }, testInfo)
         hmrcVatNumber: testVatNumber,
         hmrcVatPeriodFromDate,
         hmrcVatPeriodToDate,
+        testScenario: "CURRENT_YEAR",
+      });
+      await requestAndVerifyLiabilities(page, {
+        hmrcVatNumber: testVatNumber,
+        hmrcVatPeriodFromDate,
+        hmrcVatPeriodToDate,
         testScenario: "SUBMIT_API_HTTP_500",
       });
       await requestAndVerifyLiabilities(page, {

@@ -4,6 +4,8 @@
 // app/http-simulator/scenarios/penalties.js
 // Gov-Test-Scenario handlers for VAT penalties endpoint
 
+import { currentYearPenalties } from "./current-year.js";
+
 /**
  * Shape returned when there are no penalties on the account (HMRC's own NO_PENALTIES
  * scenario, and also this app's own choice of default when no scenario is supplied - see
@@ -456,6 +458,11 @@ export function getPenaltiesForScenario(scenario) {
   if (errorScenarios[scenarioUpper]) {
     console.log(`[http-simulator:scenarios] Applying error scenario: ${scenario}`);
     return errorScenarios[scenarioUpper];
+  }
+
+  if (scenarioUpper === "CURRENT_YEAR") {
+    console.log(`[http-simulator:scenarios] Applying penalty scenario: ${scenario}`);
+    return currentYearPenalties();
   }
 
   if (scenarioPenalties[scenarioUpper]) {
