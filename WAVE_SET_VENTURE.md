@@ -29,12 +29,12 @@ Estimate: about 20 to 22 hours from the start to Submit on prod. The basis is so
 
 ## The set
 
-25 tasks. The briefs of the JNL tasks are in `PLAN_PRODUCT_JOURNAL_CODES.md`, of YT23, VMF1 and VMF2 in `PLAN_GROWTH_YOUTUBE.md`, of MKS2 to MKS6 in `PLAN_GROWTH_MARKETING_SCREENSHOTS.md`, and of the others in "The tasks from ukulele's follow-ups".
+26 tasks. The briefs of the JNL tasks are in `PLAN_PRODUCT_JOURNAL_CODES.md`, of YT23, VMF1 and VMF2 in `PLAN_GROWTH_YOUTUBE.md`, of MKS2 to MKS6 in `PLAN_GROWTH_MARKETING_SCREENSHOTS.md`, and of the others in "The tasks from ukulele's follow-ups".
 
 | Where | Tasks |
 |---|---|
 | spreadsheets, one pull request (13) | JNL5, JNL1, JNL6, JNL7, JNL8, JNL2, JNL9, JNL10, JNL11, RYT1, WCT1, SPF1, SPF2 |
-| submit, one pull request (11) | JNL12, JNL13, CAP1, VMF1, VMF2, YT23, MKS2, MKS3, MKS4, MKS5, MKS6 |
+| submit, one pull request (12) | JNL12, JNL13, CIB1, CAP1, VMF1, VMF2, YT23, MKS2, MKS3, MKS4, MKS5, MKS6 |
 | Beside, private (1) | JNL14, when JNL12 is on `main` |
 
 **One sitting with the operator**, on a day that they choose, after the deploy. No task of the set waits for it: AFJ3 and AFJ4 (on `NEXT.md`), then AFJ5; two pictures of "Hard to get" (the VAT return worked out in a chat app, a workbook open in Microsoft Excel); and the YouTube Studio steps of YT6, YT12, YT18, YT20 and YT21.
@@ -61,6 +61,8 @@ Not in the set:
 - **SPF1. A Self Employed book that buys a car passes its pool checks** (spreadsheets, Sonnet). Such a book fails three pool checks of `app/products/se/checks/fixed-assets.js`, with or without a sale. An asset bought on two purchase lines has two rows, and its sale goes on the first. No template changes.
 - **SPF2. Two checks of the repository that fail with no fault** (spreadsheets, Haiku). `app/test/written-workbook-stored-today.test.js` fails when a run crosses midnight UTC, because it reads the day after the workbook is written. `.githooks/secret-scan.sh` exits before it reads its input where gitleaks is absent, so `.githooks/pre-push` refuses a push at random.
 - **CAP1. Captions that say what the video shows** (submit, Sonnet). Twelve videos say "HMRC's test service", in the first caption and in later ones ("Submit the return to HMRC's test service", "HMRC's test service loads an example claim"); they are recorded on a local simulator. Find each with `git grep "test service" -- videos`. A caption that quotes a notice of the page keeps the page's words. The twelve are the four `file-company-tax-return-` ones, `itsa-quarterly-from-books`, the two `itsa-quarterly-from-excel-` ones, `itsa-quarterly-update`, `itsa-self-employment-amend`, `itsa-year-from-excel-self-employed` and the two `vat-from-excel-` ones. Then: "both businesses" in `itsa-year` and `itsa-year-part`, where the list has three; one business name through `itsa-quarterly-update`; "the quarter's" figures in `itsa-quarterly-from-books`, which are the year so far; "DIYA-GL book" in `file-company-tax-return-book`; and a caption in `itsa-uk-property-year` that HMRC's sandbox answers with sample figures. `WAVE_SET_UKULELE.md` holds each one's detail.
+
+- **CIB1. GitHub runs four browser tests at once** (submit, Sonnet; added on 2026-12-25, because it shortens this set's own pull request). `test.yml` never sets `PW_BROWSER_WORKERS`, so each of the three shards runs one test at a time and takes over 60 minutes. A cloud worker with four CPUs, as GitHub's runner has, runs a seventh of the tests in 6 minutes. Playwright caps a run at half the CPUs, so the job needs `--workers=4` too. No timeout and no retry changes. Proof: the time of the shards on the set's pull request.
 
 **The reconciliation pages** of the spreadsheets site hold figures of September and November. `npm run build:reconciliation-pages` runs in the look wave, after the last change of a figure.
 
