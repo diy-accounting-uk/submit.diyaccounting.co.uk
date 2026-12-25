@@ -19,7 +19,7 @@ The operator then ran `/wave-set` with the session's answer as its text (2026-12
 
 ## Status
 
-approved 2026-12-25 (the operator's `/collab-loop venture`). Building wave 1 in both repositories.
+approved 2026-12-25 (the operator's `/collab-loop venture`). Spreadsheets: every wave is on prod (PR #273), on npm (1.2.124) and in the packages. Submit: every wave is on PR #1018, with its ci deploy and its checks running.
 
 ## The goal
 
