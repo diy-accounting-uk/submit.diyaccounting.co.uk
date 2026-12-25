@@ -206,7 +206,9 @@ those tasks, in the order in-flight, ready, waiting, blocked. Leave out a state 
 (planning only, a draft whose tasks follow a later step), with the reason in a few words
 (`PLAN_PRODUCT_SELF_ASSESSMENT.md: planning only`). The plan's own status line or `NEXT.md` records the
 decision; a plan with open tasks and no such record belongs in Part 2a. A plan whose tasks not on the board are all held by such a record goes here, and its line names
-the held tasks; its boarded tasks stay in Part 1.
+the held tasks; its boarded tasks stay in Part 1. A plan that is the
+topic of an active wave set for a substantial number of its tasks is not held (operator, 2026-12-25):
+its other tasks go in Part 2a.
 
 **Part 2e — Plans with no open task.** One line per plan, each a candidate for the archive
 (`PLAN_<NAME>.md: no open task; candidate for ../private.diyaccounting.co.uk/engineering/submit/archive/`).
