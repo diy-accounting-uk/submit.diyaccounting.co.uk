@@ -7,6 +7,7 @@
 // for, and one that has an invitation to answer. The lane's server registers it only when ENVIRONMENT_NAME is
 // "simulator".
 
+import { PRACTICE_CLIENT_IDS } from "../http-simulator/routes/agent-authorisation.js";
 import { createLogger } from "../lib/logger.js";
 import { createInvitation } from "../lib/hmrcAgentAuthorisation.js";
 import { initializeSalt } from "../services/subHasher.js";
@@ -16,17 +17,16 @@ const logger = createLogger({ source: "app/bin/simulatorPracticeRoutes.js" });
 
 const ARN = "XARN0000067";
 
-// The VAT registration numbers fail HMRC's check digits, so no business holds one. The agent-authorisation routes of
-// the HTTP simulator answer that the first two clients have given their authority.
+// The agent-authorisation routes of the HTTP simulator answer that the first two clients have given their authority.
 const CLIENTS = [
-  { displayName: "Harbour Lane Joinery Ltd", vrn: "482915637", authorised: { "MTD-VAT": "2019-04-01" } },
+  { displayName: "Harbour Lane Joinery Ltd", vrn: PRACTICE_CLIENT_IDS.harbourLaneJoinery, authorised: { "MTD-VAT": "2019-04-01" } },
   {
     displayName: "Priya Nair Ceramics",
-    vrn: "615384207",
+    vrn: PRACTICE_CLIENT_IDS.priyaNairCeramics,
     nino: "AB123456C",
     authorised: { "MTD-VAT": "2021-10-01", "MTD-IT": "YO1 7HH" },
   },
-  { displayName: "Fernhill Garden Design", vrn: "357290846", invited: { "MTD-VAT": "2024-07-01" } },
+  { displayName: "Fernhill Garden Design", vrn: PRACTICE_CLIENT_IDS.fernhillGardenDesign, invited: { "MTD-VAT": "2024-07-01" } },
 ];
 
 async function addClient(practiceSub, { displayName, vrn, nino, authorised = {}, invited = {} }) {
