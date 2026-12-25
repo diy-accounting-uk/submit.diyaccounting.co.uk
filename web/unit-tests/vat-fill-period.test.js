@@ -3,8 +3,9 @@
 
 // web/unit-tests/vat-fill-period.test.js
 // A return is refused when its figures' period differs from the form's by more than HMRC's match allows, so a fill
-// records the period of its figures. A book's figures are for a quarter that ends on a month end:
-// for any other period the engine refuses, and it never answers with other dates than it was asked for.
+// records the period of its figures. A book's figures are for a quarter that ends on a month end, or for its days from a
+// later start, as a first VAT period has: for any other period the engine refuses, and it never answers with other dates
+// than it was asked for.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -24,10 +25,12 @@ const { fillVat, applyVatHandoff } = await import("../public/lib/vat-fill.js");
 
 const BOOKS = ["brickwork-pro-ltd-vat", "brickwork-pro-se-vat", "precision-code-ltd-full"];
 const OTHER_PERIODS = [
-  ["a month", "2026-03-01", "2026-03-31"],
   ["a year", "2025-04-01", "2026-03-31"],
-  ["a first period of an odd length", "2025-05-14", "2025-07-31"],
   ["a quarter that does not end on a month end", "2026-01-08", "2026-04-07"],
+];
+const LATER_STARTS = [
+  ["a month", "2026-03-01", "2026-03-31"],
+  ["a first period of an odd length", "2025-05-14", "2025-07-31"],
   ["a quarter that starts four days late", "2026-01-05", "2026-03-31"],
 ];
 const BOXES = ["vatDueSales", "vatReclaimedCurrPeriod"];
@@ -124,6 +127,17 @@ describe.each(BOOKS)("the period of a fill from %s", (name) => {
     expect(fields).toEqual({ periodStart, periodEnd });
   });
 
+  test.each(LATER_STARTS)(
+    "is the form's for %s, and the message says which entries it leaves out",
+    async (_kind, periodStart, periodEnd) => {
+      const fields = { periodStart, periodEnd };
+      const { fillSource, message } = await fill(name, fields);
+      expect(fillSource).toMatchObject({ periodStart, periodEnd });
+      expect(fields).toMatchObject({ periodStart, periodEnd });
+      expect(message).toMatch(new RegExp(`\\d+ (entry|entries) dated before ${periodStart} (is|are) in no box`));
+    },
+  );
+
   test("prepare_vat_return's link carries the period it was asked for, and is refused for any other", async () => {
     const { book, lines } = sources[name];
     const session = { book, lines };
@@ -137,7 +151,6 @@ describe.each(BOOKS)("the period of a fill from %s", (name) => {
 describe("a period a few days from a quarter", () => {
   const MARCH_QUARTER = { periodStart: "2026-01-01", periodEnd: "2026-03-31" };
   const NEAR_PERIODS = [
-    ["starts on 3 January", "2026-01-03", "2026-03-31"],
     ["ends on 2 April", "2026-01-01", "2026-04-02"],
     ["starts on 30 March", "2025-03-30", "2025-06-30"],
   ];
@@ -154,6 +167,14 @@ describe("a period a few days from a quarter", () => {
       }
     },
   );
+
+  test("that starts on 3 January says nothing of entries when none is dated before it", async () => {
+    const whole = sources["brickwork-pro-ltd-vat"];
+    const source = { ...whole, lines: whole.lines.filter((line) => /-1\d$/.test(line.postingDate)) };
+    const page = formHolding({ periodStart: "2026-01-03", periodEnd: "2026-03-31" });
+    const { message } = await fillVat({ bundle, source, fileName: "book.zip" }, page);
+    expect(message).not.toContain("in no box");
+  });
 
   const handedOff = (carried) => {
     const figures = Object.fromEntries(BOXES.map((id) => [id, 1]));

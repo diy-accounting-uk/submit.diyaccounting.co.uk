@@ -57,6 +57,8 @@ describe("the lines that no box holds", () => {
     const reasons = [
       "it has no VAT code, and its account does not say one, so it is in no box. Add its VAT code, and the return counts it.",
       "it is no supply for VAT, by its tax code, so it is in no box.",
+      "it states VAT on a bank line, and the boxes read sales and purchases alone.",
+      "it states VAT on a journal line, and the boxes read sales and purchases alone.",
       "it is of another kind.",
     ];
     showLeftOut(
@@ -67,6 +69,8 @@ describe("the lines that no box holds", () => {
     expect([...container.querySelectorAll("li")].map((item) => item.textContent.split(": ")[1])).toEqual([
       "it has no VAT code. Add one, and the return counts it.",
       "its tax code says that it is no supply for VAT.",
+      "it states VAT on a bank line, and the boxes take sales and purchases alone. Enter the cost as a purchase, or the income as a sale, with that VAT.",
+      "it states VAT on a journal line, and the boxes take sales and purchases alone. Enter it as a purchase when you claim the VAT, or as a sale when you owe it.",
       "it is of another kind.",
     ]);
     showLeftOut(container, [line], { dateText });

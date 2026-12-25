@@ -40648,3 +40648,19 @@ cy = '''mae’r flwyddyn ynddi mewn punnoedd cyfan.'''
 [strings."itsa.se-one-total-change-book"]
 hash = "625b576e56bc"
 cy = '''Mae eich llyfr DIYA-GL yn gofyn am un cyfanswm: newidiwch ef i anfon pob traul ar ei phen ei hun, yna llwythwch ef eto.'''
+
+[strings."vat.before-start-one"]
+hash = "d9a98599adae"
+cy = '''Mae 1 cofnod sydd wedi’i ddyddio cyn {start} heb fod mewn unrhyw flwch, am fod y cyfnod TAW yn dechrau bryd hynny. Os yw cyfnod CThEF yn dechrau’n gynharach, newidiwch y dyddiad dechrau a bydd y blychau’n llenwi eto.'''
+
+[strings."vat.before-start-many"]
+hash = "4d21ba1916a4"
+cy = '''Mae {count} o gofnodion sydd wedi’u dyddio cyn {start} heb fod mewn unrhyw flwch, am fod y cyfnod TAW yn dechrau bryd hynny. Os yw cyfnod CThEF yn dechrau’n gynharach, newidiwch y dyddiad dechrau a bydd y blychau’n llenwi eto.'''
+
+[strings."vat.left-out-bank-vat"]
+hash = "3402efd73a02"
+cy = '''mae’n nodi TAW ar linell banc, a dim ond gwerthiannau a phryniannau y mae’r blychau’n eu cymryd. Rhowch y gost fel pryniant, neu’r incwm fel gwerthiant, gyda’r TAW honno.'''
+
+[strings."vat.left-out-journal-vat"]
+hash = "6ee41536447b"
+cy = '''mae’n nodi TAW ar linell dyddlyfr, a dim ond gwerthiannau a phryniannau y mae’r blychau’n eu cymryd. Rhowch hi fel pryniant pan fyddwch yn hawlio’r TAW, neu fel gwerthiant pan fydd arnoch chi hi.'''

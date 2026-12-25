@@ -44,8 +44,11 @@ function lineForPerson(line) {
   return Object.fromEntries(LINE_FIELDS.map((field) => [field, line[field] ?? null]));
 }
 
+// The library's note on the VAT Cash Accounting Scheme, which paymentDatesNote says beside the boxes.
+const isPaymentDatesNote = (note) => note.includes("VAT Cash Accounting Scheme");
+
 /**
- * derive_vat_return: the nine boxes for the quarter ending on periodEnd,
+ * derive_vat_return: the nine boxes for the quarter ending on periodEnd, or for its days from periodStart,
  * from the session's loaded book, with the business it belongs to: a person
  * can have the books of several businesses open in several chats.
  * @param {Object} session
@@ -71,5 +74,6 @@ export async function deriveVatReturn(session, params = {}) {
     sideUnclear,
     ratesNote: vatRatesNote(derived.scheme),
     paymentDatesNote: vatPaymentDatesNote(),
+    notes: derived.notes.filter((note) => !isPaymentDatesNote(note)),
   };
 }

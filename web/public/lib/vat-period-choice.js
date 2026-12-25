@@ -67,6 +67,14 @@
     return closest;
   }
 
+  // The obligation that a fill's figures can go to. Figures that count from a day inside a month hold no line dated before
+  // it, so HMRC's period must start on that day.
+  function findObligationOfFill(obligations, { fillSource: fill, periodStart, periodEnd }) {
+    const close = findCloseObligation(obligations, periodStart, periodEnd);
+    const countsFromDayOfMonth = fill.route !== "own-spreadsheet" && Boolean(fill.periodStart) && !fill.periodStart.endsWith("-01");
+    return countsFromDayOfMonth && close?.start !== fill.periodStart ? null : close;
+  }
+
   // Whether the two periods are the same one to the server: each boundary within the tolerance.
   function isSamePeriod(one, other) {
     return Boolean(findCloseObligation([{ start: one.periodStart, end: one.periodEnd }], other.periodStart, other.periodEnd));
@@ -216,6 +224,7 @@
     obligationLabel,
     findMatchingObligation,
     findCloseObligation,
+    findObligationOfFill,
     isFillForPeriod,
     expectationOf,
     obligationSearchWindow,

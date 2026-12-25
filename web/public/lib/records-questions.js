@@ -145,6 +145,22 @@ function firstOf(lines, count) {
 // The library gives each reason in English, so the forms say the ones that it has in the reader's language.
 const LEFT_OUT_REASONS = [
   ["it has no VAT code", () => siteText("vat.left-out-no-code", "it has no VAT code. Add one, and the return counts it.")],
+  [
+    "it states VAT on a bank line",
+    () =>
+      siteText(
+        "vat.left-out-bank-vat",
+        "it states VAT on a bank line, and the boxes take sales and purchases alone. Enter the cost as a purchase, or the income as a sale, with that VAT.",
+      ),
+  ],
+  [
+    "it states VAT on a journal line",
+    () =>
+      siteText(
+        "vat.left-out-journal-vat",
+        "it states VAT on a journal line, and the boxes take sales and purchases alone. Enter it as a purchase when you claim the VAT, or as a sale when you owe it.",
+      ),
+  ],
   ["it is no supply for VAT", () => siteText("vat.left-out-no-supply", "its tax code says that it is no supply for VAT.")],
   ["its date is outside the book's year", () => siteText("itsa.left-out-other-year", "its date is outside the year of your records.")],
   ["its date is outside", () => siteText("itsa.left-out-other-days", "its date is outside the year that the update covers.")],

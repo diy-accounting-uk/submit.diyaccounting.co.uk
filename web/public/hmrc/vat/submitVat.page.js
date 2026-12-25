@@ -568,7 +568,7 @@ async function sendPendingReturn() {
       obligationsBoundForVrn === submissionData.vatNumber && insideSearchedDates
         ? window.vatPeriodChoice.boundOpenObligations(document.getElementById("obligationChoice"))
         : null;
-    if (openPeriods && !window.vatPeriodChoice.findCloseObligation(openPeriods, submissionData.periodStart, submissionData.periodEnd)) {
+    if (openPeriods && !window.vatPeriodChoice.findObligationOfFill(openPeriods, submissionData)) {
       sessionStorage.removeItem("submission_data");
       showForm();
       document.getElementById("declaration").checked = true;

@@ -75,6 +75,16 @@ function isForReturnPeriod(fillSource, period) {
 }
 
 /**
+ * Whether the figures count from a day inside a month, as those of a first VAT period do. They hold no line dated before
+ * it, so they are for a period that HMRC starts on that very day and no other.
+ * @param {{route: string, periodStart: string}} fillSource - checked by validatedVatFillSource
+ * @returns {boolean}
+ */
+export function countsFromDayOfMonth({ route, periodStart }) {
+  return route !== "own-spreadsheet" && !periodStart.endsWith("-01");
+}
+
+/**
  * The fill source of a VAT return request, checked. Each fault goes to errorMessages and the answer is null.
  * @param {unknown} fillSource - the request body's fillSource
  * @param {string[]} errorMessages - each fault is pushed here

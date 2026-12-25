@@ -133,9 +133,9 @@ describe("derive_vat_return", () => {
         );
       });
 
-      it("refuses a period end the book does not carry, and a start that does not open the quarter", async () => {
+      it("refuses a period end the book does not carry, and a start before the quarter", async () => {
         await expect(deriveVatReturn(session, { periodEnd: "2025-09-15" })).rejects.toThrow(/15 September 2025 is not one/);
-        await expect(deriveVatReturn(session, { periodEnd: "2025-09-30", periodStart: "2025-08-01" })).rejects.toThrow(
+        await expect(deriveVatReturn(session, { periodEnd: "2025-09-30", periodStart: "2025-06-01" })).rejects.toThrow(
           /The quarter that ends on 30 September 2025 starts on 1 July 2025/,
         );
         await expect(deriveVatReturn(session, { periodEnd: "2025-03-31" })).rejects.toThrow(
@@ -145,6 +145,18 @@ describe("derive_vat_return", () => {
       });
     });
   }
+
+  it("counts a first VAT period from its own start date, and says the Cash Accounting Scheme's note once", async () => {
+    const session = createSession();
+    await openBook(session, { path: join(FIXTURES, "brickwork-pro-ltd-vat") });
+    const answer = await deriveVatReturn(session, { periodStart: "2025-08-05", periodEnd: "2025-09-30" });
+    expect(answer.periodStart).toBe("2025-08-05");
+    const dates = Object.values(answer.lines).flatMap((lines) => lines.map(({ date }) => date));
+    expect(dates.length).toBeGreaterThan(0);
+    expect(dates.filter((date) => date < "2025-08-05")).toEqual([]);
+    expect(answer.notes.join(" ")).toContain("The boxes count from 5 August 2025");
+    expect(JSON.stringify(answer).match(/Cash Accounting Scheme/g)).toHaveLength(1);
+  });
 
   describe("the days of a quarter that the book does not hold", () => {
     let session;

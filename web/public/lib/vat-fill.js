@@ -167,6 +167,29 @@ function filledMessage(file, start, end) {
   });
 }
 
+// The entries of the quarter dated before a VAT period that starts inside it, as a first one does. They are in no box, and a
+// start typed wrong would leave them out unseen.
+async function beforeStartText(bundle, { book, lines }, { periodStart, periodEnd, ...derived }) {
+  const [year, month] = periodEnd.split("-").map(Number);
+  if (periodStart === new Date(Date.UTC(year, month - 3, 1)).toISOString().slice(0, 10)) return "";
+  const entriesOf = (answer) => new Set(Object.values(answer.lines).flatMap((boxLines) => boxLines.map(({ entryNumber }) => entryNumber)));
+  const counted = entriesOf(derived);
+  const count = [...entriesOf(await bundle.deriveVatReturn(book, lines, { periodEnd }))].filter((entry) => !counted.has(entry)).length;
+  if (count === 0) return "";
+  const start = dayText(periodStart);
+  return count === 1
+    ? siteText(
+        "vat.before-start-one",
+        "1 entry dated before {start} is in no box, because the VAT period starts then. If HMRC's period starts earlier, change the start date and the boxes fill again.",
+        { start },
+      )
+    : siteText(
+        "vat.before-start-many",
+        "{count} entries dated before {start} are in no box, because the VAT period starts then. If HMRC's period starts earlier, change the start date and the boxes fill again.",
+        { count, start },
+      );
+}
+
 function flatRateRecordsOf(bundle, book) {
   return bundle.declaresFlatRateScheme(book) ? bundle.flatRateRecordsOfBook(book) : null;
 }
@@ -275,6 +298,7 @@ export async function fillVat({ bundle, source, fileName, fileSha256, bookId, ni
     );
     throw Object.assign(refusal(text), { nilPeriod: period });
   }
+  const beforeStart = await beforeStartText(bundle, source, derived);
   const keptBookId = await keepReadBook(bundle, source, bookId);
   // The period can change while the book is read: these figures are then another period's, and the card fills again.
   if (page.fieldValue("periodEnd") !== periodEnd || page.fieldValue("periodStart") !== periodStart) throw page.refusal("");
@@ -288,7 +312,7 @@ export async function fillVat({ bundle, source, fileName, fileSha256, bookId, ni
   });
   const product = source.book.entityInformation?.["diya-gl:product"];
   return {
-    message: filledMessage(fileName, derived.periodStart, derived.periodEnd),
+    message: [filledMessage(fileName, derived.periodStart, derived.periodEnd), beforeStart].filter(Boolean).join(" "),
     fillSource,
     product,
     vatNumber: SPREADSHEET_SOURCE_KINDS.has(source.kind) ? undefined : bookNumber,

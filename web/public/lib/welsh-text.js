@@ -5629,6 +5629,10 @@ window.WELSH_TEXT = {
   "vat.all-held-one":
     "Dywedoch mai’r 1 llinell sydd yn eich cofnodion yw’r cyfan a werthodd neu a brynodd y busnes ar y dyddiau hyn: {days}.",
   "vat.another-period": "Cyfnod arall",
+  "vat.before-start-many":
+    "Mae {count} o gofnodion sydd wedi’u dyddio cyn {start} heb fod mewn unrhyw flwch, am fod y cyfnod TAW yn dechrau bryd hynny. Os yw cyfnod CThEF yn dechrau’n gynharach, newidiwch y dyddiad dechrau a bydd y blychau’n llenwi eto.",
+  "vat.before-start-one":
+    "Mae 1 cofnod sydd wedi’i ddyddio cyn {start} heb fod mewn unrhyw flwch, am fod y cyfnod TAW yn dechrau bryd hynny. Os yw cyfnod CThEF yn dechrau’n gynharach, newidiwch y dyddiad dechrau a bydd y blychau’n llenwi eto.",
   "vat.books-answer-question": "Atebwch y cwestiwn am {file} a bydd y blychau’n cael eu llenwi. Ni lenwyd dim eto.",
   "vat.books-choose-period": "Dewiswch y cyfnod TAW yn gyntaf a bydd y blychau’n cael eu llenwi o {file}.",
   "vat.books-filled": "Llenwyd y naw blwch o {file} ar gyfer y cyfnod {start} hyd at {end}. Gwiriwch nhw, yna cyflwynwch.",
@@ -5717,7 +5721,11 @@ window.WELSH_TEXT = {
     "Mae’r cofnodion hyn yn defnyddio Cynllun Cyfradd Unffurf TAW, ac ni all Submit ysgrifennu eu pecyn taenlenni eto. Defnyddiwch y gweithlyfr yr ydych yn ei gadw. Gellir cadw’r cofnodion o hyd fel zip DIYA-GL neu fel JSON.",
   "vat.flat-rate-tab":
     "Mae’r naw blwch yn eich gweithlyfr TAW {workbook}. Ar y ffurflen TAW, agorwch “Eich taenlen eich hun?” a llwythwch {workbook}. Dewiswch y ddalen {sheet}, a G9 fel y gell sy’n dal blwch 1.",
+  "vat.left-out-bank-vat":
+    "mae’n nodi TAW ar linell banc, a dim ond gwerthiannau a phryniannau y mae’r blychau’n eu cymryd. Rhowch y gost fel pryniant, neu’r incwm fel gwerthiant, gyda’r TAW honno.",
   "vat.left-out-heading": "Mae {count} llinell o’ch cofnodion heb fod mewn unrhyw flwch",
+  "vat.left-out-journal-vat":
+    "mae’n nodi TAW ar linell dyddlyfr, a dim ond gwerthiannau a phryniannau y mae’r blychau’n eu cymryd. Rhowch hi fel pryniant pan fyddwch yn hawlio’r TAW, neu fel gwerthiant pan fydd arnoch chi hi.",
   "vat.left-out-no-code": "nid oes ganddi god TAW. Ychwanegwch un, a bydd y Ffurflen yn ei chyfrif.",
   "vat.left-out-no-supply": "mae ei chod treth yn dweud nad yw’n gyflenwad at ddibenion TAW.",
   "vat.left-out-one": "Mae 1 llinell o’ch cofnodion heb fod mewn unrhyw flwch",

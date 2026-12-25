@@ -474,7 +474,7 @@
           <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Meaning</th></tr></thead>
           <tbody>
             <tr><td><code>periodEnd</code></td><td>string</td><td>yes</td><td>The obligation's period end, YYYY-MM-DD; must be a month end the book's VAT interface carries</td></tr>
-            <tr><td><code>periodStart</code></td><td>string</td><td>no</td><td>The obligation's period start, YYYY-MM-DD; refused unless it opens the quarter ending periodEnd</td></tr>
+            <tr><td><code>periodStart</code></td><td>string</td><td>no</td><td>The obligation's period start, YYYY-MM-DD, in the quarter ending periodEnd. Give it for a first VAT period, which starts on the day the business registered: no line dated before it counts</td></tr>
             <tr><td><code>periodKey</code></td><td>string</td><td>no</td><td>The obligation's period key, echoed back in the answer</td></tr>
           </tbody>
         </table>
@@ -488,7 +488,7 @@
       &quot;description&quot;: &quot;The obligation's period end, YYYY-MM-DD; must be a month end the book's VAT interface carries&quot;
     },
     &quot;periodStart&quot;: {
-      &quot;description&quot;: &quot;The obligation's period start, YYYY-MM-DD; refused unless it opens the quarter ending periodEnd&quot;,
+      &quot;description&quot;: &quot;The obligation's period start, YYYY-MM-DD, in the quarter ending periodEnd. Give it for a first VAT period, which starts on the day the business registered: no line dated before it counts&quot;,
       &quot;type&quot;: &quot;string&quot;
     },
     &quot;periodKey&quot;: {
@@ -1537,7 +1537,7 @@
             <tr><td><code>nothingOnDaysNotCovered</code></td><td>boolean</td><td>no</td><td>True only after the person has said, in this conversation, that the business sold and bought nothing on the days in notCovered. Leave it out until then: never set it for them</td></tr>
             <tr><td><code>noneIsARefund</code></td><td>boolean</td><td>no</td><td>True only after the person has said, in this conversation, that no entry in sideUnclear is a refund. Leave it out until then: never set it for them</td></tr>
             <tr><td><code>periodEnd</code></td><td>string</td><td>no</td><td>The return's period end, YYYY-MM-DD; must be a month end the book's VAT interface carries</td></tr>
-            <tr><td><code>periodStart</code></td><td>string</td><td>no</td><td>The return's period start, YYYY-MM-DD; refused unless it opens the quarter ending periodEnd</td></tr>
+            <tr><td><code>periodStart</code></td><td>string</td><td>no</td><td>The return's period start, YYYY-MM-DD, in the quarter ending periodEnd. Give it for a first VAT period, which starts on the day the business registered: no line dated before it counts</td></tr>
             <tr><td><code>amount</code></td><td>number</td><td>no</td><td>The amount to pay in pounds, when no periodEnd is given</td></tr>
             <tr><td><code>vrn</code></td><td>string</td><td>no</td><td>The 9-digit VAT registration number, the payment reference; the book's own by default</td></tr>
           </tbody>
@@ -1560,7 +1560,7 @@
       &quot;type&quot;: &quot;string&quot;
     },
     &quot;periodStart&quot;: {
-      &quot;description&quot;: &quot;The return's period start, YYYY-MM-DD; refused unless it opens the quarter ending periodEnd&quot;,
+      &quot;description&quot;: &quot;The return's period start, YYYY-MM-DD, in the quarter ending periodEnd. Give it for a first VAT period, which starts on the day the business registered: no line dated before it counts&quot;,
       &quot;type&quot;: &quot;string&quot;
     },
     &quot;amount&quot;: {
@@ -1584,7 +1584,7 @@
           <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Meaning</th></tr></thead>
           <tbody>
             <tr><td><code>periodEnd</code></td><td>string</td><td>yes</td><td>The obligation's period end, YYYY-MM-DD; must be a month end the book's VAT interface carries</td></tr>
-            <tr><td><code>periodStart</code></td><td>string</td><td>no</td><td>The obligation's period start, YYYY-MM-DD; refused unless it opens the quarter ending periodEnd</td></tr>
+            <tr><td><code>periodStart</code></td><td>string</td><td>no</td><td>The obligation's period start, YYYY-MM-DD, in the quarter ending periodEnd. Give it for a first VAT period, which starts on the day the business registered: no line dated before it counts</td></tr>
             <tr><td><code>periodKey</code></td><td>string</td><td>no</td><td>The obligation's period key</td></tr>
             <tr><td><code>nothingOnDaysNotCovered</code></td><td>boolean</td><td>no</td><td>True only after the person has said, in this conversation, that the business sold and bought nothing on the days in notCovered. Leave it out until then: never set it for them</td></tr>
             <tr><td><code>noneIsARefund</code></td><td>boolean</td><td>no</td><td>True only after the person has said, in this conversation, that no entry in sideUnclear is a refund. Leave it out until then: never set it for them</td></tr>
@@ -1600,7 +1600,7 @@
       &quot;description&quot;: &quot;The obligation's period end, YYYY-MM-DD; must be a month end the book's VAT interface carries&quot;
     },
     &quot;periodStart&quot;: {
-      &quot;description&quot;: &quot;The obligation's period start, YYYY-MM-DD; refused unless it opens the quarter ending periodEnd&quot;,
+      &quot;description&quot;: &quot;The obligation's period start, YYYY-MM-DD, in the quarter ending periodEnd. Give it for a first VAT period, which starts on the day the business registered: no line dated before it counts&quot;,
       &quot;type&quot;: &quot;string&quot;
     },
     &quot;periodKey&quot;: {

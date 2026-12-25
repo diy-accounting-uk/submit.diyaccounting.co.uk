@@ -45,6 +45,19 @@ describe("vat-period-choice", () => {
       expect(choice.findCloseObligation(open, "2017-07-01", "2017-09-30")).toBe(obligations[1]);
     });
 
+    it("gives figures that count from a day inside a month only to the obligation that starts then", () => {
+      const open = choice.openObligations(obligations);
+      const period = { periodStart: "2017-04-03", periodEnd: "2017-06-30" };
+      const found = (fillSource) => choice.findObligationOfFill(open, { fillSource, ...period });
+      expect(found({ route: "diya-gl-book", periodStart: "2017-04-03" })).toBeNull();
+      expect(found({ route: "own-spreadsheet", periodStart: "2017-04-03" })).toBe(obligations[2]);
+      expect(found({ route: "mcp-link", periodStart: "2017-04-01" })).toBe(obligations[2]);
+      const first = { ...obligations[2], start: "2017-04-03" };
+      expect(choice.findObligationOfFill([first], { fillSource: { route: "diya-gl-book", periodStart: first.start }, ...period })).toBe(
+        first,
+      );
+    });
+
     it("finds no obligation for dates that span a different period", () => {
       const oneDay = [{ periodKey: "26C3", start: "2026-07-01", end: "2026-07-01", status: "O" }];
       expect(choice.findCloseObligation(oneDay, "2026-07-01", "2026-09-30")).toBeNull();

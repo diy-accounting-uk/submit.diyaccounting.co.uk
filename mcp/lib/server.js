@@ -726,7 +726,9 @@ export const TOOLS = {
       periodStart: z
         .string()
         .optional()
-        .describe("The obligation's period start, YYYY-MM-DD; refused unless it opens the quarter ending periodEnd"),
+        .describe(
+          "The obligation's period start, YYYY-MM-DD, in the quarter ending periodEnd. Give it for a first VAT period, which starts on the day the business registered: no line dated before it counts",
+        ),
       periodKey: z.string().optional().describe("The obligation's period key, echoed back in the answer"),
     },
     handler: deriveVatReturn,
@@ -748,7 +750,9 @@ export const TOOLS = {
       periodStart: z
         .string()
         .optional()
-        .describe("The obligation's period start, YYYY-MM-DD; refused unless it opens the quarter ending periodEnd"),
+        .describe(
+          "The obligation's period start, YYYY-MM-DD, in the quarter ending periodEnd. Give it for a first VAT period, which starts on the day the business registered: no line dated before it counts",
+        ),
       periodKey: z.string().optional().describe("The obligation's period key"),
       ...PERSON_ANSWERS,
     },
@@ -774,7 +778,9 @@ export const TOOLS = {
       periodStart: z
         .string()
         .optional()
-        .describe("The return's period start, YYYY-MM-DD; refused unless it opens the quarter ending periodEnd"),
+        .describe(
+          "The return's period start, YYYY-MM-DD, in the quarter ending periodEnd. Give it for a first VAT period, which starts on the day the business registered: no line dated before it counts",
+        ),
       amount: z.number().nonnegative().optional().describe("The amount to pay in pounds, when no periodEnd is given"),
       vrn: z.string().optional().describe("The 9-digit VAT registration number, the payment reference; the book's own by default"),
     },

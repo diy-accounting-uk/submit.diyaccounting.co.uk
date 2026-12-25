@@ -119,6 +119,18 @@ describe("prepare_vat_return on the hosted connector", () => {
       expect(store.linked).toEqual([`/api/v1/books/${BOOK_ID}/versions/latest/link`]);
     });
 
+    it("answers the VAT form's link for a first VAT period, whose start the filing view does not take", async () => {
+      storage();
+      await saveVersion();
+      const session = newSession();
+      await openBook(session, { cloud: true, bookId: BOOK_ID });
+      const answer = await HOSTED_OVERRIDES.prepare_vat_return.handler(session, { periodStart: "2025-05-06", periodEnd: "2025-06-30" });
+      expect(new URL(answer.link).pathname).toBe("/hmrc/vat/submitVat.html");
+      expect(answer.period).toEqual({ periodStart: "2025-05-06", periodEnd: "2025-06-30" });
+      expect(answer.instruction).toContain("which starts inside the quarter");
+      expect(answer).not.toHaveProperty("expiresAt");
+    });
+
     it("names the client whose DIYA-GL book it is, for a practice's client only", async () => {
       storage();
       await saveVersion();

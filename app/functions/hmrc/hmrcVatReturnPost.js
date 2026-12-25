@@ -81,7 +81,7 @@ import * as asyncApiServices from "../../services/asyncApiServices.js";
 import { buildFraudHeaders, detectVendorPublicIp } from "../../lib/buildFraudHeaders.js";
 import { initializeSalt } from "../../services/subHasher.js";
 import { publishActivityEvent, publishActivityFailureEvent, resolveActorClass } from "../../lib/activityAlert.js";
-import { validatedVatFillSource } from "../../services/vatFillSource.js";
+import { countsFromDayOfMonth, validatedVatFillSource } from "../../services/vatFillSource.js";
 import { warmOperators } from "../../lib/operators.js";
 import { emitMetric } from "../../lib/emfMetrics.js";
 import { isClientAuthorisedForService } from "../../lib/hmrcAgentAuthorisation.js";
@@ -386,6 +386,7 @@ async function resolvePeriodKeyFromObligations({
   govTestScenarioHeader,
   hmrcAccount,
   allowSyntheticObligations,
+  fillSource,
   userSub,
   runFraudPreventionHeaderValidation,
   requestId,
@@ -432,7 +433,9 @@ async function resolvePeriodKeyFromObligations({
 
   // obligations is the full HMRC response body containing { obligations: [...] }
   const obligationsArray = obligations?.obligations || [];
-  const matchedObligation = findObligationByDateRange(obligationsArray, periodStart, periodEnd);
+  const closeObligation = findObligationByDateRange(obligationsArray, periodStart, periodEnd);
+  const isOtherStart = fillSource && countsFromDayOfMonth(fillSource) && closeObligation?.start !== fillSource.periodStart;
+  const matchedObligation = isOtherStart ? null : closeObligation;
 
   if (matchedObligation?.status === "O") {
     return { periodKey: matchedObligation.periodKey };
@@ -843,6 +846,7 @@ export async function ingestHandler(event) {
       govTestScenarioHeader,
       hmrcAccount,
       allowSyntheticObligations,
+      fillSource,
       userSub,
       runFraudPreventionHeaderValidation,
       requestId,

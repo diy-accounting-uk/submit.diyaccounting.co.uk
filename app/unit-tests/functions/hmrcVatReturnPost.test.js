@@ -286,6 +286,35 @@ describe("hmrcVatReturnPost ingestHandler", () => {
     expect(body.message).toContain("No open VAT obligation found");
   });
 
+  test("refuses figures that count from a day that HMRC's period does not start on, however near", async () => {
+    mockObligationsSuccess();
+    const periodStart = "2017-04-03";
+    const fillSource = { ...RECORDS_FILL, periodStart };
+    const event = buildHmrcEvent({
+      headers: hmrcGrantHeader("test-token"),
+      body: { vatNumber: "111222333", periodStart, periodEnd: TEST_PERIOD_END, vatDue: 100, fillSource },
+    });
+    const response = await hmrcVatReturnPostHandler(event);
+    expect(response.statusCode).toBe(400);
+    expect(parseResponseBody(response).message).toContain("HMRC is expecting a return for");
+  });
+
+  test("takes figures that count from the day that HMRC's first period starts on", async () => {
+    const periodStart = "2017-04-03";
+    mockObligationsSuccess(TEST_PERIOD_KEY, periodStart);
+    mockHmrcSuccess(mockFetch, {
+      formBundleNumber: "123456789012",
+      chargeRefNumber: "XM002610011594",
+      processingDate: "2017-08-05T12:00:00.000Z",
+    });
+    const fillSource = { ...RECORDS_FILL, periodStart };
+    const event = buildHmrcEvent({
+      headers: hmrcGrantHeader("test-token"),
+      body: { vatNumber: "111222333", periodStart, periodEnd: TEST_PERIOD_END, vatDue: 100, fillSource },
+    });
+    expect((await hmrcVatReturnPostHandler(event)).statusCode).toBe(200);
+  });
+
   test("names the periods HMRC is expecting when the requested one does not match", async () => {
     mockGetVatObligations.mockResolvedValue({
       obligations: {
@@ -332,7 +361,7 @@ describe("hmrcVatReturnPost ingestHandler", () => {
     expect(returnPosts).toHaveLength(0);
   });
 
-  test("matches the obligation when each entered boundary is a day out", async () => {
+  test("matches the obligation when each entered boundary of a person's own spreadsheet is a day out", async () => {
     mockObligationsSuccess("18A2", TEST_PERIOD_START, TEST_PERIOD_END);
     mockHmrcSuccess(mockFetch, {
       formBundleNumber: "123456789012",
@@ -347,7 +376,7 @@ describe("hmrcVatReturnPost ingestHandler", () => {
         periodStart: "2017-04-02",
         periodEnd: "2017-07-01",
         vatDue: 100,
-        fillSource: { ...RECORDS_FILL, periodStart: "2017-04-02", periodEnd: "2017-07-01" },
+        fillSource: { ...RECORDS_FILL, route: "own-spreadsheet", periodStart: "2017-04-02", periodEnd: "2017-07-01" },
       },
     });
     const response = await hmrcVatReturnPostHandler(event);
