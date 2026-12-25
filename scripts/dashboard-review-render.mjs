@@ -23,7 +23,7 @@ import os from "node:os";
 import path from "node:path";
 import { chromium } from "playwright";
 import { snapshotAnswer } from "./dashboard-review-data.mjs";
-import { paddedSize, pngSize } from "./dashboard-review-request.mjs";
+import { acceptedSize, pngSize } from "./dashboard-review-request.mjs";
 import { readSubmitCss } from "../web/browser-tests/submitCss.js";
 
 const ORIGIN = "http://localhost:3000";
@@ -180,30 +180,30 @@ function mergePanels(panelsByTab) {
 }
 
 /**
- * Returns the PNG itself when its aspect ratio is within the judge model's limit, else the same
- * picture on a white canvas large enough to be within it.
+ * Returns the PNG itself when the judge model accepts its size, else the same whole picture, drawn
+ * smaller when a side is too long and on a white canvas when it is too narrow.
  */
-export async function withinAspectLimit(context, png) {
+export async function withinImageLimits(context, png) {
   const from = pngSize(png);
-  const to = paddedSize(from);
-  if (to.width === from.width && to.height === from.height) return png;
+  const { picture, canvas: size } = acceptedSize(from);
+  if (size.width === from.width && size.height === from.height) return png;
   const blank = await context.newPage();
   try {
     const encoded = await blank.evaluate(
-      async ({ data, width, height }) => {
+      async ({ data, size, picture }) => {
         const image = new Image();
         image.src = `data:image/png;base64,${data}`;
         await image.decode();
         const canvas = document.createElement("canvas");
-        canvas.width = width;
-        canvas.height = height;
+        canvas.width = size.width;
+        canvas.height = size.height;
         const drawing = canvas.getContext("2d");
         drawing.fillStyle = "#ffffff";
-        drawing.fillRect(0, 0, width, height);
-        drawing.drawImage(image, 0, 0);
+        drawing.fillRect(0, 0, size.width, size.height);
+        drawing.drawImage(image, 0, 0, picture.width, picture.height);
         return canvas.toDataURL("image/png").split(",")[1];
       },
-      { data: png.toString("base64"), ...to },
+      { data: png.toString("base64"), size, picture },
     );
     return Buffer.from(encoded, "base64");
   } finally {
@@ -314,11 +314,11 @@ export async function renderDashboard({ publicDir, data }) {
 
       for (const panel of read.panels) {
         if (!panel.open || panel.holdsCaptures) continue;
-        const png = await withinAspectLimit(context, await page.locator(`[id="${panel.id}"]`).first().screenshot());
+        const png = await withinImageLimits(context, await page.locator(`[id="${panel.id}"]`).first().screenshot());
         screenshots.push({ tabId, panelId: panel.id, kind: "panel", captureId: null, png });
       }
       for (const capture of read.captures) {
-        const png = await withinAspectLimit(
+        const png = await withinImageLimits(
           context,
           await page.locator(`.console-capture-item[data-capture-id="${capture.captureId}"]`).first().screenshot(),
         );

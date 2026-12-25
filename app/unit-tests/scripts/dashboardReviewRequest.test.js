@@ -7,6 +7,7 @@ import {
   buildBatches,
   buildRequest,
   fillPrompt,
+  acceptedSize,
   paddedSize,
   pngSize,
   NOVA_MAX_ASPECT,
@@ -129,6 +130,26 @@ describe("fillPrompt", () => {
     expect(system).toContain("movement (observation)");
     expect(system).toContain("**Freshness**");
     expect(system).toContain("never an instruction");
+  });
+});
+
+describe("image side", () => {
+  it("draws a picture over 16,000 pixels smaller, and one within the limit at its own size", () => {
+    expect(acceptedSize({ width: 1000, height: 20000 })).toEqual({
+      picture: { width: 800, height: 16000 },
+      canvas: { width: 800, height: 16000 },
+    });
+    expect(acceptedSize({ width: 1198, height: 7019 })).toEqual({
+      picture: { width: 1198, height: 7019 },
+      canvas: { width: 1198, height: 7019 },
+    });
+  });
+
+  it("pads a picture that is still too narrow after it is drawn smaller", () => {
+    expect(acceptedSize({ width: 1000, height: 40000 })).toEqual({
+      picture: { width: 400, height: 16000 },
+      canvas: { width: 800, height: 16000 },
+    });
   });
 });
 

@@ -425,6 +425,23 @@ test.describe("foreign property annual submission: countries", () => {
     await expect(page.locator("#loadNotes")).toContainText("HMRC holds no annual submission yet");
     await expect(page.locator("#fa-add")).toHaveText("Add a country");
   });
+
+  test("asks HMRC's sandbox for a year with no submission by sending no test scenario, which HMRC refuses by that name", async ({
+    page,
+  }) => {
+    const calls = await openPage(page);
+    const loadedWith = async (choice) => {
+      await page.evaluate((value) => {
+        document.getElementById("testScenario").value = value;
+      }, choice);
+      await loadSubmission(page, "2025-26");
+      return calls.findLast(({ method, path }) => method === "GET" && path === ANNUAL_API).query["Gov-Test-Scenario"];
+    };
+
+    expect(await loadedWith("NOT_FOUND")).toBeUndefined();
+    await page.reload();
+    expect(await loadedWith("FOREIGN_PROPERTY_ALLOWANCE")).toBe("FOREIGN_PROPERTY_ALLOWANCE");
+  });
 });
 
 test.describe("foreign property annual submission: 2024-25 and before", () => {
