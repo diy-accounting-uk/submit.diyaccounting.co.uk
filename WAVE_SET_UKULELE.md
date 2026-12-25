@@ -37,7 +37,7 @@ Estimate: about 20 to 22 hours from the start to Submit on prod. The basis is so
 |---|---|---|
 | spreadsheets, one pull request | PRA1, PRA2, PRA3, JNL3 (4) | NMK10, NMK13, AFJ2 |
 | submit, one pull request | JNL4, PRA6, NMK10, NMK11, NMK12, NMK13, NMK15, NMK21, NMK26, AFJ2, CSF1, CTB1, CT55 (13) | none |
-| After the deploy | NMK14, AFJ3, AFJ4, AFJ5 (4) | none |
+| After the deploy | NMK14 (1) | none |
 
 CSF1, CTB1 and CT55 run beside the chain that sets the time.
 
@@ -118,7 +118,7 @@ State: pending.
 
 The batches `journey` and `buttons` change the text that `mcp/lib/help-index.json` is built from: the integrator builds it again (`npm run build:mcp-help-index`).
 
-State: on `main` since 2026-12-25 06:12Z (PR #1016, 69b726af7), with every ci proof passed. It is on prod since 07:07Z (`deploy.yml` run 51737593871), and AFJ2's proofs on prod passed with no filing. The recordings of NMK14 and CTB1 run since 06:34Z (run 51740413450). Next: the fixes on `claude/ukulele-fixes` after the recordings, `visual-review` of the recordings, the light publish and the guide's pictures, then AFJ3 and AFJ4 with the operator.
+State: on `main` since 2026-12-25 06:12Z (PR #1016, 69b726af7), with every ci proof passed. It is on prod since 07:07Z (`deploy.yml` run 51737593871), and AFJ2's proofs on prod passed with no filing. The recordings of NMK14 and CTB1 run since 06:34Z (run 51740413450). Next: the fixes on `claude/ukulele-fixes` after the recordings, `visual-review` of the recordings, the light publish and the guide's pictures. AFJ3 to AFJ5 left the set on 2026-12-25 (operator).
 
 **W2** (after spreadsheets W3; the pin is a packed diya-gl of that wave until npm has the release)
 
@@ -164,7 +164,7 @@ State: pending.
 
 - **NMK14**: the Income Tax scripts and their 14 recordings on the simulator and ci, `visual-review`, and the light publish of `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_OPS_VIDEO_PUBLISHING.md`.
 - **CTB1's videos**: `video-capture-on-deploy.yml` records the five Company Tax Return scripts again; `visual-review`, then the same light publish and the guide's pictures.
-- **AFJ3, AFJ4** with the operator, who signs in to claude.ai and chatgpt.com. Then **AFJ5**. In the same sitting: "Allowed link URIs" of the Claude directory listing gets https://diya-gl.co.uk and Submit's address, so that Claude opens the card's link with no question.
+- **AFJ3, AFJ4** left the set on 2026-12-25 (operator) and stay on `NEXT.md`: the operator signs in to claude.ai and chatgpt.com on another day. **AFJ5** follows them, in its plan. In the same sitting: "Allowed link URIs" of the Claude directory listing gets https://diya-gl.co.uk and Submit's address, so that Claude opens the card's link with no question.
 - The journal set can be defined: Submit on prod reads both forms.
 
 ## When the set branch fails
