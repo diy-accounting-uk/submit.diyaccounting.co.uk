@@ -86,12 +86,12 @@
         {
           "action": "sheetCell",
           "cell": "Business Details!C5",
-          "caption": "Choose Enable Editing, then enter your business name and address.",
+          "caption": "Choose Enable Editing, then enter your name, what the business does and its postcode.",
           "headline": "Enable editing",
           "keyWord": "Enable Editing",
           "instruction": "Choose Enable Editing, then fill in the Business Details sheet.",
           "crop": {
-            "cells": "Business Details!A1:H15"
+            "cells": "Business Details!A1:H17"
           }
         }
       ]

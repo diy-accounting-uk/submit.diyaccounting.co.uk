@@ -109,18 +109,18 @@
           "action": "callToAction"
         },
         {
+          "action": "select",
+          "target": "#vatFrequency",
+          "value": "quarterly"
+        },
+        {
           "action": "fill",
           "target": "#vatPeriodEnd",
-          "value": "{{monthsAgo:1}}",
+          "value": "2026-09-30",
           "caption": "Enter the last day of the VAT period.",
           "instruction": "Enter the last day of your VAT period and how often you send a return.",
           "headline": "The period end",
           "keyWord": "period"
-        },
-        {
-          "action": "select",
-          "target": "#vatFrequency",
-          "value": "quarterly"
         },
         {
           "action": "point",
@@ -131,7 +131,7 @@
           "headline": "The due date",
           "keyWord": "due",
           "dwellMs": 900,
-          "frame": { "step": 2 }
+          "frame": { "step": 3 }
         },
         {
           "action": "hold",
@@ -190,6 +190,10 @@
           "action": "fill",
           "target": "#toDate",
           "value": "{{today}}"
+        },
+        {
+          "action": "testScenario",
+          "value": "QUARTERLY_2026_Q3_OPEN"
         },
         {
           "action": "click",

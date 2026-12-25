@@ -101,16 +101,22 @@
             "role": "button",
             "name": "File Micro-entity Accounts (Companies House)"
           },
-          "expectsNavigation": true,
-          "caption": "Dormant accounts are filed through the micro-entity accounts form.",
-          "instruction": "Choose File Micro-entity Accounts (Companies House) on the activities page.",
-          "headline": "Open the activity",
-          "keyWord": "accounts"
+          "expectsNavigation": true
         },
         {
           "action": "await",
           "until": "#companyForm",
           "label": "Opening the company lookup form"
+        },
+        {
+          "action": "point",
+          "target": "h1",
+          "caption": "The heading says micro-entity accounts because a dormant company files through this form.",
+          "instruction": "Choose File Micro-entity Accounts (Companies House): a dormant company files through this form.",
+          "headline": "Dormant companies too",
+          "keyWord": "Dormant",
+          "headlineBeside": true,
+          "dwellMs": 600
         },
         {
           "action": "callToAction"
@@ -438,7 +444,7 @@
         {
           "action": "point",
           "target": "#filingResult",
-          "caption": "Companies House accepted it. Your copy stays on your receipts.",
+          "caption": "Accepted. It says micro-entity accounts, because a dormant company files those.",
           "instruction": "Read the outcome Companies House reports. Find your copy on the Receipts page.",
           "headline": "Accepted",
           "keyWord": "accepted",
