@@ -73,3 +73,27 @@ test("a claim for the property income allowance is typed, and leaves the private
   expect(sent[0].body.adjustments.balancingCharge).toBe(40);
   expect(sent[0].body.adjustments).not.toHaveProperty("privateUseAdjustment");
 });
+
+for (const { held, ukProperty } of [
+  { held: "no figure", ukProperty: {} },
+  { held: "a figure", ukProperty: { allowances: { costOfReplacingDomesticItems: 640 } } },
+]) {
+  test(`a typed itemised claim waits for the records when HMRC holds ${held}`, async ({ page }) => {
+    const sent = await openForm(page, ukProperty);
+    await page.locator("#allowanceTypeItemised").check();
+    await page.locator("#sba-add").click();
+    await page.locator("#sba-1-amount").fill("90");
+    await page.locator("#sba-1-buildingName").fill("Zone block");
+    await page.locator("#sba-1-postcode").fill("LS1 1AA");
+    await page.locator("#saveBtn").click();
+    await expect(page.locator(".error-summary")).toContainText("Fill the figures from your records: choose your DIYA-GL book");
+    expect(sent).toEqual([]);
+
+    await fillFromLandlordBook(page, { figures: FIGURES, day: "2025-05-01" });
+    await expect(page.locator(".error-summary")).toHaveCount(0);
+    await page.locator("#saveBtn").click();
+    await fileFromCheckPage(page);
+    await expect.poll(() => sent.length).toBe(1);
+    expect(sent[0].body.allowances.structuredBuildingAllowance[0].amount).toBe(90);
+  });
+}

@@ -346,6 +346,13 @@
     return [{ input: document.getElementById("booksImportChoose"), message: notReadyText(), passes: isReady }];
   }
 
+  /** The same line for a form that needs the person's own records, where HMRC's copy of the figures is not enough. */
+  function problemsWithoutRecords() {
+    if (isFromBook() && isReady()) return [];
+    const message = siteText("itsa.uk-records-fill-first", "Fill the figures from your records: choose your DIYA-GL book");
+    return [{ input: document.getElementById("booksImportChoose"), message, passes: () => isFromBook() && isReady() }];
+  }
+
   /** Says under a typed figure that it is a claim, with the page of GOV.UK that lets a claim be typed. */
   function markClaim(id) {
     const hint = element("p", { id: `${id}-claim`, class: "hint" }, `${siteText("itsa.uk-a-claim", "A claim: type it here.")} `);
@@ -374,6 +381,7 @@
     emptyWhenFormMoves,
     emptyAfterRefusal,
     problems,
+    problemsWithoutRecords,
     // A form that may go with no fill still waits after a file that emptied it.
     problemsAfterRefusal: () => (refused ? problems() : []),
     businessOfFill: () => fill?.business,

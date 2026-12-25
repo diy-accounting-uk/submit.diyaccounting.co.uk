@@ -456,7 +456,9 @@ function checkSections({ adjustments, allowances }, { figureOf, labelOf }) {
 }
 
 async function handleSaveClick() {
-  const problems = window.ukPropertyRecords.problemsAfterRefusal();
+  // The itemised allowances hold figures of the records, and a save takes the place of what HMRC holds.
+  const isItemised = document.getElementById("allowanceTypeItemised").checked;
+  const problems = isItemised ? window.ukPropertyRecords.problemsWithoutRecords() : window.ukPropertyRecords.problemsAfterRefusal();
   if (problems.length > 0) {
     window.formErrors.showFormErrors(problems);
     return;

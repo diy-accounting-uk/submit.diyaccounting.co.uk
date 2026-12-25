@@ -18,7 +18,7 @@ import {
   serveSiteStyles,
 } from "./hmrcFieldTableAssets.js";
 import { fileFromCheckPage, fillFromForeignBook, openForeignPage, posting, writesOf } from "./foreignPropertyBooks.js";
-import { openSignedInPage } from "./ukPropertyBooks.js";
+import { fillFromLandlordBook, openSignedInPage } from "./ukPropertyBooks.js";
 import { ANNUAL_API, press } from "./ukPropertyHmrcBodies.js";
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
@@ -222,6 +222,7 @@ test.describe("UK property annual: Structures and Buildings Allowance claims", (
 
   test("sends each claim under the itemised allowances", async ({ page }) => {
     const sent = await openUkProperty(page);
+    await fillFromLandlordBook(page, { figures: { "adjustments.balancingCharge": 40 }, day: "2025-05-01" });
     await page.locator("#allowanceTypeItemised").check();
     await page.locator("#sba-add").click();
     await page.locator("#sba-1-amount").fill("300");

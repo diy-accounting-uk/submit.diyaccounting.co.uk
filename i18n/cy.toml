@@ -1912,10 +1912,6 @@ cy = '''<a href="hmrc/vat/submitVat.html" data-activity="submit-vat">Ffurflen ar
 hash = "af49d6d15973"
 cy = '''Treth Incwm CThEF (MTD)'''
 
-[strings."mtd-calendar.sandbox-self-employment-uk-and-foreign-bab689"]
-hash = "bab6892240ad"
-cy = '''prawf (sandbox) <span class="calendar-date">hunangyflogaeth, eiddo yn y DU a thramor</span>'''
-
 [strings."mtd-calendar.sandbox-b7ad56"]
 hash = "b7ad567477c8"
 cy = '''prawf (sandbox)'''
@@ -39864,6 +39860,14 @@ cy = '''{entry} ({reference} ar {day})'''
 [strings."itsa.fill-figure-place"]
 hash = "945ce4e4ad24"
 cy = '''{figure}, {place}'''
+
+[strings."mtd-calendar.sandbox-fills-from-your-records-for-5ad033"]
+hash = "5ad033fa3c64"
+cy = '''prawf (sandbox) <span class="calendar-date">yn llenwi o’ch cofnodion, ar gyfer hunangyflogaeth ac eiddo yn y DU a thramor</span>'''
+
+[strings."mtd-calendar.sandbox-self-employment-6f8ce1"]
+hash = "6f8ce1934e45"
+cy = '''prawf (sandbox) <span class="calendar-date">hunangyflogaeth</span>'''
 
 [strings."ch.books-ct-associated"]
 hash = "263800d82180"
