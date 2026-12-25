@@ -60,7 +60,12 @@ function invoiceFor({ redeemerHash, bundleId, interval, periodStart, cardFingerp
   return {
     id: `in_sim_${invoiceSuffixOf(redeemerHash, periodStart)}`,
     livemode: true,
-    customer: { id: `cus_sim_${redeemerHash.slice(0, 16)}`, created: Math.ceil(Date.now() / 1000) },
+    // Stripe makes the customer at the first payment. A charge can be dated before the referral that this lane made
+    // today, and a customer older than their referral earns nothing.
+    customer: {
+      id: `cus_sim_${redeemerHash.slice(0, 16)}`,
+      created: Math.max(Math.ceil(Date.now() / 1000), seconds(chargedAtOf(periodStart))),
+    },
     charge: {
       id: chargeIdOf(redeemerHash, periodStart),
       amount,

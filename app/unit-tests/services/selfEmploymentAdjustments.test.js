@@ -73,16 +73,26 @@ describe("HMRC's field for an account", () => {
     [product, "sales", "4000"],
   ]);
 
-  test.each(cases)("of a %s book is the one its quarterly update files a %s line under, account %s", async (product, source, account) => {
-    const { periods } = await deriveItsaQuarterlyUpdate(bookOf(product, [account]), [invoice(source, account)], {});
-    const { group, field } = summaryFieldOf(product, account);
+  const expectFiledUnderItsField = async (book, source, account) => {
+    const { periods } = await deriveItsaQuarterlyUpdate(book, [invoice(source, account)], {});
+    const { group, field } = summaryFieldOf(book, account);
     const filed = { income: periods[0].periodIncome, expenses: periods[0].periodExpenses };
     expect(filed[group][field]).toBe(100);
-  });
+  };
+
+  test.each(cases)("of a %s book is the one its quarterly update files a %s line under, account %s", (product, source, account) =>
+    expectFiledUnderItsField(bookOf(product, [account]), source, account),
+  );
+
+  const TAXI_CHART = Object.keys(TAXI_PURCHASE_CODE_MAP);
+  test.each(TAXI_CHART.filter((account) => !isFixedAsset("taxi", account)))(
+    "of a Basic Sole Trader book on the Taxi Driver chart is the one its quarterly update files account %s under",
+    (account) => expectFiledUnderItsField(bookOf("bst", ["4000", ...TAXI_CHART]), "purchases", account),
+  );
 
   test("is none for a fixed asset purchase, a bank account and an account no summary has", () => {
-    for (const account of ["5900", "1200", "3200", "4004"]) expect(summaryFieldOf("se", account), account).toBeUndefined();
-    expect(summaryFieldOf("taxi", "7000")).toBeUndefined();
+    for (const account of ["5900", "1200", "3200", "4004"]) expect(summaryFieldOf(bookOf("se", []), account), account).toBeUndefined();
+    expect(summaryFieldOf(bookOf("taxi", []), "7000")).toBeUndefined();
   });
 });
 

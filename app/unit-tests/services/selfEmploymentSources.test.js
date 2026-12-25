@@ -42,6 +42,16 @@ describe("the accounts behind each figure of a quarterly update", () => {
     expect(selfEmploymentSourcesFromBook(book, lines, PERIOD)).toEqual({});
   });
 
+  test("have the fields of the chart that a Basic Sole Trader book is kept on", () => {
+    const taxiChart = {
+      entityInformation: { "diya-gl:product": "BasicSoleTrader" },
+      accounts: { purchases: { 5100: { accountMainDescription: "Fuel" }, 7000: { accountMainDescription: "Fixed assets" } } },
+    };
+    expect(selfEmploymentSourcesFromBook(taxiChart, [line("purchases", "5100", "2025-05-01")], PERIOD)).toEqual({
+      carVanTravelExpenses: ["Fuel"],
+    });
+  });
+
   test("take the first days of April of a book that starts on 1 April", () => {
     expect(selfEmploymentSourcesFromBook(book, [line("sales", "4000", "2025-04-01")], PERIOD)).toEqual({ turnover: ["Building work"] });
   });
