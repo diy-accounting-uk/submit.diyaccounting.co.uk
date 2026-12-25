@@ -828,7 +828,7 @@ The return is due 12 months after the end of the accounting period it covers. {l
     [[sections.sets.screenshots]]
     file = "screens/submit-ltd-company-tax-return/3-hmrc-receipt.png"
     alt = "HMRC's receipt for a Company Tax Return: the IRmark, the correlation ID and HMRC's message"
-    source = "web/public/videos/file-company-tax-return-typed/result-11.webp"
+    source = "web/public/videos/file-company-tax-return-typed/result-12.webp"
 
   [[sections.sets]]
   id = "submit-affiliate-earnings"

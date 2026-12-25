@@ -1,0 +1,192 @@
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
+<!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
+
+# WAVE SET: venture
+
+**The set changes two workbooks of the Company package**, `Financialaccounts.xlsx` and `Fixedassets.xlsx`: the cells that the operator approved for JNL1 and WCT1 ("Operator assertions"), and no other.
+
+## Operator assertions (verbatim)
+
+> Would these three maye a cood wave set to run concurrently with each other and what is useful to join them from ukulele straglers or board tasks: PLAN_GROWTH_YOUTUBE.md PLAN_GROWTH_MARKETING_SCREENSHOTS.md PLAN_PRODUCT_JOURNAL_CODES.md (operator, 2026-12-25)
+
+The operator then ran `/wave-set` with the session's answer as its text (2026-12-25). That answer proposed the three lanes and the additions below.
+
+"Yes, change E39 (Recommended)" (operator, 2026-12-25), to "May PubP&L!E39 change from TrialBalance!EJ83+EJ88+EJ89 to the same sum plus TrialBalance!EJ63?"
+
+"Yes, but don't stop to show me the cells first" (operator, 2026-12-25), to "Should this set correct the sheet too?", on the four wrong figures of the CorporationTax sheet that WCT1 names.
+
+"Yes, change Schedule too as part of WAVE_SET_VENTURE.md" (operator, 2026-12-25), to "May the set change that sheet too?", on the `Schedule` sheet of `Fixedassets.xlsx`: "Schedule gains one marker column for a special rate asset, like the "S" column the Self Employed workbook already has, and a sold asset's remaining value stays in the pool for next year."
+
+## Status
+
+approved 2026-12-25 (the operator's `/collab-loop venture`). Building wave 1 in both repositories.
+
+## The goal
+
+Build and test in the cloud workers and on the laptop, then pay for one ci deployment and one prod deployment in each repository. Only a set branch is pushed. Spreadsheets goes first, because Submit pins the diya-gl release that it makes.
+
+Estimate: about 20 to 22 hours from the start to Submit on prod. The basis is solstice's measured hour for each task of a chain, and the hours that ukulele took for its two pushes. The chain that sets it is JNL5, JNL1, WCT1, RYT1, JNL6, JNL7, JNL2, JNL9, JNL10, JNL11, then Submit's JNL12 and JNL13 and the look wave. Submit's first wave runs beside that chain. The recordings come after it.
+
+## The set
+
+26 tasks. The briefs of the JNL tasks are in `PLAN_PRODUCT_JOURNAL_CODES.md`, of YT23, VMF1 and VMF2 in `PLAN_GROWTH_YOUTUBE.md`, of MKS2 to MKS6 in `PLAN_GROWTH_MARKETING_SCREENSHOTS.md`, and of the others in "The tasks from ukulele's follow-ups".
+
+| Where | Tasks |
+|---|---|
+| spreadsheets, one pull request (13) | JNL5, JNL1, JNL6, JNL7, JNL8, JNL2, JNL9, JNL10, JNL11, RYT1, WCT1, SPF1, SPF2 |
+| submit, one pull request (12) | JNL12, JNL13, CIB1, CAP1, VMF1, VMF2, YT23, MKS2, MKS3, MKS4, MKS5, MKS6 |
+| Beside, private (1) | JNL14, when JNL12 is on `main` |
+
+**One sitting with the operator**, on a day that they choose, after the deploy. No task of the set waits for it: AFJ3 and AFJ4 (on `NEXT.md`), then AFJ5; two pictures of "Hard to get" (the VAT return worked out in a chat app, a workbook open in Microsoft Excel); and the YouTube Studio steps of YT6, YT12, YT18, YT20 and YT21.
+
+Not in the set:
+
+- **JNL15** (test 1): it removes the old template address when Submit on prod runs release C. It rides the next spreadsheets push.
+- **YT22**: the four course videos and their 23 lesson parts are on YouTube. What its text asks beyond them, a live filing at the end of each lesson, waits for the operator's word.
+- **YT23's Self Assessment video** (its other four are in): the plan holds Income Tax videos while they show the sandbox.
+- **YT16, YT17** (test 2): forum answers and a directory listing.
+- **DGU27** (test 4): blocked on AIP4.
+- **The register screenshot** (test 4): it waits for CHL2.
+
+## The tasks from ukulele's follow-ups
+
+- **WCT1. The Company workbook's Corporation Tax is right in four cases** (spreadsheets, Opus). The operator approved both sheets, with no stop to show the cells.
+  1. **A gain or a loss on a disposal comes out of the profit.** `CorporationTax` adds back `TrialBalance` rows 85, 87 and 90 (I7, I8, I9), and never row 86, "Loss on disposal of assets". A leased asset with no allowances and an intangible keep their result, as `isTangibleSale` in `app/lib/derivations/company-tax.js` has it.
+  2. **A sold asset leaves its remaining value in the pool while the trade goes on.** I101 takes `Schedule!Z1` less `Schedule!Y1`, so the whole remainder is an allowance in the year of the sale, and `Schedule` column S is nil for a sold asset, so next year's pool opens without it.
+  3. **An asset in the special rate pool gets the special rate.** `Schedule!R4` is the main rate for every row, and the Company package has no mark for the pool. Give it one marker column, as the Self Employed `Schedule` has in AB (`SPECIAL_RATE_POOL_MARKER_COLUMN`, `app/products/se/layout.js` line 244). `app/products/ltd/` holds no `capitalAllowancePool`, so a round trip through the workbook loses the mark today: the writer and the reader take it.
+  4. **A period under 12 months gets its share of the marginal relief limits.** G33, G34, L33 and L34 scale the limits by the days of the period (A35), and not by a year.
+
+  The engine's `app/lib/calculators/ltd.js` follows the sheets. Add no other column, row or rule. Write each changed cell with its formula before and after to `docs-out/WCT1.md`; the coordinator puts it in `../private.diyaccounting.co.uk/engineering/submit/evidence/venture/` and in the report. Proof: one book for each case, recalculated in LibreOffice, gives the tax that `deriveCompanyTax` gives; Precision Code's workbook gives £31,282 in place of £28,738; every fixture with none of the four cases keeps its figures. `workbookDifferencesOf` in `company-tax.js` then names fewer differences, and `derivations-company-tax.test.js` follows.
+- **RYT1. A rolled year opens on the tax and the pools that the accounts have** (spreadsheets, Opus, after WCT1 in one batch). `rollForward` sets the opening tax from `tb.EJ35`, the deferred tax from `tb.EJ45` and the reserves from the workbook's results (`app/lib/diya-gl-roll-forward.js` lines 412 and 432), and Submit's accounts charge `deriveCompanyTax`. For Precision Code the next year opens with reserves of 306,627, and the filed accounts say 304,083. Take the tax, the deferred tax and the reserves from `companyTaxFromResults` (`company-tax.js` line 601): it takes the results that the roll already holds, and its `accounts` names the three. `ltdPairs` (line 821) compares the opening with the year before and takes the same figures. The register of assets drops a sold asset (line 159), so the remainder that WCT1 leaves in the pool has no row in the next year: carry it, for each pool, in the rolled book and in the `Schedule` opening. A field of the book's schema is the last choice. Proof: a rolled Precision Code opens with a tax of £31,282 and reserves of 304,083; a book with a sale, rolled, opens its pool at `carriedForward` of `deriveCompanyTax`. The `test.todo` in Submit's `app/unit-tests/services/rolledBookPriorYear.test.js` (line 49) becomes a test in JNL12, with the pin.
+- **SPF1. A Self Employed book that buys a car passes its pool checks** (spreadsheets, Sonnet). Such a book fails three pool checks of `app/products/se/checks/fixed-assets.js`, with or without a sale. An asset bought on two purchase lines has two rows, and its sale goes on the first. No template changes.
+- **SPF2. Two checks of the repository that fail with no fault** (spreadsheets, Haiku). `app/test/written-workbook-stored-today.test.js` fails when a run crosses midnight UTC, because it reads the day after the workbook is written. `.githooks/secret-scan.sh` exits before it reads its input where gitleaks is absent, so `.githooks/pre-push` refuses a push at random.
+- **CAP1. Captions that say what the video shows** (submit, Sonnet). Twelve videos say "HMRC's test service", in the first caption and in later ones ("Submit the return to HMRC's test service", "HMRC's test service loads an example claim"); they are recorded on a local simulator. Find each with `git grep "test service" -- videos`. A caption that quotes a notice of the page keeps the page's words. The twelve are the four `file-company-tax-return-` ones, `itsa-quarterly-from-books`, the two `itsa-quarterly-from-excel-` ones, `itsa-quarterly-update`, `itsa-self-employment-amend`, `itsa-year-from-excel-self-employed` and the two `vat-from-excel-` ones. Then: "both businesses" in `itsa-year` and `itsa-year-part`, where the list has three; one business name through `itsa-quarterly-update`; "the quarter's" figures in `itsa-quarterly-from-books`, which are the year so far; "DIYA-GL book" in `file-company-tax-return-book`; and a caption in `itsa-uk-property-year` that HMRC's sandbox answers with sample figures. `WAVE_SET_UKULELE.md` holds each one's detail.
+
+- **CIB1. GitHub runs four browser tests at once** (submit, Sonnet; added on 2026-12-25, because it shortens this set's own pull request). `test.yml` never sets `PW_BROWSER_WORKERS`, so each of the three shards runs one test at a time and takes over 60 minutes. A cloud worker with four CPUs, as GitHub's runner has, runs a seventh of the tests in 6 minutes. Playwright caps a run at half the CPUs, so the job needs `--workers=4` too. No timeout and no retry changes. Proof: the time of the shards on the set's pull request.
+
+**The reconciliation pages** of the spreadsheets site hold figures of September and November. `npm run build:reconciliation-pages` runs in the look wave, after the last change of a figure.
+
+## Facts for the briefs
+
+- Submit on prod runs release A since 2026-12-25 07:07Z, so releases B and C can go out as one push. "The journal set" in the journal plan holds the three conditions.
+- **The order inside the Company templates.** JNL5 first copies `Financialaccounts.xlsx` and `Fixedassets.xlsx` of today to `app/templates-1/ltd/`: an engine of an earlier release works out the old tax, so it keeps both old files. JNL1 changes the journals, and its cell comparison runs. WCT1 is a commit of its own after that, so each difference has one cause.
+- `PubP&L!E39` is `TrialBalance!EJ83+TrialBalance!EJ88+TrialBalance!EJ89` today (read from the workbook's XML, 2026-12-25), and `TrialBalance` row 63 has no formula.
+- **JNL7 and JNL8 run side by side.** Each replaces numbers with names that JNL3's `account-codes.js` already exports, no value changes, and their file lists share no file. JNL8 adds the names to `diya-gl-engine.js`. Files that also hold account numbers (read on 2026-12-25 at spreadsheets 5dad049b2) and that neither brief names: `calculators/itsa-records.js`, `calculators/single-file-derivations.js`, `figure-lines.js` and `property-accounts.js` go to JNL7; `entry-forms.js`, `summary-entry.js`, `summary-entry-itsa.js`, `products/bst.js` and `products/ltd-ledger.js` of the site go to JNL8. Each makes its list again at its start.
+- **Submit reads accounts by number in more places than JNL12's brief said**, and each fails with no error when a book holds long codes. `summaryFieldOf` in `app/services/selfEmploymentAdjustments.js` (lines 67 to 90) holds the numbers of the turnover, bad debt and loan interest accounts, so a year-end adjustment or a quarter's list of sources would be empty. JNL12's brief now names them.
+- **`videos/publish.json` is a registry file.** The batches `captions` and `new-videos` both change it, in different entries, and the integrator joins them. `videos/manual-company.json` belongs to JNL13.
+- **VMF2 is a caption.** The dormant accounts video says why the heading reads micro-entity: a dormant company files through that form. The form does not change.
+- **YT23 is four long videos, with no Shorts.** The confirmation statement starts from the company number, because no DIYA-GL book holds one; the other three start from records typed into a DIYA-GL book. The scripts are written in W1 and recorded after the deploy. The DIYA-GL pages show names and long codes from JNL11 on, so a script finds a field by its name and never by a code.
+- **The five pictures.** The capture script fixes the locale to `en-GB` and takes a viewport from the script. A Welsh page is an address under `/cy/`, so MKS4 needs no other locale if the page keeps its language through sign-in: try that first. The simulator holds two clients with an authority already given (`practiceLicence.behaviour.test.js` line 13); the third client of MKS5 shows as invited, or takes a third registration number. The affiliates are in `simulatorCommissionRoutes.js`. MKS3 gives the simulator a named case with dates of this year, and changes no default answer, because the VAT suites read those. Every picture shows made-up data.
+- **JNL12's list is `target/venture/keep/jnl12-list.md`** (pebble): every place in Submit that reads an account by number, with the ones that fail with no error. The wrong HMRC fields of a Basic Sole Trader book on the taxi chart are corrected in W1 (jasper's review): `summaryFieldOf(product, account)` is `summaryFieldOf(book, account)` now.
+- **A spreadsheets worker runs `git fetch --unshallow` before `npm test`.** Its clone is shallow, so the router sees no merge base and runs the full set: over two hours in place of 44 minutes for JNL8's checks. After the set, the line goes in the `collaborate` skill of both repositories; a change of that skill now would ask for a setup of every worker.
+- diya-gl goes to npm with no stored token, by GitHub's identity token. The notice about npm tokens in its log needs no work here.
+- Before the spreadsheets push, `../submit-worktrees/books-toolkit` moves to 69b726af7 or later. Its engine refuses `diya-gl/5` before release A. JNL14 moves it again.
+
+## Waves
+
+### spreadsheets
+
+**W1**
+
+| Batch | Tasks in order | Model | Files the batch owns |
+|---|---|---|---|
+| sheet | JNL5, JNL1, WCT1, RYT1, JNL6 | Opus; JNL5 and JNL6 Sonnet | `app/templates/ltd/`, `app/lib/diya-gl-roll-forward.js`, `app/lib/derivations/company-tax.js`, `app/templates-1/` (new), `app/products/ltd/`, `app/lib/calculators/ltd.js`, `app/lib/anchors/ltd.js`, `app/lib/app-resources.js`, `app/lib/diya-gl-view-server.js`, `scripts/build-diya-gl-bundle.mjs`, `scripts/build-runner.mjs`, `app/bin/write-sweep-set.js`, `diya-gl/README.md`, `diya-gl-docs.md` |
+| faults | SPF1, SPF2 | Sonnet; SPF2 Haiku | `app/products/se/`, `.githooks/`, `app/test/written-workbook-stored-today.test.js` |
+
+State: building since 2026-12-25 on `claude/venture-w01`, from 5dad049b2. sheet: linden (JNL1, then WCT1), pinnacle (WCT1's proof books), everest (RYT1's library part), dynamo (JNL5) and granite (JNL6's text). faults: mistral (SPF1) and dynamo (SPF2). Integrator: apex. The parts of W2 and W3 that share no file with W1 run beside it (operator, 2026-12-25: use every cloud session): jetty and kelp (JNL7), osprey and nadir (JNL8), fusion (JNL2's converter), husky (JNL9's generators), iota (JNL10's script). They land on W2's branch, after W1. The wave branch moved to 6769ecbbd (BMN10). A row is merged when its gates, unit and calc tiers pass; its browser tier runs on beside, and the wave's gate runs it again by shards. apex merges SPF1 and RYT1; blizzard merges W2's rows. Merged and in their long tests: SPF1, RYT1 and SPF2 (apex, then JNL5); both parts of JNL7, JNL8's checks and pages, JNL2's converter (blizzard, then JNL9's generators). WCT1's draft changed more cells than the four corrections need, so linden gives a reason for each group or takes it out. JNL1's workbook cells are all inside the operator's list (checked cell by cell).
+
+**W2**
+
+| Batch | Tasks in order | Model | Files the batch owns |
+|---|---|---|---|
+| names-library | JNL7 | Sonnet | the files of its brief, all in `app/lib/` |
+| names-pages | JNL8 | Sonnet | the files of its brief: the checks, `app/products/`, the iXBRL files, `web/diya-gl.co.uk/public/products/`, `diya-gl-engine.js` |
+
+State: pending.
+
+**W3**
+
+| Batch | Tasks in order | Model | Files the batch owns |
+|---|---|---|---|
+| codes | JNL2, JNL9, JNL10 (two agents after its script, one for `app/test/` and one for `web/browser-tests/`), JNL11 | Opus for JNL2, then Sonnet | the whole repository, alone in its wave |
+
+State: pending.
+
+**W4 (look wave)**
+
+| Batch | Tasks in order | Model | Files the batch owns |
+|---|---|---|---|
+| look | the reconciliation pages; `visual-review` of the Journals sheet's picture, the manual's section, the pickers and the trial balance, at 1440, 390 and 320, light and dark; `ui-ux-pro-max` | Sonnet | the pages and pictures, the fixes that the review finds |
+
+State: pending.
+
+### submit
+
+**W1** (starts with spreadsheets W1)
+
+| Batch | Tasks in order | Model | Files the batch owns |
+|---|---|---|---|
+| captions | CAP1, VMF1, VMF2 | Sonnet | the scene scripts that they name, `web/public/hmrc/itsa/selfEmploymentPeriod.html`, `ukPropertyPeriod.html` and its script, the Income Tax files of `app/http-simulator/scenarios/`, `scripts/lib/video/stepStill.js` |
+| new-videos | YT23's four scripts: a VAT return, a confirmation statement, micro-entity accounts, a Company Tax Return | Opus | the four new `videos/*.json`, their entries in `videos/publish.json`, the option list of `video-capture.yml` |
+| pictures | what MKS2 to MKS6 need: a phone width, a Welsh locale, obligations dated this year, a practice with three clients, an affiliate with referrals | Sonnet | `scripts/site-video-capture.js`, `videos/scene-script.schema.json`, `scripts/lib/video/browserLocale.js`, `app/http-simulator/routes/vat-obligations.js`, `vat-liabilities.js`, `agent-authorisation.js`, the VAT files of `app/http-simulator/scenarios/`, `app/bin/simulatorCommissionRoutes.js` |
+
+State: building since 2026-12-25 on `claude/venture-w01`, from c95483745 (the tip of PR #1017). captions: bugle (CAP1), lantern (the scripts of VMF1 and VMF2), dusk (VMF1's pages and simulator) and nimbus (VMF1's recorder). new-videos: epoch (VAT return, done: `claude/venture-yt23-vat`), garnet (confirmation statement, done: `claude/venture-yt23-confirmation`), flint (micro-entity accounts, done: `claude/venture-yt23-micro`) and harbour (Company Tax Return, done but for its share capital). pictures: jasper (MKS2), indigo (MKS4), kestrel (MKS3, MKS5), onyx (MKS6, then the pictures) and bugle (the posts, done: the practice post is a draft until the catalogue lists the practice on prod). CAP1 is landed (06e9169a2, 7a718971b): cyclone plays its scripts. Beside W1: pebble (JNL12's list and test books). Landed to 8340707c3 (CAP1, MKS2 to MKS6, JNL12's test books, VMF1's pages and recorder, three of YT23's scripts). anvil has jasper's review and the recorder's last part next; then harbour's Company Tax Return, lantern's scripts, cyclone's captions, indigo's VAT scripts, onyx's correction of the practice's numbers and CIB1. The early gate on f10c3daeb: 5,171 browser tests passed; the content scan refuses three made-up VAT numbers (onyx corrects it); the unit, Java, Welsh and simulator parts run. The last gate runs on the wave's final head. Integrator: anvil. The task files are in `target/venture/tasks/`.
+
+**W2** (after spreadsheets W3; the pin is a packed diya-gl of that wave until npm has the release)
+
+| Batch | Tasks in order | Model | Files the batch owns |
+|---|---|---|---|
+| pin | JNL12 with RYT1's test (two agents: the code, then the tests), then JNL13 | Opus for JNL12's code, then Sonnet | both `package.json` files and lock files, the bundles, `mcp/`, `app/services/selfEmploymentAdjustments.js`, `web/public/lib/test-data-generator.js`, `scripts/write-video-books.js`, `videos/fixtures/ladder/`, `videos/books/`, `videos/manual-company.json`, `rolledBookPriorYear.test.js` and the tests of JNL12's brief |
+
+State: pending.
+
+**W3 (look wave)**
+
+| Batch | Tasks in order | Model | Files the batch owns |
+|---|---|---|---|
+| look | MKS2 to MKS6: the five pictures and a post for each on the marketing site; `visual-review`, English and Welsh; `ui-ux-pro-max` | Sonnet | `web/marketing/`, the fixes that the review finds |
+
+State: pending.
+
+## Gates
+
+- The gates run split across the idle workers, one part to a worker, on the integrator's newest head.
+- Each spreadsheets wave branch: `npm test` with a `PASS` verdict, split by tier, and the browser tier by `--shard`. W1 also runs JNL1's cell comparison before WCT1's commit, and WCT1's four books after it. W3 runs `npm test -- --all`, `diya-gl/parity.sh` and the number-form books.
+- **The workbooks that differ from `main` are the Company `Financialaccounts.xlsx` and `Fixedassets.xlsx`**, by a comparison of every file of `app/templates/`. Their changed cells are JNL1's list, `PubP&L!E39` and WCT1's list.
+- Each submit wave branch: `scripts/batch-check.sh` without the docker build, the Welsh proof, and the simulator suites that the wave reaches. W1 runs the VAT, practice, commission and quarterly Income Tax suites. W2 runs the mcp tests, the books import browser tests, `diyaGlBehaviour`, the company suites and the 14 Income Tax suites, because the year-end adjustments and the quarter's sources read a book's accounts.
+- The submit set branch, on the laptop: the docker build, then the proxy suites `submitVatBehaviour`, `fileMicroEntityAccountsBehaviour` and `postVatReturnBehaviour`, one at a time.
+- `app/lib/provenance-data.js` is stamped on the laptop before the spreadsheets push.
+
+## The push
+
+1. **spreadsheets.** One pull request. ci proofs: `generate-ltd.yml` with `skip-commit` on the branch; JNL5's proof, release A (npm 1.2.123) writes a right workbook from the old address; a book in numbers opens on ci.diya-gl.co.uk, saves as `diya-gl/5` and opens again. `/auto-merge`. Prod proofs: the last two.
+2. All four generators run, then a `deploy.yml` dispatch. **The Excel sweep** opens the Company packages, because their workbook changes. It needs the operator's Mac unlocked for about 25 minutes and closes every open workbook, so the operator hears of it at the start of the push. Then `publish-diya-gl.yml`. Wait until npm serves the version.
+3. **submit**, with the pin moved from the packed file to npm. ci proofs: `mcpHostedBehaviour-ci` on a book saved in number form before the deploy, `diyaGlBehaviour-ci`, `submitVatBehaviour-ci`.
+4. `/auto-merge`. Prod proofs: a `diya-gl/5` book opens in Submit; the marketing site shows the five pictures.
+
+**Between the two pushes** a book saved at diya-gl.co.uk is `diya-gl/5`, and Submit reads it with release A.
+
+## After the deploy
+
+- **26 recordings**: CAP1's 15, and `accounts-and-tax-from-excel-company` and `mcp-harness`, whose captions named a test service too, VMF1's `manual-basic-sole-trader`, `short-file-small-company-accounts` and `vat-return-due-date`, VMF2's `file-dormant-accounts`, YT23's four and JNL13's `manual-company`. They run one after another. Before the set's push, `PIPELINE_VERSION` in `scripts/lib/video/pipelineVersion.js` goes from 11 to 12, because the recorder draws a headline in another place; `video:stale` then lists the older recordings, and records nothing by itself. Then `visual-review`, the publish and the guide's pictures.
+- **YouTube takes at most 19 uploads with captions in a day** (500 of the day's 10,000 units each), so the uploads take two days.
+- **JNL14** in the private repository.
+- The sitting with the operator, on the day that they choose.
+
+## When the set branch fails
+
+- spreadsheets: W1 is a whole product, release B: the new Journals sheet, the Corporation Tax and the rolled year. It needs nothing of W2 and W3.
+- submit: W1 needs nothing of the spreadsheets release.
+
+## For the next set
+
+- The marketing page says that an affiliate is paid in cash, and `referrals.toml` has `payCash = false`: no job on prod moves cash.
+- Bundles page: the totals card of one pass is headed "All 1 passes" (`bundles.page.js`).
+- The affiliate's page adds credit and cash into one Held, Payable and Paid.
+- English on the signed-in Welsh VAT journey: "Day pass" in the bundles and the pass, "Toggle Developer Mode", and three messages of `submitVatCallback.page.js`. The list is `target/venture/keep/mks4-welsh-strings.md`.
+- The recorder's highlight stays where it was drawn when the page moves under it: on the VAT form the ring sits 16 px low for about a second after the ninth digit of the VAT number.
+- The VAT form calls a book "Self Employed book" where the DIYA-GL page has the name of the business.
+- `confirmation-statement.html`: "What you need before you start" names neither the company authentication code nor each director's personal code, and "Price" reads "£9.99 a year ... or £61.35 for one filing" where the filing needs the bundle and the fee.
+- Income Tax, not listed on prod: the UK property update sends four boxes as 0 when they are blank (`ALWAYS_SENT_IDS` in `uk-property-period-fields.js`); the losses and the tax liability pages show "Failed" to a person back from HMRC's sign-in when HMRC holds nothing (`continueAfterOAuth`), and say "HMRC has no ... on file yet" in English on the Welsh page; the UK and foreign property updates do not take the tax year from the period end, as the self-employment one does.
+- **A Company book started on diya-gl.co.uk has no line for its share capital or an opening balance**, so the accounts that it makes show called up share capital of 0. Submit's micro-entity form takes the shares by hand. The page sends the person to the workbook.
+- The UTR typed in Business details on diya-gl.co.uk does not reach the Company Tax Return form.

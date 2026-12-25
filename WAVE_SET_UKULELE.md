@@ -37,7 +37,7 @@ Estimate: about 20 to 22 hours from the start to Submit on prod. The basis is so
 |---|---|---|
 | spreadsheets, one pull request | PRA1, PRA2, PRA3, JNL3 (4) | NMK10, NMK13, AFJ2 |
 | submit, one pull request | JNL4, PRA6, NMK10, NMK11, NMK12, NMK13, NMK15, NMK21, NMK26, AFJ2, CSF1, CTB1, CT55 (13) | none |
-| After the deploy | NMK14, AFJ3, AFJ4, AFJ5 (4) | none |
+| After the deploy | NMK14 (1) | none |
 
 CSF1, CTB1 and CT55 run beside the chain that sets the time.
 
@@ -118,7 +118,7 @@ State: pending.
 
 The batches `journey` and `buttons` change the text that `mcp/lib/help-index.json` is built from: the integrator builds it again (`npm run build:mcp-help-index`).
 
-State: on `main` since 2026-12-25 06:12Z (PR #1016, 69b726af7), with every ci proof passed. `deploy.yml` run 51737593871 takes it to prod. The recordings of NMK14 and CTB1 run since 06:34Z (run 51740413450). Next: the proofs on prod (AFJ2 on `NEXT.md`), `visual-review` of the recordings, the light publish and the guide's pictures, then AFJ3 and AFJ4 with the operator.
+State: on `main` since 2026-12-25 06:12Z (PR #1016, 69b726af7), with every ci proof passed. It is on prod since 07:07Z (`deploy.yml` run 51737593871), and AFJ2's proofs on prod passed with no filing. The recordings of NMK14 and CTB1 run since 06:34Z (run 51740413450). Next: the fixes on `claude/ukulele-fixes` after the recordings, `visual-review` of the recordings, the light publish and the guide's pictures. AFJ3 to AFJ5 left the set on 2026-12-25 (operator).
 
 **W2** (after spreadsheets W3; the pin is a packed diya-gl of that wave until npm has the release)
 
@@ -164,7 +164,7 @@ State: pending.
 
 - **NMK14**: the Income Tax scripts and their 14 recordings on the simulator and ci, `visual-review`, and the light publish of `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_OPS_VIDEO_PUBLISHING.md`.
 - **CTB1's videos**: `video-capture-on-deploy.yml` records the five Company Tax Return scripts again; `visual-review`, then the same light publish and the guide's pictures.
-- **AFJ3, AFJ4** with the operator, who signs in to claude.ai and chatgpt.com. Then **AFJ5**. In the same sitting: "Allowed link URIs" of the Claude directory listing gets https://diya-gl.co.uk and Submit's address, so that Claude opens the card's link with no question.
+- **AFJ3, AFJ4** left the set on 2026-12-25 (operator) and stay on `NEXT.md`: the operator signs in to claude.ai and chatgpt.com on another day. **AFJ5** follows them, in its plan. In the same sitting: "Allowed link URIs" of the Claude directory listing gets https://diya-gl.co.uk and Submit's address, so that Claude opens the card's link with no question.
 - The journal set can be defined: Submit on prod reads both forms.
 
 ## When the set branch fails
@@ -174,7 +174,8 @@ State: pending.
 
 ## For the next set
 
-- **First: the next year opens on the tax that the accounts charge.** `diya-gl-roll-forward.js` takes last year's tax and reserves from the workbook's Corporation Tax, and Submit's accounts now charge `deriveCompanyTax`. For the example Precision Code the next year opens with reserves of 306,627, and the filed accounts say 304,083. A `test.todo` in `rolledBookPriorYear.test.js` holds it. It must be live before accounts are filed from a rolled year.
+Wave set `venture` (`WAVE_SET_VENTURE.md`) carries the rolled year's tax (RYT1), the Corporation Tax sheet (WCT1), three spreadsheets faults (SPF1, SPF2) and the video captions below (CAP1). The rest waits for a set.
+
 - **A long period with two numbers of associated companies, or a claim for part of a loss,** changes the return's tax and not the accounts'.
 - **The marginal relief limits of a year of 365 days that spans 1 April 2023.** The return scales them by 365/366, as HMRC's calculator does; the library gives the full limits. Box 440 and the accounts' charge differ by £7.69 on a profit of £60,000. No later year up to 2027 differs.
 - **The filing view takes a start date.** The view on diya-gl.co.uk reads whole quarters, so a first VAT period opens the VAT form and is not checked there with its lines. It needs `?from=` in the spreadsheets repository.
@@ -192,23 +193,24 @@ State: pending.
 - Receipts: a rejected accounts filing has no period and sorts last; a refused row looks like a pending one; the Welsh page does not mark HMRC's English reasons.
 - The edge access log keeps the path of a sealed book link, which ends after 15 minutes (`CloudFrontAccessLogs.java:81`).
 - `deploy-mcp` runs before `deploy-api`, so for a few minutes of a deploy that changes both, a tool can ask the old API.
-- **The Company workbook's Corporation Tax sheet** has four wrong figures, which the forms correct for the return and the accounts and name to the person: a loss or a gain on a disposal is not taken out of the profit; a balancing allowance is given while the trade goes on; an asset in the special rate pool gets the main rate; a period under 12 months gets the limits of a full year. A change of the template needs the operator's yes to that exact change.
 - A director's loan to the company with no term stands as due after more than one year; one that is repayable on demand is due within one year (FRS 102 and FRS 105: read the paragraph first).
 - The three Income Tax adjustment pages send with no check page; the quarterly, amend and annual pages have one.
 - VAT that has no value of its own has no way into a DIYA-GL book: bad debt relief, an import VAT certificate, a correction of an earlier return. A purchase claimed on a later return of the same year is refused, and a VAT period of one month or a year is not worked out.
 - The VAT Cash Accounting Scheme: the library counts each invoice on its date and says so; it does not count by payment.
 - A DIYA-GL book holds no day of VAT registration, so a first return takes its first day from the person.
-- The cloud environment's setup script gets the JDK from api.adoptium.net, which is offline after an incident of 2026-12-24. Take it from another source with a checksum, and paste the script into the environment again. Until then a worker whose machine is rebuilt cannot start (`maple`; `onyx`, `nimbus` and `pebble` are left asleep).
+- The cloud environment's setup script gets the JDK from api.adoptium.net with no checksum. The address was offline on 2026-12-24 and answers again since 2026-12-25. Name one version with its checksum, and paste the script into the environment again. `maple` is dead; `onyx`, `nimbus` and `pebble` are asleep.
 - A company may write off a capital allowances pool of £1,000 or less in full (CAA 2001 s.56A). The computation claims the pool's rate, as the workbook does.
-- A Self Employed book that buys a car fails three pool checks, with or without a sale. An asset bought on two purchase lines has two rows, and its sale goes on the first.
 - Losses brought forward against interest (box 285): the computation has no claim for it.
 - Nothing deletes the CloudTrail audit logs on prod; the privacy page says so.
-- The reconciliation pages of the spreadsheets site hold figures of September and November; `npm run build:reconciliation-pages` makes them again.
-- `.githooks/pre-push` of spreadsheets refuses a push at random where gitleaks is absent: `secret-scan.sh` exits before it reads its input.
 - The annual submission and the property answers name no `sideUnclear`; the book check does.
 - The hand-off of a practice client's book does not name the client; Submit's form could open that client's account from it.
 - VAT, the library: a first VAT period of more than three months is refused. An old `tax.vat.flatRateScheme` is not read. VAT with no value (relief of a bad debt, a C79 certificate, a correction) has no way in. `Math.round` takes a negative half pound up. Boxes 6 to 9 of two files are the sum of rounded figures, so each can be £1 from the exact total.
-- `app/test/written-workbook-stored-today.test.js` of spreadsheets fails when a run crosses midnight UTC: it reads the day after the workbook is written.
-- npm restricts the tokens that bypass two-factor sign-in, for direct publishing too (the notice in the publish log of 1.2.123, https://gh.io/npm-gat-bypass2fa-deprecation). `publish-diya-gl.yml` needs npm's trusted publishing, or the next release can be refused.
 - The assistant's tools for a quarterly Income Tax update do not ask about an entry on the side of a refund before they file, as the VAT ones do. `notRefunds` and the VAT form's `fillSource` are not in the OpenAPI page.
 - A director's loan within one year in the company accounts: two cases are `fixme` in the companyForm browser files, with the figure that each needs.
+- **One business name through `itsa-quarterly-update`.** The video picks "Hill Street Builders" from HMRC's list, and its check page names "BrickWork Pro Trading", the business of the book it drops. Give the simulator's business and the book one name when the video is next recorded.
+- **The sandbox's own figures in `itsa-uk-property-year`.** HMRC's sandbox answers with sample figures, so the total it "holds" (£747.45 of rent) is not the £2,000 that the video files, and the annual submission carries its sample building claims. Add a caption that says so when the video is next recorded.
+- **"Both businesses" in `itsa-year` and `itsa-year-part`.** The captions name a self-employment and a property business. HMRC's sandbox now lists a foreign property business too, so the list on the page has three. Change the two captions when the video is next recorded.
+- **The words of a year-end summary with nothing to adjust.** The check page says "These figures are not sent yet", "Confirm the changes" and "File adjustment", and the result says "Adjustment submitted", where the person confirms HMRC's summary with no change. `WORDS.adjustment` of `web/public/lib/itsa-check-page.js` takes `nothingToAdjust` for the tick alone. With it: the last scene of `itsa-foreign-property-year` starts two frames through the middle of a line; a `scrollTo` on the heading "Submit an adjustment" and one on `#checkPage` start them at a gap.
+- **The first caption of the simulator videos.** Twelve videos are recorded on the simulator and open with "This is a sandbox preview against HMRC's test service, not a live filing": the four `file-company-tax-return-` ones, `itsa-quarterly-from-books`, the two `itsa-quarterly-from-excel-` ones, `itsa-quarterly-update`, `itsa-self-employment-amend`, `itsa-year-from-excel-self-employed` and the two `vat-from-excel-` ones. Their descriptions say a local simulator, which is right. Change the caption when each is next recorded.
+- **"The quarter's" figures in `itsa-quarterly-from-books`.** Three captions say that the quarter's figures fill and that turnover is the quarter's sales. The update for 5 October holds the year so far, £55,950 from 6 April, as the form says. Change the captions when the video is next recorded.
+- **"diya-gl book" in `file-company-tax-return-book`.** One caption and its instruction write the name in small letters; the site writes "DIYA-GL book". Change both when the video is next recorded.

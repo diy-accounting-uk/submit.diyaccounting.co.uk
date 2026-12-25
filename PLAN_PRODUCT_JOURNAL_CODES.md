@@ -3,7 +3,7 @@
 
 # PLAN_PRODUCT_JOURNAL_CODES
 
-Status: JNL3 is on prod with `@diy-accounting-uk/diya-gl` 1.2.123 (spreadsheets PR #271, 2026-12-24), and JNL4 pins it on submit's `main` (PR #1016, 69b726af7, 2026-12-25). The other 13 tasks, JNL1, JNL2 and JNL5 to JNL15, stay in this plan only (operator, 2026-12-23) and start on the operator's word, when Submit on prod runs release A. They then need one release of each repository ("The journal set"). The operator agreed the codes in "The codes". Refined on 2026-12-17 against submit 3cbb0b3974 and spreadsheets 76bf8a473 (diya-gl 1.2.120 in the repository, 1.2.119 pinned in Submit). The questions are answered ("Answers").
+Status: JNL3 is on prod with `@diy-accounting-uk/diya-gl` 1.2.123 (spreadsheets PR #271, 2026-12-24), and JNL4 pins it on submit's `main` (PR #1016, 69b726af7, 2026-12-25). The other tasks are in wave set `venture` (`WAVE_SET_VENTURE.md`, defined 2026-12-25), which starts on the operator's word; JNL15 follows it, in the next spreadsheets push. Submit on prod runs release A since 2026-12-25 07:07Z. They need one release of each repository ("The journal set"). The operator agreed the codes in "The codes". Refined on 2026-12-17 against submit 3cbb0b3974 and spreadsheets 76bf8a473 (diya-gl 1.2.120 in the repository, 1.2.119 pinned in Submit). The questions are answered ("Answers").
 
 ## Operator assertions (verbatim)
 
@@ -155,9 +155,9 @@ JNL3 holds these in code. The code names the account; `accountMainDescription` k
 | JNL8 | spreadsheets, C | Account numbers become names: checks, products and pages | JNL7 | Sonnet | ~23 |
 | JNL2 | spreadsheets, C | Long codes in memory and in files | JNL8 | Opus | ~18 |
 | JNL9 | spreadsheets, C | The fixtures, the samples and their generators in long codes | JNL2 | Sonnet | ~10 source, ~60 generated |
-| JNL10 | spreadsheets, C | The tests in long codes | JNL9 | Sonnet | ~160, by a script, two agents |
+| JNL10 | spreadsheets, C | The tests in long codes | JNL9 | Sonnet | ~220, by a script, then two agents |
 | JNL11 | spreadsheets, C | The pages, the messages and the format document show names and long codes | JNL2 | Sonnet | ~16 |
-| JNL12 | submit | Pin release C; the MCP and the finance parsers use long codes | JNL2 to JNL11 published | Sonnet | ~25 |
+| JNL12 | submit | Pin release C; the MCP and the finance parsers use long codes | JNL2 to JNL11 published | Opus, then Sonnet | ~45 |
 | JNL13 | submit | The sample workbooks, the video books and the Company manual video | JNL12 | Sonnet | ~14 |
 | JNL14 | private | The books toolkit's configuration and the snapshot checks | JNL12 on `main` | Sonnet | ~12 |
 | JNL15 | spreadsheets | Remove the old template address | JNL12 on prod | Haiku | ~4 |
@@ -239,7 +239,7 @@ One effect to state in the release note: a saved answer to a check (`diya-gl:che
 ## JNL5: a second address for the workbook templates (spreadsheets, release B)
 
 1. The current templates are served at `https://diya-gl.co.uk/assets/2/templates/`. `DEFAULT_TEMPLATE_SOURCE` moves to `https://diya-gl.co.uk/assets/2/` in `app/lib/app-resources.js` line 46 and `app/lib/diya-gl-view-server.js` line 22. The site's own loader (`web/diya-gl.co.uk/public/bundle-resources.js`) and the offline runner (`scripts/build-runner.mjs` lines 326 to 332) read the same tree.
-2. The old address `assets/templates/` serves the same files, with one exception: `ltd/Financialaccounts.xlsx` is the file from before JNL1. Keep that copy in `app/templates-1/ltd/`. `scripts/build-diya-gl-bundle.mjs` (line 268) writes both trees. `DiyaGlSiteStack.java` deploys with `prune(true)` (line 389), so the build has to write the old tree on every deploy.
+2. The old address `assets/templates/` serves the same files, with two exceptions: `ltd/Financialaccounts.xlsx` and `ltd/Fixedassets.xlsx` are the files from before JNL1 and WCT1 (`WAVE_SET_VENTURE.md`). Keep those copies in `app/templates-1/ltd/`. `scripts/build-diya-gl-bundle.mjs` (line 268) writes both trees. `DiyaGlSiteStack.java` deploys with `prune(true)` (line 389), so the build has to write the old tree on every deploy.
 3. `GENERATE_DIR` (the download page's copy, line 345) ships with its own engine and needs no second tree.
 
 **Proof**: `app/test/app-resources-template-fetch.test.js` covers the new address. On ci, engine A from npm writes the accruals book with `DIYA_GL_TEMPLATE_SOURCE=https://ci.diya-gl.co.uk/assets/`, and the recalculated `TrialBalance!EJ91` is 0 with `EJ27` at the accruals. **Size**: ~8 files and one 209 KB workbook.
@@ -270,9 +270,9 @@ The generators take the names: `app/lib/cheese-shop.js`, `cheese-shop-company.js
 
 ## JNL10: the tests in long codes (spreadsheets, release C)
 
-About 160 files in `app/test/` and `web/browser-tests/` hold account numbers in quotes or as keys. Write a one-off script that replaces them through `account-codes.js` by the product of the fixture that each test loads, then read each file that loads more than one product or the Basic Sole Trader book on the taxi chart. Leave the script out of the commit. A test that proves the old form keeps its numbers: `diya-gl-v3`, `diya-gl-v3-validation`, `diya-gl-schema-v3` and the number-form tests.
+About 220 files in `app/test/` and `web/browser-tests/` hold account numbers in quotes or as keys. Write a one-off script that replaces them through `account-codes.js` by the product of the fixture that each test loads, then read each file that loads more than one product or the Basic Sole Trader book on the taxi chart. Leave the script out of the commit. A test that proves the old form keeps its numbers: `diya-gl-v3`, `diya-gl-v3-validation`, `diya-gl-schema-v3` and the number-form tests.
 
-**Proof**: `npm test -- --all`. **Size**: ~160 files, one kind of change. Two agents in sequence: the first writes the script and takes `app/test/` from a to k; the second takes l to z and `web/browser-tests/`.
+**Proof**: `npm test -- --all`. **Size**: ~220 files, one kind of change. The first agent writes and runs the script. Then two agents read the files at the same time: one takes `app/test/` (191), the other `web/browser-tests/` (28) and the number-form tests.
 
 ## JNL11: pages, messages and the format document (spreadsheets, release C)
 
@@ -288,16 +288,17 @@ About 160 files in `app/test/` and `web/browser-tests/` hold account numbers in 
 2. `mcp/lib/finance/book-from-workbook.js`: `OPENING_JOURNAL_ACCOUNTS` (16 accounts), `OPENING_JOURNAL_BANK_ACCOUNTS` and `CLOSING_BANK_ROW` take the names from diya-gl's `account-codes.js`. The other parsers in `mcp/lib/finance/` take their accounts as parameters and need no change.
 3. Tool descriptions: `book-read-tools.js` line 125, `hosted-bank-lines-tools.js` line 169, `hosted-write-tools.js` lines 368, 407, 408, 561 and 815 (all in `mcp/lib/`). Make the error for an undeclared id name the `chart` tool. A chat that still holds a number from before gets that error, and the next call reads the chart. The descriptions reach OpenAI's scan of the connector.
 4. `web/public/mcp-harness/tutor-lesson.json`, `web/developer/mcp-api.html` (`scripts/build-developer-site.mjs`), `.claude/skills/company-book/SKILL.md`.
-5. Tests: `bank-lines`, `book-from-workbook`, `book-read-tools`, `book-tools`, `hosted-bank-lines-tools`, `hosted-source-tools`, `hosted-write-tools`, `mail-invoices`, `paypal-lines`, `paypal-statement-lines`, `stripe-lines` (`mcp/test/`), `app/unit-tests/services/ct600Figures.test.js` (line 346, the pattern `/^400\d$/`), `behaviour-tests/mcpHosted.behaviour.test.js` (lines 370 and 493) and `behaviour-tests/steps/behaviour-companies-house-accounts-steps.js` (line 606).
+5. **Submit's own readers of an account number.** `app/services/selfEmploymentAdjustments.js` holds `TURNOVER_ACCOUNTS`, `BAD_DEBT_ACCOUNTS` and `LOAN_INTEREST_ACCOUNTS` as numbers (lines 67 to 71), and `summaryFieldOf` serves the year-end adjustments and `selfEmploymentSources.js`. With a book in long codes they match nothing and give no error. They take the names from diya-gl's `account-codes.js`, as `OPENING_JOURNAL_ACCOUNTS` does. The same for the two lines that `web/public/lib/test-data-generator.js` makes (147 and 148) and the words of `hosted-write-tools.js` that name 2350 and 1350 (436 and 437). `git grep` for a four-digit account in quotes over `app/`, `web/public/lib/`, `web/public/widgets/` and `mcp/lib/` then finds none.
+6. Tests: `selfEmploymentAdjustments`, `selfEmploymentSources`, `companyBookResults`, `propertyMarks` (`app/unit-tests/services/`), `hosted-property-tools`, `itsa-tools`, `attached-records`, `labels` (`mcp/test/`), the browser tests that hold `"4000"`, and `bank-lines`, `book-from-workbook`, `book-read-tools`, `book-tools`, `hosted-bank-lines-tools`, `hosted-source-tools`, `hosted-write-tools`, `mail-invoices`, `paypal-lines`, `paypal-statement-lines`, `stripe-lines` (`mcp/test/`), `app/unit-tests/services/ct600Figures.test.js` (line 346, the pattern `/^400\d$/`), `behaviour-tests/mcpHosted.behaviour.test.js` (lines 370 and 493) and `behaviour-tests/steps/behaviour-companies-house-accounts-steps.js` (line 606).
 
-The books in `fixtures/diya-gl/` and `mcp/test/fixtures/` stay in number form: they are the proof that a customer's stored book still opens. The VAT, Income Tax, accounts and Company Tax Return derivations read the engine's results by workbook cell, not by account, so they do not change (`app/services/microEntityAccountsFromResults.js` line 101). `app/functions/diyaGl/diyaGlPut.js` stores the file as sent. `app/lib/bookHistory.js` reads each saved version through the engine, so a versions file mixes no forms. No web page, help text or plugin file names an account number.
+The books in `fixtures/diya-gl/` and `mcp/test/fixtures/` stay in number form: they are the proof that a customer's stored book still opens. The VAT, accounts and Company Tax Return derivations read the engine's results by workbook cell, not by account, so they do not change (`app/services/microEntityAccountsFromResults.js` line 101). The Income Tax ones of step 5 read accounts. `app/functions/diyaGl/diyaGlPut.js` stores the file as sent. `app/lib/bookHistory.js` reads each saved version through the engine, so a versions file mixes no forms. No web page, help text or plugin file names an account number.
 
-**Proof**: `npm test`, `npm test` in `mcp/`, the books import browser tests; on ci, `npm run test:mcpHostedBehaviour-ci` on a book saved in number form before the deploy. Every figure in `accrualBookAccounts`, `ct600Figures` and `ctComputationsIxbrl` is unchanged. **Size**: ~25 files.
+**Proof**: `npm test`, `npm test` in `mcp/`, the books import browser tests; on ci, `npm run test:mcpHostedBehaviour-ci` on a book saved in number form before the deploy. Every figure in `accrualBookAccounts`, `ct600Figures` and `ctComputationsIxbrl` is unchanged. A book in numbers and the same book in long codes give the same year-end adjustments and the same sources of each quarter, for the Self Employed, Basic Sole Trader and Taxi Driver charts. **Size**: ~45 files, two agents: the code, then the tests.
 
 ## JNL13: sample workbooks, video books and the Company manual video (submit)
 
 1. `node videos/fixtures/ladder/write-ladder-workbooks.mjs` writes L1 to L8 again with release C's engine; only L5 to L7 change in substance.
-2. `node scripts/write-video-books.js` writes the two books in `videos/books/` in long codes, which is the form that a customer downloads.
+2. `node scripts/write-video-books.js` writes the books of `videos/books/` (11 files on 2026-12-25) in long codes, which is the form that a customer downloads. The script holds account numbers of its own (lines 33, 47, 66, 67 and 107 to 114): they take the names. `writeVideoBooks.test.js` holds the files to the script.
 3. `videos/manual-company.json`, scene `year-end` (line 567): the first entry is `Journals!A19` and the crop shows rows 17 to 24. The caption says to pick a code. Record it on the simulator (`video-capture.yml` with `environment-name=simulator`), review it with the `visual-review` skill, and publish it with the `video-publish` skill.
 
 **Proof**: the year-end still shows the dropdown codes and the category columns; `npm test` passes. **Size**: ~14 files, 8 of them workbooks.
@@ -324,30 +325,31 @@ When Submit's prod runs release C, take the old tree out of `scripts/build-diya-
 1. **The five accounts of F1 and F2** take codes: DDP for 1310, LN for 2610, J for `bank-interest-paid`, PN for 2170 and FX for 4900. Each has its own column; two columns add into rows 20 and 30 (operator, 2026-12-23).
 2. **F3 to F5:** INT for 5803 and BW for 4005; NW stays. INT and LP have a column each and add into row 80 (operator, 2026-12-23).
 3. **The two readers of the old numbers stay.** The next review of them is six years after the last accounting period that was written in numbers, the time that a company keeps its records.
-4. **The workbook change of JNL1** is approved as a closed list (operator, 2026-12-23): in the Company `Financialaccounts.xlsx` alone, the `Journals` tab (a list of short codes in column C; the table in L:M and the formulas of column H go; one column per code from L; rows 1 to 18 hold the month totals, the year total, the check, the names and the headings; the entries are rows 19 to 318), the `TrialBalance` tab (the codes in column A, the month journal cells that look up the code, and the journal, closing and `EJ` cells of row 63) and row 36 of the `MnthP&L` tab, which adds row 63. A cell outside the list is not changed. A worker who finds that one must change stops and reports it.
+4. **The workbook change of JNL1** is approved as a closed list (operator, 2026-12-23): in the Company `Financialaccounts.xlsx` alone, the `Journals` tab (a list of short codes in column C; the table in L:M and the formulas of column H go; one column per code from L; rows 1 to 18 hold the month totals, the year total, the check, the names and the headings; the entries are rows 19 to 318), the `TrialBalance` tab (the codes in column A, the month journal cells that look up the code, and the journal, closing and `EJ` cells of row 63) row 36 of the `MnthP&L` tab, which adds row 63, and `PubP&L!E39`, which adds `TrialBalance!EJ63` (operator, 2026-12-25). A cell outside the list is not changed. A worker who finds that one must change stops and reports it.
 
 ## The journal set
 
 - **Releases B and C go out as one spreadsheets push.** Both wait only for Submit on release A. Three conditions: JNL5's old address ships in the same push; the cell comparison of JNL1 runs before JNL2 changes the ids, so that a difference has one cause; DIYA Ledger reads no book yet (its repository held no code on 2026-12-23), or runs release A.
 - **Order.** `sheet` (JNL5, JNL1, JNL6), then `names` (JNL7, JNL8), then `codes` (JNL2, JNL9, JNL10, JNL11, green only together; JNL11 comes after JNL10, because the tests that JNL10 changes hold the words that JNL11 changes). Then JNL12, with the version of `mcp/server.json`, and JNL13 in one Submit push. JNL14 and JNL15 follow.
-- **One cell needs the operator's yes before JNL1 starts: `PubP&L!E39`.** The published profit and loss reads the trial balance itself: E39 is `TrialBalance!EJ83+TrialBalance!EJ88+TrialBalance!EJ89`. Without `+TrialBalance!EJ63` there, a journal on FX is in the management profit and not in the published accounts, and the published balance sheet does not balance. If the answer is no, a workbook refuses FX and row 63 stays as it is. The engine's months and its published row 39 (`calculators/ltd.js`) take row 63 in the same task, and the proof has one FX journal whose published accounts are read.
+- **JNL1 also changes `PubP&L!E39`** (operator, 2026-12-25). The published profit and loss reads the trial balance itself: E39 is `TrialBalance!EJ83+TrialBalance!EJ88+TrialBalance!EJ89`, and it gains `+TrialBalance!EJ63`, so that a journal on FX reaches the published accounts. The engine's months and its published row 39 (`calculators/ltd.js`) take row 63 in the same task, and the proof has one FX journal whose published accounts are read.
 - **The company's own book.** Before the spreadsheets push, move `../submit-worktrees/books-toolkit` to a commit that pins release A, because its engine refuses `diya-gl/5` until then. JNL14 moves it again, to JNL12's commit.
 - JNL7 and JNL8 make their file lists again when they start: `figure-lines.js`, `summary-entry.js`, `entry-forms.js`, `products/bst.js` and `products/taxi-views.js` also hold account numbers, and wave sets thistle and ukulele add more.
-- anvil's review of 2026-12-23 is in `../private.diyaccounting.co.uk/engineering/submit/evidence/solstice/review-thistle.md`. The lines of these briefs that have moved (submit a71e96d9b, spreadsheets 57c9bbe70):
+- anvil's review of 2026-12-23 is in `../private.diyaccounting.co.uk/engineering/submit/evidence/solstice/review-thistle.md`.
+- **Find each place by its name.** The line numbers in the briefs are of December 2026 and have moved. These are the present ones (submit cc7a64429, spreadsheets 5dad049b2, 2026-12-25):
 
-| Brief | Says | Now |
+| Brief | Place | Now |
 |---|---|---|
-| JNL1 | `writes.js` 373, 389 | 396 to 401 |
-| JNL1 | `layout.js` 197 to 209; `anchors/ltd.js` 600 | 203 to 209; 600 |
-| JNL2 | `data.js` 405, 637 | 433, 666 |
-| JNL2 | `products/ltd.js` 598, 620; `se.js` 585 | 607, 635; 594 |
-| JNL2 | `scenario-extractor.js` 1294; `diya-gl-history.js` 312 | 1367; 313 |
-| JNL5 | `diya-gl-view-server.js` 22 | 25, and `TEMPLATE_URL_PREFIX` at 26 needs the new address too |
-| JNL5 | `build-diya-gl-bundle.mjs` 268, `build-runner.mjs` 326 to 332 | 281 and 335; 336 to 338 |
-| JNL6 | `ltd-guide.md` 502; `diya-gl/README.md` 428 | 541; 446 |
+| JNL1 | `writes.js` journal lines; `layout.js` `JOURNALS_TABLE_COLUMNS`; `anchors/ltd.js` | 396; 209; 600 |
+| JNL2 | `migrateToV4` calls: `diya-gl-loader.js`, `diya-gl-interchange.js`, `diya-gl-roll-forward.js` | 395; 388; 789 |
+| JNL2 | `undoLastChange`; `loadFromBookAndLines` in `data.js`; `linesBehindDigest` | 313; 663; 54 |
+| JNL2 | the sorts by account id: `book-queries.js`, `ledger-reports.js`, `diya-gl-canonical.js`, `scenario-extractor.js` | 312; 288, 1283, 1290; 317; 1413 |
+| JNL2 | the same on the site: `data.js`, `products/ltd.js`, `products/se.js` | 437; 610, 638; 574, 594 |
+| JNL2 | the Journals part of `extractJournalEntries` in `xlsx-exporter.js` | 1899, 1988 to 2000 |
+| JNL5 | `DEFAULT_TEMPLATE_SOURCE` in `app-resources.js`; in `diya-gl-view-server.js`, with `TEMPLATE_URL_PREFIX` | 54; 25, 26 |
+| JNL5 | `build-diya-gl-bundle.mjs` writes the templates in two places | 335 to 364; 412 to 418 |
+| JNL5 | `build-runner.mjs`; `prune(true)` in `DiyaGlSiteStack.java` | 283, 336 to 338; 390 |
+| JNL6 | `ltd-guide.md` "Journals" | 541 |
 | JNL6, JNL11 | `diya-gl-docs.md` | `web/spreadsheets.diyaccounting.co.uk/public/schema/diya-gl-docs.md` |
-| JNL8 | `products/se.js` 117, 581; `taxi.js` 128 | 34 and 590; 152 |
-| JNL10 | About 160 test files | 190 by my pattern |
-| JNL11 | `book-checks/ltd.js` 1090, 1221; `diya-gl-tools.js` 979, 1143 | 1093, 1224; 1002, 1192 |
-| JNL12 | `build-mcp-help-index.mjs` 300, 365 | 352, 418 |
-| JNL12 | `hosted-write-tools.js` 815; `hosted-bank-lines-tools.js` 169 | 874; 171 |
+| JNL10 | the test files with an account number in quotes | 219: 191 in `app/test/`, 28 in `web/browser-tests/` |
+| JNL11 | `book-checks/ltd.js`; `diya-gl-tools.js` | 1098, 1229; 1002, 1166, 1190, 1192 |
+| JNL12 | `build-mcp-help-index.mjs`; `hosted-write-tools.js`; `hosted-bank-lines-tools.js`; `book-read-tools.js` | 352, 418; 436, 457, 496, 929; 171; 125, 183 |
