@@ -46,7 +46,13 @@ describe("accounts from a book rolled forward from the year before", () => {
     expect(accounts.priorYearSource).toBe("rolled");
   });
 
-  test.todo("the rolled year's tax is the £31,282 that its accounts charged, not the workbook's £28,738");
+  test("the rolled year's tax and profit are the ones that its accounts stated", async () => {
+    const before = await deriveSmallCompanyAccounts(lastYear);
+    const accounts = await deriveSmallCompanyAccounts({ book: rolled.book, lines: rolled.lines });
+    expect(before.profitAndLoss.currentYear.tax).toBe(31282);
+    expect(accounts.profitAndLoss.priorYear.tax).toBe(31282);
+    expect(accounts.profitAndLoss.priorYear.profit).toBe(before.profitAndLoss.currentYear.profit);
+  });
 
   test("the micro-entity accounts take last year's turnover and employee count", async () => {
     const before = await deriveMicroEntityAccounts(lastYear);

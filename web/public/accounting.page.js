@@ -19,6 +19,7 @@ import { BOOK_PRODUCTS, deleteBook, listBooks, newBookId, readBookFile, saveBook
 import {
   ACCOUNT_BOOK_LIMIT,
   isAccountBookId,
+  copyAsRead,
   isLaterFormat,
   latestInAccount,
   restoreInAccount,
@@ -572,16 +573,31 @@ async function addFingerprints(copies) {
   );
 }
 
+// The fingerprint to compare with the browser's copy: the browser's own when the two are one book, in whatever format the
+// browser kept it.
+async function fingerprintOfAccountCopy(bundle, { product, browser }, theirs) {
+  const fingerprint = await pagesStore.fingerprintOf(theirs.content);
+  if (fingerprint === browser.fingerprint || isLaterFormat(bundle, browser.content.book)) return fingerprint;
+  // A copy that the library cannot read stays another book than the account's.
+  const read = await copyAsRead(bundle, { product, ...browser.content }).catch((error) => {
+    console.warn("Accounting: this browser's copy was not read to compare it:", error);
+    return null;
+  });
+  return read && (await pagesStore.fingerprintOf(read)) === fingerprint ? browser.fingerprint : fingerprint;
+}
+
 // Reads the account's copy of each book that the notes cannot place. A copy with the browser's own content is noted, so
 // that the next visit reads nothing.
 async function compareCopies() {
   const rows = taggedRows().filter(({ tag }) => tag === "compare");
   await Promise.all(
-    rows.map(async ({ bookId, account, browser }) => {
+    rows.map(async (row) => {
+      const { bookId, account, browser } = row;
       let fingerprint = null;
       let isTheirsLater = false;
       try {
-        fingerprint = await pagesStore.fingerprintOf((await latestInAccount(await loadBundle(), bookId)).content);
+        const bundle = await loadBundle();
+        fingerprint = await fingerprintOfAccountCopy(bundle, row, await latestInAccount(bundle, bookId));
         if (fingerprint === browser.fingerprint)
           await pagesStore.noteInAccount(bookId, browser.content, { version: account.version, savedAt: account.savedAt });
       } catch (error) {
@@ -1208,7 +1224,10 @@ async function askWhichCopy({ bookId }) {
     });
     if (theirs) {
       places.account = [...places.account.filter((copy) => copy.bookId !== bookId), accountCopy(theirs.metadata)];
-      compared.set(bookId, { etag: theirs.metadata.latestETag, fingerprint: await pagesStore.fingerprintOf(theirs.content) });
+      compared.set(bookId, {
+        etag: theirs.metadata.latestETag,
+        fingerprint: await fingerprintOfAccountCopy(bundle, rowOf(bookId), theirs),
+      });
     }
     const row = rowOf(bookId);
     // Another tab or the assistant can have settled it since the list was read.

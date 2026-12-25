@@ -929,7 +929,7 @@ describe("the hosted write tools", () => {
     expect(saved.book["diya-gl:importLog"]).toEqual([
       expect.objectContaining({ importID: "IMP-0001", fileName: "march.csv", format: "csv", accepted: true, rowCount: 2 }),
     ]);
-    const { events } = HISTORY_TOOL.handler({ book: null, lines: null }, { book: saved.book, lines: saved.lines });
+    const { events } = await HISTORY_TOOL.handler({ book: null, lines: null }, { book: saved.book, lines: saved.lines });
     expect(events.at(-1)).toMatchObject({ op: "importStatement", tool: "import_statement", via: "hosted-mcp" });
   });
 

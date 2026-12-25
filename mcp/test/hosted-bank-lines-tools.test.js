@@ -109,7 +109,7 @@ describe("the hosted add_bank_lines tool", () => {
       expect.objectContaining({ importID: "IMP-0001", fileName: "add_bank_lines", accepted: true, rowCount: 2, openingSource: "given" }),
     ]);
     expect(saved.book["diya-gl:importLog"][0]).not.toHaveProperty("preset");
-    const { events } = HISTORY_TOOL.handler({ book: null, lines: null }, { book: saved.book, lines: saved.lines });
+    const { events } = await HISTORY_TOOL.handler({ book: null, lines: null }, { book: saved.book, lines: saved.lines });
     expect(events.at(-1)).toMatchObject({ op: "importStatement", tool: "add_bank_lines", via: "hosted-mcp" });
   });
 

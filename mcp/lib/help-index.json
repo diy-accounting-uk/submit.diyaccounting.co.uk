@@ -8193,17 +8193,17 @@
       {
         "name": "intangibleAssets",
         "type": "array",
-        "description": "diya-gl: extension — The Company intangible asset register: goodwill and other intangible assets held at the opening balance sheet date or bought in the year, one entry each (Fixedassets.xlsx Intangibles, ten rows). Each is amortised on a straight line over its useful life from the month it is acquired, ten years when the life cannot be estimated reliably (FRS 105 13.15, FRS 102 18.20). A purchase line on 5802 that names an entry with diya-gl:assetID is its cost; one naming no entry stays an expense in the year. Company only."
+        "description": "diya-gl: extension — The Company intangible asset register: goodwill and other intangible assets held at the opening balance sheet date or bought in the year, one entry each (Fixedassets.xlsx Intangibles, ten rows). Each is amortised on a straight line over its useful life from the month it is acquired, ten years when the life cannot be estimated reliably (FRS 105 13.15, FRS 102 18.20). A purchase line on goodwill-written-off that names an entry with diya-gl:assetID is its cost; one naming no entry stays an expense in the year. Company only."
       },
       {
         "name": "leases",
         "type": "array",
-        "description": "diya-gl: extension — The Company lease register, one entry a lease (Fixedassets.xlsx Leases, ten rows). Under FRS 105 a finance lease is an asset and a liability at the present value of its payments (15.10, 15.11); under FRS 102 Section 1A every lease is, unless it takes the short-term or low-value exemption (20.45, 20.5). The asset costs the liability at commencement plus the initial direct costs and is depreciated at its class's rate. Each payment splits into interest at the constant rate on the liability and capital (20.63, 15.12). A lease off the balance sheet stays an expense on 5701. Company only."
+        "description": "diya-gl: extension — The Company lease register, one entry a lease (Fixedassets.xlsx Leases, ten rows). Under FRS 105 a finance lease is an asset and a liability at the present value of its payments (15.10, 15.11); under FRS 102 Section 1A every lease is, unless it takes the short-term or low-value exemption (20.45, 20.5). The asset costs the liability at commencement plus the initial direct costs and is depreciated at its class's rate. Each payment splits into interest at the constant rate on the liability and capital (20.63, 15.12). A lease off the balance sheet stays an expense on leasing-charges. Company only."
       },
       {
         "name": "loans",
         "type": "array",
-        "description": "diya-gl: extension — The Company loan register, one entry a loan the company has taken. Each loan stands at amortised cost: under FRS 102 Section 1A the amount received less the arrangement fees grows at the effective interest rate and falls by each payment (11.15, 11.16); under FRS 105 the principal grows at the contractual rate and falls by each payment, with the fees spread on a straight line over the term (9.14(b), 9.15). The year end writes the loan's journals: the fee onto the loan, the interest charge less the interest paid onto the loan, and the part due within one year from 2600 to 2610. Company only."
+        "description": "diya-gl: extension — The Company loan register, one entry a loan the company has taken. Each loan stands at amortised cost: under FRS 102 Section 1A the amount received less the arrangement fees grows at the effective interest rate and falls by each payment (11.15, 11.16); under FRS 105 the principal grows at the contractual rate and falls by each payment, with the fees spread on a straight line over the term (9.14(b), 9.15). The year end writes the loan's journals: the fee onto the loan, the interest charge less the interest paid onto the loan, and the part due within one year from long-term-creditors to loans-due-within-one-year. Company only."
       },
       {
         "name": "diya-gl:priorYear",
@@ -8342,7 +8342,7 @@
         "name": "accountMainID",
         "type": "string",
         "required": true,
-        "description": "gl-cor:accountMainID — Nominal code from the chart of accounts in book.toml. Must name an account the book declares; enforced by the validator, not this schema."
+        "description": "gl-cor:accountMainID — The id of the account, its long code, from the chart of accounts in book.toml. Must name an account the book declares; enforced by the validator, not this schema."
       },
       { "name": "accountMainDescription", "type": "string", "description": "gl-cor:accountMainDescription — Human-readable account name" },
       { "name": "accountSubID", "type": "string", "description": "gl-cor:accountSubID — Sub-account or department code" },
@@ -8419,7 +8419,7 @@
       {
         "name": "diya-gl:bankAccountID",
         "type": "string",
-        "description": "diya-gl: extension — Bank account code from book.toml accounts.bank (e.g. 1200=current, 1210=savings). Identifies which bank workbook this transaction belongs to."
+        "description": "diya-gl: extension — Bank account code from book.toml accounts.bank (e.g. current-account, savings-account). Identifies which bank workbook this transaction belongs to."
       },
       {
         "name": "diya-gl:employeeID",
@@ -8484,22 +8484,22 @@
       {
         "name": "diya-gl:studentLoan",
         "type": "number",
-        "description": "diya-gl: extension — Student loan repayment deducted, any plan. It is collected with PAYE, so it posts to PAYE (2400). Payroll lines only."
+        "description": "diya-gl: extension — Student loan repayment deducted, any plan. It is collected with PAYE, so it posts to PAYE (paye-and-ni-liability). Payroll lines only."
       },
       {
         "name": "diya-gl:postgraduateLoan",
         "type": "number",
-        "description": "diya-gl: extension — Postgraduate loan repayment deducted. It is collected with PAYE, so it posts to PAYE (2400). Payroll lines only."
+        "description": "diya-gl: extension — Postgraduate loan repayment deducted. It is collected with PAYE, so it posts to PAYE (paye-and-ni-liability). Payroll lines only."
       },
       {
         "name": "diya-gl:pensionEmployee",
         "type": "number",
-        "description": "diya-gl: extension — The employee's pension contribution deducted from pay. The employees register's pension basis says whether it came off before tax (net pay) or after (relief at source). It posts to pension contributions due (2170). Payroll lines only."
+        "description": "diya-gl: extension — The employee's pension contribution deducted from pay. The employees register's pension basis says whether it came off before tax (net pay) or after (relief at source). It posts to pension contributions due (pension-contributions-due). Payroll lines only."
       },
       {
         "name": "diya-gl:pensionEmployer",
         "type": "number",
-        "description": "diya-gl: extension — The employer's pension contribution, including any pay sacrificed into the pension. It posts to the employer's pension expense and to pension contributions due (2170). Payroll lines only."
+        "description": "diya-gl: extension — The employer's pension contribution, including any pay sacrificed into the pension. It posts to the employer's pension expense and to pension contributions due (pension-contributions-due). Payroll lines only."
       },
       {
         "name": "diya-gl:salarySacrifice",
@@ -8549,12 +8549,12 @@
       {
         "name": "diya-gl:class1ANI",
         "type": "number",
-        "description": "diya-gl: extension — Employer's Class 1A National Insurance on payrolled benefits this period. It posts to employer's NI and to PAYE (2400). Payroll lines only."
+        "description": "diya-gl: extension — Employer's Class 1A National Insurance on payrolled benefits this period. It posts to employer's NI and to PAYE (paye-and-ni-liability). Payroll lines only."
       },
       {
         "name": "diya-gl:otherDeductions",
         "type": "number",
-        "description": "diya-gl: extension — Deductions from net pay paid to a third party, such as an attachment of earnings. They post to deductions from wages due (2160). Payroll lines only."
+        "description": "diya-gl: extension — Deductions from net pay paid to a third party, such as an attachment of earnings. They post to deductions from wages due (wage-deductions-due). Payroll lines only."
       },
       {
         "name": "diya-gl:yearToDate",
@@ -8604,7 +8604,7 @@
       {
         "name": "diya-gl:leaseID",
         "type": "string",
-        "description": "diya-gl: extension — The book.toml leases[] id a purchase line pays. On a lease on the balance sheet the year end moves the payment off 5701 as interest and capital."
+        "description": "diya-gl: extension — The book.toml leases[] id a purchase line pays. On a lease on the balance sheet the year end moves the payment off leasing-charges as interest and capital."
       },
       {
         "name": "diya-gl:propertyRef",
@@ -8664,7 +8664,7 @@
       {
         "name": "diya-gl:settlesEntry",
         "type": "object",
-        "description": "diya-gl: extension — On a bank line: what the money settles, and whether the person has confirmed the match or it is only suggested. A receipt (debitCreditCode D) settles sales lines, a supplier's credit note (its refund) or tax HMRC repays; a payment (C) settles purchase lines, a customer's credit note (the refund) or tax paid to HMRC. Tax is a payroll line's PAYE and National Insurance, a journal line on a tax account (2200 VAT, 2300 Corporation Tax, 2400 PAYE and National Insurance, 2410 CIS), or a filed VAT return's box 5. The entries' amounts add up to the bank line's amount."
+        "description": "diya-gl: extension — On a bank line: what the money settles, and whether the person has confirmed the match or it is only suggested. A receipt (debitCreditCode D) settles sales lines, a supplier's credit note (its refund) or tax HMRC repays; a payment (C) settles purchase lines, a customer's credit note (the refund) or tax paid to HMRC. Tax is a payroll line's PAYE and National Insurance, a journal line on a tax account (vat-liability, corporation-tax-liability, paye-and-ni-liability or cis-liability), or a filed VAT return's box 5. The entries' amounts add up to the bank line's amount."
       },
       {
         "name": "diya-gl:dueDate",
@@ -8922,8 +8922,8 @@
       }
     ],
     "schemas": [
-      "https://spreadsheets.diyaccounting.co.uk/schema/diya-gl-book-v4.schema.json",
-      "https://spreadsheets.diyaccounting.co.uk/schema/diya-gl-lines-v4.schema.json"
+      "https://spreadsheets.diyaccounting.co.uk/schema/diya-gl-book-v5.schema.json",
+      "https://spreadsheets.diyaccounting.co.uk/schema/diya-gl-lines-v5.schema.json"
     ],
     "specification": "https://diy-accounting-uk.github.io/spreadsheets.diyaccounting.co.uk/spec.html",
     "fullSpecification": "https://spreadsheets.diyaccounting.co.uk/schema/diya-gl-docs.md"

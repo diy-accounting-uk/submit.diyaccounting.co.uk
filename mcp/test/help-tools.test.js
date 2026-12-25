@@ -177,8 +177,8 @@ describe("book_format", () => {
     expect(format.bookSections.map((section) => section.name)).toEqual(expect.arrayContaining(["documentInfo", "entityInformation"]));
     expect(format.lineFields.map((field) => field.name)).toEqual(expect.arrayContaining(["entryNumber", "accountMainID", "amount"]));
     expect(format.schemas).toEqual([
-      "https://spreadsheets.diyaccounting.co.uk/schema/diya-gl-book-v4.schema.json",
-      "https://spreadsheets.diyaccounting.co.uk/schema/diya-gl-lines-v4.schema.json",
+      "https://spreadsheets.diyaccounting.co.uk/schema/diya-gl-book-v5.schema.json",
+      "https://spreadsheets.diyaccounting.co.uk/schema/diya-gl-lines-v5.schema.json",
     ]);
   });
 

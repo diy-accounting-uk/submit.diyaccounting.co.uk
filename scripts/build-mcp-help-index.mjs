@@ -5,7 +5,7 @@
 // the Submit guide's journeys and the sections of the MCP, rates and MTD calendar pages, the diya-gl
 // knowledge base's articles, the sections of the DIYA-GL book format's specification an assistant reaches
 // for, the sections of the spreadsheet manuals, of their worked examples and of the bookkeeping course, the
-// book format from the diya-gl package's v4 schemas, and the CT600 box map from the same package.
+// book format from the diya-gl package's v5 schemas, and the CT600 box map from the same package.
 // Usage: node scripts/build-mcp-help-index.mjs [--fetch]   (npm run build:mcp-help-index)
 // The diya-gl package ships the knowledge base's keywords but not its index, and the manuals and the course
 // are published on the spreadsheets site only, so --fetch reads knowledge-base.toml, each manual's and the
@@ -335,7 +335,7 @@ const TABLES = [
   { name: "partners register", file: "book.toml", key: "partners", heading: "Partnerships and LLPs" },
 ];
 
-/** The DIYA-GL book format: its files, the fields of each, and the tables inside them, from the package's v4 schemas. */
+/** The DIYA-GL book format: its files, the fields of each, and the tables inside them, from the package's v5 schemas. */
 export function bookFormat(bookSchema, linesSchema, version, specificationMarkdown) {
   const sections = specificationSections(specificationMarkdown);
   const schemaOf = { "book.toml": bookSchema, "lines.jsonl": linesSchema };
@@ -358,7 +358,7 @@ export function bookFormat(bookSchema, linesSchema, version, specificationMarkdo
       const section = `${sectionHeaded(sections, heading).number}. ${heading}`;
       return { name, file, key, description: property.description ?? "", fields: fieldsOf(property.items ?? property), section };
     }),
-    schemas: [`${SPREADSHEETS_ORIGIN}/schema/diya-gl-book-v4.schema.json`, `${SPREADSHEETS_ORIGIN}/schema/diya-gl-lines-v4.schema.json`],
+    schemas: [`${SPREADSHEETS_ORIGIN}/schema/diya-gl-book-v5.schema.json`, `${SPREADSHEETS_ORIGIN}/schema/diya-gl-lines-v5.schema.json`],
     specification: `${LIBRARY_SITE}/spec.html`,
     fullSpecification: SPECIFICATION_URL,
   };
@@ -424,8 +424,8 @@ export async function buildHelpIndex({ fetchPublished = false } = {}) {
   const index = {
     entries,
     bookFormat: bookFormat(
-      JSON.parse(readFileSync(join(SCHEMA_DIR, "diya-gl-book-v4.schema.json"), "utf8")),
-      JSON.parse(readFileSync(join(SCHEMA_DIR, "diya-gl-lines-v4.schema.json"), "utf8")),
+      JSON.parse(readFileSync(join(SCHEMA_DIR, "diya-gl-book-v5.schema.json"), "utf8")),
+      JSON.parse(readFileSync(join(SCHEMA_DIR, "diya-gl-lines-v5.schema.json"), "utf8")),
       version,
       specification,
     ),

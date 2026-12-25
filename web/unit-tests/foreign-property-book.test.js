@@ -5,11 +5,11 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { deriveForeignPropertyAnnual, deriveForeignPropertyPeriod } from "@diy-accounting-uk/diya-gl";
 import { ACCOUNT_CODES } from "@diy-accounting-uk/diya-gl/dist/app/lib/account-codes.js";
 import { buildNewBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-new-book.js";
-import { PROPERTY_ACCOUNT_WELSH_NAMES } from "@diy-accounting-uk/diya-gl/dist/app/lib/property-accounts.js";
+import { PROPERTY_ACCOUNT_WELSH_NAMES, PROPERTY_CHARTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/property-accounts.js";
 import { propertyMarkRefusal } from "@app/services/propertyMarks.js";
 import { EmptyBook, foreignAdjustmentsOfBook, foreignAnnualOfBook, foreignPeriodOfBook } from "../public/lib/foreign-property-book.js";
 
@@ -368,6 +368,21 @@ describe("a period's figures of a DIYA-GL book", () => {
     const form = { taxYear: "2026-27", periodStart: "2026-04-06", periodEnd: "2026-07-05", yearSoFar: true };
     const refused = period(lines, form, book("2027-04-05", { NICE: "8e8b8450-dc1c-4360-8109-7067337b42cb" }));
     await expect(refused).rejects.toThrow(`${RENT}, Rue Verdi, Nice (FRA) comes to -£5.00`);
+  });
+});
+
+describe("the source of a figure, for a Welsh reader", () => {
+  afterEach(() => delete globalThis.document);
+
+  it("names each account in Welsh, and each property as the person does", async () => {
+    globalThis.document = { documentElement: { lang: "cy" } };
+    const { entries } = await period([
+      line("foreign-property-rents-and-other-receipts", 700, "NICE"),
+      line("foreign-property-repairs-and-maintenance", 80, "NICE"),
+    ]);
+    const { figures } = entries.find(({ key }) => key === "FRA");
+    expect(figures[RENT].source).toBe("Rhenti tramor a derbyniadau eraill: Rue Verdi, Nice");
+    expect(figures[REPAIRS].source).toBe("Atgyweirio a chynnal a chadw eiddo, eiddo tramor: Rue Verdi, Nice");
   });
 });
 

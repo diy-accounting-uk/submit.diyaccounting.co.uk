@@ -21,7 +21,7 @@ import { canonicalBookToml, canonicalLinesJsonl } from "@diy-accounting-uk/diya-
 import { readBookSource } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
 import { encodeBookFragment, FRAGMENT_KEY } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-link.js";
 import { buildBookFromRegister } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-register-book.js";
-import { stampV4 } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-v4.js";
+import { stampV5 } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-v5.js";
 import { packageVersion } from "@diy-accounting-uk/diya-gl/dist/app/lib/package-version.js";
 import { productOf } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
 import { PRODUCTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
@@ -103,7 +103,7 @@ export function diyaGlBaseUrl() {
  * @returns {{bookLink: string, bookLinkLength: number, bookLinkWarning?: string}}
  */
 export function diyaGlBookLink(book, lines) {
-  const stamped = stampV4(book);
+  const stamped = stampV5(book);
   const { fragment, length, warning } = encodeBookFragment({
     toml: canonicalBookToml(stamped),
     lines: canonicalLinesJsonl(lines, stamped),

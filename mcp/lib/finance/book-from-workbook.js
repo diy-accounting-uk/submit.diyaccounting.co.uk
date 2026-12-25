@@ -20,6 +20,8 @@
 // @diy-accounting-uk/diya-gl engine's own multi-file extractors; nothing
 // here parses a spreadsheet cell of its own.
 
+import { accountOfLongCode } from "@diy-accounting-uk/diya-gl/dist/app/lib/account-codes.js";
+import { migrateToV5 } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-v5.js";
 import { workbookSetFromDirectory } from "@diy-accounting-uk/diya-gl/dist/app/lib/workbook-set.js";
 import { sniffProduct } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
 import { extractBook, extractLines } from "@diy-accounting-uk/diya-gl/dist/app/lib/xlsx-exporter.js";
@@ -99,30 +101,46 @@ export function toToml(book) {
 // (scenario-extractor.js line 284) so a book.toml built from either that
 // function or a hand-maintained [openingBalances] table carries lines this
 // map can find every account for.
+const company = (longCode) => accountOfLongCode("ltd", longCode);
 const OPENING_JOURNAL_ACCOUNTS = {
-  stock: { accountMainID: "1100", section: "assets", normalSide: "D", comment: "Opening stock" },
-  tradeDebtors: { accountMainID: "1300", section: "assets", normalSide: "D", comment: "Trade debtors" },
-  longTermDebtors: { accountMainID: "1400", section: "assets", normalSide: "D", comment: "Long term debtors" },
-  tradeCreditors: { accountMainID: "2100", section: "liabilities", normalSide: "C", comment: "Trade creditors" },
-  netWagesDue: { accountMainID: "2150", section: "liabilities", normalSide: "C", comment: "Net wages due" },
-  wageDeductionsDue: { accountMainID: "2160", section: "liabilities", normalSide: "C", comment: "Wage deductions due" },
-  vatDue: { accountMainID: "2200", section: "liabilities", normalSide: "C", comment: "VAT liability" },
-  corporationTaxDue: { accountMainID: "2300", section: "liabilities", normalSide: "C", comment: "Corporation Tax liability" },
-  payeDue: { accountMainID: "2400", section: "liabilities", normalSide: "C", comment: "PAYE due" },
-  cisDue: { accountMainID: "2410", section: "liabilities", normalSide: "C", comment: "CIS due" },
-  directorsLoan: { accountMainID: "2500", section: "liabilities", normalSide: "C", comment: "Directors loan" },
-  longTermCreditors: { accountMainID: "2600", section: "liabilities", normalSide: "C", comment: "Long term creditors" },
-  shareCapital: { accountMainID: "3000", section: "capital", normalSide: "C", comment: "Share capital" },
-  retainedEarnings: { accountMainID: "3100", section: "capital", normalSide: "C", comment: "Retained earnings" },
-  dividendsDue: { accountMainID: "3200", section: "capital", normalSide: "C", comment: "Dividends due" },
-  capitalReserves: { accountMainID: "3300", section: "capital", normalSide: "C", comment: "Capital reserves" },
+  stock: { accountMainID: company("stock"), section: "assets", normalSide: "D", comment: "Opening stock" },
+  tradeDebtors: { accountMainID: company("trade-debtors"), section: "assets", normalSide: "D", comment: "Trade debtors" },
+  longTermDebtors: { accountMainID: company("long-term-debtors"), section: "assets", normalSide: "D", comment: "Long term debtors" },
+  tradeCreditors: { accountMainID: company("trade-creditors"), section: "liabilities", normalSide: "C", comment: "Trade creditors" },
+  netWagesDue: { accountMainID: company("net-wages-due"), section: "liabilities", normalSide: "C", comment: "Net wages due" },
+  wageDeductionsDue: {
+    accountMainID: company("wage-deductions-due"),
+    section: "liabilities",
+    normalSide: "C",
+    comment: "Wage deductions due",
+  },
+  vatDue: { accountMainID: company("vat-liability"), section: "liabilities", normalSide: "C", comment: "VAT liability" },
+  corporationTaxDue: {
+    accountMainID: company("corporation-tax-liability"),
+    section: "liabilities",
+    normalSide: "C",
+    comment: "Corporation Tax liability",
+  },
+  payeDue: { accountMainID: company("paye-and-ni-liability"), section: "liabilities", normalSide: "C", comment: "PAYE due" },
+  cisDue: { accountMainID: company("cis-liability"), section: "liabilities", normalSide: "C", comment: "CIS due" },
+  directorsLoan: { accountMainID: company("directors-loan-account"), section: "liabilities", normalSide: "C", comment: "Directors loan" },
+  longTermCreditors: {
+    accountMainID: company("long-term-creditors"),
+    section: "liabilities",
+    normalSide: "C",
+    comment: "Long term creditors",
+  },
+  shareCapital: { accountMainID: company("share-capital"), section: "capital", normalSide: "C", comment: "Share capital" },
+  retainedEarnings: { accountMainID: company("retained-earnings"), section: "capital", normalSide: "C", comment: "Retained earnings" },
+  dividendsDue: { accountMainID: company("dividends"), section: "capital", normalSide: "C", comment: "Dividends due" },
+  capitalReserves: { accountMainID: company("capital-reserves"), section: "capital", normalSide: "C", comment: "Capital reserves" },
 };
 
 const OPENING_JOURNAL_BANK_ACCOUNTS = {
-  1200: "Current account opening balance",
-  1210: "Savings account opening balance",
-  1220: "Cash account opening balance",
-  1230: "Credit card account opening balance",
+  [company("current-account")]: "Current account opening balance",
+  [company("savings-account")]: "Savings account opening balance",
+  [company("cash-account")]: "Cash account opening balance",
+  [company("credit-card-account")]: "Credit card account opening balance",
 };
 
 const OPENING_BALANCE_DOCUMENT_PREFIX = "OB-";
@@ -153,12 +171,14 @@ function withDeclaredAccount(accounts, section, code, description) {
  * Builds the opening journal a Ltd book's balance sheet is read from, out
  * of book.openingBalances (the scalars and the bankAccounts table), and
  * declares any account referenced there that book.accounts does not
- * already carry.
- * @param {Object} book - a book with documentInfo.periodCoveredStart and openingBalances
+ * already carry. A book that names its accounts by number takes their long
+ * codes first.
+ * @param {Object} savedBook - a book with documentInfo.periodCoveredStart and openingBalances
  * @returns {{book: Object, lines: Array<Object>}} the book with any missing
  *   accounts declared, and the validated opening journal lines
  */
-export function openingJournalLines(book) {
+export function openingJournalLines(savedBook) {
+  const { book } = migrateToV5(savedBook, []);
   const periodStart = toIsoDateString(book?.documentInfo?.periodCoveredStart);
   if (!periodStart) {
     throw new Error("openingJournalLines requires book.documentInfo.periodCoveredStart");
@@ -219,10 +239,11 @@ export function openingJournalLines(book) {
  * openingJournalLines(): the balance sheet reads the opening journal, the
  * bank workbook reads this BC line, and a book needs both or the two
  * disagree on the account's opening balance by exactly this amount.
- * @param {Object} book - a book with documentInfo.periodCoveredStart and openingBalances.bankAccounts
+ * @param {Object} savedBook - a book with documentInfo.periodCoveredStart and openingBalances.bankAccounts
  * @returns {Array<Object>} the validated opening bank lines
  */
-export function openingBankBalanceLines(book) {
+export function openingBankBalanceLines(savedBook) {
+  const { book } = migrateToV5(savedBook, []);
   const periodStart = toIsoDateString(book?.documentInfo?.periodCoveredStart);
   if (!periodStart) {
     throw new Error("openingBankBalanceLines requires book.documentInfo.periodCoveredStart");
@@ -271,7 +292,12 @@ const CLOSING_CREDIT_ROW = {
   retainedEarnings: 43,
   capitalReserves: 44,
 };
-const CLOSING_BANK_ROW = { 1200: 22, 1210: 23, 1230: 24, 1220: 25 };
+const CLOSING_BANK_ROW = {
+  [company("current-account")]: 22,
+  [company("savings-account")]: 23,
+  [company("cash-account")]: 25,
+  [company("credit-card-account")]: 24,
+};
 const CLOSING_FIXED_ASSET_ROWS = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
 const CLOSING_BALANCE_COLUMN = "EJ";
 

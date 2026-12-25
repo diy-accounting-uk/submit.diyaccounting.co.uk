@@ -17,7 +17,7 @@ const rowOf = (page, name) =>
     .locator("tbody tr")
     .filter({ has: page.getByRole("rowheader", { name, exact: true }) });
 
-// The example company that sold an asset in its year: the spreadsheet gives the rest of its tax value at once.
+// The example company that sold an asset in its year and gave to charity, which the spreadsheet takes off the trading profit.
 function bookWithSale() {
   const { book, lines } = loadDiyaGlData("fixtures/diya-gl/precision-code-ltd");
   return Buffer.from(writeBookJson(book, lines), "utf8");
@@ -31,9 +31,10 @@ test("the return and both sets of accounts hold the computation's tax, and each 
   const book = bookWithSale();
   const previews = await open(page, "tax");
   await fill(page, book);
-  await expect(rowOf(page, "Corporation Tax")).toHaveText(/£28,737\.59\s*£31,282\.12\s*The tax follows the profit that is taxed\./);
-  await expect(rowOf(page, "Main pool allowances")).toContainText("the law puts your assets in one pool");
-  await expect(rowOf(page, "Loss or profit on assets sold")).toContainText("the loss of £172.00");
+  await expect(rowOf(page, "Trading profit")).toHaveText(
+    /£131,921\.68\s*£132,421\.68\s*The trading profit follows your donations to charity\./,
+  );
+  await expect(rowOf(page, "Corporation Tax")).toHaveCount(0);
   await expect(page.locator("#lossOnAssetsSold")).toHaveValue("172");
   await expect(page.locator("#mainPoolAllowances")).toHaveValue("2070");
   const { boxes, request, problems } = await returnSent(page, previews, { regime: "small" });
@@ -45,7 +46,7 @@ test("the return and both sets of accounts hold the computation's tax, and each 
     const accountsPage = await context.newPage();
     await open(accountsPage, form);
     await fill(accountsPage, book);
-    await expect(rowOf(accountsPage, "Corporation Tax")).toContainText("£31,282.12");
+    await expect(rowOf(accountsPage, "Trading profit")).toContainText("£132,421.68");
     const sent = await accountsSent(accountsPage);
     const sheet = (sent.smallCompany ?? sent).balanceSheet.currentYear;
     if (form === "small") expect([sent.smallCompany.profitAndLoss.currentYear.tax, sheet.corporationTax]).toEqual([31282, 31282]);
@@ -65,10 +66,7 @@ test("the table is in Welsh for a reader of Welsh, with each reason and its caus
   await page.addInitScript(() => localStorage.setItem("siteLanguage", "cy"));
   await open(page, "small");
   await page.locator("#booksImportFile").setInputFiles({ name: "precision.json", mimeType: "application/json", buffer: bookWithSale() });
-  await expect(panel(page)).toContainText("Treth Gorfforaeth", { timeout: 30_000 });
-  await expect(rowOf(page, "Elw masnachu")).toContainText(
-    "Mae’r elw masnachu yn dilyn yr asedau a werthoch, eich rhoddion i elusen, eich lwfansau cyfalaf.",
-  );
+  await expect(rowOf(page, "Elw masnachu")).toContainText("Mae’r elw masnachu yn dilyn eich rhoddion i elusen.", { timeout: 30_000 });
   await expect(panel(page)).not.toContainText("The ");
   await expect(panel(page).locator("[lang=en]")).toHaveCount(0);
 });

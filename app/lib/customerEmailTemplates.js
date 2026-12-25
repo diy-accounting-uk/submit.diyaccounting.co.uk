@@ -508,8 +508,7 @@ const WELSH_MONTH_END_LINES = {
 function welshMonthEndLine(item) {
   const line = WELSH_MONTH_END_LINES[item.kind];
   if (!line) return item.message;
-  const account = item.accountName ? `${item.account} (${item.accountName})` : item.account;
-  return line(item, account, "cy-GB");
+  return line(item, item.accountName ?? item.account, "cy-GB");
 }
 
 /**

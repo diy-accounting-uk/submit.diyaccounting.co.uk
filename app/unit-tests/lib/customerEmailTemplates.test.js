@@ -798,7 +798,13 @@ describe("lib/customerEmailTemplates", () => {
       books: [
         {
           title: "Acme Ltd 2026-27",
-          items: [{ kind: "statement-missing", account: "1200", message: "No statement of 1200 (Current account) is recorded." }],
+          items: [
+            {
+              kind: "statement-missing",
+              account: "current-account",
+              message: "No statement of Current account is recorded.",
+            },
+          ],
         },
       ],
     };
@@ -807,7 +813,7 @@ describe("lib/customerEmailTemplates", () => {
       const message = buildCustomerEmail({ kind: "month-end-status", data, baseUrl, catalog });
 
       expect(message.subject).toBe("Your records are not ready to close November 2026");
-      expect(message.text).toContain("Acme Ltd 2026-27: No statement of 1200 (Current account) is recorded.");
+      expect(message.text).toContain("Acme Ltd 2026-27: No statement of Current account is recorded.");
       expect(message.text).toContain("https://submit.example.test/records.html");
       expect(message.text).toContain("You can turn them off in Settings.");
     });
@@ -822,7 +828,7 @@ describe("lib/customerEmailTemplates", () => {
     test("gives each kind of item a Welsh line from its figures, in place of the engine's English", () => {
       const item = (kind, fields) => ({
         kind,
-        account: "1200",
+        account: "current-account",
         accountName: "Current account",
         monthEnd: "2026-11-30",
         message: `English ${kind}`,
@@ -854,10 +860,10 @@ describe("lib/customerEmailTemplates", () => {
       const message = buildCustomerEmail({ kind: "month-end-status", data: welshData, baseUrl, catalog });
 
       expect(message.text).not.toContain("English");
-      expect(message.text).toContain("Nid oes cyfriflen o 1200 (Current account) wedi’i chofnodi");
-      expect(message.text).toContain("Mae cyfriflen olaf 1200 (Current account) yn cyrraedd 20 Tachwedd 2026");
+      expect(message.text).toContain("Nid oes cyfriflen o Current account wedi’i chofnodi");
+      expect(message.text).toContain("Mae cyfriflen olaf Current account yn cyrraedd 20 Tachwedd 2026");
       expect(message.text).toContain("yn dangos £1,500.00 a’r llyfr gyda’i eitemau agored £1,250.50: £249.50 heb ei esbonio");
-      expect(message.text).toContain("Mae 2 o linellau dros dro ar 1200 (Current account)");
+      expect(message.text).toContain("Mae 2 o linellau dros dro ar Current account");
       expect(message.text).toContain("(1 i’w hychwanegu, 2 i’w gollwng)");
     });
   });

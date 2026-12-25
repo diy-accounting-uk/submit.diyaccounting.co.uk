@@ -254,10 +254,11 @@ describe("derive_company_tax_return", () => {
     const written = JSON.parse(readFileSync(path, "utf8"));
     expect(written.kind).toBe("ct600");
     expect(written.workbookDifferences).toContainEqual({
-      figure: "corporationTax",
-      workbook: 29263.56,
-      amount: 31774.9,
-      reason: "The tax follows the profit that is taxed.",
+      figure: "qualifyingDonations",
+      workbook: 0,
+      amount: 500,
+      reason:
+        "The workbook takes donations to charity off your trading profit, and the tax return takes them off your total profits, in a box of their own.",
     });
     expect(written.path).toBeUndefined();
   });

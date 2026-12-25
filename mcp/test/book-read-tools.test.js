@@ -41,7 +41,7 @@ describe("the DIYA-GL book read tools", () => {
     ["ledger", { report: "cashFlow", bankAccountID: "1300" }],
   ])("%s refuses an account that the book does not have, naming the chart tool: %o", async (name, params) => {
     const asked = async () => BOOK_READ_TOOLS[name].handler(session, params);
-    await expect(asked).rejects.toThrow(/^The open DIYA-GL book has no account "1300"\. .* call the chart tool/);
+    await expect(asked).rejects.toThrow(/^The (open DIYA-GL )?book has no account "1300"\. .*chart tool/);
   });
 
   it("trial_balance and a nominal ledger answer for an account that the engine works out and no chart declares", async () => {

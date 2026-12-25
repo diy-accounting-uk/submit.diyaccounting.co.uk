@@ -139,7 +139,9 @@ export async function applyEdits(session, tool, edits, further) {
   requireDeclaredAccounts(session.book, accountsNamedIn(edits));
   const start = { book: session.book, lines: session.lines };
   const edited =
-    edits.length > 0 ? DIYA_GL_TOOLS.edit_lines.handler({ book: null, lines: null }, { edits, ...start }) : { ...start, movedFigures: [] };
+    edits.length > 0
+      ? await DIYA_GL_TOOLS.edit_lines.handler({ book: null, lines: null }, { edits, ...start })
+      : { ...start, movedFigures: [] };
   const changed = further ? further(edited) : edited;
   const { book, lines } = changed;
   const candidate = candidateSession(session, book, lines);

@@ -363,7 +363,7 @@ describe("the check counts open_book and checks answer", () => {
   // it, and its total is the engine's own.
   const APP_TOTALS = {
     "precision-code-ltd-full": { pass: 1201, attention: 7 },
-    "brickwork-pro-ltd-vat": { pass: 1120, attention: 0 },
+    "brickwork-pro-ltd-vat": { pass: 1121, attention: 0 },
     "brickwork-pro-se-vat": { pass: 903, attention: 0 },
     "landlord-uk-property": { pass: 665, attention: 0 },
   };

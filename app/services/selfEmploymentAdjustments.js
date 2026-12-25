@@ -6,8 +6,9 @@
 // DIYA-GL book. The quarterly updates read the sales, purchases and bank lines and no journal line, so what the
 // journals add to an account in the year is what the summary lacks. Pure, so the browser's books bundle runs it.
 
+import { accountOfLongCode } from "@diy-accounting-uk/diya-gl/dist/app/lib/account-codes.js";
 import {
-  resolveBstPurchaseCodeMap,
+  BST_PURCHASE_CODE_MAP,
   SE_PURCHASE_CODE_MAP,
   TAXI_PURCHASE_CODE_MAP,
 } from "@diy-accounting-uk/diya-gl/dist/app/lib/scenario-extractor.js";
@@ -63,17 +64,27 @@ const EXPENSE_FIELDS = {
     o: "otherExpenses",
   },
 };
-// A Basic Sole Trader book can be kept on the Taxi Driver chart, where the same numbers are other accounts.
-const PURCHASE_CODES_OF = { se: () => SE_PURCHASE_CODE_MAP, bst: resolveBstPurchaseCodeMap, taxi: () => TAXI_PURCHASE_CODE_MAP };
-const TURNOVER_ACCOUNTS = { se: ["4000", "4001", "4002", "4003"], bst: ["4000", "4001", "4002", "4003", "4004", "4005"], taxi: ["4000"] };
-const BAD_DEBT_ACCOUNTS = { se: ["4005"] };
+const PURCHASE_CODES = { se: SE_PURCHASE_CODE_MAP, bst: BST_PURCHASE_CODE_MAP, taxi: TAXI_PURCHASE_CODE_MAP };
+
+const accountsOf = (chart, ...longCodes) => longCodes.map((longCode) => accountOfLongCode(chart, longCode));
+const PRODUCT_SALES = ["sales-product-a", "sales-product-b", "sales-product-c", "other-income"];
+const TURNOVER_ACCOUNTS = {
+  se: accountsOf("se", ...PRODUCT_SALES),
+  // A Basic Sole Trader book can be kept on the Taxi Driver chart, which names its first two sales accounts otherwise.
+  bst: [
+    ...accountsOf("bst", ...PRODUCT_SALES, "investment-grants-received", "bad-debts-written-off"),
+    ...accountsOf("taxi", "fares", "other-business-income"),
+  ],
+  taxi: accountsOf("taxi", "fares"),
+};
+const BAD_DEBT_ACCOUNTS = { se: accountsOf("se", "bad-debts-written-off") };
 // The code map puts loan interest with the professional fees, as the workbook does. The update files it as interest.
-const LOAN_INTEREST_ACCOUNTS = { se: ["5803"] };
+const LOAN_INTEREST_ACCOUNTS = { se: accountsOf("se", "interest-payable") };
 
 /**
  * HMRC's field for an account of a sole trader's book, or undefined for an account that reaches no field of the summary.
  * @param {Object} book
- * @param {string} account
+ * @param {string} account - its long code, as every book has it once it is read
  * @returns {{group: "income"|"expenses", field: string}|undefined}
  */
 export function summaryFieldOf(book, account) {
@@ -81,7 +92,7 @@ export function summaryFieldOf(book, account) {
   if (TURNOVER_ACCOUNTS[product].includes(account)) return { group: "income", field: "turnover" };
   if (BAD_DEBT_ACCOUNTS[product]?.includes(account)) return { group: "expenses", field: "irrecoverableDebts" };
   if (LOAN_INTEREST_ACCOUNTS[product]?.includes(account)) return { group: "expenses", field: "interestOnBankOtherLoans" };
-  const field = EXPENSE_FIELDS[product][PURCHASE_CODES_OF[product](book)[account]];
+  const field = EXPENSE_FIELDS[product][PURCHASE_CODES[product][account]];
   return field && { group: "expenses", field };
 }
 

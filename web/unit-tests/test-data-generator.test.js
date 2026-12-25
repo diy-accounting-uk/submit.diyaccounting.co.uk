@@ -8,6 +8,8 @@ import { describe, test, expect, beforeEach, vi } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { longCodeOf } from "@diy-accounting-uk/diya-gl/dist/app/lib/account-codes.js";
+import { readBookSource } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
 
 // Load the test data generator script
 const __filename = fileURLToPath(import.meta.url);
@@ -260,7 +262,7 @@ describe("test-data-generator", () => {
       expect(parsed.book.documentInfo).toMatchObject({
         "periodCoveredStart": "2025-10-01",
         "periodCoveredEnd": "2026-09-30",
-        "diya-gl:formatVersion": "diya-gl/4",
+        "diya-gl:formatVersion": "diya-gl/5",
       });
       expect(parsed.book.entityInformation["diya-gl:vatRegistered"]).toBe(true);
       expect(parsed.book["diya-gl:sample"]).toEqual({ scenario: "developer-test-data", asOf: "2026-09-30" });
@@ -269,6 +271,17 @@ describe("test-data-generator", () => {
         ["purchases", "2026-07-01", 0.2],
       ]);
       expect(parsed.lines[0].amount).toBeGreaterThan(parsed.lines[1].amount);
+    });
+
+    test("names its accounts as the Self Employed chart does, and is read as it is written", async () => {
+      const written = testDataGenerator.generateTestVatBook({ periodStart: "2026-07-01", periodEnd: "2026-09-30" });
+      const { book, lines } = JSON.parse(written);
+      const declared = { sales: Object.keys(book.accounts.sales), purchases: Object.keys(book.accounts.purchases) };
+      expect(declared).toEqual({ sales: [longCodeOf("se", "4000")], purchases: [longCodeOf("se", "5000")] });
+      expect(lines.map((line) => line.accountMainID)).toEqual([...declared.sales, ...declared.purchases]);
+      const read = await readBookSource(new TextEncoder().encode(written), "test.diya-gl.json");
+      expect(read.lines).toEqual(lines);
+      expect(Object.keys(read.book.accounts.sales)).toEqual(declared.sales);
     });
 
     test("handles missing elements gracefully", () => {

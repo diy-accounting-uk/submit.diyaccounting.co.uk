@@ -28,15 +28,15 @@ const COMPANY = {
 // The return's tax, the accounts' charge and the workbook's own tax, for each example.
 const EXAMPLES = [
   ["fixtures/diya-gl/dormant-ltd", 0, 0, 0],
-  ["fixtures/diya-gl/precision-code-ltd", 31282.21, 31282, 28737.59],
-  ["fixtures/diya-gl/precision-code-ltd-accruals", 31457.1, 31457, 28912.49],
-  ["fixtures/diya-gl/precision-code-ltd-loan", 31282.21, 31282, 28737.59],
-  ["fixtures/diya-gl/precision-code-ltd-loan-large", 74299.25, 74299, 71898.67],
-  ["fixtures/diya-gl/precision-code-ltd-provisions", 31123.21, 31123, 28578.59],
-  ["fixtures/diya-gl/precision-code-ltd-year-before", 31282.21, 31282, 28737.59],
+  ["fixtures/diya-gl/precision-code-ltd", 31282.21, 31282, 31282.12],
+  ["fixtures/diya-gl/precision-code-ltd-accruals", 31457.1, 31457, 31457.02],
+  ["fixtures/diya-gl/precision-code-ltd-loan", 31282.21, 31282, 31282.12],
+  ["fixtures/diya-gl/precision-code-ltd-loan-large", 74299.25, 74299, 74299.17],
+  ["fixtures/diya-gl/precision-code-ltd-provisions", 31123.21, 31123, 31123.12],
+  ["fixtures/diya-gl/precision-code-ltd-year-before", 31282.21, 31282, 31282.12],
   ["fixtures/diya-gl/willow-design-ltd", 6080, 6080, 6080],
   ["mcp/test/fixtures/brickwork-pro-ltd-vat", 1514.11, 1514, 1514.11],
-  ["mcp/test/fixtures/precision-code-ltd-full", 31774.99, 31775, 29263.56],
+  ["mcp/test/fixtures/precision-code-ltd-full", 31774.99, 31775, 31774.9],
 ];
 
 // The director's loan that a book shows as lent in its year, which the return asks about.
@@ -84,9 +84,9 @@ describe("a book of more than twelve months", () => {
   const book = buildNewBook({ product: "ltd", businessName: COMPANY.companyName, yearEnd: "2026-03-31" });
   book.documentInfo.periodCoveredStart = "2025-01-01";
   const lines = [
-    line("S-1", "sales", "2025-06-01", "4000", 120000),
-    line("P-1", "purchases", "2025-07-01", "5900", 10000),
-    line("P-2", "purchases", "2026-02-01", "5900", 4000),
+    line("S-1", "sales", "2025-06-01", "sales-product-a", 120000),
+    line("P-1", "purchases", "2025-07-01", "fixed-asset-purchases", 10000),
+    line("P-2", "purchases", "2026-02-01", "fixed-asset-purchases", 4000),
   ];
 
   test("gives each of its two returns its own period's allowances, and their tax is the accounts' charge", async () => {
@@ -126,7 +126,7 @@ describe("the boxes that the package's computation answers", () => {
     ["a year that spans 1 April 2023, when the limits changed", "2023-12-31", [undefined, 0, 0]],
     ["a year that spans another 1 April", "2025-12-31", [0, undefined, undefined]],
   ])("%s files the associated companies as the package does", async (_label, yearEnd, expected) => {
-    const lines = [line("S-1", "sales", `${yearEnd.slice(0, 4)}-06-01`, "4000", 60000)];
+    const lines = [line("S-1", "sales", `${yearEnd.slice(0, 4)}-06-01`, "sales-product-a", 60000)];
     const { ours, theirs } = await boxesOf({ book: newBook(yearEnd), lines });
     for (const [index, box] of [326, 327, 328].entries()) {
       expect(ours[box], `box ${box}`).toBe(expected[index]);
@@ -136,12 +136,14 @@ describe("the boxes that the package's computation answers", () => {
 
   test("a special rate asset puts its annual investment allowance in box 695 and an ordinary one in box 705", async () => {
     const book = newBook("2026-03-31", (made) => {
-      made.fixedAssets = [{ assetID: "A-1", description: "Air conditioning", capitalAllowancePool: "special", accountMainID: "5900" }];
+      made.fixedAssets = [
+        { assetID: "A-1", description: "Air conditioning", capitalAllowancePool: "special", accountMainID: "fixed-asset-purchases" },
+      ];
     });
     const lines = [
-      line("S-1", "sales", "2025-06-01", "4000", 90000),
-      line("P-1", "purchases", "2025-07-01", "5900", 10000, { "diya-gl:assetID": "A-1" }),
-      line("P-2", "purchases", "2025-07-02", "5900", 4000),
+      line("S-1", "sales", "2025-06-01", "sales-product-a", 90000),
+      line("P-1", "purchases", "2025-07-01", "fixed-asset-purchases", 10000, { "diya-gl:assetID": "A-1" }),
+      line("P-2", "purchases", "2025-07-02", "fixed-asset-purchases", 4000),
     ];
     const { ours, theirs } = await boxesOf({ book, lines });
     expect([ours[690], ours[695], ours[705]]).toEqual([14000, 10000, 4000]);
@@ -150,9 +152,9 @@ describe("the boxes that the package's computation answers", () => {
 
   test("a purchase on the side of a refund, and plant that could be new, reach the return's answers", async () => {
     const lines = [
-      line("S-1", "sales", "2025-06-01", "4000", 3_000_000),
-      line("P-1", "purchases", "2025-07-01", "5900", 1_500_000),
-      line("P-2", "purchases", "2025-07-02", "5500", 100, { debitCreditCode: "C" }),
+      line("S-1", "sales", "2025-06-01", "sales-product-a", 3_000_000),
+      line("P-1", "purchases", "2025-07-01", "fixed-asset-purchases", 1_500_000),
+      line("P-2", "purchases", "2025-07-02", "advertising", 100, { debitCreditCode: "C" }),
     ];
     const accounts = await deriveSmallCompanyAccounts({ book: newBook("2026-03-31"), lines });
     expect(accounts.sideUnclear.map(({ entryNumber }) => entryNumber)).toEqual(["P-2"]);

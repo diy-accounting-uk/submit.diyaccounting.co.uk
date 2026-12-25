@@ -42,6 +42,18 @@ export function bookFileOf({ product, book, lines }) {
 }
 
 /**
+ * A copy's book and lines as the library reads them. The account's copy is read so, and names each account by its long
+ * code, so a browser's copy in an earlier format is the same book only when it is read too.
+ * @param {{readBookSource: Function}} bundle - the books bundle
+ * @param {{product: string, book: object, lines: object[]}} copy
+ * @returns {Promise<{book: object, lines: object[]}>}
+ */
+export async function copyAsRead(bundle, copy) {
+  const { book, lines } = await bundle.readBookSource(bookFileOf(copy), "book.json");
+  return { book, lines };
+}
+
+/**
  * The book of a zip that the account answers.
  * @param {{readBookSource: Function}} bundle - the books bundle
  * @param {string} zipBase64

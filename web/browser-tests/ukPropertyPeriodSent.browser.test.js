@@ -6,6 +6,7 @@
 
 import { test, expect } from "@playwright/test";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
+import { PROPERTY_ACCOUNT_WELSH_NAMES } from "@diy-accounting-uk/diya-gl/dist/app/lib/property-accounts.js";
 import { setTimeout as delay } from "timers/promises";
 import {
   bookFile,
@@ -457,4 +458,16 @@ test("a Welsh reader meets a refusal of the library in Welsh, with the figure an
   expect(line).toContain("Cyfanswm Incwm rhent yw -£200.00");
   expect(line).toContain("ar gyfer CN-3 ar 2 Mai 2025");
   expect(line).not.toMatch(/HMRC|comes to|Nothing filled/);
+});
+
+test("a Welsh reader meets the name of each account behind a figure in Welsh", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("siteLanguage", "cy"));
+  await openPeriod(page);
+  await identify(page, "2025-26", "2025-04-06", "2025-07-05");
+  await fill(page, bookFile([rent("2025-05-01", 100), cost("2025-05-02", "uk-property-repairs-and-maintenance", 25)]));
+  await page.locator("#submitBtn").click();
+  const checkPage = page.locator("main", { has: page.locator("#itsaCheckHeading") });
+  await expect(checkPage).toContainText(PROPERTY_ACCOUNT_WELSH_NAMES["uk-property-total-rent"]);
+  await expect(checkPage).toContainText(PROPERTY_ACCOUNT_WELSH_NAMES["uk-property-repairs-and-maintenance"]);
+  await expect(checkPage).not.toContainText("Property repairs and maintenance");
 });

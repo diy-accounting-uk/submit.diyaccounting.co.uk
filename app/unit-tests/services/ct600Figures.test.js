@@ -345,7 +345,7 @@ describe("a trading loss from the book", () => {
 
   beforeAll(async () => {
     const { book, lines } = loadDiyaGlData(BOOK_DIRECTORY);
-    const lossLines = lines.map((line) => (/^400\d$/.test(line.accountMainID) ? { ...line, amount: line.amount * 0.2 } : line));
+    const lossLines = lines.map((line) => (line.sourceJournalID === "sales" ? { ...line, amount: line.amount * 0.2 } : line));
     const loss = await companyBookResults(book, lossLines);
     const accounts = await deriveSmallCompanyAccounts({ book, lines: lossLines });
     lossFigures = { ...ct600FiguresFromResults(loss.results, accounts, loss.companyTax), ...COMPANY, incomeTaxDeducted: 0 };

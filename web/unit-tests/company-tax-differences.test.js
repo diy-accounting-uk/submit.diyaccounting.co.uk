@@ -19,8 +19,8 @@ const line = (entryNumber, sourceJournalID, postingDate, accountMainID, amount) 
 function newBook({ yearEnd = "2027-03-31", from, sales = 90000, plant = 0 } = {}) {
   const book = buildNewBook({ product: "ltd", businessName: "Alder Joinery Ltd", yearEnd });
   if (from) book.documentInfo.periodCoveredStart = from;
-  const lines = [line("S-1", "sales", "2026-09-01", "4000", sales), line("P-1", "purchases", "2026-09-02", "5500", 100)];
-  if (plant > 0) lines.push(line("P-2", "purchases", "2026-09-03", "5900", plant));
+  const lines = [line("S-1", "sales", "2026-09-01", "sales-product-a", sales), line("P-1", "purchases", "2026-09-02", "advertising", 100)];
+  if (plant > 0) lines.push(line("P-2", "purchases", "2026-09-03", "fixed-asset-purchases", plant));
   return { book, lines };
 }
 
