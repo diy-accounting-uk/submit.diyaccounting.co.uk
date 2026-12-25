@@ -1,0 +1,339 @@
+{
+  "$schema": "./scene-script.schema.json",
+  "name": "vat-return-welsh",
+  "title": "File a VAT return in Welsh",
+  "description": "A signed-in Welsh reader chooses Cymraeg, signs in, fills the VAT return from a DIYA-GL book, files it with HMRC's test service and reads the receipt, all on the Welsh pages.",
+  "auth": "user",
+  "pages": [
+    "web/public/index.html",
+    "web/public/auth/login.html",
+    "web/public/bundles.html",
+    "web/public/pass.html",
+    "web/public/hmrc/vat/submitVat.html",
+    "web/public/hmrc/receipt/receipts.html"
+  ],
+  "environments": ["simulator"],
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "deviceScaleFactor": 2,
+  "fps": 30,
+  "pacing": {
+    "perCharMs": 90,
+    "betweenActionsMs": 700,
+    "aroundMotionMs": 600,
+    "minResidualMs": 150,
+    "timerThresholdMs": 250,
+    "timerFullScaleMs": 5000,
+    "waitCompressionAfterMs": 6000,
+    "waitCompressionFactor": 8
+  },
+  "captions": {
+    "fontPx": 40,
+    "lineHeightPx": 56,
+    "maxLines": 2,
+    "maxCharsPerLine": 46,
+    "charsPerSecond": 15,
+    "minMs": 1500,
+    "fadeMs": 250,
+    "safeArea": {
+      "topPct": 5,
+      "bottomPct": 5,
+      "sidePct": 12.5
+    }
+  },
+  "suppress": [
+    "#syntheticIndicator",
+    "#feedbackEngagementBanner",
+    "#feedbackEngagementSection",
+    ".account-error",
+    "[data-action='retry-list']"
+  ],
+  "finalHoldMs": 3000,
+  "scenes": [
+    {
+      "id": "home",
+      "chapter": "Hafan",
+      "still": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "/",
+          "waitFor": "#mainContent"
+        },
+        {
+          "action": "click",
+          "target": ".language-switch a[hreflang='cy']",
+          "note": "The link keeps the choice in the browser, so it goes with the reader through sign-in and HMRC."
+        },
+        {
+          "action": "await",
+          "until": "html[lang='cy'] #mainContent",
+          "label": "Opening the Welsh page"
+        },
+        {
+          "action": "still",
+          "name": "home"
+        }
+      ]
+    },
+    {
+      "id": "sign-in",
+      "chapter": "Mewngofnodi",
+      "still": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": "a.login-link"
+        },
+        {
+          "action": "await",
+          "until": "html[lang='cy'] #loginWithMockOAuth2",
+          "label": "Opening the sign-in page"
+        },
+        {
+          "action": "still",
+          "name": "sign-in"
+        },
+        {
+          "action": "click",
+          "target": "#loginWithMockOAuth2",
+          "expectsNavigation": true,
+          "note": "The login action looks for the English words of the sign-in page, so these steps sign in by element."
+        },
+        {
+          "action": "fill",
+          "target": "input[name='username']",
+          "value": "user"
+        },
+        {
+          "action": "fill",
+          "target": "textarea[name='claims']",
+          "value": "{\"email\":\"synthetic-user@test.diyaccounting.co.uk\"}"
+        },
+        {
+          "action": "click",
+          "target": "input[type='submit']",
+          "expectsNavigation": true
+        },
+        {
+          "action": "await",
+          "until": "html[lang='cy'] a.login-link",
+          "label": "Back from sign-in"
+        },
+        {
+          "action": "still",
+          "name": "signed-in"
+        }
+      ]
+    },
+    {
+      "id": "day-pass",
+      "chapter": "Tocyn diwrnod",
+      "still": true,
+      "steps": [
+        {
+          "action": "createPass",
+          "bundle": "Day pass",
+          "testPass": true
+        },
+        {
+          "action": "click",
+          "target": "nav.main-nav a[href*='bundles.html']"
+        },
+        {
+          "action": "await",
+          "until": "html[lang='cy'] #passInput",
+          "label": "Opening the bundles"
+        },
+        {
+          "action": "type",
+          "target": "#passInput",
+          "text": "{{passCode}}"
+        },
+        {
+          "action": "still",
+          "name": "bundles"
+        },
+        {
+          "action": "click",
+          "target": "#redeemPassBtn"
+        },
+        {
+          "action": "await",
+          "until": "html[lang='cy'] #passRedeemBtn",
+          "label": "Reading the pass"
+        },
+        {
+          "action": "still",
+          "name": "pass"
+        },
+        {
+          "action": "click",
+          "target": "#passRedeemBtn"
+        },
+        {
+          "action": "await",
+          "until": "#passHomeLink",
+          "label": "Adding the day pass",
+          "timeoutMs": 60000
+        },
+        {
+          "action": "still",
+          "name": "pass-added"
+        },
+        {
+          "action": "click",
+          "target": "#passHomeLink"
+        },
+        {
+          "action": "await",
+          "until": "html[lang='cy'] #dynamicActivities button",
+          "label": "Opening the activities"
+        },
+        {
+          "action": "hold",
+          "ms": 800
+        },
+        {
+          "action": "still",
+          "name": "activities"
+        }
+      ]
+    },
+    {
+      "id": "vat-form",
+      "chapter": "Y Ffurflen TAW",
+      "still": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "/cy/hmrc/vat/submitVat.html",
+          "waitFor": "#vatSubmissionForm"
+        },
+        {
+          "action": "testScenario",
+          "value": "QUARTERLY_2026_Q3_OPEN",
+          "note": "The simulator holds a quarter of the DIYA-GL book's year open."
+        },
+        {
+          "action": "still",
+          "name": "vat-form"
+        },
+        {
+          "action": "fill",
+          "target": "#periodEnd",
+          "value": "2026-09-30"
+        },
+        {
+          "action": "dropFile",
+          "target": "#booksImportDrop",
+          "file": "videos/books/brickwork-pro-se-vat-2026-27.json",
+          "note": "The DIYA-GL book gives the VAT registration number, and the form files no other."
+        },
+        {
+          "action": "await",
+          "until": "#vatLoadedLine:not(:empty)",
+          "label": "Filling the nine boxes",
+          "timeoutMs": 30000
+        },
+        {
+          "action": "hold",
+          "ms": 600
+        },
+        {
+          "action": "scroll",
+          "target": "#vatDueSales"
+        },
+        {
+          "action": "rest"
+        },
+        {
+          "action": "still",
+          "name": "vat-form-filled"
+        },
+        {
+          "action": "click",
+          "target": "#declaration"
+        },
+        {
+          "action": "still",
+          "name": "vat-declaration"
+        }
+      ]
+    },
+    {
+      "id": "submit",
+      "chapter": "Ffeilio gyda CThEF",
+      "still": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": "#submitBtn",
+          "expectsNavigation": true
+        },
+        {
+          "action": "hmrcAuthorise",
+          "timeoutMs": 60000
+        }
+      ]
+    },
+    {
+      "id": "receipt",
+      "chapter": "Y dderbynneb",
+      "still": true,
+      "steps": [
+        {
+          "action": "await",
+          "until": "html[lang='cy'] #receiptDisplay",
+          "label": "Waiting for HMRC",
+          "timeoutMs": 60000
+        },
+        {
+          "action": "scroll",
+          "target": "#receiptDisplay h3"
+        },
+        {
+          "action": "rest"
+        },
+        {
+          "action": "hold",
+          "ms": 1000
+        },
+        {
+          "action": "still",
+          "name": "receipt"
+        },
+        {
+          "action": "click",
+          "target": "#receiptLink"
+        },
+        {
+          "action": "await",
+          "until": "html[lang='cy'] .customer-copy-review",
+          "label": "Opening the receipt"
+        },
+        {
+          "action": "scroll",
+          "target": ".customer-copy-brand"
+        },
+        {
+          "action": "rest"
+        },
+        {
+          "action": "hold",
+          "ms": 1000
+        },
+        {
+          "action": "still",
+          "name": "receipt-copy"
+        },
+        {
+          "action": "hold",
+          "ms": 1500
+        }
+      ]
+    }
+  ]
+}

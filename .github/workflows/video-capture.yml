@@ -97,6 +97,7 @@ on:
           - 'file-dormant-accounts'
           - 'micro-entity-accounts-by-software-2028'
           - 'vat-return-due-date'
+          - 'vat-return-welsh'
           - 'timer-check'
         default: 'tour'
       environment-name:
