@@ -226,7 +226,7 @@ test.describe("foreign property quarterly update from a DIYA-GL book", () => {
     });
     await expect(page.locator("#fp-1-rentAmount")).toHaveValue("£1,000.00");
     await expect(status(page)).toContainText(
-      "These entries are proposed or cancelled, so they are not in the figures: S-9 (R-2 of 1 May 2025).",
+      "These entries are proposed or cancelled, so they are not in the figures: S-9 for R-2 of 1 May 2025.",
     );
   });
 
@@ -304,7 +304,7 @@ test.describe("foreign property quarterly update from a DIYA-GL book", () => {
     await fillIdentity(page);
     await fillFromForeignBook(page, { lines: LINES });
     await loadBook(page, foreignBook({ lines: [posting("4150", 5, undefined, { entryNumber: "S-1" })] }), "second.json");
-    await expect(status(page)).toContainText("These entries name no property: S-1 (R-1 of 1 May 2025).");
+    await expect(status(page)).toContainText("These entries name no property: S-1 for R-1 of 1 May 2025.");
     await expect(page.locator("#fp-1")).toHaveCount(0);
     await expectNothingFiles(page, calls);
   });
