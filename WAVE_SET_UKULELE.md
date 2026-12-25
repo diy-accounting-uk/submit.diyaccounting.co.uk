@@ -177,6 +177,7 @@ State: pending.
 - **First: the next year opens on the tax that the accounts charge.** `diya-gl-roll-forward.js` takes last year's tax and reserves from the workbook's Corporation Tax, and Submit's accounts now charge `deriveCompanyTax`. For the example Precision Code the next year opens with reserves of 306,627, and the filed accounts say 304,083. A `test.todo` in `rolledBookPriorYear.test.js` holds it. It must be live before accounts are filed from a rolled year.
 - **A long period with two numbers of associated companies, or a claim for part of a loss,** changes the return's tax and not the accounts'.
 - **The marginal relief limits of a year of 365 days that spans 1 April 2023.** The return scales them by 365/366, as HMRC's calculator does; the library gives the full limits. Box 440 and the accounts' charge differ by £7.69 on a profit of £60,000. No later year up to 2027 differs.
+- **The filing view takes a start date.** The view on diya-gl.co.uk reads whole quarters, so a first VAT period opens the VAT form and is not checked there with its lines. It needs `?from=` in the spreadsheets repository.
 - A tool that adds property accounts to a DIYA-GL book that has none: today only `new_book` gives them.
 - Home page: "1 or 2 tokens" names no filing that takes 2; a disabled button says "Insufficient tokens" twice, with no link to Bundles.
 - Bundles page: Resident Ltd does not name the confirmation statement's fee; the Welsh button says "Day pass" where the catalogue says "Tocyn diwrnod"; "or £0.99/month" is a 21 px target.
