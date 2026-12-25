@@ -19,7 +19,7 @@ The operator then ran `/wave-set` with the session's answer as its text (2026-12
 
 ## Status
 
-defined 2026-12-25, refined the same day against submit cc7a64429 and spreadsheets 5dad049b2. Held until the operator starts it.
+approved 2026-12-25 (the operator's `/collab-loop venture`). Building wave 1 in both repositories.
 
 ## The goal
 
@@ -89,7 +89,7 @@ Not in the set:
 | sheet | JNL5, JNL1, WCT1, RYT1, JNL6 | Opus; JNL5 and JNL6 Sonnet | `app/templates/ltd/`, `app/lib/diya-gl-roll-forward.js`, `app/lib/derivations/company-tax.js`, `app/templates-1/` (new), `app/products/ltd/`, `app/lib/calculators/ltd.js`, `app/lib/anchors/ltd.js`, `app/lib/app-resources.js`, `app/lib/diya-gl-view-server.js`, `scripts/build-diya-gl-bundle.mjs`, `scripts/build-runner.mjs`, `app/bin/write-sweep-set.js`, `diya-gl/README.md`, `diya-gl-docs.md` |
 | faults | SPF1, SPF2 | Sonnet; SPF2 Haiku | `app/products/se/`, `.githooks/`, `app/test/written-workbook-stored-today.test.js` |
 
-State: pending.
+State: building since 2026-12-25 on `claude/venture-w01`, from 5dad049b2. sheet: linden (JNL1, WCT1, RYT1) and dynamo (JNL5); JNL6 goes to mistral when JNL1 is done. faults: mistral (SPF1) and dynamo (SPF2, after JNL5). Integrator: apex.
 
 **W2**
 
@@ -126,7 +126,7 @@ State: pending.
 | new-videos | YT23's four scripts: a VAT return, a confirmation statement, micro-entity accounts, a Company Tax Return | Opus | the four new `videos/*.json`, their entries in `videos/publish.json`, the option list of `video-capture.yml` |
 | pictures | what MKS2 to MKS6 need: a phone width, a Welsh locale, obligations dated this year, a practice with three clients, an affiliate with referrals | Sonnet | `scripts/site-video-capture.js`, `videos/scene-script.schema.json`, `scripts/lib/video/browserLocale.js`, `app/http-simulator/routes/vat-obligations.js`, `vat-liabilities.js`, `agent-authorisation.js`, the VAT files of `app/http-simulator/scenarios/`, `app/bin/simulatorCommissionRoutes.js` |
 
-State: pending.
+State: building since 2026-12-25 on `claude/venture-w01`, from c95483745 (the tip of PR #1017). captions: bugle (CAP1, then the scripts of VMF1 and VMF2) and dusk (VMF1's pages, simulator and recorder). new-videos: epoch (VAT return, confirmation statement) and flint (micro-entity accounts, Company Tax Return). pictures: jasper (MKS2, MKS4) and kestrel (MKS3, MKS5, MKS6). Integrator: anvil. The task files are in `target/venture/tasks/`.
 
 **W2** (after spreadsheets W3; the pin is a packed diya-gl of that wave until npm has the release)
 
