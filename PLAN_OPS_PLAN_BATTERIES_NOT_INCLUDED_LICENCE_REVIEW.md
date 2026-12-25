@@ -35,9 +35,11 @@
 
 The answers on the code names (operator, 2026-12-20): the themes "Keep as drawn"; a wave set has "One bird name a set" in every repository.
 
+> This PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md should stoll be included in "Part 2d. Plans held off the board" (operator, 2026-12-25)
+
 ## Status
 
-Planning, started 2026-12-18; merged from `PLAN_OPS_BATTERIES_NOT_INCLUDED.md`, `PLAN_OPS_LICENCE_AND_REPOSITORIES.md` and `PLAN_GROWTH_IXBRL_LIBRARY.md` on 2026-12-18. The tasks are held in this plan under "Tasks (held off the board)" (operator, 2026-12-18); LIC3's list is done, and OLIC3, the operator's marks on it, is held here. None starts until the operator says which.
+Held off the board by the operator (2026-12-18; said again 2026-12-25): every open task lives in this plan only, and none starts until the operator says which. Planning, started 2026-12-18; merged from `PLAN_OPS_BATTERIES_NOT_INCLUDED.md`, `PLAN_OPS_LICENCE_AND_REPOSITORIES.md` and `PLAN_GROWTH_IXBRL_LIBRARY.md` on 2026-12-18. The tasks are held in this plan under "Tasks (held off the board)" (operator, 2026-12-18); LIC3's list is done, and OLIC3, the operator's marks on it, is held here. None starts until the operator says which.
 
 LIC1's fixes are on prod in all four repositories (2026-12-22, wave set `raven`); what is left of LIC1 is the check of the files that BNI1b and IXL2 add, before LIC2 starts. No other task of this plan is in a set, because the sets lemur, mako, narwhal and olive are dropped, and this plan holds the order of its tasks ("Order", operator 2026-12-20). LIC1's report is done (2026-12-20); its fixes M3 and M4 are on main (submit PR #980, d1523731f). LIC2 in Submit runs over today's tree and checks again when BNI1b and IXL2 land (operator, 2026-12-19: "Now, again later"); in the other repositories it runs in full.
 
