@@ -35,7 +35,8 @@
       "properties": {
         "width": { "type": "integer", "minimum": 1 },
         "height": { "type": "integer", "minimum": 1 }
-      }
+      },
+      "description": "The CSS viewport the pages lay out at. A run with --phone plays the same script at 390x844 with touch, rendered at 3x, and runs its workbook scenes off camera at this viewport."
     },
     "deviceScaleFactor": { "type": "number", "exclusiveMinimum": 0 },
     "frame": {

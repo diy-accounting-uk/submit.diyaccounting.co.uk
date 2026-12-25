@@ -67,6 +67,7 @@ import { buildCaptureManifest, writeCaptureManifest } from "./lib/video/pipeline
 import { collectSecrets, assertNoSecrets } from "./lib/video/secrets.js";
 import { writeCardFreeStill, prepareStillsDir } from "./lib/video/stepStill.js";
 import { viewportForScene, largestViewport, stillClip } from "./lib/video/sceneFrame.js";
+import { PHONE_CONTEXT, drivesWorkbook, phoneScript } from "./lib/video/phoneRun.js";
 import { captureOverlayConfig } from "./lib/video/captureOverlayConfig.js";
 import { captureBrowserEnv } from "./lib/video/browserLocale.js";
 import { consentAnswerFor } from "./lib/video/consentAnswer.js";
@@ -90,6 +91,7 @@ function parseArgs(argv) {
     keepFrames: false,
     headed: false,
     narration: true,
+    phone: false,
   };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -130,6 +132,9 @@ function parseArgs(argv) {
       case "--no-narration":
         args.narration = false;
         break;
+      case "--phone":
+        args.phone = true;
+        break;
       case "--help":
         printHelp();
         process.exit(0);
@@ -151,7 +156,7 @@ function printHelp() {
 Options:
   --script <path>      scene script JSON (required)
   --base-url <url>     site to record (required, or DIY_SUBMIT_BASE_URL, unless the script declares "localApp")
-  --out <dir>           output directory (default: target/videos/<name>)
+  --out <dir>           output directory (default: target/videos/<name>, or target/videos/<name>-phone with --phone)
   --fps <n>              override the output frame rate
   --speed <x>           scale all three pacing groups (default 1.0)
   --scene <ids>          comma-separated scene ids to run at full pace; others run fast
@@ -161,6 +166,7 @@ Options:
   --keep-frames          do not delete frames/ after encode
   --headed               watch it run locally
   --no-narration         skip Amazon Polly narration (default: on, unless --stills-only)
+  --phone                play the script at a phone's layout: 390x844, touch, 3x; workbook scenes run off camera
   --help                 this message`);
 }
 
@@ -290,7 +296,8 @@ async function main() {
   // The engagement steps play as caption and hold steps with a banner or an end card, so everything
   // after this line sees only steps it already knows. The "Next:" line and the end card name the next
   // video on the path that youtube.toml gives this one.
-  const validScript = fillScriptFromCells(validateScript(rawScript));
+  const desktopScript = fillScriptFromCells(validateScript(rawScript));
+  const validScript = args.phone ? phoneScript(desktopScript) : desktopScript;
   const script = expandEngagementSteps(validScript, needsPath(validScript) ? loadNextOnPath(validScript.name) : null);
 
   // A scene script whose target is not the submit site at all (an MCP Inspector session, say)
@@ -312,7 +319,7 @@ async function main() {
     throw new Error('--base-url <url> is required (or set DIY_SUBMIT_BASE_URL, or declare "localApp" in the scene script)');
   }
 
-  const outDir = path.resolve(args.out || path.join("target/videos", script.name));
+  const outDir = path.resolve(args.out || path.join("target/videos", args.phone ? `${script.name}-phone` : script.name));
   const framesDir = path.join(outDir, "frames");
   const stillsDir = path.join(outDir, "stills");
   const narrationDir = path.join(outDir, "narration");
@@ -401,17 +408,18 @@ async function main() {
   }
 
   const browser = await chromium.launch({ headless: !args.headed, env: captureBrowserEnv(process.env) });
-  const context = await browser.newContext({
-    viewport: script.viewport,
+  const contextOptions = {
+    viewport: desktopScript.viewport,
     locale: "en-GB",
     timezoneId: "Europe/London",
-    deviceScaleFactor: scaleFactor,
+    deviceScaleFactor: effectiveScaleFactor(desktopScript),
     // Same marker playwright.config.js appends for every behaviour-test and probe run
     // (app/lib/visitorClassifier.js), so a recording against a real deployment tags as
     // synthetic rather than a human visitor.
     userAgent:
       "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 DIYAccountingProbe/1",
-  });
+  };
+  const context = await browser.newContext(args.phone ? { ...contextOptions, ...PHONE_CONTEXT } : contextOptions);
   await installDiyaGlSubmitOrigin(context, args.baseUrl);
   const consentAnswer = consentAnswerFor(script);
   if (consentAnswer) {
@@ -454,6 +462,15 @@ async function main() {
     if (addOnPageLogging) addOnPageLogging(tab);
     await installOverlay(tab, overlayConfig);
   };
+
+  // On a touch page the spreadsheet editor stops answering cell moves once an entry is typed, so a phone
+  // run fills the workbooks on a desktop page. They reach the site as the saved package on disk.
+  let workbookPage = null;
+  if (args.phone && script.scenes.some(drivesWorkbook)) {
+    workbookPage = await (await browser.newContext(contextOptions)).newPage();
+    await prepareFollowedTab(workbookPage);
+  }
+  let sitePage = page;
 
   const captureEnabled = !args.stillsOnly;
   const encodeEnabled = !args.stillsOnly && !args.noEncode;
@@ -527,6 +544,13 @@ async function main() {
         opener = null;
         lastReadEventCount = openerEventCount;
         if (capture) await capture.follow(page);
+      }
+      if (workbookPage && drivesWorkbook(scene) && page !== workbookPage) {
+        sitePage = page;
+        page = workbookPage;
+      } else if (page === workbookPage && !drivesWorkbook(scene)) {
+        page = sitePage;
+        hasNavigated = page.url() !== "about:blank";
       }
       // A script can mark a scene fastForward: true so it always runs sped up on every
       // recording (a repeated preamble such as sign-in and day pass) — the same zero-pacing
