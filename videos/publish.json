@@ -6391,7 +6391,7 @@
           "scene": "amend-quarter",
           "step": 0,
           "headline": "Correct your records first",
-          "caption": "A bill was left out. Correct your book first, then send the update again.",
+          "caption": "A bill was left out. Correct your DIYA-GL book first, then send the update again.",
           "instruction": "Add the missing cost to your DIYA-GL book, then choose Go to amend a period summary."
         },
         {
@@ -8213,8 +8213,8 @@
           "scene": "import-book",
           "step": 0,
           "headline": "Drop your book",
-          "caption": "Drop your diya-gl book on the form.",
-          "instruction": "Drop your diya-gl book on the box that says Drop a file here."
+          "caption": "Drop your DIYA-GL book on the form.",
+          "instruction": "Drop your DIYA-GL book on the box that says Drop a file here."
         },
         {
           "scene": "import-book",

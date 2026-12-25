@@ -2,7 +2,7 @@
   "$schema": "./scene-script.schema.json",
   "name": "itsa-quarterly-from-books",
   "title": "Fill a quarterly update from a DIYA-GL book",
-  "description": "A signed-in walk through Making Tax Digital for Income Tax's quarterly update filled from a diya-gl book: drop the book on the form, check the quarter's figures it fills, and submit the update to HMRC's test service.",
+  "description": "A signed-in walk through Making Tax Digital for Income Tax's quarterly update filled from a DIYA-GL book: drop the book on the form, check the quarter's figures it fills, and submit the update to HMRC's test service.",
   "auth": "user",
   "pages": [
     "web/public/index.html",
@@ -190,10 +190,10 @@
           "action": "dropFile",
           "target": "#booksImportDrop",
           "file": "videos/books/brickwork-pro-se-vat.json",
-          "caption": "Drop your diya-gl book on the form.",
+          "caption": "Drop your DIYA-GL book on the form.",
           "headline": "Drop your book",
           "keyWord": "book",
-          "instruction": "Drop your diya-gl book on the box that says Drop a file here."
+          "instruction": "Drop your DIYA-GL book on the box that says Drop a file here."
         },
         {
           "scrollTo": "h1",

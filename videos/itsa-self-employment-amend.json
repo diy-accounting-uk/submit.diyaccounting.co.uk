@@ -378,7 +378,7 @@
           "action": "goto",
           "url": "/hmrc/itsa/selfEmploymentPeriodAmend.html",
           "waitFor": "#itsaSelfEmploymentPeriodAmendForm",
-          "caption": "A bill was left out. Correct your book first, then send the update again.",
+          "caption": "A bill was left out. Correct your DIYA-GL book first, then send the update again.",
           "headline": "Correct your records first",
           "keyWord": "records",
           "instruction": "Add the missing cost to your DIYA-GL book, then choose Go to amend a period summary."
