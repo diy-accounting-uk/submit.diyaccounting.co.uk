@@ -89,7 +89,7 @@ Not in the set:
 | sheet | JNL5, JNL1, WCT1, RYT1, JNL6 | Opus; JNL5 and JNL6 Sonnet | `app/templates/ltd/`, `app/lib/diya-gl-roll-forward.js`, `app/lib/derivations/company-tax.js`, `app/templates-1/` (new), `app/products/ltd/`, `app/lib/calculators/ltd.js`, `app/lib/anchors/ltd.js`, `app/lib/app-resources.js`, `app/lib/diya-gl-view-server.js`, `scripts/build-diya-gl-bundle.mjs`, `scripts/build-runner.mjs`, `app/bin/write-sweep-set.js`, `diya-gl/README.md`, `diya-gl-docs.md` |
 | faults | SPF1, SPF2 | Sonnet; SPF2 Haiku | `app/products/se/`, `.githooks/`, `app/test/written-workbook-stored-today.test.js` |
 
-State: building since 2026-12-25 on `claude/venture-w01`, from 5dad049b2. sheet: linden (JNL1, then WCT1), pinnacle (WCT1's proof books), everest (RYT1's library part), dynamo (JNL5) and granite (JNL6's text). faults: mistral (SPF1) and husky (SPF2). Integrator: apex. The parts of W2 and W3 that share no file with W1 run beside it (operator, 2026-12-25: use every cloud session): jetty and kelp (JNL7), osprey and nadir (JNL8), fusion (JNL2's converter), iota (JNL10's script). They land on W2's branch, after W1.
+State: building since 2026-12-25 on `claude/venture-w01`, from 5dad049b2. sheet: linden (JNL1, then WCT1), pinnacle (WCT1's proof books), everest (RYT1's library part), dynamo (JNL5) and granite (JNL6's text). faults: mistral (SPF1) and dynamo (SPF2). Integrator: apex. The parts of W2 and W3 that share no file with W1 run beside it (operator, 2026-12-25: use every cloud session): jetty and kelp (JNL7), osprey and nadir (JNL8), fusion (JNL2's converter), husky (JNL9's generators), iota (JNL10's script). They land on W2's branch, after W1.
 
 **W2**
 
