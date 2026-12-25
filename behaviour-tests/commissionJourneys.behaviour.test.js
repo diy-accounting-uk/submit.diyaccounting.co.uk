@@ -135,6 +135,9 @@ function commissionApi(page, redeemerSub) {
   };
 }
 
+const FIRST_THREE_MONTHS = ["2026-01-01", "2026-02-01", "2026-03-01"];
+const monthPaid = (periodStart) => ({ bundleId: "resident-vat", interval: "month", periodStart });
+
 const view = (lines) => lines.map(({ state, tier, form, amountPence, holdReasons }) => ({ state, tier, form, amountPence, holdReasons }));
 const lastRelease = (lines) => new Date(Math.max(...lines.map((line) => new Date(line.releaseAt).getTime())));
 const justBefore = (lines) => new Date(Math.min(...lines.map((line) => new Date(line.releaseAt).getTime())) - 1);
@@ -152,10 +155,10 @@ test("J1 customer credit: a refund reverses one held line and the others become 
   const api = commissionApi(page, redeemerSub);
 
   let outcome;
-  for (const month of [0, 1, 2]) outcome = await api("invoicePaid", { month });
-  expect(view(outcome.lines)).toEqual([held("customer", "credit", 330), held("customer", "credit", 330), held("customer", "credit", 330)]);
+  for (const periodStart of FIRST_THREE_MONTHS) outcome = await api("invoicePaid", monthPaid(periodStart));
+  expect(view(outcome.lines)).toEqual([held("customer", "credit", 25), held("customer", "credit", 25), held("customer", "credit", 25)]);
 
-  outcome = await api("refund", { month: 2 });
+  outcome = await api("refund", { periodStart: FIRST_THREE_MONTHS[2] });
   expect(view(outcome.lines).map((line) => line.state)).toEqual(["held", "held", "reversed"]);
 
   outcome = await api("release", { asOf: justBefore(outcome.lines).toISOString() });
@@ -164,9 +167,9 @@ test("J1 customer credit: a refund reverses one held line and the others become 
   outcome = await api("release", { asOf: lastRelease(outcome.lines.slice(0, 2)).toISOString() });
   expect(outcome.summary).toMatchObject({ released: 2 });
   expect(view(outcome.lines).map(({ state, amountPence }) => ({ state, amountPence }))).toEqual([
-    { state: "payable", amountPence: 330 },
-    { state: "payable", amountPence: 330 },
-    { state: "reversed", amountPence: 330 },
+    { state: "payable", amountPence: 25 },
+    { state: "payable", amountPence: 25 },
+    { state: "reversed", amountPence: 25 },
   ]);
 });
 
@@ -180,14 +183,14 @@ test("J2 family: a cancel inside 30 days and an unapproved affiliate keep the fi
   );
   const api = commissionApi(page, redeemerSub);
 
-  let outcome = await api("invoicePaid", { month: 0 });
-  expect(view(outcome.lines)).toEqual([held("family", "cash", 1000)]);
-  expect(await api("invoicePaid", { month: 1 }).then((body) => body.result)).toEqual({ status: "no-commission" });
+  let outcome = await api("invoicePaid", monthPaid(FIRST_THREE_MONTHS[0]));
+  expect(view(outcome.lines)).toEqual([held("family", "cash", 78)]);
+  expect(await api("invoicePaid", monthPaid(FIRST_THREE_MONTHS[1])).then((body) => body.result)).toEqual({ status: "no-commission" });
 
   outcome = await api("cancel", { canceledAt: "2026-01-11T00:00:00.000Z" });
   outcome = await api("release", { asOf: lastRelease(outcome.lines).toISOString() });
   expect(outcome.summary).toMatchObject({ released: 0 });
-  expect(view(outcome.lines)).toEqual([{ ...held("family", "cash", 1000), holdReasons: ["early_cancel", "affiliate_not_approved"] }]);
+  expect(view(outcome.lines)).toEqual([{ ...held("family", "cash", 78), holdReasons: ["early_cancel", "affiliate_not_approved"] }]);
 });
 
 test("J3 affiliate applied, not approved: the line keeps the customer tier after approval and is payable after a late cancel", async ({
@@ -206,11 +209,11 @@ test("J3 affiliate applied, not approved: the line keeps the customer tier after
   const api = commissionApi(page, redeemerSub);
 
   await api("affiliate", { referrerSub, tier: "casual", state: "applied" });
-  await api("invoicePaid", { month: 0 });
+  await api("invoicePaid", monthPaid(FIRST_THREE_MONTHS[0]));
   await api("affiliate", { referrerSub, tier: "casual", state: "approved" });
-  await api("invoicePaid", { month: 1 });
-  let outcome = await api("invoicePaid", { month: 2 });
-  expect(view(outcome.lines)).toEqual([held("customer", "credit", 330), held("customer", "credit", 330), held("customer", "credit", 330)]);
+  await api("invoicePaid", monthPaid(FIRST_THREE_MONTHS[1]));
+  let outcome = await api("invoicePaid", monthPaid(FIRST_THREE_MONTHS[2]));
+  expect(view(outcome.lines)).toEqual([held("customer", "credit", 25), held("customer", "credit", 25), held("customer", "credit", 25)]);
 
   outcome = await api("cancel", { canceledAt: "2026-02-20T00:00:00.000Z" });
   outcome = await api("release", { asOf: lastRelease(outcome.lines).toISOString() });
@@ -233,8 +236,8 @@ test("J4 affiliate approved casual: cash lines wait 120 days, then become payabl
 
   await api("affiliate", { referrerSub, tier: "casual", state: "approved" });
   let outcome;
-  for (const month of [0, 1, 2]) outcome = await api("invoicePaid", { month });
-  expect(view(outcome.lines)).toEqual([held("casual", "cash", 330), held("casual", "cash", 330), held("casual", "cash", 330)]);
+  for (const periodStart of FIRST_THREE_MONTHS) outcome = await api("invoicePaid", monthPaid(periodStart));
+  expect(view(outcome.lines)).toEqual([held("casual", "cash", 25), held("casual", "cash", 25), held("casual", "cash", 25)]);
 
   outcome = await api("release", { asOf: justBefore(outcome.lines).toISOString() });
   expect(outcome.summary).toMatchObject({ released: 0 });
@@ -242,4 +245,37 @@ test("J4 affiliate approved casual: cash lines wait 120 days, then become payabl
   outcome = await api("release", { asOf: lastRelease(outcome.lines).toISOString() });
   expect(outcome.summary).toMatchObject({ released: 3 });
   expect(view(outcome.lines).map((line) => line.state)).toEqual(["payable", "payable", "payable"]);
+});
+
+test("J5 affiliate with referrals: the bundles page shows what is held, payable and paid, and the pass's own figures", async ({ page }) => {
+  addOnPageLogging(page);
+  await loginAs(page, { username: "j5-referrer", email: "synthetic-j5-referrer@test.diyaccounting.co.uk" });
+  await goToBundlesPage(page, screenshotPath);
+  await ensureBundleViaCheckout(page, "resident-vat", screenshotPath, { skipPass: true });
+  const referrerSub = await subOf(page);
+  const response = await page.request.post(new URL("/api/v1/simulator/commission", baseUrl).toString(), {
+    data: { action: "affiliateWithReferrals", referrerSub, asOf: new Date().toISOString() },
+  });
+  expect(response.ok(), await response.text()).toBe(true);
+  const { code, lines } = await response.json();
+  const pounds = (state) =>
+    `£${(lines.filter((line) => line.state === state).reduce((sum, line) => sum + line.amountPence, 0) / 100).toFixed(2)}`;
+
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.reload();
+    const earnings = page.locator("#commissionEarnings");
+    await expect(earnings.locator('[data-earnings="held"]')).toHaveText(`Held: ${pounds("held")}`, { timeout: 15000 });
+    await expect(earnings.locator('[data-earnings="payable"]')).toHaveText(`Payable: ${pounds("payable")}`);
+    await expect(earnings.locator('[data-earnings="paid"]')).toHaveText(`Paid: ${pounds("paid")}`);
+    await expect(earnings.locator('[data-earnings="releases"]')).toHaveText(
+      /^£1\.23 releases on .+; £3\.89 releases on .+; £1\.48 releases on .+$/,
+    );
+    await expect(page.locator("#affiliateApplyState")).toHaveText("You are an approved affiliate.");
+    const passFigures = page.locator(`#generatedPassesList [data-pass-code="${code}"] .pass-figures`);
+    await expect(passFigures).toContainText("Subscribers");
+    await expect(passFigures).toContainText("Paid charges6");
+    await page.locator("#myGeneratedPasses").evaluate((section) => section.scrollIntoView({ block: "start" }));
+    await takeScreenshot(page, { path: `${screenshotPath}/affiliate-earnings-${width}.png`, readerView: true });
+  }
 });
