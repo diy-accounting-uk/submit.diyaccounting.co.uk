@@ -434,12 +434,14 @@
           "instruction": "Enter the Business ID of the business the update is for."
         },
         {
+          "scrollTo": ".form-group:has(#businessId)",
           "action": "fill",
           "target": "#periodEndDate",
           "value": "2026-07-05",
           "caption": "Choose the quarter: 6 April to 5 July.",
           "headline": "Choose the quarter end",
           "keyWord": "quarter",
+          "headlineBeside": true,
           "instruction": "Enter the Period end date of the quarter."
         },
         {

@@ -168,12 +168,14 @@
           "instruction": "Enter the Business ID of the business the update is for."
         },
         {
+          "scrollTo": ".form-group:has(#businessId)",
           "action": "fill",
           "target": "#periodEndDate",
           "value": "2025-10-05",
           "caption": "Choose the date the quarter ends.",
           "headline": "Choose the quarter end",
           "keyWord": "quarter",
+          "headlineBeside": true,
           "instruction": "Enter the Period end date of the quarter."
         },
         {

@@ -364,6 +364,7 @@
           "instruction": "Choose the Tax year of the quarter."
         },
         {
+          "scrollTo": ".form-group:has(#businessId)",
           "action": "fill",
           "target": "#periodStartDate",
           "value": "2026-04-06"

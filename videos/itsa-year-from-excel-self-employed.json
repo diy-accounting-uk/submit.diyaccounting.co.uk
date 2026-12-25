@@ -877,6 +877,7 @@
           "value": "2026-27"
         },
         {
+          "scrollTo": ".form-group:has(#businessId)",
           "action": "fill",
           "target": "#periodEndDate",
           "value": "2027-04-05",
