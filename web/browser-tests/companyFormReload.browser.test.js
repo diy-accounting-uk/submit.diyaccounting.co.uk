@@ -24,6 +24,17 @@ async function type(page, id, text) {
   await page.locator(`#${id}`).fill(text);
 }
 
+test("a book that does not describe the business leaves the principal activity empty, and the form asks for it", async ({ page }) => {
+  const previews = await open(page, "tax");
+  await fill(page, bookFile(trading));
+  await page.locator("#regimeSmall").check();
+  await expect(page.locator("#principalActivity")).toHaveValue("");
+  await page.locator("#previewBtn").click();
+  await expect(page.locator("#principalActivity")).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator(".error-summary")).toContainText("Enter the principal activity");
+  expect(previews).toHaveLength(0);
+});
+
 test("a loan to the director goes in the return with its section 455 tax", async ({ page }) => {
   const previews = await open(page, "tax");
   await fill(page, bookFile(lentToDirector));
