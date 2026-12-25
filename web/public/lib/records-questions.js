@@ -223,6 +223,10 @@ const DIFFERENCE_REASONS = [
     "the share of the expense",
     () => siteText("itsa.difference-share", "it has no column for the part of an expense that cannot be claimed."),
   ],
+  [
+    "the workbook has one column for bank interest and bank charges",
+    () => siteText("itsa.difference-one-bank-column", "it has one column for bank interest and bank charges. HMRC has a figure for each."),
+  ],
   ["the workbook prints the year in whole pounds", () => siteText("itsa.difference-whole-pounds", "it has the year in whole pounds.")],
 ];
 

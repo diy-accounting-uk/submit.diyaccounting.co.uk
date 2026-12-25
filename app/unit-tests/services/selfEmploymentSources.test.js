@@ -93,7 +93,7 @@ describe("the accounts behind each figure of a quarterly update", () => {
     [
       "every-account-bst-taxi-chart",
       ["Fares", "Other business income", "Sales product C", "Other income", "Investment grants received"],
-      ["Fuel", "Car hire"],
+      ["Fuel", "Car hire", "Repairs and maintenance", "Road tax and insurance"],
     ],
     ["every-account-taxi", ["Fares"], ["Fuel", "Car hire", "Repairs and maintenance", "Road tax and insurance"]],
   ])("of %s are the same in numbers and in long codes, for each quarter", (name, turnover, carVanTravelExpenses) => {

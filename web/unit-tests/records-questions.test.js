@@ -4,6 +4,9 @@
 // @vitest-environment happy-dom
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { deriveItsaQuarterlyUpdate } from "@diy-accounting-uk/diya-gl";
+import { buildNewBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-new-book.js";
+import { loadTaxDataForBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
 
 import { showDifferences, showLeftOut, showQuestion } from "../public/lib/records-questions.js";
 
@@ -114,5 +117,39 @@ describe("the figures that are not the spreadsheet's", () => {
     );
     showDifferences(container, []);
     expect(container.hidden).toBe(true);
+  });
+
+  it("say that the spreadsheet has one column for bank interest and bank charges", async () => {
+    const start = { product: "bst", businessName: "City Cabs", yearEnd: "2026-04-05" };
+    const book = buildNewBook(start, await loadTaxDataForBook(buildNewBook(start)));
+    book.accounts.sales = { fares: { accountMainDescription: "Fares" } };
+    book.accounts.purchases = {
+      "fuel": { accountMainDescription: "Fuel" },
+      "bank-charges": { accountMainDescription: "Bank charges" },
+      "interest-payable": { accountMainDescription: "Interest payable" },
+    };
+    const paid = (entryNumber, accountMainID, amount) => ({
+      entryNumber,
+      sourceJournalID: "purchases",
+      postingDate: "2025-05-04",
+      accountMainID,
+      amount,
+      documentType: "invoice",
+      documentReference: entryNumber,
+      detailComment: "High Street Bank",
+    });
+    const { periods } = await deriveItsaQuarterlyUpdate(book, [paid("P-1", "bank-charges", 40), paid("P-2", "interest-payable", 25)], {});
+    const differences = periods[0].workbookDifferences.map(({ field, figure, workbookFigure, causes }) => ({
+      label: field.split(".").at(-1),
+      figure,
+      workbookFigure,
+      reasons: causes.map(({ reason }) => reason),
+    }));
+    showDifferences(container, differences);
+    const why = "it has one column for bank interest and bank charges. HMRC has a figure for each.";
+    expect([...container.querySelectorAll("li")].map((item) => item.textContent).sort()).toEqual([
+      `financeCharges: £40.00 here, £0.00 in your spreadsheet: ${why}`,
+      `interestOnBankOtherLoans: £25.00 here, £65.00 in your spreadsheet: ${why}`,
+    ]);
   });
 });

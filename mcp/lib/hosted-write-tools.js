@@ -17,7 +17,7 @@ import { z } from "zod";
 import { settleLineSide } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-edits.js";
 import { recordChange } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-history.js";
 import { readBookSource } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
-import { TOOLS as DIYA_GL_TOOLS } from "@diy-accounting-uk/diya-gl/dist/app/lib/mcp/diya-gl-tools.js";
+import { TOOLS as DIYA_GL_TOOLS, runEdit } from "@diy-accounting-uk/diya-gl/dist/app/lib/mcp/diya-gl-tools.js";
 import { productOf } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
 import { PRODUCTS, productModule } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
 import { BANK_STATEMENT_PRESETS, importStatement, xlsxStatementRows } from "@diy-accounting-uk/diya-gl/dist/app/lib/statement-import.js";
@@ -130,7 +130,16 @@ function accountsNamedIn(value) {
   return Object.entries(value).flatMap(([key, inner]) => (ACCOUNT_FIELDS.has(key) ? [inner] : accountsNamedIn(inner)));
 }
 
-// Applies named edits through the published edit_lines handler, saves the result as the book's next
+// Runs named edits in order on a book and its lines, each recorded in the book's history under the tool's name.
+function editsRun(start, edits, tool) {
+  const { book, lines } = edits.reduce(
+    (held, { edit, params }) => runEdit(edit, held.book, held.lines, params, { by: CONNECTOR_AUTHOR, via: CONNECTOR_VIA, tool }),
+    start,
+  );
+  return { book, lines, movedFigures: movedFigures(reportOfBook(start.book, start.lines), reportOfBook(book, lines)) };
+}
+
+// Applies named edits through the published library's runEdit, saves the result as the book's next
 // version under the tool's name, and answers the summary, the version and the figures that moved. further, when
 // given, takes the edited book and lines before the save, and refuses them or answers a further change of them, with the
 // figures that moved when the change moves any.
@@ -138,10 +147,7 @@ export async function applyEdits(session, tool, edits, further) {
   const { bookId, clientId } = requireCloudBook(session);
   requireDeclaredAccounts(session.book, accountsNamedIn(edits));
   const start = { book: session.book, lines: session.lines };
-  const edited =
-    edits.length > 0
-      ? await DIYA_GL_TOOLS.edit_lines.handler({ book: null, lines: null }, { edits, ...start })
-      : { ...start, movedFigures: [] };
+  const edited = edits.length > 0 ? editsRun(start, edits, tool) : { ...start, movedFigures: [] };
   const changed = further ? further(edited) : edited;
   const { book, lines } = changed;
   const candidate = candidateSession(session, book, lines);

@@ -101,6 +101,17 @@ describe("HMRC's field for an account", () => {
     (source, account) => expectFiledUnderItsField(bookOf("bst", ["fares", "other-business-income", ...TAXI_CHART]), source, account),
   );
 
+  test.each([
+    ["repairs-and-maintenance", "maintenanceCosts", "carVanTravelExpenses"],
+    ["interest-payable", "interestOnBankOtherLoans", "interestOnBankOtherLoans"],
+    ["road-tax-and-insurance", undefined, "carVanTravelExpenses"],
+    ["bank-charges", undefined, "financeCharges"],
+  ])("of a Basic Sole Trader book goes by its chart, account %s", (account, onItsOwnChart, onTheTaxiChart) => {
+    if (onItsOwnChart) expect(summaryFieldOf(bookOf("bst", ["sales-product-a", account]), account).field).toBe(onItsOwnChart);
+    for (const book of [bookOf("bst", ["fares", ...TAXI_CHART]), bookOf("taxi", ["fares", ...TAXI_CHART])])
+      expect(summaryFieldOf(book, account).field).toBe(onTheTaxiChart);
+  });
+
   test("is none for a fixed asset purchase, a bank account and an account no summary has", () => {
     for (const account of ["fixed-asset-purchases", "current-account", "dividends", "investment-grants-received"])
       expect(summaryFieldOf(bookOf("se", []), account), account).toBeUndefined();
@@ -158,15 +169,14 @@ describe("a book with a year-end journal on every account", () => {
       "every-account-bst-taxi-chart",
       { turnover: 6015 },
       {
-        carVanTravelExpenses: 2039,
-        maintenanceCosts: 1021,
-        otherExpenses: 2050,
+        carVanTravelExpenses: 4082,
+        otherExpenses: 1028,
         wagesAndStaffCosts: 1023,
         premisesRunningCosts: 1024,
         adminCosts: -4220,
         advertisingCosts: 1025,
         interestOnBankOtherLoans: 1026,
-        irrecoverableDebts: 1027,
+        financeCharges: 1027,
       },
     ],
     [

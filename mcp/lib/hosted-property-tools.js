@@ -21,6 +21,7 @@ import {
   HOSTED_WRITE_OVERRIDES,
   lineOfInput,
   newBook,
+  nextEntryNumber,
   requireCloudBook,
   SAVED_AS_NEXT_VERSION,
 } from "./hosted-write-tools.js";
@@ -93,10 +94,10 @@ function addLineWithProperty(tool, { journal, edit }) {
     inputSchema: { ...plain.inputSchema, propertyRef: z.string().optional().describe(PROPERTY_REF_WORDS) },
     handler: (session, { propertyRef, ...fields } = {}) => {
       const line = { ...lineOfInput(fields), ...(propertyRef === undefined ? {} : { [PROPERTY_REF_FIELD]: propertyRef }) };
-      return addLine(session, { journal, edit, tool }, line, (edited) => {
-        requireItsProperty(edited.book, edited.lines.at(-1));
-        return edited;
-      });
+      requireCloudBook(session);
+      line.entryNumber ||= nextEntryNumber(session.lines);
+      requireItsProperty(session.book, { ...line, sourceJournalID: journal });
+      return addLine(session, { journal, edit, tool }, line);
     },
   };
 }
@@ -108,7 +109,9 @@ function withLineProperty({ book, lines }, entryNumber, propertyRef) {
     if (line.entryNumber !== entryNumber) return line;
     refuseLockedLine(book, line, "change_line");
     const rest = without(line, [PROPERTY_REF_FIELD]);
-    return propertyRef === null ? rest : { ...rest, [PROPERTY_REF_FIELD]: propertyRef };
+    const moved = propertyRef === null ? rest : { ...rest, [PROPERTY_REF_FIELD]: propertyRef };
+    requireItsProperty(book, moved);
+    return moved;
   });
   return recorded({ book, lines }, { book, lines: changed }, "setLineProperty", "change_line");
 }

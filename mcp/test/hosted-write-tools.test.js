@@ -26,6 +26,7 @@ import {
   STALE_BOOK_MESSAGE,
   nextEntryNumber,
 } from "../lib/hosted-write-tools.js";
+import { handleMcpRequest } from "../lib/http.js";
 import { createServer } from "../lib/server.js";
 import JSZip from "jszip";
 import { fakeBookStore } from "./helpers/fake-book-store.js";
@@ -817,6 +818,72 @@ describe("the hosted write tools", () => {
     expect(answer.movedFigures.length).toBeGreaterThan(0);
     const restored = await readBookSource(Buffer.from(put.body.zipBase64, "base64"), "b.zip", { products: PRODUCTS });
     expect(restored.lines).toHaveLength(original);
+  });
+
+  // A sale of £1,330 and the receipt that a confirmed match settles it with.
+  async function openBookWithASettledSale() {
+    const session = await openSavedBook(store);
+    await addSale(session, { ...SALE, amount: 1330 });
+    const receipt = {
+      "entryNumber": "TXN-9002",
+      "sourceJournalID": "bank",
+      "postingDate": "2025-06-20",
+      "accountMainID": "current-account",
+      "diya-gl:bankAccountID": "current-account",
+      "diya-gl:bankCode": "DR",
+      "debitCreditCode": "D",
+      "amount": 1330,
+      "documentType": "bank-statement",
+      "documentReference": "BNK-9002",
+      "detailComment": "Acme Ltd",
+      "taxCode": "OS",
+      "taxRate": 0,
+      "diya-gl:settlesEntry": { state: "confirmed", entries: [{ entryNumber: SALE.entryNumber, amount: 1330 }] },
+    };
+    session.lines = [...session.lines, receipt];
+    const { bookId, clientId } = session.cloud;
+    await saveBook(session, { cloud: true, bookId, clientId });
+    store.calls.length = 0;
+    return session;
+  }
+
+  const answerOf = async (session, name, args) => {
+    const response = await handleMcpRequest(
+      new Request(`${BASE}/mcp`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "accept": "application/json, text/event-stream" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } }),
+      }),
+      { session, toolNames: hostedToolNames("prod"), overrides: HOSTED_OVERRIDES },
+    );
+    return (await response.json()).result;
+  };
+
+  it("an edit after which the saved book would not open is refused in words a person can use, and undo_book_change works after it", async () => {
+    const session = await openBookWithASettledSale();
+    const { book, lines, cloud } = session;
+
+    const refused = await answerOf(session, "change_line", { entryNumber: SALE.entryNumber, amount: 1 });
+
+    expect(refused.isError).toBe(true);
+    const [{ text }] = refused.content;
+    expect(text).toMatch(/^Refused, because the saved DIYA-GL book would not open again\. TXN-9001 is £1\.00 but .* £1,330\.00 of it\./);
+    expect(text).toMatch(/TXN-9002, the payment of £1,330\.00 on 20 June 2025, settles TXN-9001: take its match off first, /);
+    expect(text).toMatch(/Nothing was saved, and the DIYA-GL book is as it was\. .* at https:\/\/\S+ and work on it there\.$/);
+    expect(text).not.toMatch(/clearMatch|changeLineAmount|diya-gl:|edits\[/);
+    expect(store.calls.filter((call) => call.method === "PUT")).toHaveLength(0);
+    expect([session.book, session.lines, session.cloud]).toEqual([book, lines, cloud]);
+
+    const undone = await answerOf(session, "undo_book_change", {});
+    expect(undone.isError, JSON.stringify(undone.content)).toBeFalsy();
+    expect(undone.structuredContent).toMatchObject({ restoredVersion: 2, previousVersion: 3, version: 4, lineCount: lines.length - 1 });
+  });
+
+  it("an edit is in the book's history under the tool's name, by the connector", async () => {
+    const session = await openSavedBook(store);
+    await addSale(session);
+    const { events } = await HISTORY_TOOL.handler({ book: null, lines: null }, { book: session.book, lines: session.lines });
+    expect(events.at(-1)).toMatchObject({ op: "addSaleLine", tool: "add_sale_line", via: "hosted-mcp", by: "DIY Accounting Submit MCP" });
   });
 
   it.each(["bst", "se", "taxi"])("a new %s book that states no tax rates is saved, changed and taken back", async (product) => {

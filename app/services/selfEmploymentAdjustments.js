@@ -8,9 +8,9 @@
 
 import { accountOfLongCode } from "@diy-accounting-uk/diya-gl/dist/app/lib/account-codes.js";
 import {
-  BST_PURCHASE_CODE_MAP,
   SE_PURCHASE_CODE_MAP,
   TAXI_PURCHASE_CODE_MAP,
+  bstPurchaseCodeMapOf,
 } from "@diy-accounting-uk/diya-gl/dist/app/lib/scenario-extractor.js";
 import { isInYearJournalLine } from "@diy-accounting-uk/diya-gl/dist/app/lib/journal-accounts.js";
 import { isPosted } from "@diy-accounting-uk/diya-gl/dist/app/lib/posting-status.js";
@@ -64,7 +64,8 @@ const EXPENSE_FIELDS = {
     o: "otherExpenses",
   },
 };
-const PURCHASE_CODES = { se: SE_PURCHASE_CODE_MAP, bst: BST_PURCHASE_CODE_MAP, taxi: TAXI_PURCHASE_CODE_MAP };
+// The letters of a Basic Sole Trader book go by the chart that it is kept on.
+const PURCHASE_CODES = { se: () => SE_PURCHASE_CODE_MAP, bst: bstPurchaseCodeMapOf, taxi: () => TAXI_PURCHASE_CODE_MAP };
 
 const accountsOf = (chart, ...longCodes) => longCodes.map((longCode) => accountOfLongCode(chart, longCode));
 const PRODUCT_SALES = ["sales-product-a", "sales-product-b", "sales-product-c", "other-income"];
@@ -80,6 +81,8 @@ const TURNOVER_ACCOUNTS = {
 const BAD_DEBT_ACCOUNTS = { se: accountsOf("se", "bad-debts-written-off") };
 // The code map puts loan interest with the professional fees, as the workbook does. The update files it as interest.
 const LOAN_INTEREST_ACCOUNTS = { se: accountsOf("se", "interest-payable") };
+// The Basic Sole Trader workbook has one column for bank charges and interest. The update has a field for each.
+const BANK_CHARGE_ACCOUNTS = { bst: accountsOf("taxi", "bank-charges") };
 
 /**
  * HMRC's field for an account of a sole trader's book, or undefined for an account that reaches no field of the summary.
@@ -92,7 +95,8 @@ export function summaryFieldOf(book, account) {
   if (TURNOVER_ACCOUNTS[product].includes(account)) return { group: "income", field: "turnover" };
   if (BAD_DEBT_ACCOUNTS[product]?.includes(account)) return { group: "expenses", field: "irrecoverableDebts" };
   if (LOAN_INTEREST_ACCOUNTS[product]?.includes(account)) return { group: "expenses", field: "interestOnBankOtherLoans" };
-  const field = EXPENSE_FIELDS[product][PURCHASE_CODES[product][account]];
+  if (BANK_CHARGE_ACCOUNTS[product]?.includes(account)) return { group: "expenses", field: "financeCharges" };
+  const field = EXPENSE_FIELDS[product][PURCHASE_CODES[product](book)[account]];
   return field && { group: "expenses", field };
 }
 

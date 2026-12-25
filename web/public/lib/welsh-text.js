@@ -4476,6 +4476,7 @@ window.WELSH_TEXT = {
   "itsa.difference-heading": "Nid ffigurau eich taenlen yw {count} ffigur",
   "itsa.difference-loan-interest": "mae’n cyfrif llog benthyciad gyda ffioedd proffesiynol.",
   "itsa.difference-one": "Nid ffigur eich taenlen yw 1 ffigur",
+  "itsa.difference-one-bank-column": "mae ganddi un golofn ar gyfer llog banc a thaliadau banc. Mae gan CThEF ffigur ar gyfer pob un.",
   "itsa.difference-paid-back": "mae llog neu dâl a ad-dalwyd wedi’i dynnu yma.",
   "itsa.difference-share": "nid oes ganddi golofn ar gyfer y rhan o draul na ellir ei hawlio.",
   "itsa.difference-whole-pounds": "mae’r flwyddyn ynddi mewn punnoedd cyfan.",

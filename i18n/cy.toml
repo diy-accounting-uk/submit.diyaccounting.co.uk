@@ -40577,6 +40577,10 @@ cy = '''Atebwch y cwestiwn am eich cofnodion yn gyntaf'''
 hash = "25e57b3d14a8"
 cy = '''mae’n cyfrif llog benthyciad gyda ffioedd proffesiynol.'''
 
+[strings."itsa.difference-one-bank-column"]
+hash = "f53da6a36c5d"
+cy = '''mae ganddi un golofn ar gyfer llog banc a thaliadau banc. Mae gan CThEF ffigur ar gyfer pob un.'''
+
 [strings."itsa.difference-entertainment-twice"]
 hash = "e95aa4143675"
 cy = '''mae’n tynnu rhan hysbysebu oddi ar adloniant busnes hefyd.'''
