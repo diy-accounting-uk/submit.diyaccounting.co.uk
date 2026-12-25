@@ -159,6 +159,23 @@ describe("dmarcDailyCheck", () => {
     expect(metrics).toEqual({ OurMailFailing: 0, NewPassingSource: 0, ReportsRead: 1 });
   });
 
+  it("counts mail that the ci account sends through SES as ours, and a key nobody named as a new source", async () => {
+    const ses = "ghgpz2igzwcjaaz3jb2x6gbwoxw46wsj";
+    const allPass = fixture("google-2026-12-03-all-pass.xml");
+    expect(allPass).toContain(ses);
+    const signedWith = async (selector) => {
+      const body = emailWith(allPass.replaceAll(ses, selector));
+      const s3 = s3Double({ ...readBefore, "inbound/a": { modified: new Date(NOW.getTime() - DAY), body } });
+      const { messages, newPassingSource } = await runDailyCheck({ s3Client: s3, now: NOW });
+      return { messages, newPassingSource };
+    };
+
+    const prod = await signedWith(ses);
+    expect(prod.newPassingSource).toBe(0);
+    expect(await signedWith("c2hyg3dacchvrjeh73ummkfkiduewq3s")).toEqual(prod);
+    expect((await signedWith("somebodyelsesnewkeyinourdns00000")).newPassingSource).toBeGreaterThan(0);
+  });
+
   it("writes the daily file under daily/ with the run date", async () => {
     const s3 = s3Double({
       ...readBefore,
