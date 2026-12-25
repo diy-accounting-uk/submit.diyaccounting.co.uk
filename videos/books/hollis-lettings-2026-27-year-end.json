@@ -12,7 +12,7 @@
       "defaultCurrency": "GBP",
       "entriesComment": "A landlord's book: rent, expenses, adjustments and allowances for UK property",
       "diya-gl:formatVersion": "diya-gl/5",
-      "diya-gl:engineVersion": "1.2.124+de4e7c68e",
+      "diya-gl:engineVersion": "1.2.124+3142ab214",
       "diya-gl:taxDataHash": "979e9d75bb52",
       "diya-gl:templateHash": "6a1543ba7aab",
       "diya-gl:templateScorecard": "8261 passed, 0 warnings, 0 failed",

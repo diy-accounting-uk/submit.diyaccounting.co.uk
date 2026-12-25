@@ -1,7 +1,7 @@
 {
   "name": "@diy-accounting-uk/diya-submit",
   "mcpName": "io.github.diy-accounting-uk/diya-submit",
-  "version": "0.1.10",
+  "version": "0.1.11",
   "description": "MCP server that opens a diya-gl book, derives filing figures and drives DIY Accounting Submit's HMRC and Companies House submissions",
   "type": "module",
   "license": "LicenseRef-PolyForm-Internal-Use-1.0.0",
@@ -34,7 +34,7 @@
     "test:system": "vitest run --config vitest.system.config.js"
   },
   "dependencies": {
-    "@diy-accounting-uk/diya-gl": "1.2.123",
+    "@diy-accounting-uk/diya-gl": "1.2.124",
     "@modelcontextprotocol/sdk": "1.32.2",
     "happy-dom": "21.0.4",
     "zod": "^4.6.7"
