@@ -23,6 +23,7 @@ import { fileURLToPath } from "url";
 import { apiEndpoint as mockAuthUrlGetApiEndpoint } from "../functions/non-lambda-mocks/mockAuthUrlGet.js";
 import { apiEndpoint as mockTokenPostApiEndpoint } from "../functions/non-lambda-mocks/mockTokenPost.js";
 import { registerSimulatorCommissionRoutes } from "./simulatorCommissionRoutes.js";
+import { registerSimulatorPracticeRoutes } from "./simulatorPracticeRoutes.js";
 import { apiEndpoint as mockBillingApiEndpoint } from "../functions/non-lambda-mocks/mockBilling.js";
 import { apiEndpoint as mcpHttpApiEndpoint } from "../functions/mcp/mcpHttp.js";
 import { apiEndpoint as mcpOauthApiEndpoint } from "../functions/mcp/mcpOauth.js";
@@ -504,6 +505,7 @@ if (!process.env.STRIPE_PRICE_ID_RESIDENT_PRO_YEAR && !process.env.STRIPE_TEST_P
 }
 if (process.env.ENVIRONMENT_NAME === "simulator") {
   registerSimulatorCommissionRoutes(app);
+  registerSimulatorPracticeRoutes(app);
 }
 bundleGetApiEndpoint(app);
 bundlePostApiEndpoint(app);

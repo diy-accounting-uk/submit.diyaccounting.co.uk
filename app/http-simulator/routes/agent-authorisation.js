@@ -24,9 +24,9 @@ const invitations = new Map();
 
 // Deterministic set of client identifiers the simulator treats as already having a relationship
 // with any agent, so POST /agents/{arn}/relationships has something to answer besides 404 without
-// requiring an invitation to have been accepted first. Two VRNs, so a practice can file for two
-// distinct VAT clients in one run.
-export const PRE_AUTHORISED_CLIENT_IDS = new Set(["999999999", "999999998", "AB123456C"]);
+// requiring an invitation to have been accepted first. The first two VRNs let a practice file for
+// two distinct VAT clients in one run, and the other two are clients of the made-up practice.
+export const PRE_AUTHORISED_CLIENT_IDS = new Set(["999999999", "999999998", "482915637", "615384207", "AB123456C"]);
 
 function isValidArn(arn) {
   return typeof arn === "string" && arn.length > 0;
