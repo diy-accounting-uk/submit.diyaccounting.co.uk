@@ -37,6 +37,7 @@ import {
   submitItsaBusinessDetailsForm,
   verifyItsaAnnualLoadResults,
   verifyItsaAnnualSaveResults,
+  verifyItsaFirstAnnualForm,
   verifyItsaBusinessDetailsResults,
 } from "./steps/behaviour-hmrc-itsa-steps.js";
 import {
@@ -281,6 +282,20 @@ test("Click through: Load and save an ITSA Annual Submission with HMRC", async (
   await fillInItsaAnnualEdits(page, { basisAdjustment: 250, allowanceType: "trading", tradingIncomeAllowance: 1000 }, screenshotPath);
   await submitItsaAnnualSaveForm(page, screenshotPath);
   await verifyItsaAnnualSaveResults(page, screenshotPath);
+
+  // A person's first annual submission: HMRC answers the load that it holds nothing for the year. Only the
+  // sandbox takes the scenario that asks for that answer.
+  if (isSyntheticMode()) {
+    const first = { hmrcNino: testNino, businessId, taxYear, testScenario: "NOT_FOUND", runFraudPreventionHeaderValidation };
+    await initItsaAnnualSubmission(page, screenshotPath);
+    await fillInItsaAnnualLoad(page, first, screenshotPath);
+    await submitItsaAnnualLoadForm(page, screenshotPath);
+    await verifyItsaAnnualLoadResults(page, screenshotPath);
+    await verifyItsaFirstAnnualForm(page);
+    await fillInItsaAnnualEdits(page, { allowanceType: "trading", tradingIncomeAllowance: 1000 }, screenshotPath);
+    await submitItsaAnnualSaveForm(page, screenshotPath);
+    await verifyItsaAnnualSaveResults(page, screenshotPath);
+  }
 
   await goToHomePageUsingMainNav(page, screenshotPath);
 

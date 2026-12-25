@@ -33,6 +33,7 @@ import { buildUkPropertyCumulativeRequestBody } from "./hmrcItsaUkPropertyPeriod
 import * as asyncApiServices from "../../services/asyncApiServices.js";
 import { filingAcceptedAt, filingMayBeWithHmrc, oncePerFiling } from "../../services/hmrcFiling.js";
 import { polledFiling } from "../../services/hmrcFilingOutcome.js";
+import { quarterlyReceipt } from "../../services/quarterlyReceipt.js";
 import { processFiling, sendFiling } from "../../services/hmrcFilingSend.js";
 import { getAsyncRequest } from "../../data/dynamoDbAsyncRequestRepository.js";
 import { filedAnswer } from "../../services/filedAnswer.js";
@@ -244,7 +245,7 @@ export function extractAndValidateParameters(event, errorMessages) {
 
 // The send of one filing to HMRC, and the receipt that it keeps when HMRC accepts it.
 async function sendToHmrc(payload) {
-  const { periodSummary, hmrcResponse, hmrcResponseBody } = await amendUkPropertyPeriod(
+  const { periodSummary, hmrcResponse, hmrcResponseBody, sent } = await amendUkPropertyPeriod(
     payload.nino,
     payload.businessId,
     payload.taxYear,
@@ -284,7 +285,7 @@ async function sendToHmrc(payload) {
     receiptKind: "itsa-period-uk-property",
     receipt: {
       receiptId: `${filingAcceptedAt() ?? new Date().toISOString()}-${receiptKey}`,
-      receipt: periodSummary,
+      ...quarterlyReceipt({ payload, periodSummary, sent, headers: serializableHmrcResponse.headers }),
       actor: resolveActorClass(),
       synthetic: payload.hmrcAccount === "synthetic",
     },
@@ -678,5 +679,5 @@ export async function amendUkPropertyPeriod(
   // cumulative amend answers 204 with nothing, so its periodSummary carries the model instead
   // of an empty body - the receipt still needs something to store.
   const periodSummary = submissionModel === "cumulative" ? { model: submissionModel, ...(hmrcResponseBody || {}) } : hmrcResponseBody;
-  return { hmrcResponse, hmrcResponseBody, periodSummary, hmrcRequestUrl };
+  return { hmrcResponse, hmrcResponseBody, periodSummary, sent: hmrcRequestBody, hmrcRequestUrl };
 }

@@ -38,6 +38,7 @@ import {
   submitItsaUkPropertyAnnualSaveForm,
   verifyItsaBusinessDetailsResults,
   verifyItsaUkPropertyAnnualLoadResults,
+  verifyItsaFirstAnnualForm,
   verifyItsaUkPropertyAnnualSaveResults,
 } from "./steps/behaviour-hmrc-itsa-steps.js";
 import {
@@ -300,9 +301,23 @@ test("Click through: Load and save a UK Property Annual Submission with HMRC", a
   // The annual submission this page loads is canned and already carries a private use adjustment,
   // and HMRC rejects a property income allowance alongside one. Itemised is the branch that is
   // valid against the data the sandbox actually returns.
-  await fillInItsaUkPropertyAnnualEdits(page, { balancingCharge: 250, allowanceType: "itemised" }, screenshotPath);
+  await fillInItsaUkPropertyAnnualEdits(page, { taxYear, allowanceType: "itemised" }, screenshotPath);
   await submitItsaUkPropertyAnnualSaveForm(page, screenshotPath);
   await verifyItsaUkPropertyAnnualSaveResults(page, screenshotPath);
+
+  // A person's first annual submission: HMRC answers the load that it holds nothing for the year. Only the
+  // sandbox takes the scenario that asks for that answer.
+  if (isSyntheticMode()) {
+    const first = { hmrcNino: testNino, businessId, taxYear, testScenario: "NOT_FOUND", runFraudPreventionHeaderValidation };
+    await initItsaUkPropertyAnnualSubmission(page, screenshotPath);
+    await fillInItsaUkPropertyAnnualLoad(page, first, screenshotPath);
+    await submitItsaUkPropertyAnnualLoadForm(page, screenshotPath);
+    await verifyItsaUkPropertyAnnualLoadResults(page, screenshotPath);
+    await verifyItsaFirstAnnualForm(page);
+    await fillInItsaUkPropertyAnnualEdits(page, { allowanceType: "propertyIncome", propertyIncomeAllowance: 1000 }, screenshotPath);
+    await submitItsaUkPropertyAnnualSaveForm(page, screenshotPath);
+    await verifyItsaUkPropertyAnnualSaveResults(page, screenshotPath);
+  }
 
   await goToHomePageUsingMainNav(page, screenshotPath);
 

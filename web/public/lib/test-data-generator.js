@@ -337,16 +337,20 @@ function populateItsaObligationsForm() {
 function populateSelfEmploymentPeriodForm() {
   const ninoInput = document.getElementById("nino");
   const businessIdInput = document.getElementById("businessId");
+  const taxYearInput = document.getElementById("taxYear");
   const periodStartDateInput = document.getElementById("periodStartDate");
   const periodEndDateInput = document.getElementById("periodEndDate");
-  const turnoverInput = document.getElementById("turnover");
 
   if (ninoInput) ninoInput.value = generateTestNino();
   if (businessIdInput) businessIdInput.value = "XAIS12345678910";
+  if (taxYearInput) {
+    taxYearInput.value = "2024-25";
+    taxYearInput.dispatchEvent(new Event("input", { bubbles: true }));
+  }
   if (periodStartDateInput) periodStartDateInput.value = "2024-04-06";
   if (periodEndDateInput) periodEndDateInput.value = "2024-07-05";
-  if (turnoverInput) turnoverInput.value = "1000.00";
 
+  // The figures fill from a DIYA-GL book or a spreadsheet, so the form asks for one.
   console.log("[Test Data] Populated ITSA self-employment period form with test data");
 }
 
@@ -360,22 +364,19 @@ function populateUkPropertyPeriodForm() {
   const taxYearInput = document.getElementById("taxYear");
   const fromDateInput = document.getElementById("fromDate");
   const toDateInput = document.getElementById("toDate");
-  const periodAmountInput = document.getElementById("periodAmount");
 
   if (ninoInput) ninoInput.value = generateTestNino();
   if (businessIdInput) businessIdInput.value = "XAIS12345678910";
   if (taxYearInput) taxYearInput.value = "2024-25";
   if (fromDateInput) fromDateInput.value = "2024-04-06";
   if (toDateInput) toDateInput.value = "2024-07-05";
-  if (periodAmountInput) periodAmountInput.value = "1000.00";
 
   console.log("[Test Data] Populated ITSA UK property period form with test data");
 }
 
 /**
  * Populate the ITSA foreign property period form with test data
- * Used in foreignPropertyPeriod.html - NINO, a placeholder business ID, a 2025-26 quarter and one
- * country with a rental income. The country entry is added when the list is empty.
+ * Used in foreignPropertyPeriod.html - NINO, a placeholder business ID and a 2025-26 quarter
  */
 function populateForeignPropertyPeriodForm() {
   const ninoInput = document.getElementById("nino");
@@ -392,12 +393,6 @@ function populateForeignPropertyPeriodForm() {
   }
   if (fromDateInput) fromDateInput.value = "2025-04-06";
   if (toDateInput) toDateInput.value = "2025-07-05";
-
-  if (!document.getElementById("fp-1-country")) document.getElementById("fp-add")?.click();
-  const countryInput = document.getElementById("fp-1-country");
-  const rentAmountInput = document.getElementById("fp-1-rentAmount");
-  if (countryInput) countryInput.value = "FRA";
-  if (rentAmountInput) rentAmountInput.value = "1000.00";
 
   console.log("[Test Data] Populated ITSA foreign property period form with test data");
 }

@@ -3,8 +3,9 @@
 
 // web/unit-tests/vat-fill-period.test.js
 // A return is refused when its figures' period differs from the form's by more than HMRC's match allows, so a fill
-// records the period of its figures. A book's figures are for a quarter that ends on a month end:
-// for any other period the engine refuses, and it never answers with other dates than it was asked for.
+// records the period of its figures. A book's figures are for a quarter that ends on a month end, or for its days from a
+// later start, as a first VAT period has: for any other period the engine refuses, and it never answers with other dates
+// than it was asked for.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -19,15 +20,17 @@ import { declaresFlatRateScheme } from "@app/services/vatFlatRate.js";
 import { validatedVatFillSource } from "@app/services/vatFillSource.js";
 import { prepareVatReturn } from "../../mcp/lib/handoff-tools.js";
 
-vi.mock("../public/lib/book-store.js", async (importOriginal) => ({ ...(await importOriginal()), saveBook: async () => {} }));
+vi.mock("../public/lib/book-store.js", async (importOriginal) => ({ ...(await importOriginal()), keepBook: async () => {} }));
 const { fillVat, applyVatHandoff } = await import("../public/lib/vat-fill.js");
 
 const BOOKS = ["brickwork-pro-ltd-vat", "brickwork-pro-se-vat", "precision-code-ltd-full"];
 const OTHER_PERIODS = [
-  ["a month", "2026-03-01", "2026-03-31"],
   ["a year", "2025-04-01", "2026-03-31"],
-  ["a first period of an odd length", "2025-05-14", "2025-07-31"],
   ["a quarter that does not end on a month end", "2026-01-08", "2026-04-07"],
+];
+const LATER_STARTS = [
+  ["a month", "2026-03-01", "2026-03-31"],
+  ["a first period of an odd length", "2025-05-14", "2025-07-31"],
   ["a quarter that starts four days late", "2026-01-05", "2026-03-31"],
 ];
 const BOXES = ["vatDueSales", "vatReclaimedCurrPeriod"];
@@ -46,6 +49,7 @@ function formHolding(fields) {
     figureText: String,
     withoutFinalStop: (text) => text.replace(/\.$/, ""),
     refusal: (text) => new Refusal(text),
+    loadBundle: async () => bundle,
   };
 }
 
@@ -60,8 +64,45 @@ beforeAll(async () => {
   }
 });
 
-const bundle = { declaresFlatRateScheme, deriveVatReturn, stampBook, writeBookJson: () => "{}" };
+const bundle = {
+  declaresFlatRateScheme,
+  deriveVatReturn,
+  stampBook,
+  writeBookJson: () => "{}",
+  readBookSource: (bytes, name) => readBookSource(bytes, name, { products: PRODUCTS }),
+};
 const fill = (name, fields) => fillVat({ bundle, source: sources[name], fileName: `${name}.zip` }, formHolding(fields));
+
+// The quarters that run over the start and the end of the books' accounting year, with the days that the books do not hold.
+const OVER_A_YEAR_END = [
+  ["2025-02-01", "2025-04-30", "2025-02-01", "2025-03-31"],
+  ["2025-03-01", "2025-05-31", "2025-03-01", "2025-03-31"],
+  ["2026-02-01", "2026-04-30", "2026-04-01", "2026-04-30"],
+  ["2026-03-01", "2026-05-31", "2026-04-01", "2026-05-31"],
+];
+
+test.each(OVER_A_YEAR_END)("a quarter from %s to %s fills once the person says that %s to %s held nothing", async (...days) => {
+  const [periodStart, periodEnd, from, to] = days;
+  const fields = { periodStart, periodEnd };
+  const page = formHolding(fields);
+  const file = { bundle, source: sources["brickwork-pro-ltd-vat"], fileName: "book.zip" };
+  const refused = await fillVat(file, page).catch((error) => error);
+  expect(refused).toBeInstanceOf(Refusal);
+  expect(refused.question).toMatchObject({ kind: "days", notCovered: [{ from, to, lines: 0 }], period: { periodStart, periodEnd } });
+  expect(fields).toEqual({ periodStart, periodEnd });
+
+  const answers = { periodStart, periodEnd, nothingOnDays: true };
+  const { fillSource } = await fillVat({ ...file, answers }, page);
+  expect(fillSource).toMatchObject({ periodStart, periodEnd, nothingOn: [{ from, to }] });
+  const errors = [];
+  expect(validatedVatFillSource(fillSource, errors, { periodStart, periodEnd })).not.toBeNull();
+  expect(errors).toEqual([]);
+
+  const ofAnotherPeriod = { ...answers, periodEnd: "2025-06-30" };
+  await expect(fillVat({ ...file, answers: ofAnotherPeriod }, formHolding({ periodStart, periodEnd }))).rejects.toThrow(
+    /Nothing filled yet/,
+  );
+});
 
 describe.each(BOOKS)("the period of a fill from %s", (name) => {
   test("is the form's for each quarter that ends on a month end, with the start given or left to the book", async () => {
@@ -86,6 +127,17 @@ describe.each(BOOKS)("the period of a fill from %s", (name) => {
     expect(fields).toEqual({ periodStart, periodEnd });
   });
 
+  test.each(LATER_STARTS)(
+    "is the form's for %s, and the message says which entries it leaves out",
+    async (_kind, periodStart, periodEnd) => {
+      const fields = { periodStart, periodEnd };
+      const { fillSource, message } = await fill(name, fields);
+      expect(fillSource).toMatchObject({ periodStart, periodEnd });
+      expect(fields).toMatchObject({ periodStart, periodEnd });
+      expect(message).toMatch(new RegExp(`\\d+ (entry|entries) dated before ${periodStart} (is|are) in no box`));
+    },
+  );
+
   test("prepare_vat_return's link carries the period it was asked for, and is refused for any other", async () => {
     const { book, lines } = sources[name];
     const session = { book, lines };
@@ -99,7 +151,6 @@ describe.each(BOOKS)("the period of a fill from %s", (name) => {
 describe("a period a few days from a quarter", () => {
   const MARCH_QUARTER = { periodStart: "2026-01-01", periodEnd: "2026-03-31" };
   const NEAR_PERIODS = [
-    ["starts on 3 January", "2026-01-03", "2026-03-31"],
     ["ends on 2 April", "2026-01-01", "2026-04-02"],
     ["starts on 30 March", "2025-03-30", "2025-06-30"],
   ];
@@ -117,10 +168,31 @@ describe("a period a few days from a quarter", () => {
     },
   );
 
+  test("that starts on 3 January says nothing of entries when none is dated before it", async () => {
+    const whole = sources["brickwork-pro-ltd-vat"];
+    const source = { ...whole, lines: whole.lines.filter((line) => /-1\d$/.test(line.postingDate)) };
+    const page = formHolding({ periodStart: "2026-01-03", periodEnd: "2026-03-31" });
+    const { message } = await fillVat({ bundle, source, fileName: "book.zip" }, page);
+    expect(message).not.toContain("in no box");
+  });
+
   const handedOff = (carried) => {
     const figures = Object.fromEntries(BOXES.map((id) => [id, 1]));
     return applyVatHandoff(
-      { route: "mcp-link", sourceFileName: "book", packageVersion: "4.0.0", period: MARCH_QUARTER, figures, carried },
+      {
+        route: "mcp-link",
+        sourceFileName: "book",
+        packageVersion: "4.0.0",
+        period: MARCH_QUARTER,
+        figures,
+        notCovered: [],
+        leftOut: [],
+        leftOutCount: 0,
+        sideUnclear: [],
+        sideUnclearCount: 0,
+        scheme: "standard",
+        carried,
+      },
       formHolding({}),
     );
   };

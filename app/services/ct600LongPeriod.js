@@ -18,6 +18,7 @@ import {
   daysInclusive,
   deriveCt600FromFigures,
   lastDayOfTwelveMonths,
+  tradingTurnover,
 } from "./ct600Figures.js";
 
 const LONGEST_PERIOD_OF_ACCOUNT_MONTHS = 18;
@@ -165,7 +166,7 @@ export function splitLongPeriodFigures(figures) {
   const periodOfAccountDays = daysInclusive(figures.periodStart, figures.periodEnd);
   const firstDays = daysInclusive(periods[0].periodStart, periods[0].periodEnd);
   const wholeLines = computationLinesFromFigures(wholePeriod);
-  const [turnover1, turnover2] = sharesByDays(figures.profitAndLoss.current.turnover, firstDays, periodOfAccountDays);
+  const [turnover1, turnover2] = sharesByDays(tradingTurnover(figures.profitAndLoss.current), firstDays, periodOfAccountDays);
   const [credits1, credits2] = sharesByDays(wholeLines.nonTradingLoanRelationshipCredits, firstDays, periodOfAccountDays);
   const [profit1, profit2] = sharesByDays(wholeLines.adjustedProfitBeforeCapitalAllowances, firstDays, periodOfAccountDays);
   const apportioned = [

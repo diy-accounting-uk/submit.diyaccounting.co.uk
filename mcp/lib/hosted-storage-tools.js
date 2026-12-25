@@ -10,11 +10,11 @@
 import { z } from "zod";
 
 import { PRODUCTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
-import { parseDiyaGlData } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-loader.js";
 import { readBookSource } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
 
 import { flatRateWorkbookOf, withFlatRateScheme } from "../../app/services/vatFlatRate.js";
-import { baseUrl } from "./book-tools.js";
+import { readRecordTexts } from "./attached-records.js";
+import { attachedRecordsGiven, baseUrl } from "./book-tools.js";
 import { publicBaseUrl } from "./handoff-tools.js";
 import { TOOLS } from "./server.js";
 
@@ -102,14 +102,13 @@ export function guardKeepingABook(overrides, names) {
 
 export const ATTACHED_RECORDS_INPUT = {
   bookToml: z.string().optional().describe("The records' book.toml, as text; give it with linesJsonl"),
-  linesJsonl: z.string().optional().describe("The records' lines.jsonl, as text; give it with bookToml"),
+  linesJsonl: z
+    .string()
+    .optional()
+    .describe("The records' lines.jsonl, as text; give it with bookToml. Empty when the records have no line yet"),
   base64: z.string().optional().describe("The records as a file in base64: a DIYA-GL book zip, a package zip or a spreadsheet workbook"),
   fileName: z.string().optional().describe("The file's name, such as accounts.xlsx; it helps tell the format"),
 };
-
-function attachedRecordsGiven(params) {
-  return Boolean(params.bookToml || params.linesJsonl || params.base64);
-}
 
 function refuseOverTheLimit(params) {
   const characters = [params.bookToml, params.linesJsonl, params.base64].reduce((sum, text) => sum + (text?.length ?? 0), 0);
@@ -138,8 +137,7 @@ export async function readAttachedRecords(params) {
     const usesFlatRate = await flatRateWorkbookOf(bytes);
     return { book: usesFlatRate ? withFlatRateScheme(read.book) : read.book, lines: read.lines };
   }
-  if (!params.bookToml || !params.linesJsonl) throw new Error("Attach the records as bookToml with linesJsonl, or as base64.");
-  return parseDiyaGlData(params.bookToml, params.linesJsonl);
+  return readRecordTexts(params);
 }
 
 /**
@@ -167,7 +165,7 @@ export function withAttachedRecords(handler) {
 
 const ATTACHED_RECORDS_SENTENCE =
   " The records can come in the call instead of the open book (bookToml with linesJsonl, or base64 of a DIYA-GL " +
-  "book zip, a package zip or a workbook): they are worked out in memory and nothing is saved.";
+  "book zip, a package zip or a workbook): they are worked out in memory and nothing is saved in the account.";
 
 function withRecordsInTheCall(name) {
   const tool = TOOLS[name];

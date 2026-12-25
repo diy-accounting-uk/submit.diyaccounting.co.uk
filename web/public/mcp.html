@@ -84,8 +84,27 @@
           <h2>Can an AI assistant file my VAT return?</h2>
           <p>
             Not through the hosted connector. It lets an assistant such as Claude open a DIYA-GL book you saved, work out the nine VAT
-            return boxes for a period, read your stored receipts and give you a link that opens the VAT form with the figures filled in. You
-            check them, tick the declaration and file the return yourself, in your browser.
+            return boxes for a period, read your stored receipts and give you a link that opens the return, with the lines behind each box,
+            on diya-gl.co.uk. You check it there, then file it yourself on this site, in your browser.
+          </p>
+          <h2 id="file-a-vat-return">From the chat to a filed VAT return</h2>
+          <ol>
+            <li>Ask for the VAT return of a quarter. The assistant shows the nine boxes.</li>
+            <li>
+              Press See your records and file on the assistant's card, or open the link it gives. A link to a DIYA-GL book saved in your
+              account works for 15 minutes; ask again for a new one. For records you attached in an app that shows no card, the link opens
+              the VAT form with the figures only, so go to step 4.
+            </li>
+            <li>On diya-gl.co.uk, check the boxes and the lines behind them, then press File with DIY Accounting Submit.</li>
+            <li>
+              On the VAT form here, the panel at the top names the next step: sign in, get a pass, connect to HMRC, or check the return.
+              Your figures stay in the form through each one.
+            </li>
+            <li>Tick the declaration and press Submit VAT return.</li>
+          </ol>
+          <p>
+            If the sign-in does not open inside the Claude or ChatGPT app, press Copy the link on diya-gl.co.uk and open it in Safari,
+            Chrome or another browser. Anyone with that link can read the DIYA-GL book.
           </p>
           <h2 id="what-you-need">What you need first</h2>
           <p>
@@ -153,8 +172,8 @@
           <p>
             In a new chat, open the + menu, choose Connectors and check that DIY Accounting Submit is on. Then ask, for example, &ldquo;Work
             out my MTD VAT return for the quarter ended 30 June 2025.&rdquo; Claude asks before it uses each tool. Choose Allow once, or
-            Always allow for a tool you trust. Claude shows the nine boxes of a VAT return as a card, with a link to open the VAT form with
-            the figures filled in.
+            Always allow for a tool you trust. Claude shows the nine boxes of a VAT return as a card, with a button that
+            <a href="#file-a-vat-return">opens the return to check and file</a>.
           </p>
           <p>In Claude Code, run:</p>
           <pre><code>claude mcp add --transport http diya-submit https://submit.diyaccounting.co.uk/mcp</code></pre>
@@ -207,8 +226,9 @@
             <dd>The nine VAT return boxes for one period of the open book, or of records you attach, with the lines that fed them.</dd>
             <dt><code>prepare_vat_return</code></dt>
             <dd>
-              The same figures for one period, with a link that opens the VAT form on this site with them filled in. It takes attached
-              records too and saves nothing from them. The assistant files nothing.
+              The same figures for one period, with a link that opens them on diya-gl.co.uk, with the lines behind each box and the button
+              to file. For attached records in an app that shows no card, or a DIYA-GL book too large to open from the card, the link opens
+              the VAT form on this site with the figures filled in. It saves nothing from attached records. The assistant files nothing.
             </dd>
             <dt><code>list_vat_receipts</code>, <code>get_vat_receipt</code></dt>
             <dd>List the VAT receipts Submit stored for your account, and read one.</dd>

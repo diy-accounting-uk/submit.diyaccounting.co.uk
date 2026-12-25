@@ -143,6 +143,36 @@ describe("lib/customerEmailTemplates", () => {
     expect(itsa.text).toContain("6 April 2026 to 5 July 2026");
   });
 
+  test("the receipt email of one of the two returns of a long period says which it is and names the other", () => {
+    const send = (part, language) =>
+      buildCustomerEmail({
+        kind: "submission-receipt",
+        data: { receiptKind: "ct-return", ...(language ? { language } : {}) },
+        baseUrl,
+        catalog,
+        receipt: {
+          kind: "company-tax-return",
+          longPeriod: { filingId: "f1", part, parts: 2, periodOfAccountStart: "2025-04-01", periodOfAccountEnd: "2026-06-30" },
+        },
+      });
+    const first = send(1);
+    expect(first.subject).toBe("Your receipt: Corporation Tax return, return 1 of 2");
+    expect(first.text).toContain(
+      "The accounts from 1 April 2025 to 30 June 2026 need two Company Tax Returns, and this is return 1 of 2. HMRC has return 2 of 2 when you have a receipt for it too.",
+    );
+    expect(send(2).text).toContain("this is return 2 of 2. HMRC has return 1 of 2 when you have a receipt for it too.");
+    expect(send(1, "cy").subject).toContain("Ffurflen 1 o 2");
+    const single = buildCustomerEmail({
+      kind: "submission-receipt",
+      data: { receiptKind: "ct-return" },
+      baseUrl,
+      catalog,
+      receipt: { kind: "company-tax-return" },
+    });
+    expect(single.subject).toBe("Your receipt: Corporation Tax return");
+    expect(single.text).not.toContain("two Company Tax Returns");
+  });
+
   test("the receipt email of a VAT return filled from a DIYA-GL book says a browser copy can go, then links the book", () => {
     const receipt = {
       formBundleNumber: "FB1",
@@ -1165,15 +1195,33 @@ describe("lib/customerEmailTemplates", () => {
 
     test("a refused return gives HMRC's reason, says it is not filed and links the return", () => {
       const { text, html } = build("filing-refused", { ...ctReturn, reasons: [{ code: "9043", text: "Box 145 holds […]" }] });
-      expect(text).toContain("HMRC refused the return, so it is not filed.");
+      expect(text).toContain("HMRC refused the return, so it is not filed. Choose “See the filing” first");
+      expect(text).toContain("If you have not sent another return for the period since, correct this one and send it again.");
       expect(text).toContain("9043: Box 145 holds […]");
-      const hidden =
-        "[…] is a number that we leave out of emails. The number is in your answers: choose Correct the return, then Restore my answers";
+      const hidden = "[…] is a number that we leave out of emails. Choose “See the filing” to read HMRC’s reason in full.";
       expect(text.indexOf(hidden)).toBeGreaterThan(text.indexOf("9043: Box 145 holds […]"));
       expect(text.indexOf(hidden)).toBeLessThan(text.indexOf("Company: Example Limited"));
       expect(build("filing-refused", { ...ctReturn, reasons: [{ code: "9043", text: "Box 145 is empty" }] }).text).not.toContain("[…]");
-      expect(text).toContain(`Correct the return: ${baseUrl}companies-house/fileCompanyTaxReturn.html`);
+      const page = `See the filing: ${baseUrl}companies-house/filings.html?filing=ABC123&kind=ct600`;
+      const form = `Correct the return: ${baseUrl}companies-house/fileCompanyTaxReturn.html`;
+      expect(text).toContain(`${page}\n${form}`);
       expect(html).toContain("9043: Box 145 holds […]");
+    });
+
+    test("a refused return whose period HMRC has accepted says not to send it again, and links its page alone", () => {
+      const accepted = { ...ctReturn, acceptedForThePeriod: true };
+      const { text } = build("filing-refused", accepted);
+      expect(text).toContain("HMRC has accepted another return for this company and period, so do not send this one again.");
+      expect(text).toContain(`See the filing: ${baseUrl}companies-house/filings.html?filing=ABC123&kind=ct600`);
+      expect(text).not.toMatch(/Correct|fileCompanyTaxReturn/);
+      const welsh = build("filing-refused", { ...accepted, language: "cy" }).text;
+      expect(welsh).toContain(`Gweld y ffeilio: ${baseUrl}cy/companies-house/filings.html?filing=ABC123&kind=ct600`);
+      expect(welsh).not.toMatch(/Cywir|fileCompanyTaxReturn/);
+    });
+
+    test("a practice client's refused return links that client's page", () => {
+      const { text } = build("filing-refused", { ...ctReturn, clientId: "client-1" });
+      expect(text).toContain("filings.html?filing=ABC123&kind=ct600&clientId=client-1");
     });
 
     test("a refused amendment says the return accepted before still stands", () => {
@@ -1181,6 +1229,8 @@ describe("lib/customerEmailTemplates", () => {
       expect(subject).toBe("HMRC refused your amended Company Tax Return");
       expect(text).toContain("The return that HMRC accepted before still stands.");
       expect(text).not.toContain("so it is not filed");
+      expect(text).toContain("companies-house/filings.html?filing=ABC123&kind=ct600");
+      expect(text).not.toContain("fileCompanyTaxReturn.html");
     });
 
     test("a return with no answer says Submit has stopped asking and whom to ask", () => {
@@ -1195,7 +1245,9 @@ describe("lib/customerEmailTemplates", () => {
       expect(waiting.subject).toBe("Companies House has not decided your filing yet: Annual accounts");
       expect(waiting.text).toContain("Do not file it again.");
       const refused = build("filing-refused", { ...accounts, reasons: [{ code: "3", text: "The signature is missing" }] });
-      expect(refused.text).toContain("Companies House rejected the filing, so nothing is filed.");
+      expect(refused.text).toContain("Companies House rejected the filing, so it is not filed. Choose “See the filing” first");
+      expect(refused.text).toContain("If you have not filed it again since, correct it and file it again.");
+      expect(refused.text.indexOf("See the filing: ")).toBeLessThan(refused.text.indexOf("Correct the filing: "));
       expect(refused.text).toContain(`${baseUrl}companies-house/fileSmallCompanyAccounts.html`);
       expect(refused.text).toContain(`${baseUrl}companies-house/filings.html?filing=00001A&kind=accounts`);
       const noAnswer = build("filing-no-answer", accounts);
@@ -1217,8 +1269,21 @@ describe("lib/customerEmailTemplates", () => {
 
     test("a number left out of a Companies House reason is on the filing's page, which the email links", () => {
       const { text } = build("filing-refused", { ...accounts, reasons: [{ code: "3", text: "Total […] differs" }] });
-      expect(text).toContain("Choose See the filing to read the reason with the number.");
+      expect(text).toContain("Choose “See the filing” to read the reason with the number.");
       expect(text).toContain("See the filing: ");
+    });
+
+    test("a refused Companies House filing beside an accepted one asks for nothing that Companies House holds", () => {
+      const held = build("filing-refused", { ...accounts, acceptedForThePeriod: true }).text;
+      expect(held).toContain("has accepted the same kind of filing for this company and period, so do not file this one again.");
+      const since = build("filing-refused", { ...accounts, filingKind: "officer-change", activityId: undefined, acceptedSince: true }).text;
+      expect(since).toContain("The accepted one can hold the same change.");
+      const revision = build("filing-refused", { ...accounts, amended: true }).text;
+      expect(revision).toContain("The filing that Companies House accepted before still stands.");
+      for (const text of [held, since, revision]) {
+        expect(text).toContain(`See the filing: ${baseUrl}companies-house/filings.html?filing=00001A`);
+        expect(text).not.toMatch(/Correct|file it again/);
+      }
     });
 
     test("a filing whose envelope got no reply is not said to be with Companies House", () => {

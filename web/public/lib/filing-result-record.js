@@ -244,8 +244,8 @@ export function ctResultCopyHtml({ company, utr, boxes, computation, outcome, da
       {
         heading: siteText("ch.ct.record-receipt-title", "Receipt from HMRC"),
         explanation: siteText(
-          "ch.ct.record-receipt-explanation",
-          "This receipt is the company's proof that it filed the return. The IRmark receipt shows HMRC received the return unchanged. The correlation ID is the reference to quote if you ask HMRC about this filing.",
+          "ch.ct.record-result-receipt-explanation",
+          "The IRmark receipt shows HMRC received the return unchanged. The correlation ID is the reference to quote if you ask HMRC about this filing.",
         ),
         warning: outcome.irmarkReceiptMismatch ? IRMARK_MISMATCH_WARNING : undefined,
         recordHtml: ctReceiptRecord(receipt, dateText),

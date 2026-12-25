@@ -4,7 +4,7 @@
 
 // @capability OPS-225 Publish the videos to the live site without a release
 // - **Use when:** `videos/publish.json` names a new recording, or a video's frames or a videos page changed, and the live site must show it without a release.
-// - **Does:** publish-videos.mjs renders the pages of the web root as a release does, and uploads the files that a change of videos reaches (the closed list in videoSiteFiles.mjs) to the bucket of the live deployment. It uploads a file only when the live copy differs, invalidates only what it uploaded, deletes nothing, and reads the live list back. It refuses when the two copies of the list differ, when a published video has no id or no frames, when the go or the watch page is not built from the list, when the list loses more than three published videos (`--allow-removals` lets it), when a page is new to the live site, or when a page that it uploads needs a script, a stylesheet or a picture that differs on the live site. publish-videos.yml runs it on a push to `main` that changes a video file, after a release in progress has ended.
+// - **Does:** publish-videos.mjs renders the pages of the web root as a release does, and uploads the files that a change of videos reaches (the closed list in videoSiteFiles.mjs) to the bucket of the live deployment. It uploads a file only when the live copy differs, invalidates only what it uploaded, deletes nothing, and reads the live list back. It refuses when the two copies of the list differ, when a published video has no id, or no frames while none is awaited, when the go or the watch page is not built from the list, when the list loses more than three published videos (`--allow-removals` lets it), when a page is new to the live site, or when a page that it uploads needs a script, a stylesheet or a picture that differs on the live site. publish-videos.yml runs it on a push to `main` that changes a video file, after a release in progress has ended.
 // - **Run:** `node scripts/publish-videos.mjs --environment <ci|prod> [--dry-run]`; `node scripts/publish-videos.mjs --environment prod --dry-run --live-folder <folder>`; `gh workflow run publish-videos.yml`
 // - **Entry:** `scripts/publish-videos.mjs:publishVideos`; `.github/workflows/publish-videos.yml`
 // - **Files:** scripts/publish-videos.mjs, scripts/lib/video/videoSiteFiles.mjs, scripts/lib/liveSite.mjs, .github/workflows/publish-videos.yml, app/unit-tests/scripts/publishVideos.test.js
@@ -78,8 +78,11 @@ export function videoListProblems(repositoryRoot) {
       const problems = [];
       if (!YOUTUBE_ID.test(video.videoId ?? "")) problems.push(`${video.id} is published and has no YouTube id`);
       // A step whose picture is the same as the step before holds no thumbnail of its own.
-      const frames = (video.walkthrough ?? []).flatMap(({ thumb, full }) => (thumb ? [thumb, full] : [full]));
-      if (frames.length === 0 && !VIDEOS_WITHOUT_FRAMES.has(video.id)) problems.push(`${video.id} is published and has no frames`);
+      // An entry waiting for its recording holds its steps as text, with no frame to look for.
+      const steps = video.awaitingRecording ? [] : (video.walkthrough ?? []);
+      const frames = steps.flatMap(({ thumb, full }) => (thumb ? [thumb, full] : [full]));
+      if (frames.length === 0 && !video.awaitingRecording && !VIDEOS_WITHOUT_FRAMES.has(video.id))
+        problems.push(`${video.id} is published and has no frames`);
       const missing = [posterFileOf(video.id), ...frames].filter((frame) => !frame || !existsSync(join(webRoot, frame)));
       return [...problems, ...missing.map((frame) => `${video.id} names ${frame}, which is not in web/public`)];
     });

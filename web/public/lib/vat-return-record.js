@@ -98,8 +98,73 @@ function fillSourceLines(fillSource, dateText) {
   const text = vatFillSourceText(fillSource, dateText);
   if (!text) return [];
   const lines = [receiptLine(siteText("receipt.figures-from", "Figures from"), text)];
+  const daysOutside = vatDaysOutsideText(fillSource, dateText);
+  if (daysOutside) lines.push(receiptLine(siteText("receipt.days-outside-year", "Days outside your records' year"), daysOutside));
+  const notRefunds = vatNotRefundsText(fillSource);
+  if (notRefunds) lines.push(receiptLine(siteText("receipt.entries-checked", "Entries you checked"), notRefunds));
   if (fillSource.fileSha256) lines.push(receiptLine(siteText("receipt.file-sha256", "SHA-256 of the file"), fillSource.fileSha256));
+  if (fillSource.otherFileSha256) {
+    lines.push(receiptLine(siteText("receipt.other-file-sha256", "SHA-256 of the second file"), fillSource.otherFileSha256));
+  }
   return lines;
+}
+
+const linesInAll = (ranges) => ranges.reduce((total, { lines }) => total + lines, 0);
+
+/**
+ * How the figures cover the days of the period that are outside the year of the records, or "" when there are none: the person
+ * said that nothing happened on them, or that the lines held for them are all, or the figures hold another file's lines.
+ * @param {object} fillSource - as the receipt keeps it
+ * @param {(isoDate: string) => string} [dateText] - writes a date as the reader reads it
+ */
+export function vatDaysOutsideText(fillSource, dateText = (isoDate) => isoDate) {
+  const { nothingOn = [], allHeldOn = [], otherFileOn = [] } = fillSource ?? {};
+  const daysOf = (ranges) =>
+    ranges
+      .map(({ from, to }) =>
+        from === to ? dateText(to) : siteText("widget.date-range", "{start} to {end}", { start: dateText(from), end: dateText(to) }),
+      )
+      .join("; ");
+  const sentences = [];
+  if (nothingOn.length > 0) {
+    const values = { days: daysOf(nothingOn) };
+    sentences.push(siteText("vat.nothing-on-days", "You said that the business sold and bought nothing on these days: {days}.", values));
+  }
+  if (allHeldOn.length > 0) {
+    const values = { count: linesInAll(allHeldOn), days: daysOf(allHeldOn) };
+    sentences.push(
+      values.count === 1
+        ? siteText(
+            "vat.all-held-one",
+            "You said that the 1 line in your records is all that the business sold or bought on these days: {days}.",
+            values,
+          )
+        : siteText(
+            "vat.all-held",
+            "You said that the {count} lines in your records are all that the business sold or bought on these days: {days}.",
+            values,
+          ),
+    );
+  }
+  if (otherFileOn.length > 0) {
+    const values = { count: linesInAll(otherFileOn), days: daysOf(otherFileOn) };
+    sentences.push(
+      values.count === 1
+        ? siteText("vat.other-file-one", "These figures hold 1 line of another file for these days: {days}.", values)
+        : siteText("vat.other-file-lines", "These figures hold {count} lines of another file for these days: {days}.", values),
+    );
+  }
+  return sentences.join(" ");
+}
+
+/** What the person said of the entries on the side of a refund, or "" when there were none. */
+export function vatNotRefundsText(fillSource) {
+  if (!fillSource?.notRefunds) return "";
+  return fillSource.notRefunds === 1
+    ? siteText("vat.not-a-refund", "You said that the 1 entry on the side of a refund is not a refund.")
+    : siteText("vat.not-refunds", "You said that none of the {count} entries on the side of a refund is a refund.", {
+        count: fillSource.notRefunds,
+      });
 }
 
 function receiptLine(label, value) {
@@ -120,7 +185,12 @@ function receiptLine(label, value) {
 export function vatFillSourceText(fillSource, dateText = (isoDate) => isoDate) {
   if (!fillSource || typeof fillSource.route !== "string") return "";
   const values = {
-    file: fillSource.fileName || "",
+    file: fillSource.otherFileName
+      ? siteText("vat.fill-source-two-files", "{first} and {second}", {
+          first: fillSource.fileName || "",
+          second: fillSource.otherFileName,
+        })
+      : fillSource.fileName || "",
     period:
       fillSource.periodStart && fillSource.periodEnd
         ? siteText("widget.date-range", "{start} to {end}", {

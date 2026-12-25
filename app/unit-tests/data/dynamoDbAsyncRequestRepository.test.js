@@ -261,9 +261,12 @@ describe("dynamoDbAsyncRequestRepository", () => {
       await releaseSubmissionLock("user-123", "lock#193054661#18A2", "req-1", "test-async-requests");
       const { input } = mockSend.mock.calls[0][0];
       expect(input.Key).toEqual({ hashedSub: expect.any(String), requestId: "lock#193054661#18A2" });
-      expect(input.UpdateExpression).toBe("SET #lockedUntil = :released");
+      expect(input.UpdateExpression).toBe("SET #lockedUntil = :released, #ttl = :ttl, #ttl_datestamp = :ttlDatestamp");
       expect(input.ConditionExpression).toBe("#ownerRequestId = :owner");
-      expect(input.ExpressionAttributeValues).toEqual({ ":released": "1970-01-01T00:00:00.000Z", ":owner": "req-1" });
+      expect(input.ExpressionAttributeValues).toMatchObject({ ":released": "1970-01-01T00:00:00.000Z", ":owner": "req-1" });
+      const secondsToLive = input.ExpressionAttributeValues[":ttl"] - Date.now() / 1000;
+      expect(secondsToLive).toBeGreaterThan(3500);
+      expect(secondsToLive).toBeLessThanOrEqual(3600);
 
       mockSend.mockRejectedValueOnce(conditionFailed());
       await expect(releaseSubmissionLock("user-123", "lock#193054661#18A2", "req-1", "test-async-requests")).resolves.toBeUndefined();

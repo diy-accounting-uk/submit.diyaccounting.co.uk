@@ -134,6 +134,7 @@ beforeAll(async () => {
     hasher: await import("@app/services/subHasher.js"),
     dynamo: await import("@app/lib/dynamoDbClient.js"),
     requests: await import("@app/data/dynamoDbAsyncRequestRepository.js"),
+    receipts: await import("@app/data/dynamoDbReceiptRepository.js"),
     pendingReturns: await import("@app/data/dynamoDbCtPendingReturnRepository.js"),
     status: await import("@app/services/hmrcCtSubmissionStatus.js"),
     check: await import("@app/services/hmrcCtPendingReturnCheck.js"),
@@ -241,6 +242,61 @@ describe("System: a Company Tax Return's emails", () => {
       expect(held).not.toContain(TURNOVER);
       expect(held).not.toContain("8596148860");
     }
+  });
+});
+
+describe("System: the email of a return that HMRC refused, beside the returns that it accepted", () => {
+  // The return that sendReturn sends is of company 01234567 for the year to 31 March 2026.
+  const accepted = (changes = {}) => ({
+    kind: "company-tax-return",
+    receiptKind: "ct-return",
+    formRequest: { company: { companyNumber: "01234567" } },
+    filed: { boxes: { 2: "01234567", 30: "2025-04-01", 35: "2026-03-31", 145: TURNOVER } },
+    ...changes,
+  });
+  const boxes = (changes) => ({ filed: { boxes: { ...accepted().filed.boxes, ...changes } } });
+  let hours = 48;
+
+  async function refusalEmailBeside(correlationId, receipt, clientId) {
+    const userSub = `refused-${correlationId}`;
+    await sendReturn(correlationId, { userSub });
+    if (receipt) await modules.receipts.putReceipt(userSub, `2026-11-26T09:00:00.000Z-${correlationId}F`, receipt, "customer", clientId);
+    hmrcAnswers(REFUSAL);
+    hours += 1;
+    await modules.check.checkPendingCtReturns({ now: new Date(Date.now() + hours * HOUR_MS) });
+    const sent = emails().filter(({ data }) => data.reference === correlationId);
+    expect(sent.map(({ kind }) => kind)).toEqual(["filing-refused"]);
+    return sent[0];
+  }
+
+  test("says not to send it again when HMRC accepted a return for the company and period", async () => {
+    const { kind, data } = await refusalEmailBeside("CCCC0001", accepted());
+    expect(data.acceptedForThePeriod).toBe(true);
+    const { text } = modules.templates.buildCustomerEmail({ kind, data, baseUrl: "https://submit.test/" });
+    expect(text).toContain("https://submit.test/cy/companies-house/filings.html?filing=CCCC0001&kind=ct600");
+    expect(text).not.toContain("fileCompanyTaxReturn.html");
+  });
+
+  test("knows an accepted return whose receipt names its company in box 2 alone", async () => {
+    const { data } = await refusalEmailBeside("CCCC0002", accepted({ formRequest: undefined }));
+    expect(data.acceptedForThePeriod).toBe(true);
+  });
+
+  test.each([
+    ["none", "CCCC0003", null],
+    ["one of another period", "CCCC0004", accepted(boxes({ 30: "2024-04-01", 35: "2025-03-31" }))],
+    [
+      "one of another company",
+      "CCCC0005",
+      accepted({ formRequest: { company: { companyNumber: "00000009" } }, ...boxes({ 2: "00000009" }) }),
+    ],
+    ["accounts of the company", "CCCC0006", accepted({ kind: "companies-house-accounts", receiptKind: "accounts" })],
+    ["one filed for a client", "CCCC0007", accepted(), "client-1"],
+  ])("offers to correct and send it again beside %s", async (_, correlationId, receipt, clientId) => {
+    const { kind, data } = await refusalEmailBeside(correlationId, receipt, clientId);
+    expect(data).not.toHaveProperty("acceptedForThePeriod");
+    const { text } = modules.templates.buildCustomerEmail({ kind, data, baseUrl: "https://submit.test/" });
+    expect(text).toContain("https://submit.test/cy/companies-house/fileCompanyTaxReturn.html");
   });
 });
 
@@ -428,6 +484,7 @@ describe("System: a waiting Companies House filing that a later one replaced", (
       .filter(({ data }) => data.reference === reference)
       .map(({ kind }) => kind);
   const run = (days) => modules.filingEmails.emailFilersAboutFilings({ now: inDays(days) });
+  const dataFor = (reference) => emails().find(({ data }) => data.reference === reference).data;
 
   test("a filing whose replacement was accepted gets no wait email and no no-answer email", async () => {
     await file("replacer-1", "REP001");
@@ -485,6 +542,7 @@ describe("System: a waiting Companies House filing that a later one replaced", (
     await rejectOnSchedule("replacer-12", "REP122");
     await run(0);
     expect(kindsFor("REP122")).toEqual(["filing-refused"]);
+    expect(dataFor("REP122")).toMatchObject({ acceptedForThePeriod: true });
   });
 
   test("a rejected form with no period gets its refusal email, though a later one was accepted", async () => {
@@ -495,6 +553,22 @@ describe("System: a waiting Companies House filing that a later one replaced", (
     await rejectOnSchedule("replacer-13", "REP131", { kind: "officer-change" });
     await run(0);
     expect(kindsFor("REP131")).toEqual(["filing-refused"]);
+    expect(dataFor("REP131")).toMatchObject({ acceptedSince: true });
+  });
+
+  test("a rejected statement beside a later-dated one accepted since says so, and beside none asks to file it again", async () => {
+    const statement = (madeUpDate) => ({ kind: "confirmation-statement", data: { companyNumber: "01234567", madeUpDate } });
+    const kind = "confirmation-statement";
+    await file("replacer-14", "REP141", statement("2026-06-01"));
+    await file("replacer-14", "REP142", statement("2026-06-03"));
+    await accept("replacer-14", "REP142", { kind });
+    await rejectOnSchedule("replacer-14", "REP141", { kind });
+    await file("replacer-15", "REP151", statement("2026-06-01"));
+    await rejectOnSchedule("replacer-15", "REP151", { kind });
+    await run(0);
+    expect(dataFor("REP141")).toMatchObject({ acceptedSince: true });
+    expect(dataFor("REP151")).not.toHaveProperty("acceptedSince");
+    expect(dataFor("REP151")).not.toHaveProperty("acceptedForThePeriod");
   });
 
   test("a later filing that is not accepted yet replaces nothing", async () => {

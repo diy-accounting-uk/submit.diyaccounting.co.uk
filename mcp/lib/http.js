@@ -7,7 +7,7 @@
 
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 
-import { HOSTED_OVERRIDES, HOSTED_TOOL_NAMES, securitySchemesOf } from "./hosted-tools.js";
+import { HOSTED_TOOL_NAMES, hostedOverrides, securitySchemesOf } from "./hosted-tools.js";
 import { createServer } from "./server.js";
 
 // The SDK's tools/list answers only the descriptor fields it knows, and securitySchemes is not one, so
@@ -27,7 +27,10 @@ async function withSecuritySchemes(response) {
  * @param {{session: Object, toolNames?: string[], overrides?: Object, instructions?: string}} options
  * @returns {Promise<Response>}
  */
-export async function handleMcpRequest(request, { session, toolNames = HOSTED_TOOL_NAMES, overrides = HOSTED_OVERRIDES, instructions }) {
+export async function handleMcpRequest(
+  request,
+  { session, toolNames = HOSTED_TOOL_NAMES, overrides = hostedOverrides(toolNames), instructions },
+) {
   const server = createServer(session, { toolNames, overrides, instructions, securitySchemesOf });
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   await server.connect(transport);

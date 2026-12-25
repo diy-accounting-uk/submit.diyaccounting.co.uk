@@ -274,14 +274,14 @@ test.describe("a link that holds a company's DIYA-GL book", () => {
       "",
       "2026-03-31",
       "Company Tax Return for 1 April 2025 to 31 March 2026, company 87654321.",
-      `from ${FILE_NAME} for the period 1 April 2025 to 31 March 2026. Check them,`,
+      `from ${FILE_NAME} for the period 1 April 2025 to 31 March 2026.`,
     ],
     [
       "en",
       "",
       "2026-06-30",
       "Company Tax Return for 1 April 2025 to 30 June 2026, company 87654321. This period of account files as two returns.",
-      `from ${FILE_NAME} for the period 1 April 2025 to 30 June 2026. Check them,`,
+      `from ${FILE_NAME} for the period 1 April 2025 to 30 June 2026.`,
     ],
     [
       "cy",
@@ -312,9 +312,7 @@ test.describe("a link that holds a company's DIYA-GL book", () => {
     });
     const splits = async (at) => {
       await filled(at);
-      await expect(at.locator("#booksImportStatus")).toContainText(
-        `from ${FILE_NAME} for the period 1 April 2025 to 30 June 2026. Check them,`,
-      );
+      await expect(at.locator("#booksImportStatus")).toContainText(`from ${FILE_NAME} for the period 1 April 2025 to 30 June 2026.`);
       await expect(at.locator("#periodEnd")).toHaveValue(period.periodEnd);
       await expect(at.locator("#longPeriodPanel")).toContainText("This period of account files as two returns");
       await expect(at.locator("#workedTax").getByRole("heading", { name: /Return 1 of 2/ })).toBeVisible();
@@ -385,7 +383,7 @@ test.describe("a link that holds a company's DIYA-GL book", () => {
       await expect(page.locator("#formCompanyNumber")).toHaveText("11223344");
     });
 
-  test("the Company Tax form fills from a book with no company number, and names the company that the book gives", async ({ page }) => {
+  test("the Company Tax form fills from a book with no company number once the person says that it is this company's", async ({ page }) => {
     await serveAccount(page);
     await page.goto(SITE_ORIGIN + CT600);
     await page.locator("#companyNumber").fill(COMPANY_NUMBER);
@@ -395,10 +393,10 @@ test.describe("a link that holds a company's DIYA-GL book", () => {
     await page
       .locator("#booksImportFile")
       .setInputFiles({ name: FILE_NAME, mimeType: "application/json", buffer: Buffer.from(JSON.stringify(document)) });
+    await expect(page.locator("#booksImportStatus")).toContainText("BrickWork Pro Ltd", { timeout: 60_000 });
+    await expect(page.locator("#periodEnd")).toHaveValue("");
+    await page.locator("#bookCompanyYes").click();
     await filled(page);
-    await expect(page.locator("#booksImportStatus")).toContainText(
-      "The DIYA-GL book gives no company number. It names BrickWork Pro Ltd: check that it is the company you looked up.",
-    );
   });
 
   for (const [language, prefix, words] of [
@@ -469,7 +467,7 @@ test.describe("a link that holds a company's DIYA-GL book", () => {
       await expect(next).toHaveText(waiting);
       await page.locator("#companyNumber").fill(COMPANY_NUMBER);
       await page.locator("#companyLookupBtn").click();
-      await expect(next).toHaveText(ready);
+      await page.locator("#bookCompanyYes").click({ timeout: 60_000 });
       await expect(page.locator("#currentFixedAssets")).toHaveValue("10800", { timeout: 60_000 });
       await expect(next).toHaveText(ready);
     });

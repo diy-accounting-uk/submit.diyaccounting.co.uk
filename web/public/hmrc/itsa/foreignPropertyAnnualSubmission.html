@@ -117,12 +117,18 @@
         <h2>Adjustments and allowances</h2>
         <p class="hint">Amounts are in pounds sterling; convert at the rate of the day or an average rate.</p>
         <div id="loadNotes"></div>
+        <div id="booksImport"></div>
+        <div id="recordsStatement"></div>
         <div id="fhlAnnual"></div>
+        <div id="annualBoxes"></div>
         <div id="annualEntries"></div>
 
         <div id="submissionCost" class="submission-cost"></div>
         <button type="button" id="saveBtn" class="btn">Save annual submission</button>
       </div>
+
+      <!-- The check page, between the form and HMRC -->
+      <div id="checkPage" class="form-container" style="display: none"></div>
 
       <!-- Results Display -->
       <div id="annualSubmissionResults" class="results-container" style="display: none">
@@ -143,6 +149,7 @@
     <script src="../../lib/request-cache.js"></script>
     <script src="../../lib/carried-identifiers.js"></script>
     <script src="../../lib/toml-parser.js"></script>
+    <script src="../../lib/money-format.js"></script>
     <script src="../../lib/money-input.js"></script>
     <script src="../../lib/self-employment-expenses.js"></script>
     <script src="../../lib/structured-building-allowance-rows.js"></script>
@@ -159,6 +166,11 @@
     <script src="../../widgets/signed-out-panel.js"></script>
     <script src="../../widgets/pass-redeemer.js"></script>
     <script src="../../widgets/submission-cost.js"></script>
+    <script src="../../lib/records-fill-rules.js"></script>
+    <script src="../../lib/foreign-property-records.js"></script>
+    <script src="../../lib/long-date.js"></script>
+    <script src="../../widgets/books-import.js"></script>
+    <script src="../../widgets/handoff-arrival.js"></script>
     <script src="../../lib/hmrc-sandbox-status.js"></script>
     <script src="../../lib/guard-once.js"></script>
     <script src="foreignPropertyAnnualSubmission.page.js"></script>

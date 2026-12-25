@@ -147,7 +147,9 @@ test.describe("VAT return sent once", () => {
   });
 
   for (const width of [390, 320]) {
-    test(`at ${width} every receipt value sits at the right edge, and each figure on its label's first line`, async ({ page }) => {
+    test(`at ${width} every receipt value sits at the right edge but a sentence, and each figure on its label's first line`, async ({
+      page,
+    }) => {
       await page.setViewportSize({ width, height: 900 });
       const returnAnswer = { status: 200, body: { receipt: FILED.body, receiptId: "2026-11-27T12:00:01.000Z-123456789012" } };
       await openSubmitVat(page, { bundles: HELD_DAY_PASS, returnAnswer, session: grantSession() });
@@ -160,6 +162,8 @@ test.describe("VAT return sent once", () => {
           const [label, value] = item.children;
           return {
             text: item.textContent,
+            isSentence: item.classList.contains("receipt-item--words"),
+            atLeftEdge: Math.abs(item.getBoundingClientRect().left - value.getBoundingClientRect().left) <= 1,
             atRightEdge: Math.abs(item.getBoundingClientRect().right - value.getBoundingClientRect().right) <= 1,
             alignedRight: getComputedStyle(value).textAlign === "right",
             figureOnLabelLine:
@@ -169,8 +173,8 @@ test.describe("VAT return sent once", () => {
       );
       expect(rows.length).toBeGreaterThan(10);
       for (const row of rows) {
-        expect(row.atRightEdge, row.text).toBe(true);
-        expect(row.alignedRight, row.text).toBe(true);
+        expect(row.isSentence ? row.atLeftEdge : row.atRightEdge, row.text).toBe(true);
+        expect(row.alignedRight, row.text).toBe(!row.isSentence);
         expect(row.figureOnLabelLine, row.text).toBe(true);
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
@@ -199,6 +203,7 @@ test.describe("VAT return sent once", () => {
   test("Submit is disabled from the press until the return has been sent", async ({ page }) => {
     await openSubmitVat(page, { bundles: HELD_DAY_PASS, returnAnswer: FILED, session: grantSession() });
     await fillReturn(page);
+    await expect(page.locator("#submitBtn")).toBeEnabled();
 
     const disabledOnPress = await page.evaluate(() => {
       document.getElementById("vatSubmissionForm").requestSubmit();
@@ -212,6 +217,7 @@ test.describe("VAT return sent once", () => {
   test("two submissions started in the same moment send one return", async ({ page }) => {
     const hmrcRequests = await openSubmitVat(page, { bundles: HELD_DAY_PASS, returnAnswer: FILED, session: grantSession() });
     await fillReturn(page);
+    await expect(page.locator("#submitBtn")).toBeEnabled();
 
     await page.evaluate(() => {
       const form = document.getElementById("vatSubmissionForm");
@@ -435,17 +441,24 @@ test.describe("VAT return that did not go through", () => {
     },
   };
 
-  test("a reload during the wait, after HMRC took the return, never says that nothing was filed", async ({ page }) => {
-    const returnAnswer = { ...TAKEN };
-    const hmrcRequests = await openSubmitVat(page, { bundles: HELD_DAY_PASS, returnAnswer, session: grantSession() });
-    await fillReturn(page);
-    await page.locator("#submitBtn").click();
-    await expect.poll(() => hmrcRequests.filter((request) => request.startsWith("POST")).length).toBeGreaterThan(0);
-    page.once("framenavigated", () => Object.assign(returnAnswer, PERIOD_FILED));
-    await page.reload({ waitUntil: "load" });
-    await expectAlreadyFiled({ status: page.locator("#statusMessagesContainer"), panel: page.locator("#failureDetail") });
-    await expect(page.locator("#receiptDisplay")).toBeHidden();
-  });
+  for (const [when, answered] of [
+    ["before the first answer", false],
+    ["during the wait", true],
+  ]) {
+    test(`a reload ${when}, after HMRC took the return, says that HMRC already has it`, async ({ page }) => {
+      const returnAnswer = { ...TAKEN };
+      await openSubmitVat(page, { bundles: HELD_DAY_PASS, returnAnswer, session: grantSession() });
+      await fillReturn(page);
+      const isReturn = (message) => message.url().endsWith("/api/v1/hmrc/vat/return");
+      const sent = answered ? page.waitForResponse(isReturn) : page.waitForRequest(isReturn);
+      await page.locator("#submitBtn").click();
+      await sent;
+      page.once("framenavigated", () => Object.assign(returnAnswer, PERIOD_FILED));
+      await page.reload({ waitUntil: "load" });
+      await expectAlreadyFiled({ status: page.locator("#statusMessagesContainer"), panel: page.locator("#failureDetail") });
+      await expect(page.locator("#receiptDisplay")).toBeHidden();
+    });
+  }
 
   test("a second press after an outcome that is not known says that HMRC already has a return", async ({ page }) => {
     const pollAnswers = [{ status: 504, body: { message: "Not known", code: "ANSWER_NOT_RECEIVED" } }, PERIOD_FILED];

@@ -15,6 +15,7 @@ import { interfaceRows, isoFromSerial } from "@diy-accounting-uk/diya-gl/dist/ap
 import { loadTaxDataForBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
 
 import { createSession, openBook } from "../lib/book-tools.js";
+import { notCoveredQuestion, questionFields, rangeText } from "../lib/vat-questions.js";
 import { deriveVatReturn } from "../lib/vat-tools.js";
 import { TOOLS } from "../lib/server.js";
 
@@ -132,9 +133,9 @@ describe("derive_vat_return", () => {
         );
       });
 
-      it("refuses a period end the book does not carry, and a start that does not open the quarter", async () => {
+      it("refuses a period end the book does not carry, and a start before the quarter", async () => {
         await expect(deriveVatReturn(session, { periodEnd: "2025-09-15" })).rejects.toThrow(/15 September 2025 is not one/);
-        await expect(deriveVatReturn(session, { periodEnd: "2025-09-30", periodStart: "2025-08-01" })).rejects.toThrow(
+        await expect(deriveVatReturn(session, { periodEnd: "2025-09-30", periodStart: "2025-06-01" })).rejects.toThrow(
           /The quarter that ends on 30 September 2025 starts on 1 July 2025/,
         );
         await expect(deriveVatReturn(session, { periodEnd: "2025-03-31" })).rejects.toThrow(
@@ -144,6 +145,69 @@ describe("derive_vat_return", () => {
       });
     });
   }
+
+  it("counts a first VAT period from its own start date, and says the Cash Accounting Scheme's note once", async () => {
+    const session = createSession();
+    await openBook(session, { path: join(FIXTURES, "brickwork-pro-ltd-vat") });
+    const answer = await deriveVatReturn(session, { periodStart: "2025-08-05", periodEnd: "2025-09-30" });
+    expect(answer.periodStart).toBe("2025-08-05");
+    const dates = Object.values(answer.lines).flatMap((lines) => lines.map(({ date }) => date));
+    expect(dates.length).toBeGreaterThan(0);
+    expect(dates.filter((date) => date < "2025-08-05")).toEqual([]);
+    expect(answer.notes.join(" ")).toContain("The boxes count from 5 August 2025");
+    expect(JSON.stringify(answer).match(/Cash Accounting Scheme/g)).toHaveLength(1);
+  });
+
+  describe("the days of a quarter that the book does not hold", () => {
+    let session;
+    beforeAll(async () => {
+      session = createSession();
+      await openBook(session, { path: join(FIXTURES, "brickwork-pro-ltd-vat") });
+    });
+
+    it("are asked about, with what the assistant does before a link", async () => {
+      const answer = await deriveVatReturn(session, { periodEnd: "2026-05-31" });
+      expect(answer.notCovered).toEqual([{ from: "2026-04-01", to: "2026-05-31", lines: 0 }]);
+      expect(answer.instruction).toBe(
+        "This VAT period runs from 1 March to 31 May 2026, and your DIYA-GL book holds nothing for 1 April to 31 May 2026. " +
+          "Did you sell or buy anything from 1 April to 31 May 2026? If you did, which DIYA-GL book or spreadsheet has it?",
+      );
+      expect(answer.askFirst).toMatch(/^Ask the person each question in instruction before you show the boxes/);
+    });
+
+    it("are not asked about for a quarter inside the book's year", async () => {
+      const answer = await deriveVatReturn(session, { periodEnd: "2026-03-31" });
+      expect(answer.notCovered).toEqual([]);
+      expect(answer).not.toHaveProperty("instruction");
+      expect(answer).not.toHaveProperty("askFirst");
+    });
+
+    it("leave a second question for an entry on the side of a refund, which only its own answer closes", async () => {
+      const answer = await deriveVatReturn(session, { periodEnd: "2025-06-30" });
+      expect(answer.sideUnclear).toEqual([]);
+      const unclear = { ...answer, sideUnclear: [{ date: "2025-06-15", counterparty: "Acme Ltd", amount: 240, reason: "x" }] };
+      expect(questionFields(unclear)).toEqual({
+        instruction:
+          "This entry counts as a sale or a purchase, but it is entered on the side of a refund: 15 June 2025, Acme Ltd, £240.00. Is it a refund?",
+        askFirst: expect.stringMatching(/noneIsARefund true\.$/),
+      });
+      expect(questionFields(unclear, { nothingOnDaysNotCovered: true })).toHaveProperty("instruction");
+      expect(questionFields(unclear, { noneIsARefund: true })).toEqual({});
+    });
+
+    it("ask for anything else when the book holds some lines for them", () => {
+      const notCovered = [{ from: "2026-02-01", to: "2026-03-31", lines: 1 }];
+      expect(notCoveredQuestion({ periodStart: "2026-02-01", periodEnd: "2026-04-30", notCovered })).toBe(
+        "This VAT period runs from 1 February to 30 April 2026, and your DIYA-GL book holds only 1 line for 1 February to 31 March 2026. " +
+          "Did you sell or buy anything else from 1 February to 31 March 2026? If you did, which DIYA-GL book or spreadsheet has it?",
+      );
+    });
+
+    it("read across a year end with both years", () => {
+      expect(rangeText({ from: "2026-12-01", to: "2027-01-31" })).toBe("1 December 2026 to 31 January 2027");
+      expect(rangeText({ from: "2027-01-31", to: "2027-01-31" })).toBe("31 January 2027");
+    });
+  });
 
   it("refuses before a book is open", async () => {
     await expect(deriveVatReturn(createSession(), { periodEnd: "2025-06-30" })).rejects.toThrow(/Call open_book first/);
@@ -156,15 +220,14 @@ describe("derive_vat_return", () => {
     await expect(deriveVatReturn(session, { periodEnd: "2025-06-30" })).rejects.toThrow(/not declare BrickWork Pro Ltd VAT registered/);
   });
 
-  it("refuses a book whose lines do not reconcile with its VAT interface", async () => {
+  it("counts no sale dated outside the book's year", async () => {
     const session = createSession();
     await openBook(session, { path: join(FIXTURES, "brickwork-pro-ltd-vat") });
-    // A sales line moved a year back lands on the same month tab in the
-    // engine (tabs are named by month, not year) but outside the quarter's
-    // months here, so the attribution and the interface disagree.
+    const { boxes } = await deriveVatReturn(session, { periodEnd: "2025-09-30" });
     const sale = session.lines.find((l) => l.sourceJournalID === "sales" && l.postingDate.startsWith("2025-08"));
     session.lines = session.lines.map((l) => (l === sale ? { ...l, postingDate: "2024-08-15" } : l));
-    await expect(deriveVatReturn(session, { periodEnd: "2025-09-30" })).rejects.toThrow(/do not reconcile|cannot be derived/);
+    const answer = await deriveVatReturn(session, { periodEnd: "2025-09-30" });
+    expect(answer.boxes.box6).toBeCloseTo(boxes.box6 - sale.amount / 1.2, 2);
   });
 
   it("is registered on the server with the period fields", () => {

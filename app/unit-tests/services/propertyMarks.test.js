@@ -1,0 +1,58 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
+// Copyright (C) 2006-2026 DIY Accounting Limited
+
+// app/unit-tests/services/propertyMarks.test.js
+
+import { afterEach, describe, expect, test } from "vitest";
+import { deriveForeignPropertyPeriod, deriveUkPropertyPeriod } from "@diy-accounting-uk/diya-gl";
+import { buildNewBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-new-book.js";
+import { propertyMarkRefusal } from "@app/services/propertyMarks.js";
+
+const QUARTER = { periodStartDate: "2025-04-06", periodEndDate: "2025-07-05" };
+const UK_MARK = "diya-gl:ukPropertyField";
+
+const bookWith = (marks) => {
+  const book = buildNewBook({ product: "se", businessName: "Marlow Lettings", yearEnd: "2026-04-05", property: ["uk", "foreign"] });
+  for (const [table, code, mark, field] of marks) book.accounts[table][code][mark] = field;
+  return book;
+};
+function refusalOf(derive, book, location, params = QUARTER) {
+  try {
+    derive(book, [], params);
+  } catch (error) {
+    return propertyMarkRefusal(error, book, location);
+  }
+  throw new Error("the derivation did not refuse the book");
+}
+
+describe("a property mark on a trade account", () => {
+  afterEach(() => delete globalThis.siteText);
+
+  test("names each account and where the rents and the costs go", () => {
+    const book = bookWith([
+      ["sales", "4000", UK_MARK, "income.periodAmount"],
+      ["purchases", "5000", UK_MARK, "expenses.other"],
+    ]);
+    expect(refusalOf(deriveUkPropertyPeriod, book, "uk")).toMatch(
+      /^Accounts 4000, 5000 of this DIYA-GL book .* 4100 to 4107 .* 6500 to 6512/,
+    );
+  });
+
+  test("names the foreign accounts for a foreign mark", () => {
+    const book = bookWith([["sales", "4000", "diya-gl:foreignPropertyField", "income.rentIncome.rentAmount"]]);
+    expect(refusalOf(deriveForeignPropertyPeriod, book, "foreign")).toMatch(/^Account 4000 .* 4150 to 4154 .* 6550 to 6560/);
+  });
+
+  test("says nothing of a refusal for another reason", () => {
+    const book = bookWith([["sales", "4000", UK_MARK, "income.periodAmount"]]);
+    expect(refusalOf(deriveUkPropertyPeriod, book, "uk", { periodStartDate: "2025-07-05", periodEndDate: "2025-04-06" })).toBeNull();
+    const company = buildNewBook({ product: "ltd", businessName: "Marlow Lettings Ltd", yearEnd: "2026-03-31" });
+    expect(refusalOf(deriveUkPropertyPeriod, company, "uk")).toBeNull();
+  });
+
+  test("takes its words from the page's language", () => {
+    globalThis.siteText = (id, _english, values) => `${id}:${values?.account ?? ""}`;
+    const book = bookWith([["sales", "4000", UK_MARK, "income.periodAmount"]]);
+    expect(refusalOf(deriveUkPropertyPeriod, book, "uk")).toBe("itsa.property-mark-one:4000 itsa.property-mark-post-uk:");
+  });
+});

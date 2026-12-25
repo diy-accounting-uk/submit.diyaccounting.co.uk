@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TOOLS as DIYA_GL_TOOLS } from "@diy-accounting-uk/diya-gl/dist/app/lib/mcp/diya-gl-tools.js";
 
 import { createSession, openBook, saveBook } from "../lib/book-tools.js";
+import { HOSTED_PROPERTY_TOOL_NAMES } from "../lib/hosted-property-tools.js";
 import { HOSTED_OVERRIDES, HOSTED_TOOL_NAMES, REVIEWER_GROUP, hostedInstructions, hostedToolNames } from "../lib/hosted-tools.js";
 import { handleMcpRequest } from "../lib/http.js";
 import { ITSA_TOOLS } from "../lib/itsa-tools.js";
@@ -35,6 +36,7 @@ describe("the hosted tool set", () => {
         ...HOSTED_DOCUMENT_TOOL_NAMES,
         ...HOSTED_BANK_LINES_TOOL_NAMES,
         ...HOSTED_TUTORIAL_TOOL_NAMES,
+        ...HOSTED_PROPERTY_TOOL_NAMES,
         "open_book_link",
         "month_end_status",
         "pack",
@@ -48,6 +50,7 @@ describe("the hosted tool set", () => {
         "derive_company_tax_return",
         "derive_itsa_annual_submission",
         "open_book",
+        ...HOSTED_PROPERTY_TOOL_NAMES,
         "open_book_link",
         "month_end_status",
         "pack",
@@ -344,6 +347,7 @@ describe("the hosted tool set", () => {
       const { result } = await initialize(hostedInstructions("prod"));
 
       expect(result.instructions).toMatch(/keeps and reads the person's records, works out figures from them/);
+      expect(result.instructions).toContain("with the figures filled in and to the VAT return on diya-gl.co.uk");
       expect(result.instructions).toMatch(/No tool files a return or accounts, or pays HMRC or anyone else/);
     });
 
@@ -357,7 +361,7 @@ describe("the hosted tool set", () => {
     it("the initialize result says how a return is filed and what to show from a derived return", async () => {
       const { result } = await initialize(hostedInstructions("prod"));
 
-      expect(result.instructions).toContain("after a form link, say that nothing has been filed");
+      expect(result.instructions).toContain("after a link to file, say that nothing has been filed");
       expect(result.instructions).toMatch(/After derive_vat_return, show the nine boxes and the largest lines behind boxes 1 and 4/);
     });
 
@@ -407,6 +411,7 @@ describe("open_book_link", () => {
     openUrl: "https://ci.diya-gl.co.uk/ltd.html?book=https%3A%2F%2Fci.submit.diyaccounting.co.uk%2Fapi%2Fv1%2Fbook-links%2Fv1.a.b.c",
     expiresAt: "2026-12-09T10:15:00.000Z",
     version: 3,
+    etag: "etag-3",
     product: "ltd",
   };
 

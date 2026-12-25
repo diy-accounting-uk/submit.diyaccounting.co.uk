@@ -88,7 +88,46 @@
     return copy;
   }
 
-  function parseVatHandoff(period, figures) {
+  // The days of the period that the book does not hold. `confirmed` is the person's own answer that nothing is missing for them,
+  // and `linesFromAnotherBook` is how many lines of another file the figures hold for them, which the link's book does not.
+  function parseNotCovered(value, { periodStart, periodEnd }) {
+    if (value === undefined) return [];
+    if (!Array.isArray(value) || value.length > 2) throw new HandoffProblem("the days not covered are not a list of days");
+    return value.map((days) => {
+      if (!isPlainObject(days)) throw new HandoffProblem("the days not covered are not a list of days");
+      const from = requireDate(days.from, "the first day not covered");
+      const to = requireDate(days.to, "the last day not covered");
+      if (from > to || from < periodStart || to > periodEnd) throw new HandoffProblem("the days not covered are outside the period");
+      const read = { from, to, lines: Number.isInteger(days.lines) ? days.lines : 0, confirmed: days.confirmed === true };
+      if (days.linesFromAnotherBook === undefined) return read;
+      if (!Number.isInteger(days.linesFromAnotherBook) || days.linesFromAnotherBook < 0) {
+        throw new HandoffProblem("the lines from another book are not a whole number");
+      }
+      return { ...read, linesFromAnotherBook: days.linesFromAnotherBook };
+    });
+  }
+
+  const MAX_LINES = 100;
+
+  // Lines of the book that the person reads before filing, each with its amount and the reason.
+  function parseLines(value) {
+    if (value === undefined) return [];
+    if (!Array.isArray(value) || value.length > MAX_LINES) throw new HandoffProblem("the lines to read are not a list of lines");
+    return value.map((line) => {
+      if (!isPlainObject(line) || !Number.isFinite(line.amount)) throw new HandoffProblem("a line to read has no amount");
+      return {
+        date: requireDate(line.date, "the date of a line"),
+        counterparty: line.counterparty ? requireText(line.counterparty, "the name on a line") : "",
+        amount: line.amount,
+        reason: requireText(line.reason, "the reason of a line"),
+      };
+    });
+  }
+
+  // A link holds the first lines of a long list, and how many there are.
+  const countOf = (count, lines) => (Number.isInteger(count) && count > lines.length ? count : lines.length);
+
+  function parseVatHandoff(period, figures, carried, { notCovered, leftOut, leftOutCount, sideUnclear, sideUnclearCount, scheme }) {
     const { VAT_BOX_FIELDS } = window.booksImport;
     const periodStart = requireDate(period.periodStart, "the period start");
     const periodEnd = requireDate(period.periodEnd, "the period end");
@@ -96,12 +135,22 @@
     VAT_BOX_FIELDS.forEach((name) => {
       if (!(name in boxes)) throw new HandoffProblem(`the VAT figures carry no ${name}`);
     });
-    return { period: { periodStart, periodEnd }, figures: boxes };
+    const linesLeftOut = parseLines(leftOut);
+    const linesUnclear = parseLines(sideUnclear);
+    return {
+      period: { periodStart, periodEnd },
+      figures: boxes,
+      notCovered: parseNotCovered(notCovered, { periodStart, periodEnd }),
+      leftOut: linesLeftOut,
+      leftOutCount: countOf(leftOutCount, linesLeftOut),
+      sideUnclear: linesUnclear,
+      sideUnclearCount: countOf(sideUnclearCount, linesUnclear),
+      scheme: scheme === "flat-rate" ? "flat-rate" : "standard",
+    };
   }
 
   function parseQuarterlyHandoff(period, figures) {
-    const { ITEMISED_FIELDS } = window.selfEmploymentExpenses;
-    const itemisedIds = ITEMISED_FIELDS.map((field) => field.id);
+    const { EXPENSE_IDS } = window.selfEmploymentExpenses;
     if (!isPlainObject(figures)) throw new HandoffProblem("the quarterly figures are missing");
     return {
       period: {
@@ -111,7 +160,7 @@
       },
       figures: {
         periodIncome: requireFigures(figures.periodIncome, "the income figures", (name) => name === "turnover" || name === "other"),
-        periodExpenses: requireFigures(figures.periodExpenses, "the expense figures", (name) => itemisedIds.includes(name)),
+        periodExpenses: requireFigures(figures.periodExpenses, "the expense figures", (name) => EXPENSE_IDS.includes(name)),
         periodDisallowableExpenses: requireFigures(figures.periodDisallowableExpenses ?? {}, "the disallowable expense figures", (name) =>
           /^[a-z][A-Za-z]*Disallowable$/.test(name),
         ),
@@ -167,6 +216,19 @@
     throw new HandoffProblem("the link carries no figures and no DIYA-GL book");
   }
 
+  // A foreign property update has a figure for each country or property, so its link holds the book and the form works them out.
+  function parseForeignPropertyHandoff(period, figures, carried) {
+    requireBook(carried);
+    return {
+      period: {
+        taxYear: requireTaxYear(period.taxYear, "the tax year"),
+        periodStart: requireDate(period.periodStart, "the period start"),
+        periodEnd: requireDate(period.periodEnd, "the period end"),
+      },
+      figures: null,
+    };
+  }
+
   // The figures of a company's accounts or Company Tax Return, for the period the link names, or null for a link that
   // holds the book: the form works the figures out from it.
   function parseCompanyFiguresHandoff(period, figures, required, carried) {
@@ -192,6 +254,7 @@
     "vat": parseVatHandoff,
     "itsa-quarterly": parseQuarterlyHandoff,
     "itsa-annual": parseAnnualHandoff,
+    "foreign-property": parseForeignPropertyHandoff,
     "ct600": (period, figures, carried) => parseCompanyFiguresHandoff(period, figures, ["profitAndLoss"], carried),
     "micro-entity-accounts": (period, figures, carried) =>
       parseCompanyFiguresHandoff(period, figures, ["profitAndLoss", "balanceSheet.currentYear", "balanceSheet.priorYear"], carried),
@@ -239,7 +302,7 @@
       route: handoffRoute(parsed.route),
       sample: SAMPLE_MARKER in parsed && parsed[SAMPLE_MARKER] !== null,
       carried,
-      ...parser(parsed.period, parsed.figures, carried),
+      ...parser(parsed.period, parsed.figures, carried, parsed),
     };
   }
 
@@ -318,6 +381,10 @@
       siteText("widget.arrival-annual", "Income Tax annual figures for the {year} tax year.", {
         year: String(period.taxYear).replace("-", "\u2011"),
       }),
+    "foreign-property": ({ period }) =>
+      siteText("widget.arrival-foreign-property", "Foreign property quarterly update for {period}.", {
+        period: periodText(period.periodStart, period.periodEnd),
+      }),
     "ct600": ({ period, figures }) => {
       const summary = siteText("widget.arrival-ct600", "Company Tax Return for {period}{company}.", {
         period: periodText(period.periodStart, period.periodEnd),
@@ -350,6 +417,7 @@
   const waitsForCompany = (kind) => COMPANY_KINDS.has(kind) && isSignedIn() && formCompany()?.textContent.trim() === "";
 
   function nextStep(kind) {
+    if (kind === "vat" && isSignedIn()) return siteText("widget.arrival-vat-checking", "Checking what this return needs next.");
     const accounts = ACCOUNTS_KINDS.has(kind);
     if (!isSignedIn()) {
       return accounts
@@ -367,14 +435,47 @@
     return document.getElementById("signedOutPanel") || document.querySelector("[data-requires-sign-in]");
   }
 
+  const DIYA_GL_SITE = "https://diya-gl.co.uk/";
+
+  // The figures the panel names now, for the page's next step and its draft; null when it names none that can be filed.
+  let shown = null;
+
+  // A link from an assistant with no DIYA-GL book in it leaves nothing on this page to show the lines with.
+  function cameWithoutLines({ route, carried }) {
+    return route === "mcp-link" && typeof carried?.bookDeflated !== "string";
+  }
+
+  function linesElsewhere() {
+    const line = document.createElement("p");
+    line.className = "handoff-arrival-lines";
+    const [before, after] = siteText(
+      "widget.arrival-vat-lines",
+      "To see the lines behind these figures, open your DIYA-GL book or your spreadsheet on {site}.",
+      { site: "\n" },
+    ).split("\n");
+    const link = document.createElement("a");
+    link.href = DIYA_GL_SITE;
+    link.rel = "noopener";
+    link.textContent = "diya-gl.co.uk";
+    line.append(before, link, after);
+    return line;
+  }
+
+  function figuresWait() {
+    const line = document.createElement("p");
+    line.className = "handoff-arrival-wait";
+    line.textContent = siteText("widget.arrival-vat-wait", "Your figures wait in this tab while you sign in.");
+    return line;
+  }
+
   /**
    * Shows the one-line summary of the figures a page received.
    * @param {string} kind - the kind of filing the page takes
-   * @param {object} handoff - the parsed hand-off from books-import.js
+   * @param {object} handoff - the parsed hand-off from books-import.js, or what shownFigures() answered before the page left
    * @param {{sampleRefused?: boolean}} [options] - the figures come from a sample DIYA-GL book this account cannot file
    */
   function show(kind, handoff, { sampleRefused = false } = {}) {
-    document.getElementById("handoffArrival")?.remove();
+    clear();
     const summary = SUMMARIES[kind];
     if (!summary || handoff.kind !== kind) return;
     const panel = document.createElement("section");
@@ -388,7 +489,15 @@
     next.className = "handoff-arrival-next";
     next.textContent = sampleRefused ? siteText("widget.arrival-sample", "This is a sample, so it cannot be filed.") : nextStep(kind);
     if (sampleRefused) panel.classList.add("handoff-arrival--sample");
+    next.setAttribute("role", "status");
     panel.append(line, next);
+    if (kind === "vat" && !sampleRefused) {
+      const { period, figures, route, linesLeftOut = cameWithoutLines(handoff) } = handoff;
+      shown = { kind, period, figures, route, linesLeftOut };
+      const more = document.createElement("div");
+      more.className = "handoff-arrival-more";
+      panel.append(...(isSignedIn() ? [] : [figuresWait()]), more, ...(linesLeftOut ? [linesElsewhere()] : []));
+    }
     anchor().before(panel);
     if (!sampleRefused && waitsForCompany(kind))
       new MutationObserver((_changes, observer) => {
@@ -490,8 +599,54 @@
     );
   }
 
+  /** The figures the panel names for a person who is signed in, or null. show() takes them back after the page has left. */
+  function shownFigures() {
+    return shown && isSignedIn() ? { ...shown } : null;
+  }
+
+  /**
+   * Puts the one thing to do next in the panel.
+   * @param {{text: string, links?: {text: string, href?: string}[], action?: {id: string, text: string, href?: string, onPress?: Function}}} step
+   */
+  function showStep({ text, links = [], action }) {
+    const next = document.querySelector("#handoffArrival .handoff-arrival-next");
+    const more = document.querySelector("#handoffArrival .handoff-arrival-more");
+    if (!shown || !next || !more) return;
+    if (next.textContent !== text) next.textContent = text;
+    more.replaceChildren(...(links.length > 0 ? [listOf(links)] : []), ...(action ? [actionElement(action)] : []));
+  }
+
+  function listOf(links) {
+    const list = document.createElement("ul");
+    for (const { text, href } of links) {
+      const item = document.createElement("li");
+      if (href) {
+        const link = document.createElement("a");
+        link.href = href;
+        link.textContent = text;
+        item.append(link);
+      } else item.textContent = text;
+      list.append(item);
+    }
+    return list;
+  }
+
+  function actionElement({ id, text, href, onPress }) {
+    const element = document.createElement(href ? "a" : "button");
+    element.id = id;
+    element.className = "btn";
+    element.textContent = text;
+    if (href) element.href = href;
+    else {
+      element.type = "button";
+      element.addEventListener("click", onPress);
+    }
+    return element;
+  }
+
   /** Takes the panel away, once the form no longer holds the figures it names or has sent them. */
   function clear() {
+    shown = null;
     document.getElementById("handoffArrival")?.remove();
   }
 
@@ -500,6 +655,10 @@
     showNothingFilled,
     showNotPutIn,
     showBundleNeeded,
+    showStep,
+    shownFigures,
+    listOf,
+    periodText,
     bringIntoView,
     clear,
     parseHandoff,

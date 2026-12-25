@@ -81,10 +81,11 @@ function taxYearProblem(taxYear) {
 
 function statusText(property) {
   if (!property.endDate) return siteText("itsa-fp-details.letting", "Letting");
+  const date = window.HmrcDisplayFormat.dateText(new Date(property.endDate), { utc: true });
   const reason = END_REASON_TEXT[property.endReason] || property.endReason;
   return reason
-    ? siteText("itsa-fp-details.ended-reason", "Ended on {date} ({reason})", { date: property.endDate, reason })
-    : siteText("itsa-fp-details.ended", "Ended on {date}", { date: property.endDate });
+    ? siteText("itsa-fp-details.ended-reason", "Ended on {date} ({reason})", { date, reason })
+    : siteText("itsa-fp-details.ended", "Ended on {date}", { date });
 }
 
 function showPropertyList() {
@@ -104,6 +105,7 @@ function showPropertyList() {
       siteText("itsa-fp-details.property", "Property"),
       siteText("itsa.fp-country", "Country or territory"),
       siteText("itsa.status", "Status"),
+      siteText("itsa-fp-details.hmrc-id", "HMRC property ID"),
       "",
     ].forEach((heading) => {
       const th = el("th", "", heading);
@@ -123,6 +125,7 @@ function showPropertyList() {
         [siteText("itsa-fp-details.property", "Property"), property.propertyName],
         [siteText("itsa.fp-country", "Country or territory"), window.countryCodes.countryName(property.countryCode)],
         [siteText("itsa.status", "Status"), status],
+        [siteText("itsa-fp-details.hmrc-id", "HMRC property ID"), property.propertyId],
       ].map(([label, text]) => {
         const td = el("td", "", text);
         td.dataset.label = label;

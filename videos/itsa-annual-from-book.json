@@ -2,7 +2,7 @@
   "$schema": "./scene-script.schema.json",
   "name": "itsa-annual-from-book",
   "title": "Fill the annual submission from a DIYA-GL book",
-  "description": "A signed-in walk through Making Tax Digital for Income Tax's annual submission: import the year's figures from a diya-gl book instead of typing them, claim the trading income allowance, and say why Class 4 National Insurance doesn't apply.",
+  "description": "A signed-in walk through Making Tax Digital for Income Tax's annual submission: fill the year's allowances from a DIYA-GL book, and claim what the book cannot say, that Class 4 National Insurance does not apply.",
   "auth": "user",
   "pages": [
     "web/public/index.html",
@@ -167,18 +167,35 @@
           "value": "2026-07-05"
         },
         {
-          "action": "fill",
-          "target": "#turnover",
-          "value": "1000"
+          "scrollTo": "#booksImport",
+          "action": "dropFile",
+          "target": "#booksImportDrop",
+          "file": "videos/books/brickwork-pro-se-vat-2026-27.json"
         },
         {
-          "action": "fill",
-          "target": "#costOfGoods",
-          "value": "150"
+          "action": "await",
+          "until": "#booksImportStatus:has-text('brickwork-pro-se-vat-2026-27.json'):not(:has-text('Reading'))",
+          "label": "Reading the book",
+          "timeoutMs": 30000
         },
         {
           "action": "click",
-          "target": "#submitBtn",
+          "target": "#submitBtn"
+        },
+        {
+          "scrollTo": "#checkPage",
+          "action": "await",
+          "until": "#itsaCheckHeading",
+          "label": "Opening the check page"
+        },
+        {
+          "scrollTo": "#checkPage .send-step",
+          "action": "click",
+          "target": "#itsaCheckConfirmation"
+        },
+        {
+          "action": "click",
+          "target": "#itsaCheckFileBtn",
           "expectsNavigation": true
         },
         {
@@ -207,7 +224,9 @@
           "keyWord": "Year-end",
           "instruction": "Choose Go to annual submission on the Self Assessment dashboard."
         },
-        { "action": "callToAction" },
+        {
+          "action": "callToAction"
+        },
         {
           "action": "type",
           "target": "#nino",
@@ -239,47 +258,99 @@
           "label": "Loading the annual submission"
         },
         {
-          "action": "point",
-          "target": "#booksImportDrop",
-          "dwellMs": 700,
-          "caption": "Or fill the form straight from your diya-gl book, instead of typing every figure.",
-          "headline": "Import from a DIYA-GL book",
-          "keyWord": "Import",
-          "instruction": "Drop your diya-gl book on the box that says Drop a file here to fill the form from it."
-        },
-        {
-          "action": "hold",
-          "ms": 600
-        },
-        {
-          "action": "click",
-          "target": "#allowanceTypeTrading",
-          "caption": "Claim the trading income allowance instead of itemised ones.",
-          "headline": "Claim the trading allowance",
-          "keyWord": "allowance",
-          "instruction": "Choose Trading income allowance, then enter the amount you claim."
-        },
-        {
+          "scrollTo": ".form-group:has(#basisAdjustment)",
           "action": "fill",
-          "target": "#tradingIncomeAllowance",
-          "value": "1000"
+          "target": "#basisAdjustment",
+          "value": "",
+          "caption": "HMRC's test service loads an example claim. Clear one that is not yours.",
+          "headline": "Clear a claim not yours",
+          "keyWord": "Clear",
+          "instruction": "Clear any claim on the form that is not yours."
+        },
+        {
+          "scrollTo": "#booksImport",
+          "action": "dropFile",
+          "target": "#booksImportDrop",
+          "file": "videos/books/brickwork-pro-se-vat-2026-27.json",
+          "caption": "The year's allowances come from your records. Drop your DIYA-GL book on the form.",
+          "headline": "Load your records",
+          "keyWord": "records",
+          "instruction": "Drop your DIYA-GL book on the box that says Drop a file here."
+        },
+        {
+          "action": "await",
+          "until": "#booksImportStatus:has-text('brickwork-pro-se-vat-2026-27.json'):not(:has-text('Reading'))",
+          "label": "Reading the book",
+          "timeoutMs": 30000
+        },
+        {
+          "scrollTo": "#itemisedAllowanceFields",
+          "action": "point",
+          "target": "#annualInvestmentAllowance",
+          "dwellMs": 700,
+          "caption": "The van bought this year fills as the annual investment allowance.",
+          "headline": "Allowances from your records",
+          "keyWord": "records",
+          "instruction": "Check the allowances against your records."
         },
         {
           "action": "select",
           "target": "#class4NicsExemptionReason",
           "value": "over-state-pension-age",
-          "caption": "Say why Class 4 National Insurance doesn't apply: pension age, diver, non-resident.",
-          "headline": "Say why NICs don't apply",
-          "keyWord": "NICs",
+          "caption": "Then what your records cannot say: a claim, such as no Class 4 National Insurance.",
+          "headline": "Type your own claims",
+          "keyWord": "claims",
           "instruction": "Choose the reason in the Class 4 National Insurance exemption reason list, if one applies."
         },
         {
-          "action": "click",
+          "action": "point",
           "target": "#saveBtn",
-          "caption": "Save the year's allowances and non-financial details.",
-          "headline": "Save it all",
-          "keyWord": "Save",
-          "instruction": "Choose Save annual submission."
+          "dwellMs": 600,
+          "caption": "Press Save annual submission to check it first.",
+          "headline": "Check the year",
+          "keyWord": "year",
+          "instruction": "Choose Save annual submission. The check page opens."
+        },
+        {
+          "action": "click",
+          "target": "#saveBtn"
+        },
+        {
+          "scrollTo": "#checkPage",
+          "action": "await",
+          "until": "#itsaCheckHeading",
+          "label": "Opening the check page",
+          "caption": "The check page: nothing has gone to HMRC yet.",
+          "headline": "Nothing is sent yet",
+          "keyWord": "Nothing",
+          "instruction": "Read the check page. HMRC gets nothing until you file from it."
+        },
+        {
+          "scrollTo": "#checkPage .review-table",
+          "action": "point",
+          "target": "#checkPage .review-table",
+          "dwellMs": 900,
+          "caption": "The year's figures from your records, with each claim marked as a claim.",
+          "headline": "Figures and claims",
+          "keyWord": "claims",
+          "instruction": "Check each figure and each claim."
+        },
+        {
+          "scrollTo": "#checkPage .send-step",
+          "action": "click",
+          "target": "#itsaCheckConfirmation",
+          "caption": "Confirm the adjustments and claims you want to make.",
+          "headline": "Confirm your claims",
+          "keyWord": "claims",
+          "instruction": "Tick the box to confirm your adjustments and claims."
+        },
+        {
+          "action": "click",
+          "target": "#itsaCheckFileBtn",
+          "caption": "File the annual submission.",
+          "headline": "File the annual submission",
+          "keyWord": "annual",
+          "instruction": "Choose File annual submission."
         },
         {
           "action": "await",
@@ -290,6 +361,16 @@
           "headline": "HMRC accepts the year",
           "keyWord": "accepts",
           "instruction": "Read the result to check that HMRC accepted the annual submission."
+        },
+        {
+          "scrollTo": "#annualSubmissionResults",
+          "action": "point",
+          "target": "#annualSubmissionResults .filing-result-tax-return",
+          "dwellMs": 700,
+          "caption": "The annual submission is one part of the tax return. The final declaration still files it.",
+          "headline": "The return is still to make",
+          "keyWord": "return",
+          "instruction": "Read what is left to do for your tax return."
         },
         {
           "action": "point",
@@ -331,9 +412,15 @@
           "action": "hold",
           "ms": 1200
         },
-        { "action": "nextVideo" },
-        { "action": "subscribeAsk" },
-        { "action": "endCard" }
+        {
+          "action": "nextVideo"
+        },
+        {
+          "action": "subscribeAsk"
+        },
+        {
+          "action": "endCard"
+        }
       ]
     }
   ]

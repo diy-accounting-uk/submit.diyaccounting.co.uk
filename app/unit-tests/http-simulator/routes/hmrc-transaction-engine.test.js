@@ -146,6 +146,14 @@ describe("HMRC Transaction Engine simulator", () => {
       );
     });
 
+    test("the second-return scenario gives a later filing of two returns the same two answers", async () => {
+      const server = app();
+      const headers = { "Gov-Test-Scenario": REJECT_SECOND_RETURN_SCENARIO };
+      const qualifiers = [];
+      for (let send = 0; send < 4; send++) qualifiers.push((await finalAnswer(server, IR_ENVELOPE, headers)).qualifier);
+      expect(qualifiers).toEqual(["response", "error", "response", "error"]);
+    });
+
     test("a submission without the second-return scenario is accepted after the scenario has rejected one", async () => {
       const server = app();
       const headers = { "Gov-Test-Scenario": REJECT_SECOND_RETURN_SCENARIO };

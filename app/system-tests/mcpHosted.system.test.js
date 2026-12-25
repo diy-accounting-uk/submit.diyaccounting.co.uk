@@ -8,7 +8,8 @@
 // cloud book served by a stubbed storage API.
 
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { createPrivateKey, createSign, generateKeyPairSync } from "node:crypto";
+import { createPrivateKey, createPublicKey, createSign, generateKeyPairSync } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -22,6 +23,15 @@ const STORAGE_BASE_URL = "https://storage.test/";
 const SESSIONS_TABLE = "mcp-hosted-system-test-sessions";
 const KEY_ID = "mcp-system-test-key";
 const BOOK_ID = "book-1";
+// What Submit's link route answers for the stored book.
+const SEALED_LINK = {
+  url: "https://ci.submit.diyaccounting.co.uk/api/v1/book-links/v1.a.b.c",
+  openUrl: "https://ci.diya-gl.co.uk/ltd.html?book=https%3A%2F%2Fci.submit.diyaccounting.co.uk%2Fapi%2Fv1%2Fbook-links%2Fv1.a.b.c",
+  expiresAt: "2026-12-24T10:15:00.000Z",
+  version: 1,
+  etag: "etag-1",
+  product: "ltd",
+};
 const realFetch = globalThis.fetch;
 
 let stopDynalite;
@@ -104,15 +114,23 @@ beforeAll(async () => {
 
   // Save the fixture book through the storage stub so tools/call can reopen it.
   let storedZipBase64;
+  let savedVersions = 0;
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url, init) => {
       if (!String(url).startsWith(STORAGE_BASE_URL)) return realFetch(url, init);
       if (init?.method === "PUT") {
         storedZipBase64 = JSON.parse(init.body).zipBase64;
-        return { ok: true, status: 200, json: async () => ({ metadata: { latestETag: "etag-1" } }) };
+        savedVersions += 1;
+        return { ok: true, status: 200, json: async () => ({ metadata: { latestETag: `etag-${savedVersions}` } }) };
       }
-      return { ok: true, status: 200, json: async () => ({ zipBase64: storedZipBase64, metadata: { latestETag: "etag-1" } }) };
+      if (String(url).endsWith("/link"))
+        return { ok: true, status: 200, json: async () => ({ ...SEALED_LINK, etag: `etag-${savedVersions}` }) };
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ zipBase64: storedZipBase64, metadata: { latestETag: `etag-${savedVersions}` } }),
+      };
     }),
   );
   const { createSession, openBook, saveBook } = await import("../../mcp/lib/book-tools.js");
@@ -240,6 +258,30 @@ describe("System: hosted MCP endpoint through Express", () => {
     expect(afterDelete.status).toBe(404);
   });
 
+  it("prepares a saved book's return as the sealed link, and attached records' return with the DIYA-GL book in _meta alone", async () => {
+    const { client } = await connectClient(signedAccessToken());
+    await client.callTool({ name: "open_book", arguments: { bookId: BOOK_ID } });
+    const saved = await client.callTool({ name: "prepare_vat_return", arguments: { periodEnd: "2025-06-30" } });
+    expect(saved.isError, JSON.stringify(saved.content)).toBeFalsy();
+    expect(saved.structuredContent.expiresAt).toBe(SEALED_LINK.expiresAt);
+    const savedLink = new URL(saved.structuredContent.link);
+    expect(savedLink.searchParams.get("view")).toBe("file-vat");
+    expect(savedLink.searchParams.get("book")).toBe(SEALED_LINK.url);
+
+    const [bookToml, linesJsonl] = ["book.toml", "lines.jsonl"].map((name) => readFileSync(join(FIXTURE_BOOK, name), "utf8"));
+    const attached = await client.callTool({ name: "prepare_vat_return", arguments: { periodEnd: "2025-06-30", bookToml, linesJsonl } });
+    const cardLink = attached._meta["diyaccounting/filingLink"];
+    expect(cardLink).toMatch(
+      /\/ltd\.html\?view=file-vat&to=2025-06-30&.*#boxes=5610\.00,0\.00,5610\.00,3789\.00,1821\.00,28050\.00,18945\.00,0\.00,0\.00&book=[\w-]+$/,
+    );
+    const carried = cardLink.split("&book=")[1];
+    for (const seen of [attached.content, attached.structuredContent]) {
+      expect(JSON.stringify(seen)).not.toContain(carried.slice(0, 40));
+      expect(JSON.stringify(seen)).not.toContain("diyaccounting/filingLink");
+    }
+    expect(new URL(attached.structuredContent.link).pathname).toBe("/hmrc/vat/submitVat.html");
+  });
+
   it("lets a client with no token initialize and list the hosted tools, and stores no session for it", async () => {
     const { HOSTED_TOOL_NAMES } = await import("../../mcp/lib/hosted-tools.js");
     const transport = new StreamableHTTPClientTransport(new URL(mcpUrl), { fetch: realFetch });
@@ -316,6 +358,97 @@ describe("System: hosted MCP endpoint through Express", () => {
     const otherResult = (await other.json()).result;
     expect(otherResult.isError).toBe(true);
     expect(otherResult.content[0].text).toContain("No book is loaded");
+  });
+
+  describe("a book saved elsewhere between two server instances", () => {
+    const CHANGED = "The DIYA-GL book changed in your account since it was opened. These figures are from the version saved now.";
+    const DERIVE = { name: "derive_vat_return", arguments: { periodEnd: "2025-06-30" } };
+
+    // A handler with the empty caches of an instance that has just started.
+    async function newInstance() {
+      vi.resetModules();
+      const { ingestHandler, getTokenVerifier } = await import("../functions/mcp/mcpHttp.js");
+      const publicKey = createPublicKey(createPrivateKey(privateKeyPem));
+      getTokenVerifier().cacheJwks({ keys: [{ ...publicKey.export({ format: "jwk" }), kid: KEY_ID, alg: "RS256", use: "sig" }] });
+      return async (token, sessionId, params) => {
+        const result = await ingestHandler({
+          requestContext: { http: { method: "POST", path: "/mcp" } },
+          headers: {
+            "host": process.env.MCP_PUBLIC_HOSTS,
+            "authorization": `Bearer ${token}`,
+            "content-type": "application/json",
+            "accept": "application/json, text/event-stream",
+            ...(sessionId ? { "mcp-session-id": sessionId } : {}),
+          },
+          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params }),
+        });
+        expect(result.statusCode, result.body).toBe(200);
+        const answer = JSON.parse(result.body).result;
+        expect(answer.isError, JSON.stringify(answer.content)).toBeFalsy();
+        return answer.structuredContent;
+      };
+    }
+
+    async function saveElsewhere() {
+      const { createSession, openBook, saveBook } = await import("../../mcp/lib/book-tools.js");
+      const other = createSession({ credentials: { accessToken: async () => "elsewhere", idToken: async () => null } });
+      await openBook(other, { path: FIXTURE_BOOK });
+      other.lines = other.lines.map((line) => (line.sourceJournalID === "sales" ? { ...line, amount: line.amount * 2 } : line));
+      await saveBook(other, { cloud: true, bookId: BOOK_ID });
+    }
+
+    it("is named in the next answer that works out figures, once, whichever instance answers", async () => {
+      const token = signedAccessToken({ sub: "two-instances" });
+      const { client, transport } = await connectClient(token);
+      await client.callTool({ name: "open_book", arguments: { bookId: BOOK_ID } });
+      const before = structured(await client.callTool(DERIVE));
+      expect(before).not.toHaveProperty("bookChanged");
+      await saveElsewhere();
+
+      const second = await newInstance();
+      expect(await second(token, transport.sessionId, { name: "book", arguments: {} })).not.toHaveProperty("bookChanged");
+      const third = await newInstance();
+      const attached = Object.fromEntries(
+        [
+          ["bookToml", "book.toml"],
+          ["linesJsonl", "lines.jsonl"],
+        ].map(([field, file]) => [field, readFileSync(join(FIXTURE_BOOK, file), "utf8")]),
+      );
+      const ofTheCall = await third(token, transport.sessionId, { ...DERIVE, arguments: { ...DERIVE.arguments, ...attached } });
+      expect(ofTheCall).not.toHaveProperty("bookChanged");
+
+      const told = await third(token, transport.sessionId, DERIVE);
+      expect(told.bookChanged).toBe(CHANGED);
+      expect(told.boxes.box1).toBe(before.boxes.box1 * 2);
+      expect(await third(token, transport.sessionId, DERIVE)).not.toHaveProperty("bookChanged");
+      const fourth = await newInstance();
+      expect(await fourth(token, transport.sessionId, DERIVE)).not.toHaveProperty("bookChanged");
+    });
+
+    it("is named by prepare_vat_return in the instruction it asks the assistant to say, and for a client that sends no session", async () => {
+      const token = signedAccessToken({ sub: "no-session-id" });
+      const { client } = await connectClient(token);
+      await client.callTool({ name: "open_book", arguments: { bookId: BOOK_ID } });
+      await saveElsewhere();
+
+      const second = await newInstance();
+      const prepare = { name: "prepare_vat_return", arguments: { periodEnd: "2025-06-30" } };
+      const told = await second(token, null, prepare);
+      expect(told.instruction.startsWith(`${CHANGED} Open this link`)).toBe(true);
+      expect(told).not.toHaveProperty("bookChanged");
+      expect((await second(token, null, prepare)).instruction).toMatch(/^Open this link/);
+    });
+
+    it("is not named after the person opens the book again", async () => {
+      const token = signedAccessToken({ sub: "opens-again" });
+      const { client, transport } = await connectClient(token);
+      await client.callTool({ name: "open_book", arguments: { bookId: BOOK_ID } });
+      await saveElsewhere();
+
+      const second = await newInstance();
+      await second(token, transport.sessionId, { name: "open_book", arguments: { bookId: BOOK_ID } });
+      expect(await second(token, transport.sessionId, DERIVE)).not.toHaveProperty("bookChanged");
+    });
   });
 
   it("answers 401 for a token issued to another client", async () => {

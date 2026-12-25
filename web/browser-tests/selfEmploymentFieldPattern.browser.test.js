@@ -18,7 +18,9 @@ import {
   serveItsaPageScripts,
   serveMoneyInput,
   serveSiteStyles,
+  putRecordsFigures,
 } from "./hmrcFieldTableAssets.js";
+import { fileFromCheckPage } from "./ukPropertyBooks.js";
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
 
@@ -36,7 +38,10 @@ const REAL_MODULES = [
   "lib/first-accounts.js",
   "lib/balance-sheet-headings.js",
   "lib/company-size.js",
+  "lib/company-tax-differences.js",
+  "lib/pounds.js",
   "lib/itsa-field-detail.js",
+  "lib/itsa-held-annual.js",
   "lib/self-employment-fields.js",
   "lib/self-employment-field-detail.js",
   "lib/filing-failure.js",
@@ -137,6 +142,12 @@ test.describe("the self-employment quarterly update", () => {
     await expect(note.locator("a")).toHaveText("SA103F notes");
     await expect(page.locator("#turnover")).toHaveAttribute("aria-describedby", /turnover-field-hint/);
 
+    // The cells are those of the Self Employed package, so they show after a fill from it.
+    await page.evaluate(() => {
+      const section = document.getElementById("recordsFigures");
+      section.dataset.fillRoute = "spreadsheet";
+      section.querySelector("[data-records-figures]").hidden = false;
+    });
     const disclosure = page.locator("#turnover-field-source");
     await disclosure.locator("summary").click();
     await expect(disclosure).toContainText("Financialaccounts.xlsx");
@@ -156,8 +167,9 @@ test.describe("the self-employment quarterly update", () => {
       await page.fill("#periodStartDate", "2024-04-06");
       await page.fill("#periodEndDate", "2024-07-05");
     }
-    await page.fill("#turnover", "1000");
+    await putRecordsFigures(page, { turnover: "1000" });
     await page.click("#submitBtn");
+    await fileFromCheckPage(page);
 
     const panel = page.locator("#failureDetail");
     await expect(panel).toBeVisible();

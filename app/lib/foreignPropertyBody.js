@@ -53,11 +53,16 @@ function clean(value) {
   return undefined;
 }
 
+// HMRC takes these beside one total of the expenses as it does beside the itemised ones.
+const RESIDENTIAL_FINANCE_COSTS = ["residentialFinancialCost", "broughtFwdResidentialFinancialCost"];
+
+const hasTotal = ({ expenses }) => expenses?.consolidatedExpenses !== undefined;
+
+const hasItemised = ({ expenses }) =>
+  Object.keys(expenses ?? {}).some((name) => name !== "consolidatedExpenses" && !RESIDENTIAL_FINANCE_COSTS.includes(name));
+
 function checkExpenses(entry, key) {
-  const expenses = entry.expenses;
-  if (!expenses || typeof expenses !== "object" || expenses.consolidatedExpenses === undefined) return;
-  const itemised = Object.keys(expenses).filter((name) => name !== "consolidatedExpenses");
-  if (itemised.length > 0) {
+  if (hasTotal(entry) && hasItemised(entry)) {
     throw new ForeignPropertyValidationError(
       "RULE_BOTH_EXPENSES_SUPPLIED",
       `Entry ${entry[key]} has both itemised expenses and consolidated expenses`,
@@ -70,7 +75,8 @@ function checkExpenses(entry, key) {
  *
  * Each entry is keyed by countryCode up to 2025-26 and by propertyId from 2026-27. An entry
  * with no figures is left out, every number is rounded to two places, and a repeated key or an
- * entry that mixes itemised and consolidated expenses is refused before HMRC sees it.
+ * entry that mixes itemised and consolidated expenses is refused before HMRC sees it. Residential
+ * finance costs go beside either.
  * @param {string} taxYear - Tax year in YYYY-YY form
  * @param {Array<Object>} entries - The caller's entries, each with the key and its sections
  * @returns {Array<Object>} the entries to send, possibly empty
@@ -117,6 +123,21 @@ export function buildForeignPropertyEntries(taxYear, entries) {
     built.push({ [key]: keyValue, ...cleaned });
   }
   return built;
+}
+
+/**
+ * Refuse a cumulative update whose entries mix the kinds of expenses: HMRC's definition says "A
+ * single expense type must be used for all foreign properties".
+ * @param {Array<Object>} entries - as buildForeignPropertyEntries returns them
+ * @throws {ForeignPropertyValidationError}
+ */
+export function checkOneKindOfExpenses(entries) {
+  if (entries.some(hasTotal) && entries.some(hasItemised)) {
+    throw new ForeignPropertyValidationError(
+      "RULE_BOTH_EXPENSES_SUPPLIED",
+      "Some entries have itemised expenses and others have consolidated expenses, and one submission uses one kind",
+    );
+  }
 }
 
 /**

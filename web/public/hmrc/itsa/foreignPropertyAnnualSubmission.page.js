@@ -23,8 +23,21 @@ const JOURNEY_LINKS = [
   { href: "obligations.html", text: siteText("itsa.link-obligations", "See your obligations") },
 ];
 
+const TYPED_FIGURES = siteText("itsa-fp-annual.typed-figures", "Not from your records: type these here.");
+const TYPED_CLAIMS = siteText(
+  "itsa-fp-annual.typed-claims",
+  "Claims: type these here. The cost of replacing domestic items fills from your records.",
+);
+const A_CLAIM = siteText("itsa.uk-a-claim", "A claim: type it here.");
+// The one figure of the year that a DIYA-GL book holds.
+const RECORDS_ID = "costOfReplacingDomesticItems";
+
 const ADJUSTMENT_FIELDS = [
-  { id: "balancingCharge", label: siteText("itsa.field-balancing-charge", "Balancing charge") },
+  {
+    id: "balancingCharge",
+    label: siteText("itsa.field-balancing-charge", "Balancing charge"),
+    hint: MONEY_HINT,
+  },
   {
     id: "privateUseAdjustment",
     label: siteText("itsa.field-private-use-adjustment", "Private use adjustment"),
@@ -35,7 +48,7 @@ const ADJUSTMENT_FIELDS = [
 const PROPERTY_INCOME_ALLOWANCE_FIELD = {
   id: "propertyIncomeAllowance",
   label: siteText("itsa.field-property-income-allowance", "Property income allowance"),
-  hint: `${MONEY_HINT}. ${siteText("itsa-fp-annual.pia-hint", "At most £1,000.")}`,
+  hint: `${A_CLAIM} ${MONEY_HINT}. ${siteText("itsa-fp-annual.pia-hint", "At most £1,000 for the tax year, across all your properties in the UK and abroad. It takes the place of every expense and every other allowance of those properties, the UK ones included.")}`,
 };
 
 const ENTRY_ALLOWANCE_FIELDS = [
@@ -68,6 +81,10 @@ let loaded = { nino: "", businessId: "", taxYear: "" };
 let loadedDated = false;
 let loadedMode = "country";
 let entries = null;
+// HMRC's list of the properties, from 2026-27.
+let loadedProperties = [];
+// The figures of the records, by country or property: { [key]: { amount, source } }, or null before a fill.
+let recordFigures = null;
 const claimRows = new Map();
 
 function el(tag, props = {}, children = []) {
@@ -89,7 +106,83 @@ function moneyGroup(prefix, field) {
   const group = { id: `${prefix}-${field.id}`, label: field.label, min: 0 };
   const hint = field.hint || MONEY_HINT;
   if (prefix === FHL_PREFIX) return window.selfEmploymentExpenses.moneyGroup(group, hint);
-  return window.foreignPropertyRegister.moneyGroup(field.id, group, hint);
+  if (field.id !== RECORDS_ID) return window.foreignPropertyRegister.moneyGroup(field.id, group, hint);
+  const held = el("p", { id: `${prefix}-heldByHmrc`, className: "hint" });
+  return window.foreignPropertyRegister.recordFigure(field.id, group, [held]);
+}
+
+// The error of a mixed allowance stands at one entry's choice, and an answer in any entry can settle it.
+document.getElementById("annualEditForm").addEventListener("change", (event) => {
+  document.querySelectorAll('input[value="propertyIncome"][aria-invalid="true"]').forEach((input) => {
+    if (input !== event.target) input.dispatchEvent(new Event("change"));
+  });
+});
+
+const records = window.foreignPropertyRecords.create({
+  statement: document.getElementById("recordsStatement"),
+  form: () => loaded,
+  onEmpty: () => {
+    recordFigures = null;
+    drawRecordFigures();
+  },
+});
+
+// Shows the records' figure of each entry, or that it waits for them.
+function drawRecordFigures() {
+  (entries?.entries() ?? []).forEach(({ prefix, key }) => {
+    const input = byId(prefix, RECORDS_ID);
+    const group = input.closest(".form-group");
+    const figure = recordFigures?.[key];
+    input.value = figure ? window.formatGbp(figure.amount) : "";
+    input.hidden = !figure;
+    group.querySelector(".vat-box-pending")?.remove();
+    if (figure) return;
+    const waiting = recordFigures
+      ? siteText("itsa.fp-records-none", "None in your records")
+      : siteText("vat.statement-pending", "Fills from your records");
+    group.append(el("span", { className: "vat-box-pending", textContent: waiting }));
+  });
+}
+
+// Puts the records' figures in their entries. A country that is not on the form gets an entry, and an
+// entry with such a cost claims the itemised allowances unless the person claims the other one.
+function showRecordFigures(result, fillSource) {
+  const notes = [];
+  const held = new Map(entries.entries().map(({ key, prefix }) => [key, prefix]));
+  const waiting = [...held].find(([key]) => !key)?.[1];
+  recordFigures = {};
+  for (const { key, name, figures } of result.entries) {
+    if (!held.has(key) && loadedMode === "property") {
+      notes.push(
+        siteText(
+          "itsa.fp-records-not-held",
+          "HMRC's list has no property with the ID of {property}, so its figure does not go. Check the ID in your DIYA-GL book.",
+          {
+            property: name,
+          },
+        ),
+      );
+      continue;
+    }
+    if (!held.has(key)) held.set(key, entries.addCountry({ countryCode: key }));
+    const prefix = held.get(key);
+    recordFigures[key] = figures[`allowances.${RECORDS_ID}`];
+    if (allowanceType(prefix) === "") byId(prefix, "allowanceTypeItemised").checked = true;
+    if (allowanceType(prefix) === "propertyIncome") {
+      notes.push(
+        siteText(
+          "itsa.fp-records-other-allowance",
+          "{entry} claims the property income allowance, so its cost of replacing domestic items does not go. Choose the itemised allowances to claim it.",
+          { entry: name },
+        ),
+      );
+    }
+    updateAllowanceFields(prefix);
+  }
+  if (waiting && held.size > 1) document.querySelector(`#${waiting} .foreign-property-remove`)?.click();
+  drawRecordFigures();
+  records.showFill(fillSource);
+  return notes;
 }
 
 function allowanceChoice(prefix, value, id, text, checked) {
@@ -102,7 +195,7 @@ function allowanceChoice(prefix, value, id, text, checked) {
 
 // Adjustments and allowances for one section: an entry (a country or a property) or the EEA
 // furnished holiday lettings. HMRC takes the property income allowance or the itemised allowances,
-// never both, so only the chosen set of fields is enabled.
+// never both, so only the chosen set of fields is on the page.
 function mountSection(container, prefix, { fhl, dated }) {
   const adjustments = ADJUSTMENT_FIELDS.map((field) => moneyGroup(prefix, field));
   if (fhl) {
@@ -130,11 +223,10 @@ function mountSection(container, prefix, { fhl, dated }) {
     allowanceChoice(prefix, "itemised", "Itemised", siteText("itsa.allowances-itemised", "Itemised allowances"), false),
   ]);
   const incomeBlock = el("div", { id: `${prefix}-propertyIncomeAllowanceFields` }, [moneyGroup(prefix, PROPERTY_INCOME_ALLOWANCE_FIELD)]);
-  const itemisedBlock = el(
-    "div",
-    { id: `${prefix}-itemisedAllowanceFields` },
-    itemisedFields.map((field) => moneyGroup(prefix, field)),
-  );
+  const itemisedBlock = el("div", { id: `${prefix}-itemisedAllowanceFields` }, [
+    el("p", { className: "hint", textContent: fhl ? TYPED_FIGURES : TYPED_CLAIMS }),
+    ...itemisedFields.map((field) => moneyGroup(prefix, field)),
+  ]);
   if (!fhl) {
     const rowsContainer = el("div", { id: `${prefix}-sbaRows` });
     itemisedBlock.append(rowsContainer);
@@ -152,6 +244,7 @@ function mountSection(container, prefix, { fhl, dated }) {
   }
   container.replaceChildren(
     el("h3", { textContent: siteText("itsa.adjustments", "Adjustments") }),
+    el("p", { className: "hint", textContent: TYPED_FIGURES }),
     ...adjustments,
     el("h3", { textContent: siteText("itsa.allowances", "Allowances") }),
     choices,
@@ -168,6 +261,8 @@ function allowanceType(prefix) {
 
 function updateAllowanceFields(prefix) {
   const type = allowanceType(prefix);
+  byId(prefix, "propertyIncomeAllowanceFields").hidden = type !== "propertyIncome";
+  byId(prefix, "itemisedAllowanceFields").hidden = type !== "itemised";
   document.querySelectorAll(`#${prefix}-propertyIncomeAllowanceFields input`).forEach((field) => {
     field.disabled = type !== "propertyIncome";
   });
@@ -227,8 +322,13 @@ function applySection(prefix, section, { fhl }) {
     byId(prefix, "allowanceTypeItemised").checked = true;
     Object.entries(allowances).forEach(([key, value]) => {
       const field = byId(prefix, key);
-      if (field) field.value = value;
+      if (field && (fhl || key !== RECORDS_ID)) field.value = value;
     });
+    if (!fhl && allowances[RECORDS_ID] !== undefined) {
+      byId(prefix, "heldByHmrc").textContent = siteText("itsa.fp-hmrc-holds", "HMRC holds {amount} now.", {
+        amount: window.formatGbp(allowances[RECORDS_ID]),
+      });
+    }
     claimRows.get(prefix)?.set(allowances.structuredBuildingAllowance);
   }
   updateAllowanceFields(prefix);
@@ -238,6 +338,7 @@ function applySection(prefix, section, { fhl }) {
 // fieldset for each country (up to 2025-26) or each property (2026-27 on).
 function mountEntries(taxYear) {
   claimRows.clear();
+  recordFigures = null;
   loadedDated = isDated(taxYear);
   const fhlContainer = document.getElementById("fhlAnnual");
   if (loadedDated) {
@@ -261,11 +362,17 @@ function mountEntries(taxYear) {
   }
   const mode = window.itsaSubmissionModel.resolveForeignPropertyEntryKey(taxYear) === "propertyId" ? "property" : "country";
   loadedMode = mode;
+  document.getElementById("annualBoxes").replaceChildren(window.foreignPropertyRegister.boxesLine());
   entries = window.foreignPropertyEntries.create(document.getElementById("annualEntries"), {
     idPrefix: ENTRY_ID_PREFIX,
     mode,
-    renderBody: (body, prefix) => mountSection(body, prefix, { fhl: false, dated: loadedDated }),
+    renderBody: (body, prefix) => {
+      mountSection(body, prefix, { fhl: false, dated: loadedDated });
+      // The entry is on the page once this returns.
+      queueMicrotask(drawRecordFigures);
+    },
   });
+  document.getElementById("annualEntries").addEventListener("change", drawRecordFigures);
   return mode;
 }
 
@@ -308,6 +415,8 @@ async function loadAnnual(criteria, hmrcGrantId) {
   const govClientHeaders = await getGovClientHeaders();
   const mode = mountEntries(criteria.taxYear);
   loaded = { nino: criteria.nino, businessId: criteria.businessId, taxYear: criteria.taxYear };
+  window.booksImport.forgetBook();
+  records.empty();
   const notes = [];
   if (mode === "property") {
     const result = await window.getForeignPropertyDetails(
@@ -319,9 +428,9 @@ async function loadAnnual(criteria, hmrcGrantId) {
       criteria.runFraudPreventionHeaderValidation,
       null,
     );
-    const properties = result?.foreignPropertyDetails || [];
-    entries.setProperties(properties);
-    if (properties.length === 0) {
+    loadedProperties = result?.foreignPropertyDetails || [];
+    entries.setProperties(loadedProperties);
+    if (loadedProperties.length === 0) {
       notes.push({
         text: siteText("itsa-fp-annual.no-properties", "HMRC holds no foreign properties for this tax year. Add one on"),
         linkText: siteText("itsa-fp-annual.no-properties-link", "the foreign property details page first"),
@@ -331,9 +440,9 @@ async function loadAnnual(criteria, hmrcGrantId) {
   // HMRC's retrieve answers not-found when it is sent no Gov-Test-Scenario, so a synthetic account
   // without a chosen scenario sends the named one. A live account never carries a sandbox header.
   const scenario = window.resolveSyntheticTestScenario(criteria.testScenario, await window.readHmrcAccount(), "FOREIGN_PROPERTY");
-  let submission = {};
-  try {
-    submission = await window.getForeignPropertyAnnual(
+  const { heldAnnual, nothingHeldText } = await import("../../lib/itsa-held-annual.js");
+  const { submission, nothingHeld } = await heldAnnual(() =>
+    window.getForeignPropertyAnnual(
       criteria.nino,
       criteria.businessId,
       criteria.taxYear,
@@ -341,13 +450,9 @@ async function loadAnnual(criteria, hmrcGrantId) {
       govClientHeaders,
       criteria.runFraudPreventionHeaderValidation,
       scenario,
-    );
-  } catch (error) {
-    if (error.status !== 404) throw error;
-    notes.push({
-      text: siteText("itsa-fp-annual.no-submission", "HMRC holds no annual submission yet for this tax year. Enter the figures below."),
-    });
-  }
+    ),
+  );
+  if (nothingHeld) notes.push({ text: nothingHeldText() });
   const unknown = applySubmission(submission, mode);
   if (unknown.length > 0) {
     notes.push({
@@ -381,6 +486,7 @@ async function showSavedRecord(annualDetails, names, saved) {
     filed: siteText("itsa.result-filed-foreign-property-annual", "Foreign property annual submission"),
     filing: annualDetails,
     result: saved,
+    partOfTaxReturn: true,
   });
   const { annualCopyHtml, mountCopy } = await import("../../lib/itsa-submission-record.js");
   mountCopy(
@@ -453,6 +559,7 @@ async function runRequest(request, hmrcGrantId) {
         },
         () => saveAnnual(request, hmrcGrantId),
       );
+      return "filed";
     }
   } catch (error) {
     // A failed save is told in the failure panel, so the page adds no message of its own.
@@ -469,15 +576,17 @@ async function runRequest(request, hmrcGrantId) {
     } else if (!told) {
       showStatus(siteText("itsa.annual-load-failed", "Failed to load the annual submission: {reason}", { reason: error.message }), "error");
     }
+    return "not-filed";
   } finally {
     hideLoading();
   }
 }
 
+// Answers what became of the request: "filed", "leaving" for HMRC's sign-in, or "not-filed".
 async function ensureAuthorizedThen(request) {
   if ((await window.EntitlementStatus?.activityBundleHeld()) === false) {
     window.EntitlementStatus.showPassNeeded("hmrc");
-    return;
+    return "not-filed";
   }
   const hmrcGrantId = window.hmrcScopeCheck.storedGrantId();
   const scopeSufficient = hmrcGrantId && window.hmrcScopeCheck ? await window.hmrcScopeCheck.isTokenSufficient() : !!hmrcGrantId;
@@ -497,13 +606,14 @@ async function ensureAuthorizedThen(request) {
         window.__correlation?.prepareRedirect?.();
       } catch {}
       window.location.href = authResponseUrl;
+      return "leaving";
     } catch (error) {
       showStatus(siteText("widget.hmrc-auth-failed", "Authentication failed: {reason}", { reason: error.message }), "error");
       hideLoading();
+      return "not-filed";
     }
-    return;
   }
-  await runRequest(request, hmrcGrantId);
+  return runRequest(request, hmrcGrantId);
 }
 
 async function continueAfterOAuth() {
@@ -513,12 +623,28 @@ async function continueAfterOAuth() {
   sessionStorage.removeItem(PENDING_KEY);
   sessionStorage.removeItem("currentActivity");
   sessionStorage.removeItem("oauth_state");
+  if (pending.action === "save") restoreForm(pending);
   if ((await window.EntitlementStatus?.activityBundleHeld()) === false) {
     window.EntitlementStatus.showPassNeeded("hmrc");
     return;
   }
   if (pending.action === "load") document.getElementById("taxYear").value = pending.criteria.taxYear;
   await runRequest(pending, hmrcGrantId);
+}
+
+// Draws the form again as it was for a person who comes back from HMRC's sign-in with a save.
+function restoreForm({ annualDetails, kept }) {
+  if (!kept) return;
+  const mode = mountEntries(annualDetails.taxYear);
+  ({ loaded, loadedProperties } = kept);
+  if (mode === "property") entries.setProperties(loadedProperties);
+  applySubmission(annualDetails, mode);
+  recordFigures = kept.recordFigures;
+  drawRecordFigures();
+  records.restore(kept.fill);
+  document.querySelectorAll("#annualEntries [id$=-heldByHmrc]").forEach((line) => (line.textContent = ""));
+  document.getElementById("loadCriteriaForm").style.display = "none";
+  document.getElementById("annualEditForm").style.display = "block";
 }
 
 async function handleLoadSubmission(event) {
@@ -529,11 +655,63 @@ async function handleLoadSubmission(event) {
 
 // The problems that stop a save: money fields HMRC would refuse, a country not chosen, a
 // Structures and Buildings Allowance claim that is not complete, and nothing to send.
+const PROPERTY_INCOME_ALLOWANCE_LIMIT = 1000;
+
+// One person has one allowance for all their properties, so the entries together claim no more than the limit.
+function propertyIncomeAllowanceProblems() {
+  const claims = [...(loadedDated ? [FHL_PREFIX] : []), ...entries.entries().map(({ prefix }) => prefix)]
+    .filter((prefix) => allowanceType(prefix) === "propertyIncome")
+    .map((prefix) => ({ input: byId(prefix, "propertyIncomeAllowance"), amount: readFigure(prefix, "propertyIncomeAllowance") ?? 0 }));
+  const pence = claims.reduce((sum, { amount }) => sum + Math.round(amount * 100), 0);
+  if (pence <= PROPERTY_INCOME_ALLOWANCE_LIMIT * 100) return [];
+  return [
+    {
+      input: claims.findLast(({ amount }) => amount > 0).input,
+      message: siteText(
+        "itsa-fp-annual.pia-over-limit",
+        "The property income allowance is at most £1,000 for the tax year across all your properties, and you have entered {total}",
+        { total: window.formatGbp(pence / 100) },
+      ),
+    },
+  ];
+}
+
+// The property income allowance is for all of a person's properties or for none: with it, no property has another
+// allowance or an expense. HMRC checks one entry at a time and takes the mix.
+function mixedAllowanceProblems() {
+  const sections = [
+    ...(loadedDated ? [{ prefix: FHL_PREFIX, name: FHL_NAME, fhl: true }] : []),
+    ...entries
+      .entries()
+      .filter(({ key }) => key)
+      .map(({ prefix, key }) => ({ prefix, name: entryName(prefix, key), fhl: false })),
+  ].map((section) => ({ ...section, ...readSection(section.prefix, { fhl: section.fhl, dated: loadedDated }) }));
+  const claiming = sections.filter(({ allowances }) => allowances.propertyIncomeAllowance !== undefined);
+  const others = sections.filter(
+    (section) =>
+      !claiming.includes(section) && (Object.keys(section.allowances).length > 0 || section.adjustments.privateUseAdjustment !== undefined),
+  );
+  if (claiming.length === 0 || others.length === 0) return [];
+  const named = (list) => list.map(({ name }) => name).join("; ");
+  return [
+    {
+      input: byId(claiming[0].prefix, "allowanceTypePropertyIncome"),
+      message: siteText(
+        "itsa-fp-annual.pia-mixed",
+        "The property income allowance is for all your properties or for none, and there are other claims for {others}. Choose Neither for {others} and clear its private use adjustment, or choose another answer for {claimed}.",
+        { claimed: named(claiming), others: named(others) },
+      ),
+      passes: () => mixedAllowanceProblems().length === 0,
+    },
+  ];
+}
+
 function saveProblems() {
-  const problems = [...entries.validate()];
-  entries.entries().forEach(({ prefix }) => {
-    if (allowanceType(prefix) === "itemised") problems.push(...(claimRows.get(prefix)?.validate() || []));
-  });
+  const problems = [...entries.validate(), ...propertyIncomeAllowanceProblems(), ...mixedAllowanceProblems()];
+  const itemised = entries.entries().filter(({ prefix }) => allowanceType(prefix) === "itemised");
+  itemised.forEach(({ prefix }) => problems.push(...(claimRows.get(prefix)?.validate() || [])));
+  // The itemised allowances hold a figure of the records, and a save takes the place of what HMRC holds.
+  if (itemised.length > 0) problems.push(...records.problems());
   return problems;
 }
 
@@ -560,7 +738,54 @@ function readAnnualDetails() {
   return { annualDetails, names };
 }
 
-async function handleSave() {
+// The figures of one section for the check page, each with the record it came from or marked as typed.
+function checkFigures(prefix, key, { adjustments, allowances }) {
+  const isFhl = prefix === FHL_PREFIX;
+  const known = [...ADJUSTMENT_FIELDS, PROPERTY_INCOME_ALLOWANCE_FIELD, ...ENTRY_ALLOWANCE_FIELDS, ...DATED_ENTRY_ALLOWANCE_FIELDS];
+  const labelled = (id) => {
+    const { label } = [...known, ...FHL_ALLOWANCE_FIELDS].find((field) => field.id === id);
+    return { label, ...(isFhl ? {} : { reference: window.foreignPropertyRegister.registeredField(id, { id, label }).reference }) };
+  };
+  const figure =
+    (typed) =>
+    ([id, amount]) => {
+      if (!isFhl && id === RECORDS_ID) return { ...labelled(id), amount, source: recordFigures[key].source };
+      return { ...labelled(id), amount, typed: isFhl ? "other" : typed, fieldId: `${prefix}-${id}` };
+    };
+  const { periodOfGraceAdjustment, ...typedAdjustments } = adjustments;
+  const { structuredBuildingAllowance: claims = [], ...claimed } = allowances;
+  const rows = [...Object.entries(typedAdjustments).map(figure("other")), ...Object.entries(claimed).map(figure("claim"))];
+  if (periodOfGraceAdjustment) {
+    rows.push({
+      label: siteText("itsa.field-period-of-grace-adjustment", "Period of grace adjustment"),
+      text: siteText("widget.yes", "Yes"),
+      typed: "other",
+      fieldId: `${prefix}-periodOfGraceAdjustment`,
+    });
+  }
+  const buildings = siteText("itsa.field-structures-and-buildings-allowance", "Structures and Buildings Allowance");
+  claims.forEach((claim) =>
+    rows.push({
+      label: `${buildings}: ${claim.building.name ?? claim.building.number ?? claim.building.postcode}`,
+      amount: claim.amount,
+      typed: "claim",
+    }),
+  );
+  return rows;
+}
+
+function checkSections({ foreignProperty, foreignFhlEea }, names) {
+  const prefixes = new Map(entries.entries().map(({ key, prefix }) => [key, prefix]));
+  const sections = foreignProperty.map((entry) => {
+    const key = entry.countryCode ?? entry.propertyId;
+    return { title: names[key], figures: checkFigures(prefixes.get(key), key, entry) };
+  });
+  if (foreignFhlEea) sections.push({ title: FHL_NAME, figures: checkFigures(FHL_PREFIX, null, foreignFhlEea) });
+  return sections;
+}
+
+// The person checks the adjustments and claims before anything goes to HMRC.
+async function openCheckPage() {
   if (window.formErrors.reportMoneyProblems()) return;
   const problems = saveProblems();
   if (problems.length > 0) {
@@ -572,27 +797,50 @@ async function handleSave() {
     const target =
       document.getElementById(`${ENTRY_ID_PREFIX}-add`) || document.querySelector("#annualEntries input, #annualEntries select");
     window.formErrors.showFormErrors([
-      { input: target || document.getElementById("annualEntries"), message: "Enter at least one adjustment or allowance" },
+      {
+        input: target || document.getElementById("annualEntries"),
+        message: siteText(
+          "itsa-fp-annual.nothing-to-save",
+          "There is no adjustment and no allowance to send. Load your records, or type a claim.",
+        ),
+      },
     ]);
     return;
   }
-  const criteria = readCriteria();
-  await ensureAuthorizedThen({
-    action: "save",
-    annualDetails,
-    names,
-    runFraudPreventionHeaderValidation: criteria.runFraudPreventionHeaderValidation,
+  if ((await window.EntitlementStatus?.activityBundleHeld()) === false) {
+    window.EntitlementStatus.showPassNeeded("hmrc");
+    return;
+  }
+  const { showItsaCheckPage } = await import("../../lib/itsa-check-page.js");
+  const fromRecords = records.forCheck();
+  showItsaCheckPage(document.getElementById("checkPage"), {
+    kind: "annual",
+    form: document.getElementById("annualEditForm"),
+    filed: siteText("itsa.result-filed-foreign-property-annual", "Foreign property annual submission"),
+    filing: { ...loaded, businessName: fromRecords.businessName },
+    records: fromRecords.records,
+    sections: checkSections(annualDetails, names),
+    onFile: () =>
+      ensureAuthorizedThen({
+        action: "save",
+        annualDetails,
+        names,
+        runFraudPreventionHeaderValidation: readCriteria().runFraudPreventionHeaderValidation,
+        kept: { loaded, loadedProperties, recordFigures, fill: records.current() },
+      }),
   });
 }
 
 document.getElementById("itsaForeignAnnualLoadForm").addEventListener("submit", handleLoadSubmission);
-document.getElementById("saveBtn").addEventListener("click", window.guardOnce(handleSave, "saveBtn"));
+document.getElementById("saveBtn").addEventListener("click", openCheckPage);
 
 document.getElementById("newSearchBtn")?.addEventListener("click", () => {
   document.getElementById("annualSubmissionResults").style.display = "none";
   document.getElementById("loadCriteriaForm").style.display = "block";
   document.getElementById("annualEditForm").style.display = "none";
   document.getElementById("itsaForeignAnnualLoadForm").reset();
+  records.empty();
+  window.booksImport.forgetBook();
   hideStatus();
 });
 
@@ -603,4 +851,12 @@ document.getElementById("nino").addEventListener("input", function (e) {
 document.addEventListener("DOMContentLoaded", function () {
   initializePage();
   continueAfterOAuth();
+});
+
+window.booksImport.mount(document.getElementById("booksImport"), {
+  kind: "foreign-property-annual",
+  form: () => loaded,
+  labelOf: (field) => ENTRY_ALLOWANCE_FIELDS.find(({ id }) => field.endsWith(`.${id}`)).label,
+  show: showRecordFigures,
+  onRefused: records.emptyRefused,
 });

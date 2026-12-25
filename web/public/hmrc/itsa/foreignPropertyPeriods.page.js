@@ -98,8 +98,10 @@ async function runRequest(criteria, hmrcGrantId) {
     hideStatus();
     showStatus(siteText("itsa.periods-retrieving", "Retrieving period summaries..."), "info");
     const result = await fetchResult(criteria, hmrcGrantId);
-    if (isCumulativeTaxYear(criteria.taxYear)) displayCurrentTotal(result);
-    else displayPeriods(result.periods || []);
+    if (isCumulativeTaxYear(criteria.taxYear)) {
+      const { foreignPropertyNames } = await import("../../lib/foreign-property-names.js");
+      displayCurrentTotal(result, await foreignPropertyNames(criteria, hmrcGrantId, await getGovClientHeaders()));
+    } else displayPeriods(result.periods || []);
     document.getElementById("periodsResults").style.display = "block";
     hideStatus();
   } catch (error) {
@@ -202,18 +204,22 @@ function displayPeriods(periods) {
   );
 }
 
+// The total or the itemised costs, with this year's residential finance costs, as the filing result counts them. What was
+// brought forward belongs to other years.
 function expensesTotal(expenses) {
-  if (typeof expenses?.consolidatedExpenses === "number") return expenses.consolidatedExpenses;
-  const amounts = Object.values(expenses || {}).filter((value) => typeof value === "number");
+  const amounts = Object.entries(expenses || {})
+    .filter(([name, value]) => name !== "broughtFwdResidentialFinancialCost" && typeof value === "number")
+    .map(([, value]) => value);
   return amounts.length > 0 ? amounts.reduce((sum, value) => sum + value, 0) : undefined;
 }
 
-function entryName(entry) {
+function entryName(entry, propertyNames) {
   if (entry.countryCode) return window.countryCodes.countryName(entry.countryCode);
+  if (propertyNames.has(entry.propertyId)) return propertyNames.get(entry.propertyId);
   return entry.propertyId ? siteText("itsa.record-property-id", "Property {id}", { id: entry.propertyId }) : undefined;
 }
 
-function displayCurrentTotal(periodSummary) {
+function displayCurrentTotal(periodSummary, propertyNames = new Map()) {
   const tableContainer = document.getElementById("periodsTable");
   const entries = periodSummary?.foreignProperty || [];
   if (!periodSummary || entries.length === 0) {
@@ -235,7 +241,7 @@ function displayCurrentTotal(periodSummary) {
       { label: siteText("itsa-fp-periods.expenses-ytd", "Expenses (year to date)"), kind: "money" },
     ],
     entries.map((entry) => [
-      entryName(entry),
+      entryName(entry, propertyNames),
       periodSummary.toDate,
       entry.income?.rentIncome?.rentAmount,
       entry.income?.otherPropertyIncome,

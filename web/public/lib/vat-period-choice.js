@@ -67,6 +67,14 @@
     return closest;
   }
 
+  // The obligation that a fill's figures can go to. Figures that count from a day inside a month hold no line dated before
+  // it, so HMRC's period must start on that day.
+  function findObligationOfFill(obligations, { fillSource: fill = {}, periodStart, periodEnd }) {
+    const close = findCloseObligation(obligations, periodStart, periodEnd);
+    const countsFromDayOfMonth = fill.route !== "own-spreadsheet" && Boolean(fill.periodStart) && !fill.periodStart.endsWith("-01");
+    return countsFromDayOfMonth && close?.start !== fill.periodStart ? null : close;
+  }
+
   // Whether the two periods are the same one to the server: each boundary within the tolerance.
   function isSamePeriod(one, other) {
     return Boolean(findCloseObligation([{ start: one.periodStart, end: one.periodEnd }], other.periodStart, other.periodEnd));
@@ -82,6 +90,19 @@
     if (!fill.periodStart || !fill.periodEnd) return false;
     if (fill.periodStart === period.periodStart && fill.periodEnd === period.periodEnd) return true;
     return Boolean(fill.figuresOnly) && isSamePeriod(fill, period);
+  }
+
+  /**
+   * What HMRC's open periods say of a return for a period: "expected", "not-expected", "none-open", or "not-covered"
+   * when HMRC was not asked about its dates. An older period can still be open, and a later one is not listed yet.
+   * @param {Array} obligations - open obligations, from openObligations()
+   * @param {{from: string, to: string}} searched - the dates HMRC was asked about
+   * @param {{periodStart: string, periodEnd: string}} period
+   */
+  function expectationOf(obligations, searched, { periodStart, periodEnd }) {
+    if (findCloseObligation(obligations, periodStart, periodEnd)) return "expected";
+    if (!periodStart || !periodEnd || periodStart < searched.from || periodEnd > searched.to) return "not-covered";
+    return obligations.length === 0 ? "none-open" : "not-expected";
   }
 
   // HMRC allows a search window of at most 366 days; the window ends today.
@@ -121,9 +142,20 @@
     another.textContent = siteText("vat.another-period", "Another period");
     select.appendChild(another);
 
+    // A closed list cuts off a label that is wider than the screen, so a narrow screen has the chosen one below it in full.
+    // The list itself says it to a screen reader.
+    let chosenLine = group.querySelector(".period-chosen");
+    if (!chosenLine) {
+      chosenLine = doc.createElement("p");
+      chosenLine.className = "period-chosen";
+      chosenLine.setAttribute("aria-hidden", "true");
+      group.appendChild(chosenLine);
+    }
+
     function showChoice(value) {
       select.value = value;
       freeDates.hidden = value !== ANOTHER_PERIOD;
+      chosenLine.textContent = value === ANOTHER_PERIOD ? "" : obligationLabel(obligations[Number(value)]);
     }
 
     function syncChoiceFromDates() {
@@ -192,7 +224,9 @@
     obligationLabel,
     findMatchingObligation,
     findCloseObligation,
+    findObligationOfFill,
     isFillForPeriod,
+    expectationOf,
     obligationSearchWindow,
     bindChoice,
     chosenObligation,

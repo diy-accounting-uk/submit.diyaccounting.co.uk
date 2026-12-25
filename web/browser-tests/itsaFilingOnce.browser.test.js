@@ -6,9 +6,12 @@
 // A filing on an Income Tax (MTD) page goes to HMRC once however many times its button is pressed
 // while the first press is being sent.
 
+import { fillFromForeignBook, posting } from "./foreignPropertyBooks.js";
+import { fileFromCheckPage, fillFromLandlordBook } from "./ukPropertyBooks.js";
 import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
+import { putRecordsFigures } from "./hmrcFieldTableAssets.js";
 
 const PUBLIC_ROOT = path.join(process.cwd(), "web/public");
 const GRANT_ID = "0a1b2c3d-0a1b-4a1b-8a1b-0a1b2c3d4e5f";
@@ -84,6 +87,23 @@ async function fillIdentity(page, taxYear = "2025-26") {
   await page.selectOption("#taxYear", taxYear);
 }
 
+const UK_PROPERTY_BOOK = "a DIYA-GL book";
+
+// Two presses of the button that files, after the check page that the form's button opened.
+async function fileTwiceFromCheckPage(page) {
+  await page.locator("#itsaCheckConfirmation").check();
+  await page.locator("#itsaCheckFileBtn").dblclick();
+}
+
+// The UK property pages take their figures from a book, for the dates on the form; the others take a typed one.
+async function fillFigure(page, figure) {
+  if (figure === "#turnover") return putRecordsFigures(page, { turnover: "1000" });
+  if (figure !== UK_PROPERTY_BOOK) return page.fill(figure, "1000");
+  await page.fill("#fromDate", "2025-04-06");
+  await page.fill("#toDate", "2025-07-05");
+  return fillFromLandlordBook(page, { figures: { "income.periodAmount": 1000 }, day: "2025-05-01" });
+}
+
 // The writes that have reached the API once the first filing has had time to be repeated.
 async function writesAfterSettling(page, writes) {
   await expect.poll(() => writes.length).toBeGreaterThan(0);
@@ -99,13 +119,14 @@ test.describe("Income Tax filings sent once", () => {
   test("a double press on the quarterly update pages sends one filing each", async ({ page }) => {
     const pages = [
       ["/hmrc/itsa/selfEmploymentPeriod.html", "#turnover", "POST /api/v1/hmrc/itsa/self-employment/period"],
-      ["/hmrc/itsa/ukPropertyPeriod.html", "#periodAmount", "POST /api/v1/hmrc/itsa/uk-property/period"],
+      ["/hmrc/itsa/ukPropertyPeriod.html", UK_PROPERTY_BOOK, "POST /api/v1/hmrc/itsa/uk-property/period"],
     ];
     for (const [pagePath, figure, filing] of pages) {
       const writes = await openPage(page, pagePath, { session: grantSession() });
       await fillIdentity(page);
-      await page.fill(figure, "1000");
+      await fillFigure(page, figure);
       await page.locator("#submitBtn").dblclick();
+      await fileTwiceFromCheckPage(page);
       expect(await writesAfterSettling(page, writes), pagePath).toEqual([filing]);
     }
   });
@@ -113,11 +134,12 @@ test.describe("Income Tax filings sent once", () => {
   test("a double press on the foreign property quarterly update sends one filing", async ({ page }) => {
     const writes = await openPage(page, "/hmrc/itsa/foreignPropertyPeriod.html", { session: grantSession() });
     await fillIdentity(page);
-    await page.locator("#fp-add").click();
-    await page.selectOption("#fp-1-country", "FRA");
-    await page.fill("#fp-1-rentAmount", "1000");
+    await page.fill("#fromDate", "2025-04-06");
+    await page.fill("#toDate", "2025-07-05");
+    await fillFromForeignBook(page, { lines: [posting("4150", 1000, "NICE")] });
 
-    await page.locator("#submitBtn").dblclick();
+    await page.locator("#submitBtn").click();
+    await fileTwiceFromCheckPage(page);
 
     expect(await writesAfterSettling(page, writes)).toEqual(["PUT /api/v1/hmrc/itsa/foreign-property/period"]);
   });
@@ -125,22 +147,34 @@ test.describe("Income Tax filings sent once", () => {
   test("a double press on the amend pages sends one filing each", async ({ page }) => {
     const pages = [
       ["/hmrc/itsa/selfEmploymentPeriodAmend.html", "#turnover"],
-      ["/hmrc/itsa/ukPropertyPeriodAmend.html", "#periodAmount"],
-      ["/hmrc/itsa/foreignPropertyPeriodAmend.html", "#fp-1-rentAmount"],
+      ["/hmrc/itsa/ukPropertyPeriodAmend.html", UK_PROPERTY_BOOK],
     ];
     for (const [pagePath, figure] of pages) {
       const writes = await openPage(page, pagePath, { session: grantSession() });
       await fillIdentity(page);
-      if (pagePath.includes("foreign")) {
-        await page.locator("#fp-add").click();
-        await page.selectOption("#fp-1-country", "FRA");
-      }
-      await page.fill(figure, "1000");
+      await fillFigure(page, figure);
       await page.locator("#submitBtn").dblclick();
+      await fileTwiceFromCheckPage(page);
       const sent = await writesAfterSettling(page, writes);
       expect(sent, pagePath).toHaveLength(1);
       expect(sent[0], pagePath).toMatch(/^(PUT|POST) \/api\/v1\/hmrc\/itsa\//);
     }
+  });
+
+  test("a double press on the foreign property amendment sends one filing", async ({ page }) => {
+    const held = { fromDate: "2025-04-06", toDate: "2025-07-05", foreignProperty: [] };
+    const writes = await openPage(page, "/hmrc/itsa/foreignPropertyPeriodAmend.html", {
+      session: grantSession(),
+      answers: { "GET /api/v1/hmrc/itsa/foreign-property/period": { status: 200, body: held } },
+    });
+    await fillIdentity(page);
+    await page.locator("#loadBtn").click();
+    await expect(page.locator("#recordsSourceLine")).toBeVisible();
+    await fillFromForeignBook(page, { lines: [posting("4150", 1000, "NICE")] });
+    await page.locator("#submitBtn").click();
+    await fileTwiceFromCheckPage(page);
+
+    expect(await writesAfterSettling(page, writes)).toEqual(["PUT /api/v1/hmrc/itsa/foreign-property/period"]);
   });
 
   test("a double press on Submit final declaration sends one declaration", async ({ page }) => {
@@ -193,10 +227,25 @@ test.describe("Income Tax filings sent once", () => {
         document.getElementById("submitAdjustmentBtn").click();
         document.getElementById("zeroAdjustmentsBtn").click();
       });
+      if (await page.locator("#checkPage").count()) await fileTwiceFromCheckPage(page);
 
       expect(await writesAfterSettling(page, writes)).toEqual([`POST /api/v1/hmrc/itsa/bsas/${kind}/adjust`]);
     });
   }
+
+  test("a double press on the foreign property annual submission sends one save", async ({ page }) => {
+    const writes = await openPage(page, "/hmrc/itsa/foreignPropertyAnnualSubmission.html", { session: grantSession() });
+    await fillIdentity(page);
+    await page.locator("#loadBtn").click();
+    await page.locator("#fa-add").click();
+    await page.selectOption("#fa-1-country", "FRA");
+    await page.fill("#fa-1-balancingCharge", "300");
+
+    await page.locator("#saveBtn").click();
+    await fileTwiceFromCheckPage(page);
+
+    expect(await writesAfterSettling(page, writes)).toEqual(["PUT /api/v1/hmrc/itsa/foreign-property/annual"]);
+  });
 
   test("a double press on Save property sends one property", async ({ page }) => {
     const writes = await openPage(page, "/hmrc/itsa/foreignPropertyDetails.html", { session: grantSession() });
@@ -252,8 +301,9 @@ test.describe("Income Tax filings whose outcome is not known", () => {
       answers: { "POST /api/v1/hmrc/itsa/self-employment/period": answer },
     });
     await fillIdentity(page);
-    await page.fill("#turnover", "1000");
+    await putRecordsFigures(page, { turnover: "1000" });
     await page.locator("#submitBtn").click();
+    await fileFromCheckPage(page);
   }
 
   const NOT_ANSWERED = { status: 504, body: { message: "Not known", code: "ANSWER_NOT_RECEIVED" } };
@@ -272,6 +322,7 @@ test.describe("Income Tax filings whose outcome is not known", () => {
     await page.fill("#accountingPeriodEndDate", "2026-04-05");
     await page.locator("#triggerBtn").click();
     await page.locator("#zeroAdjustmentsBtn").click({ timeout: 30000 });
+    await fileFromCheckPage(page);
     const panel = page.locator("#failureDetail");
     await expect(panel).toContainText("An adjustment has no receipt. HMRC takes one adjustment to a summary and refuses a second");
     await expect(panel).not.toContainText("your receipts");

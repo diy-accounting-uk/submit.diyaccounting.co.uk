@@ -84,12 +84,16 @@ import {
   verifyAmendedReturnAccepted,
   verifyRevisedAccountsRejected,
   verifyReturnStillWaiting,
+  openTheRefusedReturnFromTheReceipts,
   typeInLongPeriodCompanyTaxReturnForm,
   verifyTwoReviews,
   verifyBothReturnsAccepted,
   verifyReturnOneAcceptedAndReturnTwoRejected,
   fixASecondColumnFieldAndPreview,
   verifyBothReceiptsOnTheReceiptsPage,
+  openReturnTwoFromItsRefusal,
+  correctReturnTwoAndReview,
+  verifyReturnTwoAcceptedAlone,
 } from "./steps/behaviour-hmrc-company-tax-return-steps.js";
 import { companiesHouseLookupFixture } from "./steps/behaviour-companies-house-filing-steps.js";
 import {
@@ -206,14 +210,14 @@ async function signInWithResidentBundle(page, testUrl) {
   await goToHomePage(page, screenshotPath);
 }
 
-async function reachCompanyForm(page, testInfo) {
+async function reachCompanyForm(page, testInfo, { number = companyNumber, name = companyName } = {}) {
   addOnPageLogging(page);
   fs.mkdirSync(testInfo.outputPath(""), { recursive: true });
 
   await signInWithResidentBundle(page, baseUrl);
   await goToFileCompanyTaxReturn(page, screenshotPath);
-  await enterCompanyNumberAndLookUp(page, companyNumber, screenshotPath);
-  await verifyCompanyLookedUp(page, companyName, companyNumber, screenshotPath);
+  await enterCompanyNumberAndLookUp(page, number, screenshotPath);
+  await verifyCompanyLookedUp(page, name, number, screenshotPath);
 }
 
 async function reachPreview(page, testInfo) {
@@ -331,6 +335,7 @@ test("Click through: file the Company Tax Return shows the error HMRC returns an
     rejectedPictureName: "errors-03-hmrc-rejected",
     tryAgainPictureName: "errors-04-hmrc-rejected-try-again",
   });
+  await openTheRefusedReturnFromTheReceipts(page, "2021", baseUrl, screenshotPath);
 
   await logOutAndExpectToBeLoggedOut(page, screenshotPath);
 });
@@ -864,6 +869,35 @@ test("Click through: HMRC rejects the second return of a 15 month period, and a 
   expect(returnPosts.bodies.map((body) => body.longPeriod.part)).toEqual([1, 2, 2]);
   expect(returnPosts.bodies[2].reviewedBoxes[705]).toBe(300);
   expect(returnPosts.bodies[1].reviewedBoxes[705]).toBe(363);
+
+  await logOutAndExpectToBeLoggedOut(page, screenshotPath);
+});
+
+test("Click through: HMRC rejects the second return of a 15 month period, the user leaves the page, and return 2 is corrected from its refusal and sent alone", async ({
+  page,
+}, testInfo) => {
+  const returnPosts = await captureRequestBodies(page, "/api/v1/hmrc/ct/return", "POST");
+  // A company of its own: the page of a refused return names an accepted return of the same company and period first.
+  await reachCompanyForm(page, testInfo, { number: "00000008", name: "CASTLE STREET DENTAL CARE LIMITED" });
+  await typeInLongPeriodCompanyTaxReturnForm(page, screenshotPath);
+  await previewCompanyTaxReturn(page, screenshotPath);
+  await setCtGovTestScenario(page, "CT600_REJECT_SECOND_RETURN", screenshotPath);
+  await enterGatewayCredentialsAndSubmit(page, gatewayCredentials, screenshotPath);
+  await verifyReturnOneAcceptedAndReturnTwoRejected(page, { errorNumber: "9043" }, screenshotPath);
+
+  // The tab that the filing began in is closed: nothing of it is left but what Submit holds.
+  await page.evaluate(() => sessionStorage.clear());
+  await openReturnTwoFromItsRefusal(page, baseUrl, screenshotPath);
+  await correctReturnTwoAndReview(page, { fieldId: "mainPoolAllowancesAp2", value: "300" }, screenshotPath);
+  await page.locator("#gatewayUserId").fill(gatewayCredentials.userId);
+  await resendTheTaxReturn(page, { password: gatewayCredentials.password }, screenshotPath);
+  await verifyReturnTwoAcceptedAlone(page, screenshotPath);
+
+  expect(returnPosts.bodies.map((body) => body.longPeriod.part)).toEqual([1, 2, 2]);
+  const [first, , again] = returnPosts.bodies;
+  expect(again.longPeriod.filingId).toBe(first.longPeriod.filingId);
+  expect(again.reviewedBoxes[705]).toBe(300);
+  await verifyBothReceiptsOnTheReceiptsPage(page, baseUrl, screenshotPath);
 
   await logOutAndExpectToBeLoggedOut(page, screenshotPath);
 });

@@ -573,7 +573,7 @@ test("Click through: Submit a VAT return filled from a dropped book", async ({ p
     saveHmrcTestUserToFiles(testUser, outputDir, path.resolve(process.cwd()));
   }
 
-  const bookFile = writeFixtureBookFile("brickwork-pro-ltd-vat", outputDir);
+  const bookFile = writeFixtureBookFile("brickwork-pro-ltd-vat", outputDir, { vatNumber: testVatNumber });
 
   await goToHomePageExpectNotLoggedIn(page, baseUrl, screenshotPath);
   await clickLogIn(page, screenshotPath);

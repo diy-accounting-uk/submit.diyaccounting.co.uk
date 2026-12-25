@@ -7,8 +7,7 @@ import { describe, test, expect, beforeAll } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { loadDiyaGlData } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-loader.js";
-import { calculatedResultsFor } from "@diy-accounting-uk/diya-gl/dist/app/bin/export.js";
-import { loadTaxDataForBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
+import { companyBookResults } from "@app/services/companyBookResults.js";
 import { deriveCt600FromFigures, validateCt600Figures, ct600FiguresFromResults } from "@app/services/ct600Figures.js";
 import { ACCOUNTING_PERIOD_FIELDS, deriveLongPeriodReturns } from "@app/services/ct600LongPeriod.js";
 import { ltdTaxDataForPeriodEnd } from "@app/services/ct600Xml.js";
@@ -22,7 +21,6 @@ import {
   MICRO_PROFIT_AND_LOSS_FIELDS,
   MICRO_STATEMENT_FIELD,
   changeTargetFor,
-  microProfitAndLossFromSmall,
   BOX_SOURCE_FIELD,
   COMPUTATION_SOURCE_FIELD,
   DONATIONS_PAID_FIELD,
@@ -57,12 +55,13 @@ import {
   formEntriesFromBook,
   formProblems,
   loansFromValues,
-  parsePounds,
   rateFromPercent,
   requestFigures,
   reviewAnswers,
   targetOfModelProblem,
 } from "../public/lib/ct600-fields.js";
+import { parsePounds } from "../public/lib/pounds.js";
+import { microProfitAndLossFromSmall } from "../public/lib/micro-profit-and-loss.js";
 
 const builderSource = readFileSync(join(process.cwd(), "app/services/ct600Xml.js"), "utf8");
 const BOOK_DIRECTORY = join(process.cwd(), "fixtures", "diya-gl", "precision-code-ltd");
@@ -96,13 +95,20 @@ let microBookEntries;
 beforeAll(async () => {
   const { book, lines } = loadDiyaGlData(BOOK_DIRECTORY);
   const accounts = await deriveSmallCompanyAccounts({ book, lines });
-  const results = calculatedResultsFor(book, lines, await loadTaxDataForBook(book));
-  bookFigures = ct600FiguresFromResults(results, accounts);
+  const { results, companyTax } = await companyBookResults(book, lines);
+  bookFigures = ct600FiguresFromResults(results, accounts, companyTax);
   const tradeName = book.entityInformation?.organizationDescription || accounts.companyName;
-  bookEntries = formEntriesFromBook(bookFigures, { ...accounts, tradeName });
+  bookEntries = formEntriesFromBook(bookFigures, { ...accounts, tradeName, principalActivity: tradeName });
   smallAccounts = accounts;
   microAccounts = await deriveMicroEntityAccounts({ book, lines });
-  microBookEntries = formEntriesFromBook(bookFigures, { ...accounts, tradeName }, microAccounts);
+  microBookEntries = formEntriesFromBook(bookFigures, { ...accounts, tradeName, principalActivity: tradeName }, microAccounts);
+});
+
+test("a book that does not describe the business leaves the principal activity to the person", () => {
+  const entries = new Map(formEntriesFromBook(bookFigures, { ...smallAccounts, tradeName: smallAccounts.companyName }));
+  expect(entries.has("principalActivity")).toBe(false);
+  expect(entries.get("tradeName")).toBe(smallAccounts.companyName);
+  expect(new Map(bookEntries).get("principalActivity")).toBeTruthy();
 });
 
 describe("the box rows", () => {
@@ -589,7 +595,7 @@ describe("the review", () => {
       .find((row) => row.id === id);
 
   test("lists the form's sections in order, each typed field once", () => {
-    const sections = reviewAnswers(values);
+    const sections = reviewAnswers({ ...values, loansMade: "yes" });
     expect(sections.map((section) => section.id)).toEqual([
       "company",
       "period",
@@ -604,6 +610,15 @@ describe("the review", () => {
     const ids = sections.flatMap((section) => section.rows.map((row) => row.id));
     expect(new Set(ids).size).toBe(ids.length);
     for (const field of CT600_FORM_FIELDS) expect(ids).toContain(field.id);
+  });
+
+  test("answers no question about a repayment when the company made no loan, for either return", () => {
+    const answered = (changes) =>
+      reviewAnswers({ ...values, ...changes })
+        .find(({ id }) => id === "loans")
+        .rows.map((row) => row.id);
+    expect(answered({ loansMade: "no" })).toEqual(["loansMade"]);
+    expect(answered({ loansMade: "yes" })).toEqual(expect.arrayContaining(["releasedBeforeEnd", "repaidSince"]));
   });
 
   test("shows answers as the customer reads them", () => {
@@ -866,6 +881,7 @@ describe("a period of account longer than 12 months", () => {
       currentTurnover: "250000",
       currentCostOfSales: "50000",
       currentAdministrativeExpenses: "81000",
+      currentOtherOperatingIncome: "0",
       currentInterestReceivable: "1000",
       currentTax: "24962",
       associatedCompanies: "0",
@@ -874,6 +890,7 @@ describe("a period of account longer than 12 months", () => {
       depreciation: "6000",
       amortisation: "0",
       entertaining: "0",
+      lossOnAssetsSold: "0",
       donations: "2000",
       donationsPaid: "2000",
       donationsPaidAp2: "0",
@@ -1044,6 +1061,7 @@ describe("the label register", () => {
     "form fields: depreciation",
     "form fields: amortisation",
     "form fields: entertaining",
+    "form fields: lossOnAssetsSold",
     "form fields: specialRatePoolAnnualInvestmentAllowance",
     "form fields: ownCorporationTax",
     "form fields: otherPagesNeeded",

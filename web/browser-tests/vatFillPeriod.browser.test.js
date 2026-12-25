@@ -106,7 +106,7 @@ async function loadOwnCsv(page) {
 }
 
 async function pressSubmit(page) {
-  if (await page.locator("#vatNumber").isEditable()) await page.fill("#vatNumber", "123456789");
+  if (await page.locator("#vatNumber").isEditable()) await page.fill("#vatNumber", "376543219");
   await page.check("#declaration");
   await page.locator("#submitBtn").click();
 }
@@ -160,17 +160,115 @@ test.describe("the period the VAT boxes were filled for", () => {
     expect(sent[0]).toMatchObject({ ...OCTOBER_TO_DECEMBER, vatDueSales: 5550, fillSource: OCTOBER_TO_DECEMBER });
   });
 
-  test("a refused second file and then another period empties the boxes", async ({ page }) => {
+  test("a refused second file empties the boxes, names both files and sends nothing", async ({ page }) => {
     const sent = await openVatForm(page);
     await enterPeriod(page, JANUARY_TO_MARCH);
     await loadBook(page);
     await page.locator("#booksImportFile").setInputFiles({ name: "notes.zip", mimeType: "application/zip", buffer: Buffer.from("notes") });
     await expect(page.locator("#booksImportStatus")).toContainText("Could not import notes.zip");
+    await expect(page.locator("#booksImportStatus")).toBeVisible();
+
+    await expectEmptied(page, "The boxes held the figures from brickwork.zip. notes.zip filled nothing");
+    await expectNothingSent(page, sent);
 
     await enterPeriod(page, OCTOBER_TO_DECEMBER);
+    await enterPeriod(page, JANUARY_TO_MARCH);
+    await expect(page.locator("#vatDueSales")).toHaveValue("");
+    await page.reload({ waitUntil: "load" });
+    await expect(page.locator("#periodEnd")).toHaveValue(JANUARY_TO_MARCH.periodEnd);
+    await expect(page.locator("#vatDueSales")).toHaveValue("");
 
-    await expectEmptied(page, "1 January 2026 to 31 March 2026", "1 October 2025 to 31 December 2025");
+    await loadBook(page);
+    await expect(page.locator("#vatDueSales")).toHaveValue(BOX_1.march);
+  });
+
+  test("a second DIYA-GL book that is not VAT registered empties the boxes and says why", async ({ page }) => {
+    const sent = await openVatForm(page);
+    await enterPeriod(page, JANUARY_TO_MARCH);
+    await loadBook(page);
+    const toml = fs.readFileSync(path.join(BOOK_DIR, "book.toml"), "utf8");
+    const zip = new JSZip();
+    zip.file("book.toml", toml.replace('"diya-gl:vatRegistered" = true', '"diya-gl:vatRegistered" = false'));
+    zip.file("lines.jsonl", fs.readFileSync(path.join(BOOK_DIR, "lines.jsonl")));
+    const buffer = await zip.generateAsync({ type: "nodebuffer" });
+    await page.locator("#booksImportFile").setInputFiles({ name: "other.zip", mimeType: "application/zip", buffer });
+
+    await expect(page.locator("#booksImportStatus")).toContainText("carries no VAT return. Nothing filled.");
+    await expectEmptied(page, "The boxes held the figures from brickwork.zip. other.zip filled nothing");
     await expectNothingSent(page, sent);
+  });
+
+  test("an own spreadsheet that is refused empties the boxes that a book filled", async ({ page }) => {
+    const sent = await openVatForm(page);
+    await enterPeriod(page, JANUARY_TO_MARCH);
+    await loadBook(page);
+    await page.locator("#vatChangeSourceButton").click();
+    await page.locator("#ownSpreadsheet summary").click();
+    await page.locator("#ownSpreadsheetFile").setInputFiles({ name: "my-vat.csv", mimeType: "text/csv", buffer: Buffer.from("a\nb\n") });
+
+    await expect(page.locator("#ownSpreadsheetStatus")).toContainText("Nothing filled.");
+    await expect(page.locator("#booksImportStatus")).toHaveText("");
+    await expectEmptied(page, "The boxes held the figures from brickwork.zip. my-vat.csv filled nothing");
+    await expectNothingSent(page, sent);
+  });
+
+  test("a DIYA-GL book with nothing in the period fills nothing until the person says so, and then nil", async ({ page }) => {
+    const sent = await openVatForm(page);
+    await enterPeriod(page, JANUARY_TO_MARCH);
+    await loadBook(page);
+    const zip = new JSZip();
+    const lines = fs.readFileSync(path.join(BOOK_DIR, "lines.jsonl"), "utf8").trim().split("\n");
+    const isTrade = ({ sourceJournalID }) => ["sales", "purchases"].includes(sourceJournalID);
+    const inQuarter = ({ postingDate }) => postingDate >= JANUARY_TO_MARCH.periodStart && postingDate <= JANUARY_TO_MARCH.periodEnd;
+    const quiet = lines.filter((line) => !isTrade(JSON.parse(line)) || !inQuarter(JSON.parse(line)));
+    expect(quiet.length).toBeLessThan(lines.length);
+    zip.file("book.toml", fs.readFileSync(path.join(BOOK_DIR, "book.toml")));
+    zip.file("lines.jsonl", quiet.join("\n"));
+    const buffer = await zip.generateAsync({ type: "nodebuffer" });
+    await page.locator("#booksImportFile").setInputFiles({ name: "quiet.zip", mimeType: "application/zip", buffer });
+
+    await expect(page.locator("#booksImportStatus")).toContainText(
+      "quiet.zip has no sales or purchases for the period 1 January 2026 to 31 March 2026. Nothing filled.",
+    );
+    await expectEmptied(page, "The boxes held the figures from brickwork.zip. quiet.zip filled nothing");
+    await expect(page.locator("#submitBtn")).toBeDisabled();
+    await expect(page.locator("#submitOffReason")).toHaveText(
+      "You cannot submit: say that you had nothing to declare for this period, or load the records that hold it.",
+    );
+    expect(sent).toEqual([]);
+
+    await enterPeriod(page, OCTOBER_TO_DECEMBER);
+    await expect(page.locator("#vatDueSales")).toHaveValue(BOX_1.december);
+    await expect(page.locator("#booksImportNil")).toBeHidden();
+    await enterPeriod(page, JANUARY_TO_MARCH);
+    await page.getByRole("button", { name: "I had nothing to declare for 1 January 2026 to 31 March 2026" }).click();
+    await expect(page.locator("#vatDueSales")).toHaveValue("0.00");
+    await expect(page.locator("#totalValuePurchasesExVAT")).toHaveValue("0");
+    await expect(page.locator("#vatPeriodNote")).toContainText("All nine boxes are nil.");
+    await pressSubmit(page);
+    await expect(page.locator("#receiptDisplay")).toBeVisible();
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({ ...JANUARY_TO_MARCH, vatDueSales: 0, netVatDue: 0, fillSource: { fileName: "quiet.zip" } });
+  });
+
+  test("the form after a filed return holds no figures and no ticked declaration, and sends nothing again", async ({ page }) => {
+    const sent = await openVatForm(page);
+    await enterPeriod(page, JANUARY_TO_MARCH);
+    await loadBook(page);
+    await pressSubmit(page);
+    await expect(page.locator("#receiptDisplay")).toBeVisible();
+    await page.locator("#toggleFormBtn").click();
+
+    await expectEmptied(page, "Your return for 1 January 2026 to 31 March 2026 is filed, so the boxes are empty.");
+    await expect(page.locator("#declaration")).not.toBeChecked();
+    await pressSubmit(page);
+    await expect(page.locator(".error-summary, #errorSummary").first()).toBeVisible();
+    expect(sent).toHaveLength(1);
+
+    await enterPeriod(page, OCTOBER_TO_DECEMBER);
+    await expect(page.locator("#vatDueSales")).toHaveValue("");
+    await loadBook(page);
+    await expect(page.locator("#vatDueSales")).toHaveValue(BOX_1.december);
   });
 
   test("the person's own spreadsheet records the form's period, and another period empties the boxes", async ({ page }) => {
@@ -230,21 +328,26 @@ test.describe("the period the VAT boxes were filled for", () => {
     await expectEmptied(page, "1 January 2026 to 31 March 2026", "1 January 2026 to 31 December 2025");
   });
 
-  for (const [kind, periodStart, periodEnd] of [
-    ["a month", "2026-03-01", "2026-03-31"],
-    ["a year", "2025-04-01", "2026-03-31"],
-    ["a first period of an odd length", "2025-05-14", "2025-07-31"],
-    ["a quarter that does not end on a month end", "2026-01-08", "2026-04-07"],
+  for (const [kind, periodStart, periodEnd, bookFills] of [
+    ["a month", "2026-03-01", "2026-03-31", true],
+    ["a year", "2025-04-01", "2026-03-31", false],
+    ["a first period of an odd length", "2025-05-14", "2025-07-31", true],
+    ["a quarter that does not end on a month end", "2026-01-08", "2026-04-07", false],
   ]) {
-    test(`a return for ${kind} goes from sent figures and from an own spreadsheet, and a book says that it fills nothing`, async ({
-      page,
-    }) => {
+    const ofBook = bookFills ? "a book fills it and says what it leaves out" : "a book says that it fills nothing";
+    test(`a return for ${kind} goes from sent figures and from an own spreadsheet, and ${ofBook}`, async ({ page }) => {
       const period = { periodStart, periodEnd };
       const sent = await openVatForm(page);
       await enterPeriod(page, period);
       await page.locator("#booksImportFile").setInputFiles({ name: "brickwork.zip", mimeType: "application/zip", buffer: await bookZip() });
-      await expect(page.locator("#booksImportStatus")).toContainText("Nothing filled.");
-      await expect(page.locator("#vatDueSales")).toHaveValue("");
+      if (bookFills) {
+        await expect(page.locator("#booksImportStatus")).toContainText(/\d+ entries dated before .+ are in no box/);
+        await expect(page.locator("#vatDueSales")).not.toHaveValue("");
+        await page.locator("#vatChangeSourceButton").click();
+      } else {
+        await expect(page.locator("#booksImportStatus")).toContainText("Nothing filled.");
+        await expect(page.locator("#vatDueSales")).toHaveValue("");
+      }
 
       await loadOwnCsv(page);
       await expect(page.locator("#vatLoadedLine")).toHaveText("The boxes are filled from my-vat.csv.");
@@ -305,7 +408,6 @@ test.describe("the period the VAT boxes were filled for", () => {
   });
 
   for (const [kind, near, own] of [
-    ["starts on 3 January", ["2026-01-03", "2026-03-31"], JANUARY_TO_MARCH],
     ["ends on 2 April", ["2026-01-01", "2026-04-02"], JANUARY_TO_MARCH],
     ["starts on 30 March", ["2025-03-30", "2025-06-30"], { periodStart: "2025-04-01", periodEnd: "2025-06-30" }],
   ]) {
@@ -333,6 +435,20 @@ test.describe("the period the VAT boxes were filled for", () => {
       await expectNothingSent(page, sent);
     });
   }
+
+  test("a start changed to 3 January fills again from that day, and says that an entry before it is left out", async ({ page }) => {
+    await openVatForm(page);
+    await enterPeriod(page, JANUARY_TO_MARCH);
+    await loadBook(page);
+    await enterPeriod(page, { ...JANUARY_TO_MARCH, periodStart: "2026-01-03" });
+    await expect(page.locator("#booksImportStatus")).toContainText("1 entry dated before 3 January 2026 is in no box");
+    expect(await page.evaluate(() => window.booksImport.vatFillSource())).toMatchObject({
+      periodStart: "2026-01-03",
+      periodEnd: "2026-03-31",
+    });
+    await enterPeriod(page, JANUARY_TO_MARCH);
+    await expect(page.locator("#booksImportStatus")).not.toContainText("in no box");
+  });
 
   for (const [language, texts] of [
     ["en", ["1 January 2026 to 31 March 2026", "2 January 2026 to 31 March 2026"]],
@@ -411,7 +527,7 @@ test.describe("the period the VAT boxes were filled for", () => {
     for (const [periodStart, periodEnd, words] of [
       ["2031-01-01", "2031-03-31", "Nid oes cyfnod TAW yn y llyfr DIYA-GL hwn sy’n dod i ben ar 31 Mawrth 2031"],
       ["", "2026-03-15", "nid yw 15 Mawrth 2026 yn un"],
-      ["2026-01-08", "2026-03-31", "nid yw 8 Ionawr 2026 hyd at 31 Mawrth 2026 yn un"],
+      ["2025-12-08", "2026-03-31", "nid yw 8 Rhagfyr 2025 hyd at 31 Mawrth 2026 yn un"],
       ["", "2025-02-28", "Mae’r cyfnod sy’n dod i ben ar 28 Chwefror 2025 cyn blwyddyn gyfrifyddu’r llyfr"],
     ]) {
       await enterPeriod(page, { periodStart, periodEnd });
@@ -426,6 +542,12 @@ test.describe("the line that says to file a link's figures", () => {
   const FILE_IT = "Check it in the form below, then file it.";
   const LINK = handoffAddress({ ...HANDOFF, route: "mcp-link" });
 
+  // The figures' link names no VAT registration number, so the panel asks for it before it says to file.
+  async function expectSaysToFile(page) {
+    await page.fill("#vatNumber", "376543219");
+    await expect(page.locator("#handoffArrival")).toContainText(FILE_IT);
+  }
+
   for (const [outcome, returnAnswer, words] of [
     ["a filed return", { status: 200, body: { receipt: FILED } }, "VAT return submitted successfully"],
     ["an outcome that is not known", { status: 504, body: { message: "m", code: "ANSWER_NOT_RECEIVED" } }, "Submit does not know yet"],
@@ -438,7 +560,7 @@ test.describe("the line that says to file a link's figures", () => {
   ]) {
     test(`is gone after ${outcome}`, async ({ page }) => {
       await openVatForm(page, { address: LINK, returnAnswer });
-      await expect(page.locator("#handoffArrival")).toContainText(FILE_IT);
+      await expectSaysToFile(page);
       await expect(page.locator("#vatDueSales")).toHaveValue("700.00");
       await pressSubmit(page);
       await expect(page.locator("main")).toContainText(words, { timeout: 20_000, useInnerText: true });
@@ -448,7 +570,7 @@ test.describe("the line that says to file a link's figures", () => {
 
   test("is gone when another period empties the boxes, and stays away when they fill again", async ({ page }) => {
     await openVatForm(page, { address: LINK });
-    await expect(page.locator("#handoffArrival")).toContainText(FILE_IT);
+    await expectSaysToFile(page);
     await page.fill("#periodEnd", "2026-04-30");
     await expect(page.locator("#vatBoxes")).toHaveClass(/vat-boxes--empty/);
     await expect(page.locator("#handoffArrival")).toHaveCount(0);
@@ -457,29 +579,31 @@ test.describe("the line that says to file a link's figures", () => {
     await expect(page.locator("#handoffArrival")).toHaveCount(0);
   });
 
-  test("is gone when another file fills the boxes, and stays when that file fills nothing", async ({ page }) => {
+  test("is gone when another file fills the boxes, and when that file fills nothing", async ({ page }) => {
     await openVatForm(page, { address: LINK });
     await expect(page.locator("#vatDueSales")).toHaveValue("700.00");
     await page.locator("#booksImportFile").setInputFiles({ name: "notes.zip", mimeType: "application/zip", buffer: Buffer.from("notes") });
     await expect(page.locator("#booksImportStatus")).toContainText("Could not import notes.zip");
-    await expect(page.locator("#handoffArrival")).toContainText(FILE_IT);
+    await expect(page.locator("#handoffArrival")).toHaveCount(0);
     await loadBook(page);
     await expect(page.locator("#handoffArrival")).toHaveCount(0);
   });
 });
 
 test.describe("the reason a file or a link filled nothing", () => {
-  test("a link that cannot be used keeps the cards open over a kept draft, and a later fill closes them", async ({ page }) => {
+  test("a link that cannot be used empties a kept draft and keeps the cards open, and a later fill closes them", async ({ page }) => {
     await openVatForm(page);
     await enterPeriod(page, JANUARY_TO_MARCH);
     await loadBook(page);
     await page.goto("about:blank");
     await page.goto("http://localhost:3000/hmrc/vat/submitVat.html#books=!!!", { waitUntil: "load" });
-    await expect(page.locator("#vatDueSales")).toHaveValue(BOX_1.march);
-    await expect(page.locator("#vatLoadedLine")).toHaveText("The boxes are filled from brickwork.zip.");
+    await expect(page.locator("#vatLoadedLine")).toHaveText(
+      "The boxes held the figures from brickwork.zip. They are empty now, because you opened a link for other figures.",
+    );
+    await expect(page.locator("#vatDueSales")).toHaveValue("");
     await expect(page.locator("#booksImportStatus")).toBeVisible();
     await expect(page.locator("#booksImportStatus")).toContainText("Open the whole link again");
-    await expect(page.locator("#vatChangeSourceButton")).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator("#vatRoutes")).toBeVisible();
     await expect(page.locator("#handoffArrival")).toContainText("The figures sent to this form filled nothing.");
 
     await loadOwnCsv(page);

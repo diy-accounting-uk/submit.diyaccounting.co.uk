@@ -13,12 +13,14 @@ import { addPicturedCells, parseSheetCells, sourceDisclosure } from "../../lib/f
 import {
   classifyHmrcVatFailure,
   FAILURE_KINDS,
+  hmrcErrorOf,
   hmrcFaultCause,
   isAlreadyFiled,
   isHmrcFault,
   isKnownNotFiled,
   isRefusedByHmrc,
   showFailureDetail,
+  vrnNotHeldCause,
 } from "../../lib/filing-failure.js";
 
 function siteText(id, english, values) {
@@ -122,7 +124,33 @@ function refusalStatus(error) {
   };
 }
 
-window.vatFilingFailure = { show: showFailure, isAlreadyFiled, isKnownNotFiled, outcomeStatus, refusalStatus };
+/** What to read when HMRC refused a request because its sign-in does not hold the VAT number, or null for any other answer. */
+function numberNotHeldCause(body, vrn) {
+  return hmrcErrorOf(body?.responseBody)?.code === "CLIENT_OR_AGENT_NOT_AUTHORISED" ? vrnNotHeldCause(vrn) : null;
+}
+
+let isLeavingPage = false;
+window.addEventListener("beforeunload", () => {
+  isLeavingPage = true;
+});
+
+// A page that is left or reloaded drops its request, and HMRC can still have the return. The wait keeps the pending
+// return for the page that comes back, which asks again. A person who stays reads the failure when it ends.
+async function waitWhilePageIsLeft() {
+  if (!isLeavingPage) return;
+  await new Promise((resolve) => setTimeout(resolve, 5000));
+  isLeavingPage = false;
+}
+
+window.vatFilingFailure = {
+  show: showFailure,
+  isAlreadyFiled,
+  isKnownNotFiled,
+  outcomeStatus,
+  refusalStatus,
+  numberNotHeldCause,
+  waitWhilePageIsLeft,
+};
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => addBoxDetail(document));
 else addBoxDetail(document);

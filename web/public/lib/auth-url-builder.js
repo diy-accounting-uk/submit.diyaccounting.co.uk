@@ -121,7 +121,9 @@
   // moment it loads, before any redirect, and the fill reads it from there after sign-in.
   const BOOKS_FRAGMENT_PREFIX = "#books=";
   const BOOKS_HANDOFF_KEY = "booksHandoff";
-  const MAX_BOOKS_FRAGMENT_LENGTH = 32768;
+  // The DIYA-GL pages read this number as handoffMaxCharacters in diya-gl-filings.json, and leave the
+  // book out of a longer hand-off.
+  const MAX_BOOKS_FRAGMENT_LENGTH = 1000000;
 
   function decodeBase64Url(encoded) {
     const base64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
@@ -171,5 +173,6 @@
     readBooksFragment,
     captureBooksFragment,
     BOOKS_HANDOFF_KEY,
+    MAX_BOOKS_FRAGMENT_LENGTH,
   };
 })();

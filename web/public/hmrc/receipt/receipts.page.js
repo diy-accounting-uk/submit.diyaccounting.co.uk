@@ -84,8 +84,7 @@ async function fetchReceipts() {
   // The sentence that a browser can delete its copy of a book shows once, above the table.
   document.getElementById("receiptsBookNote").hidden = !items.some((it) => it.book);
   exportControls.style.display = items.length ? "block" : "none";
-  // A filing Companies House has not accepted, or a Company Tax Return HMRC has not answered
-  // finally, is a row of its own, beside the receipts by date.
+  // A filing Companies House has not accepted, or a Company Tax Return HMRC has not accepted, is a row of its own, beside the receipts by date.
   // A joint or long-period filing is one row: its period is the first of its receipts that names one.
   const rows = [
     ...groupByJointFiling(items).map((group) => {
@@ -106,6 +105,8 @@ async function fetchReceipts() {
     })),
     ...ctReturnsInProgress.map((ctReturn) => ({
       timestamp: ctReturn.submittedAt,
+      periodStart: ctReturn.periodStart,
+      periodEnd: ctReturn.periodEnd,
       kindTitle: siteText("receipts.kind-company-tax-return", "Company Tax Return"),
       entries: [ctReturnInProgressEntry(ctReturn)],
       inProgress: ctReturn,
@@ -202,12 +203,18 @@ function filingInProgressEntry(filing) {
   return entry;
 }
 
-// A Company Tax Return HMRC has not answered finally yet, or gave no answer to in the 30 days Submit
-// waits. Its correlation ID, the number HMRC's Transaction Engine knows it by, links to its status page.
+// A Company Tax Return HMRC has not answered finally yet, gave no answer to in the 30 days Submit
+// waits, or refused in the last 30 days. Its correlation ID, the number HMRC's Transaction Engine knows it by, links to its status page.
 function ctReturnStatusHref(ctReturn) {
   const query = new URLSearchParams({ filing: ctReturn.correlationId, kind: "ct600" });
   if (ctReturn.clientId) query.set("clientId", ctReturn.clientId);
   return `../../companies-house/filings.html?${query}`;
+}
+
+function ctReturnStatusText(status) {
+  if (status === "no-answer") return siteText("receipts.ct-no-answer-tag", "No answer from HMRC");
+  if (status === "rejected") return siteText("receipts.ct-rejected-tag", "Rejected by HMRC");
+  return siteText("receipts.filing-pending-tag", "Pending");
 }
 
 function ctReturnInProgressEntry(ctReturn) {
@@ -219,15 +226,22 @@ function ctReturnInProgressEntry(ctReturn) {
   title.textContent = `${siteText("receipts.kind-company-tax-return", "Company Tax Return")}: `;
   const status = document.createElement("span");
   status.className = "filing-status";
-  status.textContent =
-    ctReturn.status === "no-answer"
-      ? siteText("receipts.ct-no-answer-tag", "No answer from HMRC")
-      : siteText("receipts.filing-pending-tag", "Pending");
+  status.textContent = ctReturnStatusText(ctReturn.status);
   const link = document.createElement("a");
   link.className = "submission-number";
   link.href = ctReturnStatusHref(ctReturn);
   link.textContent = siteText("receipts.correlation-id", "correlation ID {id}", { id: ctReturn.correlationId });
   entry.append(title, status, ", ", link);
+  const errors = [...(ctReturn.errors ?? []), ...(ctReturn.businessErrors ?? [])];
+  if (ctReturn.status === "rejected" && errors.length) {
+    const reasons = document.createElement("ul");
+    for (const { number, text } of errors) {
+      const reason = document.createElement("li");
+      reason.textContent = siteText("ch.ct.error-line", "Error {number}: {text}", { number, text });
+      reasons.appendChild(reason);
+    }
+    entry.appendChild(reasons);
+  }
   return entry;
 }
 
@@ -536,6 +550,25 @@ async function mountVatReceiptCopy(container, data) {
   container.replaceChildren(...parsed.body.childNodes);
 }
 
+// The customer copy of an Income Tax filing, or null for any other receipt. The receipt's name starts with its time.
+function incomeTaxCopy({ incomeTaxReceiptHtml }, data, name, answer) {
+  const links = [
+    { href: "receipts.html", text: siteText("receipts.back", "Back to your receipts") },
+    { href: "../itsa/dashboard.html", text: siteText("itsa.link-back", "Back to Income Tax") },
+  ];
+  return incomeTaxReceiptHtml(data, /^[\d-]+T[\d:.]+Z/.exec(name)?.[0], links, answer);
+}
+
+function keptNoFiguresNote({ text, link }) {
+  const note = document.createElement("p");
+  note.id = "receiptKeptNoFigures";
+  const anchor = document.createElement("a");
+  anchor.href = link.href;
+  anchor.textContent = link.text;
+  note.append(text, " ", anchor);
+  return note;
+}
+
 async function displayReceiptTable(data, name) {
   const receiptDisplay = document.getElementById("receiptDisplay");
   const receiptContent = document.getElementById("receiptContent");
@@ -557,7 +590,12 @@ async function displayReceiptTable(data, name) {
 
   const { vatBox, vatBoxPounds } = await import("../../lib/vat-box-labels.js");
   const vatBoxes = Object.fromEntries(HmrcFieldTable.VAT_RETURN_BOXES.map((box) => [box.field, box]));
+  const { vatNotRefundsText } = await import("../../lib/vat-return-record.js");
   const dataRows = receiptRows(dataToDisplay).map((entry) => {
+    if (entry.field === "notRefunds") {
+      const answer = vatNotRefundsText({ notRefunds: entry.value });
+      return { ...entry, label: siteText("receipt.entries-checked", "Entries you checked"), value: answer, kind: "text" };
+    }
     const isAmount = typeof entry.value === "number" && Number.isFinite(entry.value);
     // A VAT Assist report keeps the return's boxes under "figures".
     const box = vatBoxes[entry.field] || vatBoxes[entry.field.replace(/^figures\./, "")];
@@ -570,15 +608,24 @@ async function displayReceiptTable(data, name) {
   });
   const rows = [{ field: "receiptName", label: siteText("receipts.field-file-name", "File name"), value: name, kind: "text" }, ...dataRows];
 
+  const incomeTax = data?.receiptKind?.startsWith("itsa-") ? await import("../../lib/itsa-receipt-copy.js") : null;
+  const incomeTaxHtml = incomeTax && incomeTaxCopy(incomeTax, data, name, data.notRefunds ? vatNotRefundsText(data) : "");
   const showCopy = isVatReceipt(data);
-  document.getElementById("receiptHeading").hidden = showCopy;
-  if (showCopy) {
+  document.getElementById("receiptHeading").hidden = showCopy || Boolean(incomeTaxHtml);
+  if (incomeTaxHtml) {
+    const { mountCopy } = await import("../../lib/itsa-submission-record.js");
+    mountCopy(receiptContent, incomeTaxHtml);
+  } else if (showCopy) {
     await mountVatReceiptCopy(receiptContent, data);
     const { filedBook, receiptBookSection } = await import("../../lib/receipt-book.js");
     const book = filedBook(data.fillSource);
     if (book) receiptContent.append(await receiptBookSection(book));
   } else {
-    HmrcFieldTable.mountFieldTable(receiptContent, rows, { caption: siteText("receipts.details", "Receipt details") });
+    const noFigures = incomeTax?.keptNoFigures(data);
+    // The kind and the model of the tax year are the program's own names, and the note says what they would.
+    const shownRows = noFigures ? rows.filter(({ field }) => !["model", "receiptKind"].includes(field)) : rows;
+    HmrcFieldTable.mountFieldTable(receiptContent, shownRows, { caption: siteText("receipts.details", "Receipt details") });
+    if (noFigures) receiptContent.prepend(keptNoFiguresNote(noFigures));
   }
 
   receiptDisplay.style.display = "block";

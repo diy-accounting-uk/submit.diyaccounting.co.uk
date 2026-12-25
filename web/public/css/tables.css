@@ -114,6 +114,12 @@ caption {
   white-space: nowrap;
 }
 
+/* A receipt's file name has no space to break at, and unbroken it pushes every value out of a narrow screen. */
+.field-row[data-hmrc-field="receiptName"] td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .results-table td.receipt-cell .download-icon {
   margin-left: var(--space-3);
 }
@@ -320,6 +326,10 @@ caption {
   padding-bottom: 0;
 }
 
+.filing-result-tax-return {
+  margin: var(--space-4) 0;
+}
+
 /* The last filed box drops its rule as the last item of its list, so a row after the list draws it. */
 #filedFigures + .receipt-item {
   margin-top: var(--space-2);
@@ -348,6 +358,16 @@ caption {
   margin-left: auto;
   max-width: 100%;
   text-align: right;
+}
+
+/* A value that is a sentence reads from the left, under its label. */
+.receipt-item--words > :first-child {
+  flex-basis: 100%;
+}
+
+.receipt-item--words > :last-child {
+  margin-left: 0;
+  text-align: left;
 }
 
 /* The panel focuses its heading by script, so a screen reader reads the result; the heading is not a

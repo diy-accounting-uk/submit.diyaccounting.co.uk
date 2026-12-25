@@ -33,6 +33,7 @@ import { buildSelfEmploymentPeriodRequestBody } from "./hmrcItsaSelfEmploymentPe
 import * as asyncApiServices from "../../services/asyncApiServices.js";
 import { filingAcceptedAt, filingMayBeWithHmrc, oncePerFiling } from "../../services/hmrcFiling.js";
 import { polledFiling } from "../../services/hmrcFilingOutcome.js";
+import { quarterlyReceipt } from "../../services/quarterlyReceipt.js";
 import { processFiling, sendFiling } from "../../services/hmrcFilingSend.js";
 import { getAsyncRequest } from "../../data/dynamoDbAsyncRequestRepository.js";
 import { filedAnswer } from "../../services/filedAnswer.js";
@@ -40,6 +41,7 @@ import { buildFraudHeaders, detectVendorPublicIp } from "../../lib/buildFraudHea
 import { initializeSalt } from "../../services/subHasher.js";
 import { publishActivityEvent, publishActivityFailureEvent, resolveActorClass } from "../../lib/activityAlert.js";
 import { emitMetric } from "../../lib/emfMetrics.js";
+import { receiptWithAnswer, validatedNotRefunds } from "../../services/recordsAnswer.js";
 
 const logger = createLogger({ source: "app/functions/hmrc/hmrcItsaSelfEmploymentPeriodPut.js" });
 
@@ -170,6 +172,7 @@ export function extractAndValidateParameters(event, errorMessages) {
     periodIncome,
     periodExpenses,
     periodDisallowableExpenses,
+    notRefunds,
     runFraudPreventionHeaderValidation,
   } = parsedBody || {};
 
@@ -223,6 +226,7 @@ export function extractAndValidateParameters(event, errorMessages) {
     periodIncome: periodIncome || {},
     periodExpenses: periodExpenses || {},
     periodDisallowableExpenses: periodDisallowableExpenses || {},
+    notRefunds: validatedNotRefunds(notRefunds, errorMessages),
     hmrcAccount,
     runFraudPreventionHeaderValidation: runFraudPreventionHeaderValidationBool,
   };
@@ -230,7 +234,7 @@ export function extractAndValidateParameters(event, errorMessages) {
 
 // The send of one filing to HMRC, and the receipt that it keeps when HMRC accepts it.
 async function sendToHmrc(payload) {
-  const { periodSummary, hmrcResponse, hmrcResponseBody } = await amendSelfEmploymentPeriod(
+  const { periodSummary, hmrcResponse, hmrcResponseBody, sent } = await amendSelfEmploymentPeriod(
     payload.nino,
     payload.businessId,
     payload.taxYear,
@@ -265,13 +269,15 @@ async function sendToHmrc(payload) {
   // The dated amend identifies the period by the caller's own periodId; the cumulative
   // amend has none, so the receipt keys on the tax year instead.
   const receiptKey = payload.periodId || payload.taxYear;
+  const { receipt, receiptPeriod } = quarterlyReceipt({ payload, periodSummary, sent, headers: serializableHmrcResponse.headers });
   return {
     result,
     userSub: payload.userSub,
     receiptKind: "itsa-period-self-employment",
     receipt: {
       receiptId: `${filingAcceptedAt() ?? new Date().toISOString()}-${receiptKey}`,
-      receipt: periodSummary,
+      receipt: receiptWithAnswer(receipt, payload.notRefunds),
+      receiptPeriod,
       actor: resolveActorClass(),
       synthetic: payload.hmrcAccount === "synthetic",
     },
@@ -357,6 +363,7 @@ export async function ingestHandler(event) {
     periodIncome,
     periodExpenses,
     periodDisallowableExpenses,
+    notRefunds,
     hmrcAccount,
     runFraudPreventionHeaderValidation,
   } = extractAndValidateParameters(event, errorMessages);
@@ -406,6 +413,7 @@ export async function ingestHandler(event) {
     periodIncome,
     periodExpenses,
     periodDisallowableExpenses,
+    notRefunds,
     hmrcAccessToken,
     govClientHeaders,
     testScenario: govTestScenarioHeader,
@@ -663,5 +671,5 @@ export async function amendSelfEmploymentPeriod(
   // cumulative amend answers 204 with nothing, so its periodSummary carries the model instead
   // of an empty body - the receipt still needs something to store.
   const periodSummary = submissionModel === "cumulative" ? { model: submissionModel, ...(hmrcResponseBody || {}) } : hmrcResponseBody;
-  return { hmrcResponse, hmrcResponseBody, periodSummary, hmrcRequestUrl };
+  return { hmrcResponse, hmrcResponseBody, periodSummary, sent: hmrcRequestBody, hmrcRequestUrl };
 }

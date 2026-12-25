@@ -9,6 +9,7 @@ import { join } from "node:path";
 import TOML from "@iarna/toml";
 import { validateXML } from "xmllint-wasm";
 import { loadDiyaGlData } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-loader.js";
+import { companyTaxFromResults } from "@diy-accounting-uk/diya-gl";
 import { calculatedResultsFor } from "@diy-accounting-uk/diya-gl/dist/app/bin/export.js";
 import { loadTaxDataForBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
 import {
@@ -23,13 +24,14 @@ import {
 import {
   ct600FiguresFromResults,
   deriveCt600FromFigures,
-  smallCompanyProfitAndLossFromPublishedAccount,
+  smallCompanyProfitAndLossFromResults,
   Ct600RefusedError,
 } from "@app/services/ct600Figures.js";
 import { deriveLongPeriodReturns } from "@app/services/ct600LongPeriod.js";
 import { parseXmlDocument } from "@app/test-helpers/xmlDocument.js";
 
 const BOOK_DIRECTORY = join(process.cwd(), "fixtures", "diya-gl", "precision-code-ltd");
+const DORMANT_BOOK_DIRECTORY = join(process.cwd(), "fixtures", "diya-gl", "dormant-ltd");
 const CT600_SCHEMA = join(process.cwd(), "fixtures", "hmrc-ct600", "CT-2014-v1-994.xsd");
 const CT600_TOML = join(process.cwd(), "node_modules", "@diy-accounting-uk", "diya-gl", "dist", "app", "data", "filing", "ct600-v3.toml");
 
@@ -43,17 +45,25 @@ const COMPANY = {
 };
 
 let results;
+let taxOf;
+let companyTax;
 
 beforeAll(async () => {
   const { book, lines } = loadDiyaGlData(BOOK_DIRECTORY);
-  results = calculatedResultsFor(book, lines, await loadTaxDataForBook(book));
+  const taxData = await loadTaxDataForBook(book);
+  results = calculatedResultsFor(book, lines, taxData);
+  // The book's VAT quarters belong to its own year, so the lines leave them out where a test moves the year.
+  const undatedLines = lines.map(({ "diya-gl:vatPeriodEnd": _quarter, ...line }) => line);
+  taxOf = (bookResults, dates = {}) =>
+    companyTaxFromResults({ ...book, documentInfo: { ...book.documentInfo, ...dates } }, undatedLines, taxData, bookResults);
+  companyTax = await taxOf(results);
 });
 
-// The figures a book's results give with the typed company facts, then the boxes worked from them.
-function boxesFor({ results: bookResults, company }) {
-  const profitAndLoss = { currentYear: smallCompanyProfitAndLossFromPublishedAccount(bookResults["PubP&L"]) };
-  const figures = { ...ct600FiguresFromResults(bookResults, { profitAndLoss }), ...company, declarantName: company.declarantName };
-  return deriveCt600FromFigures(figures, ltdTaxDataForPeriodEnd(figures.periodEnd));
+// The figures that a book's results and its tax computation give, with the typed company facts, then the boxes worked from them.
+async function boxesFor({ results: bookResults, company, period }) {
+  const profitAndLoss = { currentYear: smallCompanyProfitAndLossFromResults(bookResults) };
+  const figures = ct600FiguresFromResults(bookResults, { profitAndLoss }, await taxOf(bookResults, period));
+  return deriveCt600FromFigures({ ...figures, ...company }, ltdTaxDataForPeriodEnd(figures.periodEnd));
 }
 
 function withResults(changes) {
@@ -62,10 +72,7 @@ function withResults(changes) {
   return copy;
 }
 
-// An Excel serial day for an ISO date, as diya-gl's sheets carry dates.
-function serial(isoDate) {
-  return (Date.parse(`${isoDate}T00:00:00Z`) - Date.UTC(1899, 11, 30)) / 86_400_000;
-}
+const period = (periodCoveredStart, periodCoveredEnd) => ({ periodCoveredStart, periodCoveredEnd });
 
 function valueAt(document, path) {
   const [rootName, ...segments] = path.split("/").filter(Boolean);
@@ -96,60 +103,64 @@ describe("boxesFor for a Company book in the marginal relief band", () => {
       4: 0,
       30: "2025-04-01",
       35: "2026-03-31",
-      145: 341283,
-      155: 123598,
-      165: 123598,
+      145: 341700,
+      155: 132422,
+      165: 132422,
       170: 275,
-      235: 123873,
-      300: 123873,
-      305: 417,
-      315: 123456,
+      235: 132697,
+      300: 132697,
+      305: 500,
+      315: 132197,
       326: 0,
       329: "yes",
       330: 2025,
-      335: 123456,
+      335: 132197,
       340: 25,
-      345: 30864,
-      430: 30864,
-      435: 1898.16,
-      440: 28965.84,
-      475: 28965.84,
-      510: 28965.84,
-      525: 28965.84,
-      528: 28965.84,
-      600: 28965.84,
+      345: 33049.25,
+      430: 33049.25,
+      435: 1767.04,
+      440: 31282.21,
+      475: 31282.21,
+      510: 31282.21,
+      525: 31282.21,
+      528: 31282.21,
+      600: 31282.21,
       690: 52500,
-      705: 64000,
+      705: 54570,
       975: "Carol Smith",
       985: "Director",
     });
   });
 
-  test("works the tax rows by HMRC's rules from box 315", () => {
-    const { boxes } = boxesFor({ results, company: COMPANY });
+  test("works the tax rows by HMRC's rules from box 315", async () => {
+    const { boxes } = await boxesFor({ results, company: COMPANY });
     expect(boxes[165]).toBe(boxes[155] - (boxes[160] ?? 0));
     expect(boxes[235]).toBe(boxes[165] + boxes[170]);
     expect(boxes[315]).toBe(boxes[335]);
     expect(boxes[345]).toBe((boxes[335] * boxes[340]) / 100);
     expect(boxes[430]).toBe(boxes[345]);
     // Marginal relief: (upper limit - augmented profits) x taxable / augmented x 3/200.
-    expect(boxes[435]).toBe(Math.round((250000 - boxes[315]) * 0.015 * 100) / 100);
+    // The band gives half a penny here, which the return drops.
+    expect(Math.abs(boxes[435] - ((250000 - boxes[315]) * 3) / 200)).toBeLessThan(0.01);
     expect(boxes[440]).toBeCloseTo(boxes[430] - boxes[435], 2);
     expect(boxes[525]).toBeCloseTo(boxes[510] - (boxes[515] ?? 0), 2);
   });
 
-  test("takes tax already paid off the amount outstanding", () => {
-    const { boxes } = boxesFor({ results, company: { ...COMPANY, taxAlreadyPaid: 10000 } });
+  test("takes tax already paid off the amount outstanding", async () => {
+    const { boxes } = await boxesFor({ results, company: { ...COMPANY, taxAlreadyPaid: 10000 } });
     expect(boxes[595]).toBe(10000);
-    expect(boxes[600]).toBeCloseTo(18965.84, 2);
+    expect(boxes[600]).toBeCloseTo(21282.21, 2);
   });
 });
 
 describe("boxesFor for other shapes of book", () => {
-  test("charges the small profits rate and claims it in box 329 below the lower limit", () => {
-    const small = withResults({ CorporationTax: { K22: 30000, K24: 0, K28: 30000, K35: 5700, K37: 0 }, CT600: { Z72: 0 } });
-    small["PubP&L"].F49 = small["PubP&L"].F49 - 123180.3916666666 + 30000 - 275;
-    const { boxes } = boxesFor({ results: small, company: COMPANY });
+  test("charges the small profits rate and claims it in box 329 below the lower limit", async () => {
+    // The book's profit less what takes its taxable profit, without the interest, to £30,000.
+    const less = 132196.68333333332 - 30000;
+    const { K5: operatingProfit } = results.CorporationTax;
+    const small = withResults({ "CorporationTax": { K5: operatingProfit - less + 275, K24: 0 }, "PubP&L": {} });
+    small["PubP&L"].F49 += -less;
+    const { boxes } = await boxesFor({ results: small, company: COMPANY });
     expect(boxes[315]).toBe(30000);
     expect(boxes[340]).toBe(19);
     expect(boxes[345]).toBe(5700);
@@ -159,32 +170,21 @@ describe("boxesFor for other shapes of book", () => {
     expect(boxes[515]).toBeUndefined();
   });
 
-  test("splits a period straddling 1 April between financial years by days, rounding half up", () => {
-    const straddling = withResults({
-      CT600: { B33: serial("2025-01-01"), M33: serial("2025-12-31") },
-      Admin: { P6: 19, R6: 25, S6: 0.015, T6: 50000, U6: 250000, P7: 19, R7: 25, S7: 0.015, T7: 50000, U7: 250000 },
-    });
-    const { boxes } = boxesFor({ results: straddling, company: COMPANY });
-    const firstShare = Math.round((123456 * 90) / 365);
+  test("splits a period straddling 1 April between financial years by days, rounding half up", async () => {
+    const { boxes } = await boxesFor({ results, company: COMPANY, period: period("2025-01-01", "2025-12-31") });
+    const firstShare = Math.round((boxes[315] * 90) / 365);
     expect(boxes[330]).toBe(2024);
     expect(boxes[335]).toBe(firstShare);
     expect(boxes[380]).toBe(2025);
-    expect(boxes[385]).toBe(123456 - firstShare);
+    expect(boxes[385]).toBe(boxes[315] - firstShare);
     expect(boxes[335] + boxes[385]).toBe(boxes[315]);
-    expect(boxes[327]).toBe(0);
-    expect(boxes[328]).toBe(0);
-    expect(boxes[326]).toBeUndefined();
+    expect(boxes[326]).toBe(0);
+    expect(boxes[327]).toBeUndefined();
     expect(boxes[430]).toBe((boxes[335] * boxes[340] + boxes[385] * boxes[390]) / 100);
   });
 
-  test("files a nil return with the mandatory boxes at zero when there is no profit", () => {
-    const nil = withResults({
-      "CorporationTax": { K22: 0, K24: 0, K28: 0, K35: 0, K37: 0, K20: 0, I7: 0, I8: 0, I9: 0, I15: 0, I16: 0, I17: 0, I18: 0 },
-      "CT600": { Z72: 0 },
-      "MnthP&L": { B37: 0 },
-    });
-    nil["PubP&L"].F49 = 0;
-    const { boxes } = boxesFor({ results: nil, company: COMPANY });
+  test("files a nil return with the mandatory boxes at zero when there is no profit", async () => {
+    const { boxes } = await deriveCompanyTaxReturn(loadDiyaGlData(DORMANT_BOOK_DIRECTORY), COMPANY);
     expect(boxes[315]).toBe(0);
     expect(boxes[155]).toBeUndefined();
     expect(boxes[330]).toBeUndefined();
@@ -193,58 +193,68 @@ describe("boxesFor for other shapes of book", () => {
   });
 });
 
-describe("the number of associated companies is the one the person gives", () => {
-  test("a book whose Admin!P14 holds associated companies, with none given, files without a refusal", () => {
-    const book = withResults({ Admin: { P14: 2 }, CorporationTax: { K35: 1 } });
-    expect(ct600FiguresFromResults(book, { profitAndLoss: {} })).not.toHaveProperty("associatedCompanies");
-    const { boxes } = boxesFor({ results: book, company: COMPANY });
-    expect([boxes[326], boxes[327], boxes[328]].filter((value) => value !== undefined).every((value) => value === 0)).toBe(true);
+describe("the number of associated companies is the book's, unless the person gives another", () => {
+  const filedNumbers = ({ boxes }) => [boxes[326], boxes[327], boxes[328]].filter((value) => value !== undefined);
+
+  test("the number that the book states is filed", async () => {
+    const book = withResults({ Admin: { P14: 2 } });
+    expect(ct600FiguresFromResults(book, { profitAndLoss: {} }, await taxOf(book)).associatedCompanies).toBe(2);
+    expect(new Set(filedNumbers(await boxesFor({ results: book, company: COMPANY })))).toEqual(new Set([2]));
   });
 
-  test("the number given is filed whatever the book's Admin!P14 holds", () => {
-    const { boxes } = boxesFor({ results: withResults({ Admin: { P14: 2 } }), company: { ...COMPANY, associatedCompanies: 1 } });
-    expect([boxes[326], boxes[327], boxes[328]].filter((value) => value !== undefined)).toContain(1);
+  test("a book that says nothing of them gives no number, and none are filed", async () => {
+    const book = withResults({ Admin: { P14: 0 } });
+    expect(ct600FiguresFromResults(book, { profitAndLoss: {} }, await taxOf(book))).not.toHaveProperty("associatedCompanies");
+    expect(new Set(filedNumbers(await boxesFor({ results: book, company: COMPANY })))).toEqual(new Set([0]));
+  });
+
+  test("the number that the person gives takes the place of the book's", async () => {
+    const given = await boxesFor({ results: withResults({ Admin: { P14: 2 } }), company: { ...COMPANY, associatedCompanies: 1 } });
+    expect(new Set(filedNumbers(given))).toEqual(new Set([1]));
   });
 });
 
 describe("boxesFor refuses a book outside a small trading company's return", () => {
+  test("a book of another product, which carries no company tax computation", () => {
+    expect(() => ct600FiguresFromResults({ ...results, CT600: undefined }, { profitAndLoss: {} })).toThrow(/only a Company \(ltd\) book/);
+  });
+
+  test("net non-trading loan debits", async () => {
+    const debits = withResults({ CorporationTax: { K24: -5 } });
+    await expect(boxesFor({ results: debits, company: COMPANY })).rejects.toThrow(/non-trading loan relationship debits/);
+  });
+
   test.each([
-    ["a book with no CT600 sheet", () => ({ ...results, CT600: undefined }), /only a Company \(ltd\) book/],
-    ["net non-trading loan debits", () => withResults({ CorporationTax: { K24: -5 } }), /non-trading loan relationship debits/],
-    ["a period over 12 months", () => withResults({ CT600: { M33: serial("2026-04-30") } }), /longer than 12 months/],
-    [
-      "a period starting before 1 April 2015",
-      () => withResults({ CT600: { B33: serial("2015-01-01"), M33: serial("2015-12-31") } }),
-      /on or after 2015-04-01/,
-    ],
-    [
-      "a working sheet whose trading profit disagrees",
-      () => withResults({ CorporationTax: { K22: 200000 } }),
-      /disagrees with the working sheet/,
-    ],
-  ])("%s", (_label, makeResults, message) => {
-    expect(() => boxesFor({ results: makeResults(), company: COMPANY })).toThrow(message);
+    ["a period over 12 months, which files two returns", period("2025-04-01", "2026-04-30"), /longer than 12 months/],
+    ["a period starting before 1 April 2015", period("2015-01-01", "2015-12-31"), /on or after 2015-04-01/],
+  ])("%s", async (_label, dates, message) => {
+    await expect(boxesFor({ results, company: COMPANY, period: dates })).rejects.toThrow(message);
   });
 
-  test("a company type other than 0", () => {
-    expect(() => boxesFor({ results, company: { ...COMPANY, companyType: 6 } })).toThrow(Ct600RefusedError);
+  test("figures whose trading profit is not the computation's", async () => {
+    const company = { ...COMPANY, workingSheet: { tradingProfit: 200000 } };
+    await expect(boxesFor({ results, company })).rejects.toThrow(/disagrees with the working sheet/);
   });
 
-  test("more tax already paid than the return charges", () => {
-    expect(() => boxesFor({ results, company: { ...COMPANY, taxAlreadyPaid: 50000 } })).toThrow(/repayment boxes/);
+  test("a company type other than 0", async () => {
+    await expect(boxesFor({ results, company: { ...COMPANY, companyType: 6 } })).rejects.toThrow(Ct600RefusedError);
   });
 
-  test("missing typed facts", () => {
-    expect(() => boxesFor({ results, company: { ...COMPANY, utr: "12" } })).toThrow(/UTR/);
-    expect(() => boxesFor({ results, company: { ...COMPANY, declarantName: "" } })).toThrow(/declarant's name/);
+  test("more tax already paid than the return charges", async () => {
+    await expect(boxesFor({ results, company: { ...COMPANY, taxAlreadyPaid: 50000 } })).rejects.toThrow(/repayment boxes/);
+  });
+
+  test("missing typed facts", async () => {
+    await expect(boxesFor({ results, company: { ...COMPANY, utr: "12" } })).rejects.toThrow(/UTR/);
+    await expect(boxesFor({ results, company: { ...COMPANY, declarantName: "" } })).rejects.toThrow(/declarant's name/);
   });
 });
 
 describe("buildCt600IrEnvelope", () => {
-  test("writes every box at the element diya-gl's ct600-v3.toml names for it", () => {
+  test("writes every box at the element diya-gl's ct600-v3.toml names for it", async () => {
     const toml = TOML.parse(readFileSync(CT600_TOML, "utf8"));
     const tomlPaths = Object.fromEntries(toml.box.map((box) => [box.number, box.xmlPath]));
-    const { boxes } = boxesFor({ results, company: { ...COMPANY, taxAlreadyPaid: 100 } });
+    const { boxes } = await boxesFor({ results, company: { ...COMPANY, taxAlreadyPaid: 100 } });
     const document = buildDocument(boxes);
     for (const [box, value] of Object.entries(boxes)) {
       const path = CT600_BOX_PATHS[box];
@@ -364,8 +374,8 @@ describe("buildCt600IrEnvelope", () => {
     }
   });
 
-  test("writes the header, the attachments and an empty IRmark", () => {
-    const { boxes } = boxesFor({ results, company: COMPANY });
+  test("writes the header, the attachments and an empty IRmark", async () => {
+    const { boxes } = await boxesFor({ results, company: COMPANY });
     const xml = buildCt600IrEnvelope({ boxes, accountsIxbrl: "<html>accounts</html>", computationsIxbrl: "<html>computations</html>" });
     const document = parseXmlDocument(xml);
     expect(document.documentElement.namespaceURI).toBe(CT600_NAMESPACE);
@@ -386,8 +396,8 @@ describe("buildCt600IrEnvelope", () => {
     expect(Buffer.from(encoded, "base64").toString("utf8")).toBe("<html>accounts</html>");
   });
 
-  test("writes the Agent block after PeriodEnd and Sender Agent for an agent filing, and cuts both texts to 35 characters", () => {
-    const { boxes } = boxesFor({ results, company: COMPANY });
+  test("writes the Agent block after PeriodEnd and Sender Agent for an agent filing, and cuts both texts to 35 characters", async () => {
+    const { boxes } = await boxesFor({ results, company: COMPANY });
     const xml = buildCt600IrEnvelope({
       boxes,
       accountsIxbrl: "<html>accounts</html>",
@@ -402,24 +412,24 @@ describe("buildCt600IrEnvelope", () => {
     expect(header).toEqual(["Keys", "PeriodEnd", "Agent", "DefaultCurrency", "IRmark", "Sender"]);
   });
 
-  test("writes no Agent block without an agent", () => {
-    const { boxes } = boxesFor({ results, company: COMPANY });
+  test("writes no Agent block without an agent", async () => {
+    const { boxes } = await boxesFor({ results, company: COMPANY });
     const xml = buildCt600IrEnvelope({ boxes, accountsIxbrl: "<html>accounts</html>", computationsIxbrl: "<html>computations</html>" });
     expect(xml).not.toContain("<Agent>");
   });
 
-  test("escapes the typed text", () => {
-    const { boxes } = boxesFor({ results, company: { ...COMPANY, companyName: "Smith & Jones <Ltd>" } });
+  test("escapes the typed text", async () => {
+    const { boxes } = await boxesFor({ results, company: { ...COMPANY, companyName: "Smith & Jones <Ltd>" } });
     expect(valueAt(buildDocument(boxes), CT600_BOX_PATHS[1])).toBe("Smith & Jones <Ltd>");
   });
 
-  test("refuses a return without both attachments", () => {
-    const { boxes } = boxesFor({ results, company: COMPANY });
+  test("refuses a return without both attachments", async () => {
+    const { boxes } = await boxesFor({ results, company: COMPANY });
     expect(() => buildCt600IrEnvelope({ boxes, accountsIxbrl: "", computationsIxbrl: "<html/>" })).toThrow(/accounts and the computations/);
   });
 
-  test("an amended return writes ReturnType amended and keeps the rest of the return", () => {
-    const { boxes } = boxesFor({ results, company: COMPANY });
+  test("an amended return writes ReturnType amended and keeps the rest of the return", async () => {
+    const { boxes } = await boxesFor({ results, company: COMPANY });
     const args = { boxes, accountsIxbrl: "<html>accounts</html>", computationsIxbrl: "<html>computations</html>" };
     const original = buildCt600IrEnvelope(args);
     const amended = buildCt600IrEnvelope({ ...args, amended: true });
@@ -442,9 +452,13 @@ describe("supplementary page CT600A in the return", () => {
     ],
   };
   const figures = () => ({
-    ...ct600FiguresFromResults(results, {
-      profitAndLoss: { currentYear: smallCompanyProfitAndLossFromPublishedAccount(results["PubP&L"]) },
-    }),
+    ...ct600FiguresFromResults(
+      results,
+      {
+        profitAndLoss: { currentYear: smallCompanyProfitAndLossFromResults(results) },
+      },
+      companyTax,
+    ),
     ...COMPANY,
     directorsLoanOverdrawn: 15000,
     loansToParticipators: LOANS,
@@ -547,8 +561,8 @@ describe("supplementary page CT600A in the return", () => {
     expect(calculation.slice(0, 4)).toEqual(["NetCorporationTaxLiability", "LoansToParticipators", "CT600AreliefDue", "TaxChargeable"]);
   });
 
-  test("writes no page, box 95 or box 480 for a company that made no loans", () => {
-    const { boxes, ct600a } = boxesFor({ results, company: COMPANY });
+  test("writes no page, box 95 or box 480 for a company that made no loans", async () => {
+    const { boxes, ct600a } = await boxesFor({ results, company: COMPANY });
     const xml = buildCt600IrEnvelope({ boxes, ct600a, accountsIxbrl: "<html>a</html>", computationsIxbrl: "<html>c</html>" });
     for (const element of ["LoansByCloseCompanies", "SupplementaryPages", "LoansToParticipators", "CT600AreliefDue"]) {
       expect(xml).not.toContain(element);
@@ -585,16 +599,20 @@ describe("a return of 12 months validated against the schema", () => {
     buildCt600IrEnvelope({ boxes, ct600a, accountsIxbrl: "<html>accounts</html>", computationsIxbrl: "<html>computations</html>" });
 
   test("a return of 12 months validates against CT-2014-v1-994.xsd", async () => {
-    const result = boxesFor({ results, company: COMPANY });
+    const result = await boxesFor({ results, company: COMPANY });
     expect(result.ct600a).toBeUndefined();
     expect(await schemaProblems(envelopeOf(result))).toEqual([]);
   });
 
   test("a return with CT600A validates against CT-2014-v1-994.xsd", async () => {
     const figures = {
-      ...ct600FiguresFromResults(results, {
-        profitAndLoss: { currentYear: smallCompanyProfitAndLossFromPublishedAccount(results["PubP&L"]) },
-      }),
+      ...ct600FiguresFromResults(
+        results,
+        {
+          profitAndLoss: { currentYear: smallCompanyProfitAndLossFromResults(results) },
+        },
+        companyTax,
+      ),
       ...COMPANY,
       directorsLoanOverdrawn: 15000,
       loansToParticipators: {
@@ -711,8 +729,8 @@ describe("the two returns of a long period of account", () => {
     expect(await schemaProblems(xml)).toEqual([]);
   });
 
-  test("a return of 12 months or less writes no MultipleReturns and keeps ThisPeriodAccounts", () => {
-    const { boxes } = boxesFor({ results, company: COMPANY });
+  test("a return of 12 months or less writes no MultipleReturns and keeps ThisPeriodAccounts", async () => {
+    const { boxes } = await boxesFor({ results, company: COMPANY });
     const document = buildDocument(boxes);
     expect(valueAt(document, CT600_BOX_PATHS[50])).toBeUndefined();
     expect(valueAt(document, "/IRenvelope/CompanyTaxReturn/ReturnInfoSummary/Accounts/ThisPeriodAccounts")).toBe("yes");

@@ -14,7 +14,7 @@ window.CarriedIdentifiers.bind("taxYear", document.getElementById("taxYear"));
 window.ukPropertyPeriodFields.mount({
   incomeContainer: document.getElementById("incomeFields"),
   expenseContainer: document.getElementById("expenseFields"),
-  periodAmountRequired: true,
+  records: { statement: document.getElementById("recordsStatement"), period: window.ukPropertyPeriodFields.formPeriod },
 });
 
 // Global variables
@@ -22,16 +22,12 @@ let searchCriteriaHidden = false;
 
 // In a cumulative year (2025-26 onwards) furnished holiday lettings no longer exist as a
 // separate property type, the money fields hold a running total for the year so far
-// rather than one quarter's figures, the period dates are optional, and there is a
-// current total worth loading before the customer edits it. Below the boundary every
-// field behaves as it always has.
+// rather than one quarter's figures, a business can report annually with no dates, and there
+// is a current total to load. Below the boundary every field behaves as it always has.
 function updateSubmissionModelUI() {
   const taxYearValue = document.getElementById("taxYear").value.trim();
-  const fromDateInput = document.getElementById("fromDate");
-  const toDateInput = document.getElementById("toDate");
   const periodDatesHint = document.getElementById("periodDates-hint");
   const cumulativeMoneyNote = document.getElementById("cumulativeMoneyNote");
-  const periodAmountHint = document.getElementById("periodAmount-money-hint");
   const loadCurrentTotalGroup = document.getElementById("loadCurrentTotalGroup");
   const propertyTypeGroup = document.getElementById("propertyTypeGroup");
 
@@ -40,14 +36,8 @@ function updateSubmissionModelUI() {
     window.itsaSubmissionModel.isValidTaxYear(taxYearValue) &&
     window.itsaSubmissionModel.resolveItsaSubmissionModel(taxYearValue) === "cumulative";
 
-  fromDateInput.required = !isCumulative;
-  toDateInput.required = !isCumulative;
-  periodDatesHint.textContent = isCumulative
-    ? siteText(
-        "itsa.se-period-dates-hint-cumulative",
-        "Leave both dates blank if this business reports annually. Fill them in only if you are reporting a quarter.",
-      )
-    : siteText("itsa.se-period-dates-hint", "HMRC identifies this quarter by its start and end date.");
+  window.ukPropertyPeriodFields.drawPeriod(isCumulative);
+  periodDatesHint.textContent = siteText("itsa.uk-period-dates-hint", "HMRC identifies this update by its start and end date.");
 
   propertyTypeGroup.style.display = isCumulative ? "none" : "block";
 
@@ -59,13 +49,6 @@ function updateSubmissionModelUI() {
     label.dataset.baseLabel = baseText;
     label.textContent = isCumulative ? siteText("itsa.year-to-date-label", "{label} (year to date)", { label: baseText }) : baseText;
   });
-  periodAmountHint.textContent = isCumulative
-    ? siteText(
-        "itsa.uk-income-hint-cumulative",
-        "The total rent and other income for the tax year so far, up to the period end date above. For example, £600 or £193.54.",
-      )
-    : siteText("itsa.uk-income-hint", "The rent and other income received for this period. For example, £600 or £193.54.");
-
   loadCurrentTotalGroup.style.display = isCumulative ? "block" : "none";
 }
 
@@ -132,10 +115,25 @@ function initializePage() {
   window.addEventListener("developer-mode-changed", updateDeveloperSectionVisibility);
 }
 
+function putFormBack({ form }) {
+  if (!form) return;
+  window.ukPropertyRecords.restore(form);
+  updateSubmissionModelUI();
+}
+
+// A person who left HMRC's sign-in without signing in finds the form as it was, to check and send again.
+function putFormBackWithoutGrant() {
+  const pendingRequest = JSON.parse(sessionStorage.getItem("pendingUkPropertyPeriodRequest") || "null");
+  if (!pendingRequest) return;
+  sessionStorage.removeItem("pendingUkPropertyPeriodRequest");
+  putFormBack(pendingRequest);
+}
+
 function handleOAuthCallback() {
   const hmrcGrantId = window.hmrcScopeCheck.storedGrantId();
   if (!hmrcGrantId) {
     console.log("OAuth callback handler (no hmrcGrantId found)");
+    putFormBackWithoutGrant();
     return;
   }
   if (sessionStorage.getItem("pendingUkPropertyLoadTotalRequest")) {
@@ -147,8 +145,8 @@ function handleOAuthCallback() {
   }
 }
 
-// Fetches the cumulative model's single running total for the tax year, the starting
-// point a customer edits to reach the new total, rather than a blank quarter's form.
+// Fetches the cumulative model's single running total for the tax year, which HMRC holds until the
+// person's records replace it.
 async function fetchCurrentTotal(nino, businessId, taxYear, hmrcGrantId) {
   const params = new URLSearchParams({ nino, businessId, taxYear });
   const govClientHeaders = await getGovClientHeaders();
@@ -185,9 +183,9 @@ async function fetchCurrentTotal(nino, businessId, taxYear, hmrcGrantId) {
 
 function applyCurrentTotal(periodSummary) {
   const property = periodSummary?.ukProperty || {};
-  window.ukPropertyPeriodFields.applyLoaded(property);
+  window.ukPropertyPeriodFields.applyLoaded(property, document.getElementById("taxYear").value.trim(), periodSummary);
   showStatus(
-    siteText("itsa.current-total-applied", "Loaded your current year-to-date total from HMRC. Edit the figures below to the new total."),
+    siteText("itsa.uk-current-total-applied", "Loaded your current year-to-date total from HMRC. Load your records to replace it."),
     "info",
   );
 }
@@ -218,7 +216,10 @@ async function continueLoadCurrentTotal() {
       window.EntitlementStatus.showPassNeeded("hmrc");
     } else if (error.status === 404) {
       showStatus(
-        siteText("itsa.current-total-none", "HMRC has no total on file yet for this tax year. Enter the figures for the year so far."),
+        siteText(
+          "itsa.uk-current-total-none",
+          "HMRC has no total on file yet for this tax year. Fill the figures for the year so far from your records.",
+        ),
         "info",
       );
     } else if (error.status === 401) {
@@ -293,7 +294,10 @@ async function handleLoadCurrentTotal() {
         window.EntitlementStatus.showPassNeeded("hmrc");
       } else if (error.status === 404) {
         showStatus(
-          siteText("itsa.current-total-none", "HMRC has no total on file yet for this tax year. Enter the figures for the year so far."),
+          siteText(
+            "itsa.uk-current-total-none",
+            "HMRC has no total on file yet for this tax year. Fill the figures for the year so far from your records.",
+          ),
           "info",
         );
       } else {
@@ -324,8 +328,7 @@ function readPeriodData(source) {
     nino: (source.nino || "").replace(/\s+/g, "").toUpperCase(),
     businessId: (source.businessId || "").trim(),
     taxYear,
-    fromDate: source.fromDate || undefined,
-    toDate: source.toDate || undefined,
+    ...window.ukPropertyPeriodFields.sentDates(),
   };
 
   // Furnished holiday lettings ended 5 April 2025, so the cumulative model (2025-26
@@ -399,10 +402,12 @@ async function continuePeriodSubmission() {
 
     if ((await window.EntitlementStatus?.activityBundleHeld()) === false) {
       sessionStorage.removeItem("pendingUkPropertyPeriodRequest");
+      putFormBack(pendingRequest);
       window.EntitlementStatus.showPassNeeded("hmrc");
       return;
     }
 
+    putFormBack(pendingRequest);
     hideSearchCriteria();
     showLoading();
     hideStatus();
@@ -457,26 +462,36 @@ async function fileQuarterlyUpdate(event) {
     businessId: formData.get("businessId"),
     taxYear: formData.get("taxYear"),
     propertyType: formData.get("propertyType"),
-    fromDate: formData.get("fromDate"),
-    toDate: formData.get("toDate"),
   });
   const testScenario = formData.get("testScenario");
   const runFraudPreventionHeaderValidation = document.getElementById("runFraudPreventionHeaderValidation")?.checked || false;
 
-  if (!window.formErrors.requireFields(["nino", "businessId", "taxYear"])) return;
-
-  const isCumulative =
-    window.itsaSubmissionModel &&
-    window.itsaSubmissionModel.isValidTaxYear(periodData.taxYear) &&
-    window.itsaSubmissionModel.resolveItsaSubmissionModel(periodData.taxYear) === "cumulative";
-
-  if (!window.formErrors.requireFields(isCumulative ? ["periodAmount"] : ["fromDate", "toDate", "periodAmount"])) return;
+  if (!window.ukPropertyPeriodFields.requireFilled(["nino", "businessId", "taxYear"])) return;
 
   if ((await window.EntitlementStatus?.activityBundleHeld()) === false) {
     window.EntitlementStatus.showPassNeeded("hmrc");
     return;
   }
 
+  const { figureOf, openCheckPage } = await import("../../lib/uk-property-check.js");
+  const { periodStart, periodEnd } = window.ukPropertyPeriodFields.formPeriod();
+  const { nino, businessId, taxYear } = periodData;
+  openCheckPage(
+    {
+      kind: "quarterly",
+      form: document.getElementById("ukPropertyPeriodForm"),
+      filed: filedWords(periodData),
+      filing: { nino, businessId, taxYear, periodStart, periodEnd },
+      yearSoFar: isYearSoFar(periodData),
+      sections: [{ figures: window.ukPropertyPeriodFields.sentFigures({ sendZeros: true }).map(figureOf) }],
+      onFile: () => sendPeriod(periodData, testScenario, runFraudPreventionHeaderValidation),
+    },
+    "submitBtn",
+  );
+}
+
+// Sends the figures the person checked, or goes to HMRC's sign-in with them and with the form as it stands.
+async function sendPeriod(periodData, testScenario, runFraudPreventionHeaderValidation) {
   const hmrcGrantId = window.hmrcScopeCheck.storedGrantId();
   const scopeSufficient = hmrcGrantId && window.hmrcScopeCheck ? await window.hmrcScopeCheck.isTokenSufficient() : !!hmrcGrantId;
 
@@ -490,7 +505,7 @@ async function fileQuarterlyUpdate(event) {
       showStatus(siteText("widget.hmrc-auth-starting", "Initiating HMRC authentication..."), "info");
 
       const state = generateRandomState();
-      const requestData = { periodData, testScenario, runFraudPreventionHeaderValidation };
+      const requestData = { periodData, testScenario, runFraudPreventionHeaderValidation, form: window.ukPropertyRecords.snapshot() };
 
       const hmrcAccount = await window.readHmrcAccount();
       const currentActivity = `${location.pathname}`;
@@ -512,10 +527,12 @@ async function fileQuarterlyUpdate(event) {
         window.__correlation?.prepareRedirect?.();
       } catch {}
       window.location.href = authResponseUrl;
+      return "leaving";
     } catch (error) {
       console.error("Authentication error:", error);
       showStatus(siteText("widget.hmrc-auth-failed", "Authentication failed: {reason}", { reason: error.message }), "error");
       hideLoading();
+      return "not-filed";
     }
   } else {
     try {
@@ -530,6 +547,7 @@ async function fileQuarterlyUpdate(event) {
       hideRequestForm();
       hideStatus();
       window.dispatchEvent(new CustomEvent("bundle-changed"));
+      return "filed";
     } catch (error) {
       console.error("Error filing quarterly update:", error);
       if (window.EntitlementStatus?.isBundleRefusal(error)) {
@@ -544,6 +562,7 @@ async function fileQuarterlyUpdate(event) {
       } else {
         hideStatus();
       }
+      return "not-filed";
     } finally {
       hideLoading();
     }
@@ -553,16 +572,22 @@ async function fileQuarterlyUpdate(event) {
 // One filing at a time: a second press while one is in flight does nothing, and the button is disabled until it settles.
 const handleFormSubmission = window.guardOnce(fileQuarterlyUpdate, "submitBtn");
 
+const isYearSoFar = (periodData) => !periodData.ukFhlProperty && !periodData.ukNonFhlProperty;
+
+function filedWords(periodData) {
+  return isYearSoFar(periodData)
+    ? siteText("itsa.result-filed-uk-property-year-so-far", "UK property figures for the tax year so far")
+    : siteText("itsa.result-filed-uk-property-quarterly", "UK property quarterly update");
+}
+
 // The result states what HMRC accepted: the period, the business, the figures sent, HMRC's references and
 // the stored receipt. HMRC's cumulative model (2025-26 onwards) answers no submission ID.
 async function displayResult(result, periodData = {}) {
   const { renderItsaFilingResult, propertyFigures } = await import("../../lib/itsa-filing-result.js");
-  const cumulative = !periodData.ukFhlProperty && !periodData.ukNonFhlProperty;
+  const cumulative = isYearSoFar(periodData);
   renderItsaFilingResult(document.getElementById("ukPropertyPeriodResults"), {
     heading: siteText("itsa.result-quarterly-filed", "Quarterly update filed"),
-    filed: cumulative
-      ? siteText("itsa.result-filed-uk-property-year-so-far", "UK property figures for the tax year so far")
-      : siteText("itsa.result-filed-uk-property-quarterly", "UK property quarterly update"),
+    filed: filedWords(periodData),
     filing: { ...periodData, periodStart: periodData.fromDate, periodEnd: periodData.toDate },
     result,
     figures: propertyFigures(
@@ -584,6 +609,7 @@ document.getElementById("newSearchBtn")?.addEventListener("click", () => {
   const form = document.getElementById("itsaUkPropertyPeriodForm");
   const resultsContainer = document.getElementById("ukPropertyPeriodResults");
   form.reset();
+  window.booksImport.forgetBook();
   resultsContainer.querySelector(".filing-result")?.remove();
   resultsContainer.style.display = "none";
   showSearchCriteria();
@@ -594,7 +620,7 @@ document.getElementById("nino").addEventListener("input", function (e) {
   e.target.value = e.target.value.toUpperCase();
 });
 
-document.getElementById("taxYear").addEventListener("input", updateSubmissionModelUI);
+window.ukPropertyPeriodFields.watchPeriod(updateSubmissionModelUI);
 
 document.getElementById("loadCurrentTotalBtn")?.addEventListener("click", handleLoadCurrentTotal);
 
@@ -610,7 +636,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
 console.log("JS block finished loading.");
 
-window.booksImport.mount(document.getElementById("booksImport"), { kind: "uk-property-period" });
+window.booksImport.mount(document.getElementById("booksImport"), {
+  kind: "uk-property-period",
+  period: window.ukPropertyPeriodFields.formPeriod,
+  periodProblem: window.ukPropertyPeriodFields.periodProblem,
+  onRefused: window.ukPropertyRecords.emptyAfterRefusal,
+});
 
 document.getElementById("addTestDataLink").addEventListener("click", (event) => {
   event.preventDefault();

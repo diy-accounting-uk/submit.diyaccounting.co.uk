@@ -67,6 +67,8 @@ HMRC requires data about the device behind each request. The two surfaces send d
 | `save_book` | Writes the session's book to a path as `diya-gl-dir`, `diya-gl-zip`, `json`, `xlsx` or `zip`. The last two compose the product's workbook from the site's templates. |
 | `derive_itsa_quarterly_update` | One period of HMRC's Self Employment Business API from a self-employed book: the period's own figures in a tax year filed as dated period summaries, the running total from 6 April in a year filed as cumulative period summaries (2025-26 on). `periodEndDate` picks the period; `quarterlyPeriodType` is `standard` or `calendar`. A field the book cannot source is omitted, never sent as zero. |
 | `derive_itsa_annual_submission` | The year's allowances and adjustments for the annual submission, restricted to the fields HMRC accepts for that tax year (`sa103-mtd-mapping.json`'s `api.years`). With `path`, also written as the JSON file the site's annual submission page imports. |
+| `derive_uk_property_period`, `derive_uk_property_annual` | UK property figures from the property accounts of a sole trader's book (4100 to 4107, 6500 to 6512): one period's income and expenses, with the lines held to the year end and whether one total of expenses may be sent, or the year's adjustments and allowances. |
+| `derive_foreign_property_period`, `derive_foreign_property_annual` | The same from the foreign property accounts (4150 to 4154, 6550 to 6560), an entry for each country up to 2025-26 and for each property from 2026-27. |
 | `request_hmrc_authorisation` | HMRC's sign-in link for this session. `services` is `vat` (the default) and `itsa`; `hmrcAccount` is `live` (the default) or `synthetic`. Answers `url`, `expiresAt`, `scope`, `hmrcAccount`. The user grants access on HMRC's pages; Submit keeps HMRC's tokens and renews the access token for the rest of the session. No token reaches the chat. |
 | `list_vat_obligations` | VAT obligations for `vrn` (or `clientId`), filtered by `from`, `to`, `status`. Uses the session's HMRC authorisation; optional `hmrcAccount` (the authorisation's own by default), `govTestScenario`. |
 | `submit_vat_return` | Files the VAT return for the quarter ending on `periodEnd` (optional `periodStart`), for `vatNumber` or `clientId`. The nine boxes come from the open DIYA-GL book, as `derive_vat_return` works them out; the tool takes no box, because HMRC does not permit typed figures. With no book open it files nothing. Uses the session's HMRC authorisation. Answers `receipt`, `periodKey`, `receiptId`. |
@@ -83,7 +85,7 @@ HMRC requires data about the device behind each request. The two surfaces send d
 
 The filing tools call the deployed REST API at `DIYA_SUBMIT_BASE_URL` with the MCP's own sign-in bearer (`sign_in`), and poll a 202 answer to its terminal status. They validate required inputs before any request.
 
-One book per session, in memory. `open_book` replaces it. The two ITSA tools live in `lib/itsa-tools.js`
+One book per session, in memory. `open_book` replaces it. The Income Tax tools live in `lib/itsa-tools.js`
 and register through `registerItsaTools(server, session)`.
 
 ## Test

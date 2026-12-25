@@ -22,7 +22,7 @@ import {
   isTransientPollError,
   irmarkReceiptMatches,
 } from "./hmrcTransactionEngine.js";
-import { CT_RETURN_KIND, CT_NO_ANSWER_STATUS_CODE } from "./ctReturnKind.js";
+import { CT_RETURN_KIND, CT_NO_ANSWER_STATUS_CODE, CT_REFUSAL_KEPT_DAYS, CT_REFUSED_STATUS_CODE } from "./ctReturnKind.js";
 import {
   verifyReceiptSignature,
   parseTrustedFingerprints,
@@ -128,7 +128,8 @@ async function deleteFromTransactionEngine({ correlationId, gatewayTest, message
 }
 
 // Sends the delete for a settled request. When it does not complete, the request keeps a
-// deleteOwed mark with what the next delete needs; when it does, the mark is cleared.
+// deleteOwed mark with what the next delete needs; when it does, the mark is cleared. The write keeps the
+// record's own retention, so no read makes it live longer or go sooner.
 async function settleDelete({ userSub, correlationId, status, data, gatewayTest, messageClass, extraHeaders, asyncRequestsTableName }) {
   const deleted = await deleteFromTransactionEngine({ correlationId, gatewayTest, messageClass, extraHeaders });
   const owed = !deleted;
@@ -140,6 +141,7 @@ async function settleDelete({ userSub, correlationId, status, data, gatewayTest,
       status,
       owed ? { ...settled, deleteOwed: { gatewayTest, messageClass } } : settled,
       asyncRequestsTableName,
+      ctRefusalRetention(settled),
     );
   }
 }
@@ -164,6 +166,13 @@ const CT_PENDING_RETENTION_DAYS = CT_ANSWER_WAIT_DAYS + 1;
 // A no-answer record stays this long after it is written, so the receipts list and the status page
 // show it.
 const CT_NO_ANSWER_RETENTION = { days: CT_ANSWER_WAIT_DAYS };
+
+// A refused return stays CT_REFUSAL_KEPT_DAYS from HMRC's answer, so the person can read HMRC's reasons later.
+// Undefined, which is the retention of a finished request, for any other record.
+function ctRefusalRetention({ statusCode, answeredAt }) {
+  if (statusCode !== CT_REFUSED_STATUS_CODE || !answeredAt) return undefined;
+  return { days: CT_REFUSAL_KEPT_DAYS, from: new Date(answeredAt) };
+}
 
 /**
  * The retention of a pending return: CT_PENDING_RETENTION_DAYS from when it was sent, so a poll that
@@ -400,6 +409,16 @@ async function recordNoAnswer({ userSub, correlationId, pending, jointFiling, se
   return noAnswer;
 }
 
+// What a refusal keeps of the return itself: whose it is and its period, where the list of returns reads them.
+function companyAndPeriodOf({ formRequest, filed }) {
+  const { companyName, companyNumber } = formRequest?.company ?? {};
+  const { 30: periodStart, 35: periodEnd } = filed?.boxes ?? {};
+  return {
+    ...(companyNumber ? { formRequest: { company: { ...(companyName ? { companyName } : {}), companyNumber } } } : {}),
+    ...(periodStart && periodEnd ? { filed: { boxes: { 30: periodStart, 35: periodEnd } } } : {}),
+  };
+}
+
 // Stores a refused return with HMRC's errors, reports it, gives its lock back and tells the Transaction Engine to drop its
 // copy. Only the poll that holds the claim runs it.
 async function recordRefusal({
@@ -417,10 +436,12 @@ async function recordRefusal({
 }) {
   const failure = {
     kind: CT_RETURN_KIND,
-    statusCode: "REJECT",
+    statusCode: CT_REFUSED_STATUS_CODE,
+    answeredAt: new Date().toISOString(),
     ...(pending.clientId ? { clientId: pending.clientId } : {}),
     ...(pending.clientId && clientAuthorisationMessage(parsed.errors) ? { message: clientAuthorisationMessage(parsed.errors) } : {}),
     ...jointFiling,
+    ...companyAndPeriodOf(pending),
     correlationId,
     irmark: pending.irmark,
     errors: parsed.errors,
@@ -437,7 +458,7 @@ async function recordRefusal({
   };
   const refusal = ctRefusalEvent(parsed.errors);
   logger.warn({ message: "HMRC refused a Company Tax Return", hmrcCorrelationId: correlationId, failure: refusal.failure });
-  await putAsyncRequest(userSub, correlationId, "failed", failure, asyncRequestsTableName);
+  await putAsyncRequest(userSub, correlationId, "failed", failure, asyncRequestsTableName, ctRefusalRetention(failure));
   await publishActivityFailureEvent({
     event: "hmrc-ct-return-failed",
     ...refusal,

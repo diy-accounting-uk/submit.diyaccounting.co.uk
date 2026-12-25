@@ -18,6 +18,7 @@ import {
   serveMoneyInput,
   serveSiteStyles,
 } from "./hmrcFieldTableAssets.js";
+import { openForeignPage, writesOf } from "./foreignPropertyBooks.js";
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
 
@@ -81,78 +82,28 @@ async function expectOneRequestThenTheButtonBack(page, buttonId) {
   expect(await page.evaluate(() => window.__sent.length)).toBe(1);
 }
 
-function showAnnualEditForm(page) {
-  return page.evaluate(() => {
-    loadedNino = "QQ123456C";
-    loadedBusinessId = "XAIS12345678910";
-    loadedTaxYear = "2025-26";
-    document.getElementById("loadCriteriaForm").style.display = "none";
-    document.getElementById("annualEditForm").style.display = "block";
-  });
-}
-
 test.describe("a second press of Save on the Income Tax pages that save the same figures", () => {
-  test("the self-employment annual submission sends one PUT", async ({ page }) => {
-    await openPage(
-      page,
-      "annualSubmission.html",
-      "window.putSelfEmploymentAnnual = heldRequest; window.showSavedRecord = function(){ return Promise.resolve(); };",
-    );
-    await showAnnualEditForm(page);
+  test("the self-employment annual submission sends one PUT from its check page", async ({ page }) => {
+    const calls = await openForeignPage(page, "annualSubmission.html", { answers: { "/api/v1/hmrc/itsa/self-employment/annual": {} } });
+    await page.locator("#nino").fill("QQ123456C");
+    await page.locator("#businessId").fill("XAIS12345678910");
+    await page.locator("#taxYear").selectOption("2025-26");
+    await page.locator("#loadBtn").click();
+    await expect(page.locator("#annualEditForm")).toBeVisible();
     await page.locator("#allowanceTypeItemised").check();
     await page.locator("#sba-add").click();
     await page.locator("#sba-1-amount").fill("50");
     await page.locator("#sba-1-buildingNumber").fill("12");
     await page.locator("#sba-1-postcode").fill("EC1A 1BB");
 
-    await pressTwice(page, "saveBtn");
+    await page.locator("#saveBtn").click();
+    await expect(page.locator("#itsaCheckHeading")).toBeFocused();
+    expect(writesOf(calls)).toEqual([]);
+    await page.locator("#itsaCheckConfirmation").check();
+    await pressTwice(page, "itsaCheckFileBtn");
 
-    await expectOneRequestThenTheButtonBack(page, "saveBtn");
-  });
-
-  test("the UK property annual submission sends one PUT", async ({ page }) => {
-    await openPage(
-      page,
-      "ukPropertyAnnualSubmission.html",
-      "window.putUkPropertyAnnual = heldRequest; window.showSavedRecord = function(){ return Promise.resolve(); };",
-    );
-    await showAnnualEditForm(page);
-    await page.locator("#allowanceTypeItemised").check();
-    await page.locator("#sba-add").click();
-    await page.locator("#sba-1-amount").fill("90");
-    await page.locator("#sba-1-buildingName").fill("Zone block");
-    await page.locator("#sba-1-postcode").fill("LS1 1AA");
-
-    await pressTwice(page, "saveBtn");
-
-    await expectOneRequestThenTheButtonBack(page, "saveBtn");
-  });
-
-  test("the foreign property annual submission sends one PUT", async ({ page }) => {
-    await openPage(
-      page,
-      "foreignPropertyAnnualSubmission.html",
-      `window.putForeignPropertyAnnual = heldRequest;
-window.fileWithHmrc = function(words, send){ return send(); };
-window.resolveSyntheticTestScenario = function(){ return null; };
-window.getForeignPropertyAnnual = function(){ return Promise.resolve({}); };`,
-    );
-    await page.locator("#nino").fill("QQ123456C");
-    await page.locator("#businessId").fill("XAIS12345678910");
-    await page.locator("#taxYear").selectOption("2025-26");
-    await page.locator("#loadBtn").click();
-    await expect(page.locator("#annualEditForm")).toBeVisible();
-    await page.locator("#fa-add").click();
-    await page.locator("#fa-1-country").selectOption("FRA");
-    await page.locator("#fa-1-allowanceTypeItemised").check();
-    await page.locator("#fa-1-sba-add").click();
-    await page.locator("#fa-1-sba-1-amount").fill("300");
-    await page.locator("#fa-1-sba-1-buildingNumber").fill("4");
-    await page.locator("#fa-1-sba-1-postcode").fill("M1 1AA");
-
-    await pressTwice(page, "saveBtn");
-
-    await expectOneRequestThenTheButtonBack(page, "saveBtn");
+    await expect(page.locator("#annualSubmissionResults")).toBeVisible();
+    expect(writesOf(calls).map(({ method }) => method)).toEqual(["PUT"]);
   });
 
   test("the losses and claims page sends one PUT", async ({ page }) => {

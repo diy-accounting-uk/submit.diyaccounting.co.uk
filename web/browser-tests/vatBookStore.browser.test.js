@@ -160,7 +160,7 @@ async function openForm(page) {
   const sent = await serveSite(page);
   await page.goto(VAT_URL, { waitUntil: "load" });
   await expect(page.locator("#booksImportFile")).toBeAttached();
-  await page.fill("#vatNumber", "123456789");
+  await page.fill("#vatNumber", "376543219");
   await page.fill("#periodEnd", QUARTER.periodEnd);
   return sent;
 }
@@ -214,7 +214,7 @@ test.describe("the DIYA-GL book travels with the VAT figures", () => {
     expect(carriedBook(filedHref)).toEqual(carriedBook(href));
   });
 
-  test("a hand-off with a bookId and a whole year's book keeps one record that round-trips, and a second with the same bookId replaces it", async ({
+  test("a hand-off with a bookId and a whole year's book keeps one record that round-trips, and a second with the same bookId keeps both", async ({
     page,
   }) => {
     const { handoff, source } = await yearHandoff();
@@ -241,10 +241,18 @@ test.describe("the DIYA-GL book travels with the VAT figures", () => {
     await page.goto(VAT_URL + toFragment({ ...handoff, bookDeflated: deflated(renamed) }), { waitUntil: "domcontentloaded" });
     await expect(page.locator("#booksImportStatus")).toContainText("Filled the nine boxes");
     books = await keptBooks(page);
-    expect(books).toHaveLength(1);
-    expect(books[0].book).toEqual(renamed);
+    expect(books).toHaveLength(2);
+    expect(books.find(({ bookId }) => bookId === "brickwork_Book-01").book).toEqual(renamed);
+    const moved = books.find(({ bookId }) => bookId !== "brickwork_Book-01");
+    expect(moved).toMatchObject({ product: "ltd", source: "handoff", book: bookSent });
+    expect(moved.bookId).toMatch(/^[0-9a-f-]{36}$/);
 
-    await page.fill("#vatNumber", "123456789");
+    await page.goto("about:blank");
+    await page.goto(VAT_URL + toFragment({ ...handoff, bookDeflated: deflated(renamed) }), { waitUntil: "domcontentloaded" });
+    await expect(page.locator("#booksImportStatus")).toContainText("Filled the nine boxes");
+    expect(await keptBooks(page)).toHaveLength(2);
+
+    await page.fill("#vatNumber", "376543219");
     expect(await submitReturn(page, sent)).toMatchObject({ route: "diya-gl-book", bookId: "brickwork_Book-01", product: "ltd" });
   });
 
@@ -279,10 +287,17 @@ test.describe("the DIYA-GL book travels with the VAT figures", () => {
 
     // The DIYA-GL page hands the changed totals back to the form in the same tab: a new page load.
     await page.goto("about:blank");
-    const changed = { ...handoff.figures, vatDueSales: handoff.figures.vatDueSales + 100 };
-    await page.goto(VAT_URL + toFragment({ ...handoff, figures: changed }), { waitUntil: "domcontentloaded" });
+    const { vatDueSales, totalValueSalesExVAT } = handoff.figures;
+    const changed = { ...handoff.figures, vatDueSales: vatDueSales + 100, totalValueSalesExVAT: totalValueSalesExVAT + 500 };
+    const book = bookOf(handoff);
+    const sale = book.lines.find((line) => line.sourceJournalID === "sales" && line.postingDate >= QUARTER.periodStart);
+    const changedBook = { ...book, lines: [...book.lines, { ...sale, entryNumber: "TXN-9001", amount: 600 }] };
+    await page.goto(VAT_URL + toFragment({ ...handoff, figures: changed, bookDeflated: deflated(changedBook) }), {
+      waitUntil: "domcontentloaded",
+    });
     await expect(page.locator("#booksImportStatus")).toContainText("Filled the nine boxes");
     await expect(page.locator("#vatDueSales")).toHaveValue(vatBoxText("vatDueSales", changed.vatDueSales));
+    await expect(page.locator("#vatPeriodNote")).toHaveText("");
     await expect(page.locator("#totalVatDue")).toHaveValue(vatBoxText("totalVatDue", changed.vatDueSales + changed.vatDueAcquisitions));
     await expect(page.locator("#periodStart")).toHaveValue(QUARTER.periodStart);
     await expect(page.locator("#periodEnd")).toHaveValue(QUARTER.periodEnd);
@@ -299,7 +314,7 @@ test.describe("the DIYA-GL book travels with the VAT figures", () => {
 
     expect(await keptBooks(page)).toEqual([]);
     await expect(page.locator("#vatOpenFilledBookLink")).toHaveCount(0);
-    await page.fill("#vatNumber", "123456789");
+    await page.fill("#vatNumber", "376543219");
     const fillSource = await submitReturn(page, sent);
     expect(fillSource).not.toHaveProperty("bookId");
     expect(fillSource).not.toHaveProperty("product");

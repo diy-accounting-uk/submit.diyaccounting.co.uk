@@ -76,6 +76,7 @@ const CHANGE_TOOLS = [
   "set_members",
   "set_charges",
   "set_partners",
+  "set_properties",
   "set_statement_balance",
   "new_book",
   "new_book_from_register",

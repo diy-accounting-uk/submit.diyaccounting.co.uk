@@ -459,9 +459,16 @@ test.describe("ITSA pages - WCAG 2.1 AA (populated state)", () => {
     await loadItsaPage(page, "foreignPropertyPeriod.html");
     await page.locator("#taxYear").selectOption("2024-25");
     await page.locator("#taxYear").dispatchEvent("input");
-    await page.locator("#fp-add").click();
-    await page.locator("#fp-add").click();
-    await page.locator("#fp-1-country").selectOption("FRA");
+    await page.evaluate(() => {
+      const held = { "income.rentIncome.rentAmount": { amount: 5, source: "Rents" }, "expenses.other": { amount: 2, source: "Other" } };
+      figures.show({
+        entries: [
+          { key: "FRA", name: "France", figures: held },
+          { key: "ESP", name: "Spain", figures: held },
+        ],
+        totalEntries: null,
+      });
+    });
     expectNoViolations(await runAxe(page), "foreignPropertyPeriod.html");
   });
 
@@ -470,7 +477,7 @@ test.describe("ITSA pages - WCAG 2.1 AA (populated state)", () => {
     await page.locator("#taxYear").selectOption("2025-26");
     await page.locator("#taxYear").dispatchEvent("input");
     await page.evaluate(() => {
-      figures.apply({ foreignProperty: [{ countryCode: "ESP", income: { rentIncome: { rentAmount: 5 } }, expenses: { other: 2 } }] });
+      figures.showHmrc({ foreignProperty: [{ countryCode: "ESP", income: { rentIncome: { rentAmount: 5 } }, expenses: { other: 2 } }] });
     });
     expectNoViolations(await runAxe(page), "foreignPropertyPeriodAmend.html");
   });

@@ -3,7 +3,7 @@
 
 // web/unit-tests/country-codes.test.js
 
-import { describe, it, expect, beforeAll } from "vitest";
+import { describe, it, expect, beforeAll, afterEach, vi } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -17,6 +17,8 @@ describe("country codes", () => {
     new Function(source)();
     api = globalThis.countryCodes;
   });
+
+  afterEach(() => vi.unstubAllGlobals());
 
   it("holds every code as three upper-case letters", () => {
     for (const { code } of api.COUNTRIES) {
@@ -55,5 +57,18 @@ describe("country codes", () => {
     const names = api.countriesByName().map((country) => country.name);
     expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, "en-GB")));
     expect(names[0]).toBe("Afghanistan");
+  });
+
+  it("names and sorts the countries in Welsh on a Welsh page", () => {
+    vi.stubGlobal("document", { documentElement: { lang: "cy" } });
+    expect(api.countryName("FRA")).toBe("Ffrainc");
+    expect(api.countryName("DEU")).toBe("Yr Almaen");
+    expect(api.countryName("MLT")).toBe("Malta");
+    expect(api.countryName("ZZZ")).toBe("ZZZ");
+    const listed = api.countriesByName();
+    const names = listed.map((country) => country.name);
+    expect(listed).toHaveLength(api.COUNTRIES.length);
+    expect(new Set(names).size).toBe(names.length);
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, "cy")));
   });
 });

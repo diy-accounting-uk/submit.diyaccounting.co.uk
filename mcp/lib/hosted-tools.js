@@ -14,7 +14,6 @@
 import { z } from "zod";
 import { TOOLS as DIYA_GL_TOOLS } from "@diy-accounting-uk/diya-gl/dist/app/lib/mcp/diya-gl-tools.js";
 
-import { bookWithRates } from "../../app/services/bookReport.js";
 import { deriveCompanyTaxReturn, HOSTED_ACCOUNTS_OVERRIDES } from "./accounts-tools.js";
 import { openBook } from "./book-tools.js";
 import { deriveItsaAnnualSubmission } from "./itsa-tools.js";
@@ -23,11 +22,18 @@ import { runForClients, RUN_FOR_CLIENTS_TOOLS } from "./batch-tools.js";
 import { HOSTED_WRITE_OVERRIDES, LINE_EDIT_TOOL_NAMES } from "./hosted-write-tools.js";
 import { HOSTED_REGISTER_BOOK_OVERRIDES } from "./hosted-register-book.js";
 import { HOSTED_SOURCE_OVERRIDES, HOSTED_SOURCE_TOOL_NAMES } from "./hosted-source-tools.js";
+import { HOSTED_PROPERTY_OVERRIDES, HOSTED_PROPERTY_TOOL_NAMES, withPropertyTools } from "./hosted-property-tools.js";
 import { HOSTED_DOCUMENT_OVERRIDES, HOSTED_DOCUMENT_TOOL_NAMES } from "./hosted-document-tools.js";
 import { HOSTED_BANK_LINES_OVERRIDES, HOSTED_BANK_LINES_TOOL_NAMES } from "./hosted-bank-lines-tools.js";
 import { HOSTED_TUTORIAL_OVERRIDES, HOSTED_TUTORIAL_TOOL_NAMES } from "./hosted-tutorial-tools.js";
 import { callSubmitApi } from "./submit-tools.js";
-import { guardKeepingABook, HOSTED_ATTACHED_RECORDS_OVERRIDES, KEEPS_A_BOOK_TOOL_NAMES } from "./hosted-storage-tools.js";
+import { prepareVatFilingLink } from "./hosted-filing-link.js";
+import {
+  guardKeepingABook,
+  HOSTED_ATTACHED_RECORDS_OVERRIDES,
+  KEEPS_A_BOOK_TOOL_NAMES,
+  withAttachedRecords,
+} from "./hosted-storage-tools.js";
 
 // The book tools read and write the server's filesystem, which a hosted caller never reaches.
 const HOSTED_RUN_FOR_CLIENTS_TOOLS = RUN_FOR_CLIENTS_TOOLS.filter((tool) => tool !== "open_book" && tool !== "save_book");
@@ -46,6 +52,9 @@ export const HOSTED_TOOL_NAMES = [
   "submit_itsa_annual_submission",
   "derive_uk_property_period",
   "derive_uk_property_annual",
+  "derive_foreign_property_period",
+  "derive_foreign_property_annual",
+  ...HOSTED_PROPERTY_TOOL_NAMES,
   "derive_company_tax_return",
   "company_filing_deadlines",
   "request_hmrc_authorisation",
@@ -202,9 +211,9 @@ const PROD_HOSTED_INSTRUCTIONS =
   "A book is one DIYA-GL file: one business's sales, purchases and bank lines for a year. " +
   'Call it "your DIYA-GL book" or "your records". ' +
   "This connector keeps and reads the person's records, works out figures from them, and answers links to the forms on " +
-  "submit.diyaccounting.co.uk with the figures filled in. company_filing_deadlines and mtd_start_date need no sign-in; " +
+  "submit.diyaccounting.co.uk with the figures filled in and to the VAT return on diya-gl.co.uk. company_filing_deadlines and mtd_start_date need no sign-in; " +
   "every other tool does. No tool files a return or accounts, or pays HMRC or anyone " +
-  "else: the person checks the figures and files in their browser, so after a form link, say that nothing has been " +
+  "else: the person checks the figures and files in their browser, so after a link to file, say that nothing has been " +
   "filed. After derive_vat_return, show the nine boxes and the largest lines behind boxes 1 and 4. Records attached to a " +
   "tool that takes them are worked out and not saved; a saved DIYA-GL book needs Resident Pro. When list_books answers " +
   "no DIYA-GL book, say that no DIYA-GL book is saved in the account and give the link " +
@@ -225,7 +234,7 @@ export function hostedInstructions(environmentName, groups = []) {
 /**
  * A link that opens one saved version of a DIYA-GL book in the DIYA-GL app: Submit seals the book's place in a
  * token that expires, and the app fetches the book from the link on the Submit host.
- * @returns {Promise<{url: string, openUrl: string, expiresAt: string, version: number, product: string, instruction: string}>}
+ * @returns {Promise<{url: string, openUrl: string, expiresAt: string, version: number, etag: string, product: string, instruction: string}>}
  */
 export async function openBookLink(session, { bookId, version, clientId } = {}) {
   if (clientId && !bookId) throw new Error("open_book_link takes clientId only with bookId, the client's book to link");
@@ -243,6 +252,7 @@ export async function openBookLink(session, { bookId, version, clientId } = {}) 
     openUrl: answer.openUrl,
     expiresAt: answer.expiresAt,
     version: answer.version,
+    etag: answer.etag,
     product: answer.product,
     instruction: "Open openUrl: the DIYA-GL app loads this version of the DIYA-GL book. The link stops working at expiresAt.",
   };
@@ -288,7 +298,7 @@ const HOSTED_TOOL_DEFINITIONS = {
     },
     handler: async (session, { name } = {}) => {
       if (!session.book || !session.lines) throw new Error("No book is loaded. Call open_book first.");
-      return DIYA_GL_TOOLS.pack.handler({ book: await bookWithRates(session.book), lines: session.lines }, { name });
+      return DIYA_GL_TOOLS.pack.handler({ book: session.book, lines: session.lines }, { name });
     },
   },
   open_book_link: {
@@ -382,6 +392,7 @@ const HOSTED_TOOL_DEFINITIONS = {
     handler: (session) => deriveCompanyTaxReturn(session, {}),
   },
   ...HOSTED_WRITE_OVERRIDES,
+  set_properties: HOSTED_PROPERTY_OVERRIDES.set_properties,
   ...HOSTED_REGISTER_BOOK_OVERRIDES,
   ...HOSTED_ACCOUNTS_OVERRIDES,
   ...HOSTED_SOURCE_OVERRIDES,
@@ -389,7 +400,31 @@ const HOSTED_TOOL_DEFINITIONS = {
   ...HOSTED_BANK_LINES_OVERRIDES,
   ...HOSTED_TUTORIAL_OVERRIDES,
   ...HOSTED_ATTACHED_RECORDS_OVERRIDES,
+  prepare_vat_return: {
+    ...HOSTED_ATTACHED_RECORDS_OVERRIDES.prepare_vat_return,
+    description:
+      "Works out the VAT return for the quarter ending on periodEnd from the open DIYA-GL book, as derive_vat_return " +
+      "does, and answers the link to give the person. For a DIYA-GL book saved in the account the link opens the return " +
+      "on diya-gl.co.uk, with the lines behind each box and a button on to the VAT form; it stops working at expiresAt, " +
+      "fifteen minutes on. For records given in the call it opens the VAT form with the figures; the VAT return card, " +
+      "where one shows, opens the records on diya-gl.co.uk. For days that the book does not hold (notCovered) it asks " +
+      "the person and gives no link until they answer: never answer for them. Say what instruction says, and name " +
+      "each line in leftOut. Use this when the person asks to file, submit or send their VAT return or MTD " +
+      "VAT. It files nothing and does not contact HMRC: the person checks and files in their browser. The records can " +
+      "come in the call (bookToml with linesJsonl, or base64 of a DIYA-GL zip, a package zip or a workbook): " +
+      "nothing is saved in the account.",
+    handler: withAttachedRecords(prepareVatFilingLink((session) => openBookLink(session))),
+  },
 };
 
 // A tool that keeps a book refuses a caller without Resident Pro before it runs.
-export const HOSTED_OVERRIDES = guardKeepingABook(HOSTED_TOOL_DEFINITIONS, [...LINE_EDIT_TOOL_NAMES, ...KEEPS_A_BOOK_TOOL_NAMES]);
+const KEEPS_A_BOOK = [...LINE_EDIT_TOOL_NAMES, ...KEEPS_A_BOOK_TOOL_NAMES, ...HOSTED_PROPERTY_TOOL_NAMES];
+export const HOSTED_OVERRIDES = guardKeepingABook(HOSTED_TOOL_DEFINITIONS, KEEPS_A_BOOK);
+const GUARDED_PROPERTY_OVERRIDES = guardKeepingABook(HOSTED_PROPERTY_OVERRIDES, KEEPS_A_BOOK);
+
+/**
+ * The hosted tools as a connector that lists these names offers them.
+ * @param {string[]} toolNames
+ * @returns {Object}
+ */
+export const hostedOverrides = (toolNames) => withPropertyTools(toolNames, HOSTED_OVERRIDES, GUARDED_PROPERTY_OVERRIDES);

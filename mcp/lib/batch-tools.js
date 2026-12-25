@@ -27,6 +27,7 @@
 
 import { openBook, saveBook } from "./book-tools.js";
 import { listClients } from "./practice-tools.js";
+import { toolErrorText } from "./tool-error-text.js";
 import { listVatObligations, getVatReceipt, submitMicroEntityAccounts, submitSmallCompanyAccounts } from "./submit-tools.js";
 
 const HANDLERS = {
@@ -64,7 +65,7 @@ export async function runForClients(session, { tool, args = {} } = {}) {
       const result = await handler(session, { ...args, clientId: client.clientId });
       rows.push({ clientId: client.clientId, displayName: client.displayName, ok: true, result });
     } catch (err) {
-      rows.push({ clientId: client.clientId, displayName: client.displayName, ok: false, error: err?.message ?? String(err) });
+      rows.push({ clientId: client.clientId, displayName: client.displayName, ok: false, error: toolErrorText(err) });
     }
   }
 

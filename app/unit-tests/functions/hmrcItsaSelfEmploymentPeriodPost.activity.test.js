@@ -179,7 +179,7 @@ describe("hmrcItsaSelfEmploymentPeriodPost token charge, receipt and failure rep
     expect(metricCalls("ItsaSubmissionFailure")).toHaveLength(1);
   });
 
-  test("a successful filing stores a receipt keyed on HMRC's periodId, carrying the model and periodId", async () => {
+  test("a successful filing stores a receipt keyed on HMRC's periodId, carrying the figures sent", async () => {
     mockHmrcSuccess(mockFetch, { periodId: "2024-04-06_2024-07-05" });
 
     await hmrcItsaSelfEmploymentPeriodPostHandler(buildInitialSubmissionEvent());
@@ -187,7 +187,15 @@ describe("hmrcItsaSelfEmploymentPeriodPost token charge, receipt and failure rep
     const receipts = await storedReceiptItems();
     expect(receipts).toHaveLength(1);
     expect(receipts[0].receiptId.endsWith("-2024-04-06_2024-07-05")).toBe(true);
-    expect(receipts[0].receipt).toEqual({ model: "dated", periodId: "2024-04-06_2024-07-05", receiptKind: "itsa-period-self-employment" });
+    const sent = JSON.parse(mockFetch.mock.calls.at(-1)[1].body);
+    expect(sent.periodIncome).toBeDefined();
+    expect(receipts[0].receipt).toMatchObject({
+      ...sent,
+      model: "dated",
+      periodId: "2024-04-06_2024-07-05",
+      receiptKind: "itsa-period-self-employment",
+      receiptPeriod: { start: sent.periodDates.periodStartDate, end: sent.periodDates.periodEndDate },
+    });
     expect(receipts[0].actor).toBe("customer");
     expect(receipts[0].hashedSub).toBeDefined();
     expect(receipts[0].ttl).toBeDefined();

@@ -343,6 +343,7 @@ describe("diyaGlPut", () => {
     "remove_line",
     "set_dividend",
     "set_partners",
+    "set_properties",
     "import_statement",
     "pull_source",
     "add_bank_lines",

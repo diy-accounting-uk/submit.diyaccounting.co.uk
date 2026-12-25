@@ -6,9 +6,7 @@
 // deriveSmallCompanyAccounts: calculates a loaded Company book and gives the figures a small
 // company's FRS 102 section 1A filing takes (smallCompanyAccountsFromResults).
 
-import { calculatedResultsFor } from "@diy-accounting-uk/diya-gl/dist/app/bin/export.js";
-import { diyaGlToScenario } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-loader.js";
-import { loadTaxDataForBook, productOf } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
+import { companyBookResults } from "./companyBookResults.js";
 import { smallCompanyAccountsFromResults } from "./smallCompanyAccountsFromResults.js";
 
 /**
@@ -21,8 +19,7 @@ import { smallCompanyAccountsFromResults } from "./smallCompanyAccountsFromResul
 export async function deriveSmallCompanyAccounts(session, { priorYearProfitAndLoss } = {}) {
   if (!session.book || !session.lines) throw new Error("No book is loaded. Call open_book first.");
   const { book, lines } = session;
-  const taxData = await loadTaxDataForBook(book);
-  const results = calculatedResultsFor(book, lines, taxData);
-  const scenario = diyaGlToScenario(book, lines, productOf(book));
-  return smallCompanyAccountsFromResults(book, results, scenario, { priorYearProfitAndLoss });
+  const { results, scenario, companyTax } = await companyBookResults(book, lines);
+  const accounts = smallCompanyAccountsFromResults(book, results, scenario, { priorYearProfitAndLoss });
+  return { ...accounts, workbookDifferences: companyTax.workbookDifferences, sideUnclear: companyTax.sideUnclear };
 }

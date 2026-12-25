@@ -3,7 +3,7 @@
 
 // web/public/lib/carried-identifiers.js
 // Identifiers the user has already given (VAT number, National Insurance number, UTR, business ID,
-// tax year, VAT period dates, and the period, submission and calculation IDs a list or a result
+// tax year, VAT period dates, UK property period dates, and the period, submission and calculation IDs a list or a result
 // showed) are remembered for the browser session and filled into the same
 // field on the next page, so nothing is typed twice. A field that already holds a value is
 // never overwritten.
@@ -27,6 +27,8 @@
     calculationId: { storageKey: "carriedCalculationId", pattern: /^[A-Za-z0-9-]{8,60}$/ },
     periodStart: { storageKey: "carriedPeriodStart", pattern: /^\d{4}-\d{2}-\d{2}$/ },
     periodEnd: { storageKey: "carriedPeriodEnd", pattern: /^\d{4}-\d{2}-\d{2}$/ },
+    ukPropertyPeriodStart: { storageKey: "carriedUkPropertyPeriodStart", pattern: /^\d{4}-\d{2}-\d{2}$/ },
+    ukPropertyPeriodEnd: { storageKey: "carriedUkPropertyPeriodEnd", pattern: /^\d{4}-\d{2}-\d{2}$/ },
     utr: { storageKey: "carriedUtr", pattern: /^\d{10}$/ },
   };
 

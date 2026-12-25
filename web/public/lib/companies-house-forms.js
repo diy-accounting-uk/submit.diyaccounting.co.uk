@@ -462,3 +462,33 @@ export function companiesHouseReceiptTitles(language) {
     Object.entries(COMPANIES_HOUSE_FORMS).map(([kind, form]) => [kind, language === "cy" ? form.receiptTitleCy : form.receiptTitle]),
   );
 }
+
+// The page a refused filing is corrected on, by its kind. Accounts go by the activity they were filed as.
+const FORM_PAGES = {
+  "file-micro-entity-accounts": "fileMicroEntityAccounts.html",
+  "file-small-company-accounts": "fileSmallCompanyAccounts.html",
+  "confirmation-statement": "fileConfirmationStatement.html",
+  "psc-verification-statement": "fileConfirmationStatement.html",
+  "psc-cessation": "ceasePsc.html",
+  "psc-change-details": "changePscDetails.html",
+  "psc-notification": "notifyPsc.html",
+  "psc-statement-notification": "pscStatements.html",
+  "psc-statement-withdrawal": "pscStatements.html",
+  "accounting-reference-date": "changeAccountingRefDate.html",
+  "officer-appointment": "appointOfficer.html",
+  "officer-change": "changeOfficer.html",
+  "officer-resignation": "removeOfficer.html",
+  "sail-address": "recordsLocation.html",
+  "record-location": "recordsLocation.html",
+  "change-of-name": "changeCompanyName.html",
+  "allotment-of-shares": "allotShares.html",
+};
+
+/**
+ * The page in companies-house/ that a filing is made on. Accounts whose activity is not known start from the company search.
+ * @param {string} kind
+ * @param {string} [activityId] - the activity the filing was charged as, which tells the two accounts forms apart
+ */
+export function companiesHouseFormPage(kind, activityId) {
+  return FORM_PAGES[activityId] ?? FORM_PAGES[kind] ?? "companySearch.html";
+}

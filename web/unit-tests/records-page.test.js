@@ -27,6 +27,7 @@ describe("the records page's history text", () => {
   });
 
   it("tells a statement file read in apart from lines added, and falls back to Saved", () => {
+    expect(page.changeText({ tool: "set_properties" })).toBe("The list of properties changed by an assistant");
     expect(page.changeText({ tool: "import_statement" })).toBe("A bank statement read in by an assistant");
     expect(page.changeText({ tool: "add_bank_line" })).toBe("1 line changes by an assistant");
     expect(page.changeText(undefined)).toBe("Saved");

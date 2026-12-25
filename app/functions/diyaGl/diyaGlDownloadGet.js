@@ -11,6 +11,7 @@
 
 import { randomUUID } from "node:crypto";
 
+import { LaterFormatError } from "@diy-accounting-uk/diya-gl/dist/app/lib/app-resources.js";
 import { readBookSource, writeBookJson } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
 import { savePackageZip, saveWorkbook, SingleFileOnlyError } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
 import { PRODUCTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
@@ -85,6 +86,10 @@ function stemOf(title) {
 
 // The library writes a package at the standard rate, so a book on the VAT Flat Rate Scheme has none.
 class FlatRatePackageError extends Error {}
+
+// The stored zip is in no need of a reading, so it downloads whatever its format is.
+const laterFormatRefusal = ({ format }) =>
+  `This DIYA-GL book is in the format ${format}, which this download cannot read yet. Download it as a DIYA-GL zip, or open it on diya-gl.co.uk.`;
 
 // The built file for a format other than the stored zip.
 async function buildDownload(format, bytes, bookId, stem) {
@@ -178,6 +183,13 @@ export async function ingestHandler(event) {
               request,
               headers: corsHeaders,
               data: { message: error.message, code: "flat-rate-package" },
+            });
+          }
+          if (error instanceof LaterFormatError) {
+            return http422UnprocessableEntityResponse({
+              request,
+              headers: corsHeaders,
+              data: { message: laterFormatRefusal(error), code: "later-format" },
             });
           }
           throw error;

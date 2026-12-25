@@ -95,6 +95,10 @@ const FIELD_LABELS = {
   "turnover": siteText("itsa.field-turnover", "Turnover"),
   "periodAmount": siteText("itsa.field-rental-income", "Rental income"),
   "otherIncome": siteText("itsa.field-other-property-income", "Other property income"),
+  "rentARoom: rentsReceived": siteText("itsa.field-rent-a-room-rents", "Rent a room: rents received"),
+  "rentARoom: amountClaimed": siteText("itsa.field-rent-a-room-claimed", "Rent a room: amount claimed"),
+  "reversePremiums": siteText("itsa.field-reverse-premiums", "Reverse premiums"),
+  "taxDeducted": siteText("itsa.field-tax-deducted", "Tax deducted from your income"),
   // Foreign property period income
   "rentIncome: rentAmount": siteText("itsa.field-rental-income", "Rental income"),
   "rentAmount": siteText("itsa.field-rental-income", "Rental income"),
@@ -481,7 +485,7 @@ const EXPENSE_LABEL_OVERRIDES = {
 // The entries of a foreign property period summary: the EEA furnished holiday lettings (2024-25
 // and before) and one entry for each country or property, as HMRC returns them in its dated and
 // cumulative shapes.
-function foreignPeriodEntries(period) {
+function foreignPeriodEntries(period, propertyNames) {
   if (!isRecordObject(period)) return [];
   const entries = [];
   if (isRecordObject(period.foreignFhlEea)) {
@@ -492,15 +496,17 @@ function foreignPeriodEntries(period) {
     if (!isRecordObject(entry)) return;
     let name = siteText("itsa.record-entry-n", "Entry {n}", { n: index + 1 });
     if (nonEmptyText(entry.countryCode)) name = globalThis.countryCodes?.countryName(entry.countryCode) ?? entry.countryCode;
-    else if (nonEmptyText(entry.propertyId)) name = siteText("itsa.record-property-id", "Property {id}", { id: entry.propertyId });
+    else if (nonEmptyText(entry.propertyId)) {
+      name = propertyNames.get(entry.propertyId) ?? siteText("itsa.record-property-id", "Property {id}", { id: entry.propertyId });
+    }
     entries.push({ id: String(index + 1), name, income: entry.income, expenses: entry.expenses });
   });
   return entries;
 }
 
 // One income table and one expenses table for each entry of a foreign property period.
-function foreignPeriodSections(period, columnHeading, firstSectionPrefix) {
-  const entries = foreignPeriodEntries(period);
+function foreignPeriodSections(period, columnHeading, firstSectionPrefix, propertyNames) {
+  const entries = foreignPeriodEntries(period, propertyNames);
   if (entries.length === 0) {
     return [
       {
@@ -535,7 +541,7 @@ function foreignPeriodSections(period, columnHeading, firstSectionPrefix) {
           index === 0
             ? siteText(
                 "itsa.record-explain-foreign-expenses",
-                "HMRC holds either one total or the itemised costs for each country or property.",
+                "HMRC holds either one total or the itemised costs for each country or property, and residential finance costs beside either.",
               )
             : "",
         recordHtml:
@@ -545,6 +551,83 @@ function foreignPeriodSections(period, columnHeading, firstSectionPrefix) {
       },
     ];
   });
+}
+
+// What a filing sent, by business: the entries of a foreign property update, the one or two property businesses of a
+// UK property update, or the self-employment figures. A name stands over an entry only when there is more than one.
+function sentEntries(period, propertyNames) {
+  const foreign = foreignPeriodEntries(period, propertyNames);
+  if (foreign.length > 0) return foreign.map((entry) => ({ ...entry, idPrefix: `period-${entry.id}` }));
+  const uk = [
+    { name: siteText("itsa.uk-property", "UK property"), ...(period.ukProperty ?? period.ukNonFhlProperty) },
+    { name: siteText("itsa.furnished-holiday-letting", "Furnished holiday letting"), ...period.ukFhlProperty },
+  ].filter(({ income, expenses }) => income || expenses);
+  if (uk.length === 1) return [{ ...uk[0], name: "", idPrefix: "period" }];
+  if (uk.length > 1) return uk.map((entry, index) => ({ ...entry, idPrefix: `period-${index + 1}` }));
+  const { periodIncome, periodExpenses, periodDisallowableExpenses } = period;
+  return [{ name: "", idPrefix: "period", income: periodIncome, expenses: periodExpenses, disallowable: periodDisallowableExpenses }];
+}
+
+// The tables of a filing's receipt: the income, the expenses and the disallowable part of each entry, as they were sent.
+function sentSections({ kind, period, columnHeading, recordHead, propertyNames, answer }) {
+  const income = siteText("itsa.income", "Income");
+  const expenses = siteText("itsa.expenses", "Expenses");
+  const labels = { ...EXPENSE_LABEL_OVERRIDES[kind] };
+  const sections = sentEntries(period, propertyNames).flatMap(({ name, idPrefix, ...entry }) => {
+    // HMRC's name of a disallowable amount is the expense's name with this word at its end.
+    const disallowable = Object.fromEntries(
+      Object.entries(entry.disallowable ?? {}).map(([key, value]) => [key.replace(/Disallowable$/, ""), value]),
+    );
+    return [
+      {
+        heading: name ? siteText("itsa.record-entry-income", "{name}: income", { name }) : income,
+        group: entry.income,
+        id: `${idPrefix}-income`,
+        overrides: INCOME_LABEL_OVERRIDES[kind] || {},
+        none: siteText("itsa.record-sent-no-income", "You sent no income for this period."),
+      },
+      {
+        heading: name ? siteText("itsa.record-entry-expenses", "{name}: expenses", { name }) : expenses,
+        group: entry.expenses,
+        id: `${idPrefix}-expenses`,
+        overrides: labels,
+        none: siteText("itsa.record-sent-no-expenses", "You sent no expenses for this period."),
+      },
+      ...(Object.keys(disallowable).length > 0
+        ? [
+            {
+              heading: siteText("itsa.se-disallowable-expenses", "Disallowable expenses"),
+              explanation: siteText(
+                "itsa.se-disallowable-records-hint",
+                "The part of each itemised expense that cannot be claimed for tax.",
+              ),
+              group: disallowable,
+              id: `${idPrefix}-disallowable`,
+              overrides: labels,
+            },
+          ]
+        : []),
+    ];
+  });
+  const explanation = siteText(
+    "itsa.record-explain-sent",
+    "These are the figures that you sent and HMRC accepted. From the 2025-26 tax year, each figure is the total from the start of the tax year.",
+  );
+  const drawn = sections.map((section, index) => {
+    const entries = collectEntries(section.group);
+    const table =
+      entries.length > 0
+        ? periodTable(columnHeading, entries, section.id, section.overrides)
+        : `<p class="no-data">${escapeRecordText(section.none)}</p>`;
+    return {
+      heading: section.heading,
+      explanation: index === 0 ? explanation : section.explanation,
+      recordHtml: (index === 0 ? recordHead : "") + table,
+    };
+  });
+  if (!answer) return drawn;
+  const checked = `<p class="no-data">${escapeRecordText(answer)}</p>`;
+  return [...drawn, { heading: siteText("receipt.entries-checked", "Entries you checked"), recordHtml: checked }];
 }
 
 function withKnownKeys(group, keys) {
@@ -581,15 +664,33 @@ function periodTable(columnHeading, entries, idPrefix, overrides) {
  * @param {string} [input.periodId] - the period or submission ID the customer asked for; empty for a cumulative tax year
  * @param {string} [input.idLabel] - what HMRC calls that ID, "Period ID" or "Submission ID"
  * @param {string} [input.retrievedAt] - ISO timestamp of the retrieval
+ * @param {string} [input.acceptedAt] - ISO timestamp of the filing, for the copy of what was sent
+ * @param {string} [input.correlationId] - HMRC's X-CorrelationId for the filing
+ * @param {string} [input.answer] - what the person said of their records before the filing
  * @param {{href: string, text: string}[]} [input.links]
  * @returns {string}
  */
-export function periodCopyHtml({ kind, period, nino, businessId, taxYear, periodId, idLabel, retrievedAt, links = [] }) {
+export function periodCopyHtml({
+  kind,
+  period,
+  nino,
+  businessId,
+  taxYear,
+  periodId,
+  idLabel,
+  retrievedAt,
+  acceptedAt,
+  correlationId,
+  answer,
+  links = [],
+  propertyNames = new Map(),
+}) {
   const kindName = KIND_NAMES[kind] || siteText("itsa.business", "Business");
   const year = nonEmptyText(taxYear);
   const retrieved = formatTimestamp(retrievedAt);
   const { from, to } = periodDates(period);
   const { income, expenses, propertyType } = periodGroups(period);
+  const twoProperties = Boolean(period?.ukFhlProperty && period?.ukNonFhlProperty);
   let periodLine = null;
   if (from && to) periodLine = siteText("widget.date-range", "{start} to {end}", { start: from, end: to });
   else if (to) periodLine = siteText("itsa.record-year-to", "Year to {date}", { date: to });
@@ -598,7 +699,7 @@ export function periodCopyHtml({ kind, period, nino, businessId, taxYear, period
     ? idLabel || siteText("itsa.period-id", "Period ID")
     : siteText("itsa.record-reporting", "Reporting");
 
-  const referenceHtml = referenceLines({ nino, businessId });
+  const referenceHtml = referenceLines({ nino, businessId, correlationId });
   referenceHtml.push(`${referenceLabel} ${escapeRecordText(reference)}`);
 
   const recordHead = recordHeading({
@@ -606,15 +707,20 @@ export function periodCopyHtml({ kind, period, nino, businessId, taxYear, period
     referenceHtml,
     title: taxYearTitle(year),
     subtitleHtml: escapeRecordText(
-      [periodLine, propertyType].filter(Boolean).join(". ") || siteText("itsa.record-period-held", "Period summary held by HMRC"),
+      [periodLine, twoProperties && acceptedAt ? null : propertyType].filter(Boolean).join(". ") ||
+        siteText("itsa.record-period-held", "Period summary held by HMRC"),
     ),
   });
 
   const columnHeading = periodLine || year || siteText("widget.field-amount", "Amount");
-  const heldBy = { kind: "held", text: siteText("itsa.record-held-by-hmrc", "Held by HMRC") };
-  const retrievedLine = retrieved
+  const accepted = formatTimestamp(acceptedAt);
+  const heldBy = accepted
+    ? { kind: "accepted", text: siteText("itsa.accepted-by-hmrc", "Accepted by HMRC") }
+    : { kind: "held", text: siteText("itsa.record-held-by-hmrc", "Held by HMRC") };
+  const retrievedText = retrieved
     ? siteText("itsa.record-retrieved", "Retrieved {date}", { date: retrieved })
     : siteText("itsa.record-not-recorded", "Not recorded");
+  const retrievedLine = accepted || retrievedText;
   const title = periodLine
     ? siteText("itsa.record-update-copy-period", "Your copy of the {kind} update for {period}", {
         kind: kindPhrase(kind),
@@ -622,13 +728,24 @@ export function periodCopyHtml({ kind, period, nino, businessId, taxYear, period
       })
     : siteText("itsa.record-update-copy", "Your copy of the {kind} update", { kind: kindPhrase(kind) });
 
+  if (accepted) {
+    return customerCopyHtml({
+      title,
+      reference: { label: referenceLabel, value: reference },
+      status: heldBy,
+      date: retrievedLine,
+      sections: sentSections({ kind, period, columnHeading, recordHead, propertyNames, answer }),
+      links,
+    });
+  }
+
   if (kind === "foreign-property") {
     return customerCopyHtml({
       title,
       reference: { label: referenceLabel, value: reference },
       status: heldBy,
       date: retrievedLine,
-      sections: foreignPeriodSections(period, columnHeading, recordHead),
+      sections: foreignPeriodSections(period, columnHeading, recordHead, propertyNames),
       links,
     });
   }

@@ -10,9 +10,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { calculatedResultsFor } from "@diy-accounting-uk/diya-gl/dist/app/bin/export.js";
-import { loadTaxDataForBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
-
+import { companyBookResults } from "../../app/services/companyBookResults.js";
 import {
   buildSmallCompanyAccounts,
   profitAndLossProblems,
@@ -39,7 +37,7 @@ describe("derive_small_company_accounts", () => {
       beforeAll(async () => {
         session = createSession();
         await openBook(session, { path: join(FIXTURES, example.dir) });
-        results = calculatedResultsFor(session.book, session.lines, await loadTaxDataForBook(session.book));
+        ({ results } = await companyBookResults(session.book, session.lines));
         answer = await deriveSmallCompanyAccounts(session);
       });
 
@@ -59,7 +57,8 @@ describe("derive_small_company_accounts", () => {
         expect(pl.turnover).toBe(Math.round(sheet.F9) - grants);
         expect(pl.otherOperatingIncome).toBe(grants);
         expect(pl.costOfSales).toBe(Math.round(sheet.F16));
-        expect(pl.administrativeExpenses).toBe(Math.round(sheet.F44) - bankInterestPaid);
+        // The administrative expenses take the pound that rounding each other line alone leaves.
+        expect(Math.abs(pl.administrativeExpenses - (sheet.F44 - bankInterestPaid))).toBeLessThan(2);
         expect(pl.interestPayable).toBe(bankInterestPaid);
         expect(pl.profitBeforeTax).toBe(Math.round(sheet.F49));
         expect(pl.tax).toBe(Math.round(sheet.F50));

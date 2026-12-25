@@ -68,7 +68,12 @@ describe("books fragment", () => {
   });
 
   it("reports a fragment longer than the limit", () => {
-    expect(readBooksFragment("#books=" + "A".repeat(40000)).problem).toMatch(/expected form/);
+    expect(readBooksFragment("#books=" + "A".repeat(1000001)).problem).toMatch(/expected form/);
+  });
+
+  it("decodes a hand-off that carries a DIYA-GL book of a long year", () => {
+    const handoff = { ...vatHandoff(), bookDeflated: "b".repeat(700000) };
+    expect(JSON.parse(readBooksFragment(toFragment(handoff)).text)).toEqual(handoff);
   });
 });
 
@@ -108,6 +113,45 @@ describe("books handoff validation", () => {
     expect(handoff.period).toEqual({ periodStart: "2026-01-01", periodEnd: "2026-03-31" });
     expect(handoff.figures.vatDueSales).toBe(5760);
     expect(handoff.sourceFileName).toBe("brickwork.diya-gl.zip");
+  });
+
+  it("keeps the days that a VAT handoff's book does not hold, the person's answer and the lines in no box", () => {
+    expect(parse(vatHandoff())).toMatchObject({
+      notCovered: [],
+      leftOut: [],
+      leftOutCount: 0,
+      sideUnclear: [],
+      sideUnclearCount: 0,
+      scheme: "standard",
+    });
+    const days = { from: "2026-03-01", to: "2026-03-31", lines: 0 };
+    const line = { date: "2026-02-06", counterparty: "Stand Ltd", amount: 100, reason: "it has no VAT code." };
+    const handoff = parse({
+      ...vatHandoff(),
+      notCovered: [{ ...days, confirmed: true }],
+      leftOut: [{ ...line, account: "7100" }],
+      leftOutCount: 21,
+      sideUnclear: [line],
+      scheme: "flat-rate",
+    });
+    expect(handoff).toMatchObject({ sideUnclear: [line], sideUnclearCount: 1 });
+    expect(handoff.notCovered).toEqual([{ ...days, confirmed: true }]);
+    expect(handoff.leftOut).toEqual([line]);
+    expect(handoff).toMatchObject({ leftOutCount: 21, scheme: "flat-rate" });
+    expect(parse({ ...vatHandoff(), notCovered: [{ ...days, confirmed: "yes" }] }).notCovered[0].confirmed).toBe(false);
+  });
+
+  it("keeps how many lines of another book a VAT handoff's figures hold", () => {
+    const days = { from: "2026-03-01", to: "2026-03-31", lines: 0, confirmed: true };
+    const parsed = (linesFromAnotherBook) => parse({ ...vatHandoff(), notCovered: [{ ...days, linesFromAnotherBook }] });
+    for (const count of [0, 12]) expect(parsed(count).notCovered).toEqual([{ ...days, linesFromAnotherBook: count }]);
+    for (const count of [-1, 1.5, "12", null]) expect(() => parsed(count)).toThrow(/not a whole number/);
+  });
+
+  it("refuses days outside a VAT handoff's period, and a line in no box with no amount", () => {
+    expect(() => parse({ ...vatHandoff(), notCovered: [{ from: "2026-03-01", to: "2026-04-30" }] })).toThrow(/outside the period/);
+    expect(() => parse({ ...vatHandoff(), notCovered: "April" })).toThrow(/not a list of days/);
+    expect(() => parse({ ...vatHandoff(), leftOut: [{ date: "2026-02-06", reason: "x" }] })).toThrow(/no amount/);
   });
 
   it("accepts a quarterly handoff", () => {
@@ -165,8 +209,14 @@ describe("books handoff validation", () => {
 
   it("refuses an expense name that is not a self-employment expense", () => {
     const handoff = quarterlyHandoff();
-    handoff.figures.periodExpenses.consolidatedExpenses = 5;
-    expect(() => parse(handoff)).toThrow(/consolidatedExpenses/);
+    handoff.figures.periodExpenses.totalExpenses = 5;
+    expect(() => parse(handoff)).toThrow(/totalExpenses/);
+  });
+
+  it("takes one total of expenses", () => {
+    const handoff = quarterlyHandoff();
+    handoff.figures.periodExpenses = { consolidatedExpenses: 5 };
+    expect(parse(handoff).figures.periodExpenses).toEqual({ consolidatedExpenses: 5 });
   });
 
   it("refuses a missing source file name", () => {

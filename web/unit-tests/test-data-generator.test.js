@@ -473,13 +473,13 @@ describe("test-data-generator", () => {
       localTestDataGenerator = createTestDataGenerator(mockDocument);
     });
 
-    test("populates NINO, business ID, period dates and turnover fields", () => {
+    test("populates NINO, business ID and period dates, and leaves the figures to the records", () => {
       localTestDataGenerator.populateSelfEmploymentPeriodForm();
       expect(mockElements.nino.value).toBe("AB123456C");
       expect(mockElements.businessId.value).toBe("XAIS12345678910");
       expect(mockElements.periodStartDate.value).toBe("2024-04-06");
       expect(mockElements.periodEndDate.value).toBe("2024-07-05");
-      expect(mockElements.turnover.value).toBe("1000.00");
+      expect(mockElements.turnover.value).toBe("");
     });
 
     test("handles missing elements gracefully", () => {

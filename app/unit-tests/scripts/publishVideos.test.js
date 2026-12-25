@@ -149,6 +149,18 @@ describe("the list of videos", () => {
     ]);
   });
 
+  test("a video waiting for its recording needs its poster and no frame", () => {
+    const waitingId = "submit-return";
+    changeBothLists((json) => {
+      const list = JSON.parse(json);
+      const video = list.videos.find(({ id }) => id === waitingId);
+      video.awaitingRecording = true;
+      video.walkthrough = video.walkthrough.map(({ scene, headline, caption }) => ({ scene, headline, caption }));
+      return JSON.stringify(list);
+    });
+    expect(videoListProblems(repository)).toEqual([]);
+  });
+
   test("a copy that was not made again is a problem", () => {
     change("videos/publish.json", (json) => `${json}\n`);
     expect(videoListProblems(repository)).toEqual([expect.stringMatching(/differ: run npm run videos:manifest/)]);

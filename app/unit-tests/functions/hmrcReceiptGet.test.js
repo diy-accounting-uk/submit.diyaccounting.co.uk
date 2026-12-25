@@ -166,6 +166,22 @@ describe("hmrcReceiptGet ingestHandler", () => {
     expect(JSON.parse(response.body).companyTaxReturnsInProgress).toEqual([pending]);
   });
 
+  test("lists a refused Company Tax Return with HMRC's reasons beside the receipts", async () => {
+    const refused = {
+      correlationId: "46DCD4CC7E194088B99857931C185829",
+      status: "rejected",
+      answeredAt: "2026-11-25T10:05:00.000Z",
+      errors: [{ number: "3001", text: "Business validation errors" }],
+      businessErrors: [{ number: "9284", text: "Box 145 must be present" }],
+      clientId: null,
+    };
+    listCompanyTaxReturnsInProgress.mockResolvedValue([refused]);
+
+    const response = await hmrcReceiptGetHandler(buildAuthenticatedEvent({ sub: "filer-sub" }));
+
+    expect(JSON.parse(response.body).companyTaxReturnsInProgress).toEqual([refused]);
+  });
+
   test("a list of one kind of receipt answers that kind alone, with no activity event and no filings in progress read", async () => {
     listUserReceipts.mockResolvedValue([
       { receiptId: "r1", receiptKind: "vat-return", vrn: "176540158" },

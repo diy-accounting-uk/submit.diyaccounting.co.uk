@@ -558,8 +558,14 @@ details.worked-tax__steps > summary {
   color: var(--c-brand);
 }
 
-details.form-fold > summary > h4.form-fold__title {
+/* A note of the accounts that is a fold alone takes its part's own space above and below. */
+.form-section > details.form-fold:only-child {
+  margin: 0;
+}
+
+details.form-fold > summary > :is(h3, h4).form-fold__title {
   display: inline;
+  color: inherit;
   margin: 0;
   font-size: inherit;
 }
@@ -621,6 +627,36 @@ details.form-fold > summary > h4.form-fold__title {
   background: var(--c-paper);
 }
 
+/* The line under the VAT registration number says where it came from; one that differs from the DIYA-GL book's is a note. */
+/* The chosen VAT period in full, where the closed list is too narrow for it (lib/vat-period-choice.js). */
+#obligationChoice {
+  text-overflow: ellipsis;
+}
+
+.period-chosen {
+  display: none;
+  margin: 0.5rem 0 0;
+}
+
+@media (max-width: 640px) {
+  .period-chosen:not(:empty) {
+    display: block;
+  }
+}
+
+.vat-number-note {
+  margin: var(--space-2) 0 0;
+}
+
+.vat-number-note.vat-note:not(:empty) {
+  margin: var(--space-3) 0 0;
+}
+
+.vat-number-note.vat-note:not(:empty),
+#submitOffReason:not(:empty) {
+  border-left-color: var(--c-warn);
+}
+
 /* A note is a live region, so it stays in the page while it is empty and then takes no room. */
 .vat-note {
   margin: 0;
@@ -631,6 +667,78 @@ details.form-fold > summary > h4.form-fold__title {
   padding: var(--space-3) var(--space-4);
   border-left: 4px solid var(--c-records);
   background: var(--c-paper);
+}
+
+/* Why the boxes are empty, and a question, stand clear of the notice over them. */
+.vat-boxes--empty .vat-loaded__line:not(:empty) {
+  margin: var(--space-3) 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: 4px solid var(--c-warn);
+  background: var(--c-paper);
+}
+
+.vat-boxes .records-question:not([hidden]) {
+  margin-top: var(--space-4);
+}
+
+/* Words for the businesses on two VAT schemes, closed on a plain return. */
+.form-section details.vat-schemes {
+  margin: 0 0 var(--space-4);
+}
+
+/* How to fill the boxes is for a form that is still to fill. */
+.vat-boxes--filled .vat-hmrc-notice {
+  display: none;
+}
+
+/* A question that the form asks before it fills, and the lines that no box holds. */
+.records-question:not([hidden]),
+.records-note:not([hidden]) {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-left: 4px solid var(--c-warn);
+  background: var(--c-paper);
+  overflow-wrap: anywhere;
+}
+
+.records-question-answers {
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  border: 0;
+}
+
+.records-question-answers legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.records-question > button {
+  margin: 0;
+}
+
+.vat-boxes .records-question > ul {
+  margin-bottom: var(--space-4);
+}
+
+.records-question-choice {
+  display: block;
+  margin: var(--space-2) 0 0;
+  font-weight: 400;
+}
+
+.records-question-choice input {
+  width: auto;
+}
+
+.vat-boxes .records-note h4 {
+  margin: 0 0 var(--space-2);
+  color: inherit;
+}
+
+.records-note ul,
+.records-question ul {
+  margin: 0;
+  padding-left: var(--space-4);
 }
 
 .vat-loaded__line {
@@ -736,6 +844,64 @@ details.form-fold > summary > h4.form-fold__title {
   max-width: none;
 }
 
+/* A figure from the records among fields that a person types: its label at the left and its amount at the right,
+   on one line where there is room, with the pound sign against the amount. */
+.records-figure:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  padding-bottom: var(--space-2);
+  margin-bottom: var(--space-3);
+  border-bottom: 1px solid var(--c-rule-subtle);
+}
+
+/* A section after a figure starts with its own rule. */
+.records-figure:has(+ details:not([hidden])) {
+  border-bottom: 0;
+}
+
+.records-figure > label {
+  flex: 1 1 18rem;
+  margin-bottom: 0;
+}
+
+.records-figure > .hint,
+.records-figure > .vat-pay-by {
+  flex: 1 0 100%;
+}
+
+.records-figure > .hint {
+  order: 1;
+}
+
+.records-figure .input-prefix--amount {
+  flex: 0 0 auto;
+  align-items: baseline;
+  margin-left: auto;
+}
+
+.records-figure .input-prefix input[readonly] {
+  width: 9.5em;
+  padding-left: var(--space-1);
+}
+
+@supports (field-sizing: content) {
+  .records-figure .input-prefix input[readonly] {
+    width: auto;
+    field-sizing: content;
+  }
+}
+
+#loadCurrentTotalGroup > .secondary-button {
+  margin: 0 0 var(--space-2);
+}
+
+.records-aside {
+  margin: var(--space-3) 0;
+}
+
 .vat-boxes--filled .input-prefix .prefix {
   background: none;
   border: 0;
@@ -762,6 +928,41 @@ details.form-fold > summary > h4.form-fold__title {
   display: none;
 }
 
+/* Read-only figures among fields that the person types: each reads as a figure, and a typed field keeps its frame. */
+.records-fields .input-prefix:has(input[readonly]) .prefix {
+  background: none;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.records-fields .input-prefix input[readonly] {
+  background: none;
+  border: 0;
+  cursor: default;
+  color: var(--c-ink);
+}
+
+.records-fields .input-prefix[hidden] {
+  display: none;
+}
+
+#recordsFigures,
+#adjustmentRecords {
+  margin-bottom: var(--space-5);
+}
+
+[data-records-source]:not([hidden]) {
+  margin: var(--space-4) 0 var(--space-5);
+}
+
+/* What a typed field is: a claim, or a figure that the records do not hold. */
+.not-from-records {
+  margin: 0 0 var(--space-1);
+  padding-left: var(--space-3);
+  border-left: 4px solid var(--c-info);
+}
+
 .vat-boxes[data-fill-route="spreadsheet"] .field-source {
   display: block;
 }
@@ -784,6 +985,7 @@ details.form-fold > summary > h4.form-fold__title {
   width: 100%;
   margin: var(--space-1) 0 0;
   text-align: right;
+  text-wrap: balance;
   color: var(--c-info);
   font-weight: var(--weight-strong);
 }
@@ -799,6 +1001,12 @@ details.form-fold > summary > h4.form-fold__title {
 .vat-source-line {
   margin: 0 0 var(--space-2);
   font-weight: var(--weight-strong);
+  overflow-wrap: anywhere;
+}
+
+/* What the person said of their records, under the buttons of the result. */
+.records-checked {
+  margin-top: var(--space-4);
 }
 
 .vat-records-links-list {
@@ -822,9 +1030,9 @@ details.form-fold > summary > h4.form-fold__title {
 }
 
 /* ============================================
-   The picture of the VAT workbook's quarter tab under the load button
+   The picture of a workbook's tab under a form's load button
 
-   Two buttons switch between the Self Employed and the Company workbook.
+   A button for each product switches between the workbooks.
    The picture is a button: a press opens the full-size one in a dialog,
    which scrolls sideways on a phone so its labels stay readable. The word
    "Example" heads the picture, inside its frame, so it hides no cell.
@@ -832,6 +1040,11 @@ details.form-fold > summary > h4.form-fold__title {
 
 .workbook-picture {
   margin: var(--space-3) 0 0;
+}
+
+/* These forms' card is as wide as the page, and the picture is taller than it is wide. */
+#itsaWorkbookPicture .workbook-picture__frame {
+  max-width: 24rem;
 }
 
 .workbook-picture__switch {
@@ -908,6 +1121,17 @@ details.form-fold > summary > h4.form-fold__title {
   color: var(--c-ink);
 }
 
+/* The heading and the Close button stay on the screen, and a picture taller than it scrolls between them. */
+.workbook-picture__dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.workbook-picture__dialog > :not(.workbook-picture__scroll) {
+  flex-shrink: 0;
+  align-self: flex-start;
+}
+
 .workbook-picture__dialog::backdrop {
   background: rgb(0 0 0 / 60%);
 }
@@ -918,7 +1142,8 @@ details.form-fold > summary > h4.form-fold__title {
 }
 
 .workbook-picture__scroll {
-  overflow-x: auto;
+  overflow: auto;
+  min-height: 0;
   margin-bottom: var(--space-3);
 }
 
@@ -988,4 +1213,73 @@ details.totals-help {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-4);
+}
+
+/* A figure of the records that takes no typing: one line of a statement, its label and then its amount. */
+.record-figure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-4);
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--c-rule-subtle);
+}
+
+.record-figure > label {
+  flex: 1 1 0;
+  margin-bottom: 0;
+}
+
+.record-figure__amount {
+  flex: 0 0 auto;
+}
+
+.record-figure__amount > input[readonly] {
+  display: block;
+  width: auto;
+  field-sizing: content;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--c-ink);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  cursor: default;
+}
+
+.record-figure__amount > input[hidden] {
+  display: none;
+}
+
+.record-figure > .hint {
+  flex: 1 0 100%;
+  margin: var(--space-1) 0 0;
+}
+
+.record-figure > .hint:empty {
+  display: none;
+}
+
+.record-figure:last-child {
+  margin-bottom: 0;
+  border-bottom: 0;
+}
+
+.foreign-property-entry .hint + .form-group {
+  margin-top: var(--space-4);
+}
+
+.foreign-summary-entry {
+  margin-bottom: var(--space-5);
+}
+
+/* A button inside a form's column starts at its edge, and its hint stands clear of it. */
+.form-group > .secondary-button {
+  margin-left: 0;
+}
+
+.form-group > .secondary-button + .hint {
+  margin-top: var(--space-2);
 }

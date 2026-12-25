@@ -13,4 +13,5 @@ export const BOOK_FILING_KINDS = {
   "ct600": "file-company-tax-return",
   "itsa-quarterly": "self-employed",
   "itsa-annual": "self-employed-year-end",
+  "foreign-property": "self-employed",
 };

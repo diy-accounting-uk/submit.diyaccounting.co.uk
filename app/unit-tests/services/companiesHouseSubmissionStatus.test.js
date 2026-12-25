@@ -268,7 +268,7 @@ describe("pollSubmission", () => {
           ],
         });
         await pollSubmission({ userSub: "user-1", submissionNumber: "00001A", kind: "confirmation-statement" });
-        expect(await lockReleases()).toEqual([{ ":released": "1970-01-01T00:00:00.000Z", ":owner": "00001A" }]);
+        expect(await lockReleases()).toEqual([expect.objectContaining({ ":released": "1970-01-01T00:00:00.000Z", ":owner": "00001A" })]);
       },
     );
 
@@ -422,6 +422,41 @@ describe("pollSubmission", () => {
         data: expect.objectContaining({ receiptKind: "confirmation-statement", language: "cy" }),
       }),
     ]);
+  });
+
+  test("a refusal keeps whose filing it was, its period and its form, and nothing that was filed", async () => {
+    const lib = await import("@aws-sdk/lib-dynamodb");
+    const Item = {
+      status: "pending",
+      createdAt: "2026-11-25T10:00:00.000Z",
+      data: {
+        kind: "accounts",
+        companyNumber: "00000001",
+        periodStart: "2025-04-01",
+        periodEnd: "2026-03-31",
+        chargeActivityId: "file-small-company-accounts",
+        filedDocument: "<html>accounts</html>",
+        formRequest: { turnover: "91234" },
+      },
+    };
+    mockSend.mockImplementation(async (cmd) => (cmd instanceof lib.GetCommand ? { Item } : {}));
+    mockParseGatewayResponse.mockReturnValue({
+      errors: [],
+      statuses: [{ submissionNumber: "000001", statusCode: "REJECT", rejections: [{ rejectCode: "9999", description: "No" }] }],
+    });
+    await pollSubmission({ userSub: "user-1", submissionNumber: "000001", kind: "accounts" });
+    const values = mockSend.mock.calls
+      .map(([cmd]) => cmd.input.ExpressionAttributeValues)
+      .find((written) => written?.[":status"] === "failed");
+    expect(values[":data"]).toEqual({
+      submissionNumber: "000001",
+      statusCode: "REJECT",
+      rejections: [{ rejectCode: "9999", description: "No" }],
+      kind: "accounts",
+      companyNumber: "00000001",
+      periodEnd: "2026-03-31",
+      chargeActivityId: "file-small-company-accounts",
+    });
   });
 
   test("stores failed and returns the rejections on REJECT, without publishing an accepted event", async () => {

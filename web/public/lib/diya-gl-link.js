@@ -7,11 +7,11 @@
 // - a company book for the accounts pages: the JSON { toml, lines }, compressed with deflate-raw, as
 //   base64url with no padding, the form the diya-gl package's decodeBookFragment reads;
 // - a book Submit keeps in lib/book-store.js: "<product>.html#book=" and the JSON { bookId, product, book },
-//   compressed the same way, at most bookFragmentMaxLength() characters. A book over that length gets no
+//   compressed the same way, at most BOOK_FRAGMENT_MAX_LENGTH characters. A book over that length gets no
 //   such address; its saved copy opens with "<product>.html?open=<bookId>".
 // The DIYA-GL pages inflate every "#book=" and tell the two apart by their keys: "book", or "toml" and "lines".
 
-import { ACCOUNTING_SITE, readersSite } from "./diya-gl-site.js";
+import { readersSite } from "./diya-gl-site.js";
 
 /** The fragment's name in the address, as in "#book=...". */
 export const FRAGMENT_KEY = "book";
@@ -89,27 +89,20 @@ export async function diyaGlBookAddress(baseUrl, texts, { download } = {}) {
   return `${readersSite(baseUrl)}ltd.html${query}#${FRAGMENT_KEY}=${await bookFragment(texts)}`;
 }
 
-/**
- * The longest "#book=" payload a link to the site carries: on diya-gl.co.uk the cap of the "#books="
- * hand-off, in the Accounting area the length its pages take.
- * @param {string} site - ACCOUNTING_SITE or DIYA_GL_SITE
- */
-export function bookFragmentMaxLength(site) {
-  return site === ACCOUNTING_SITE ? 1000000 : 32768;
-}
+/** The longest "#book=" payload the DIYA-GL pages open, on diya-gl.co.uk and in the Accounting area. */
+export const BOOK_FRAGMENT_MAX_LENGTH = 1000000;
 
 /**
  * The address that opens a kept book on the reader's site, or with download "package" writes it as its
- * spreadsheet package there; null when the book is over that site's cap.
+ * spreadsheet package there; null when the book is over the cap.
  * @param {{bookId: string, product: string, book: object}} record - a record of lib/book-store.js
  * @param {{download?: "package", params?: Object<string, string>}} [options] - params go in the query, in order
  * @returns {Promise<string|null>}
  */
 export async function keptBookAddress({ bookId, product, book }, { download, params = {} } = {}) {
   const payload = await deflatedJson({ bookId, product, book });
-  const site = readersSite();
-  if (payload.length > bookFragmentMaxLength(site)) return null;
+  if (payload.length > BOOK_FRAGMENT_MAX_LENGTH) return null;
   const search = new URLSearchParams({ ...params, ...(download ? { download } : {}) }).toString();
   const query = search ? "?" + search : "";
-  return `${site}${product}.html${query}#${FRAGMENT_KEY}=${payload}`;
+  return `${readersSite()}${product}.html${query}#${FRAGMENT_KEY}=${payload}`;
 }

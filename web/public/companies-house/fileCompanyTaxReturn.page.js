@@ -62,7 +62,6 @@ import {
   microId,
   noteId,
   noteSheetCell,
-  parsePounds,
   profitAndLossId,
   regimeOf,
   repaymentId,
@@ -70,17 +69,28 @@ import {
   reviewAnswers,
   targetOfModelProblem,
 } from "../lib/ct600-fields.js";
+import { fold, updateFolds as updateFoldsUnder } from "../lib/form-folds.js";
+import { BOOK_TAX_ANSWERS, followBookTax } from "../lib/company-tax-follow.js";
 import "../lib/guard-once.js";
 import { applyComparativesRule, companyFromProfile } from "../lib/first-accounts.js";
 import { hasRegisterEntry, labelWithReference, noteOf, sourceDisclosure } from "../lib/field-detail.js";
 import { ct600RecordHtml } from "../lib/filing-record.js";
+import { changeLink, fieldToChange, focusField } from "../lib/review-change.js";
 import { addSectionVideos } from "../lib/section-video.js";
 import { isKnownNotFiled } from "../lib/filing-failure.js";
+import { amendingText, filedBoxesOfLongPeriod, originalReturnOf } from "../lib/company-tax-amendment.js";
 import { companyTaxFailure } from "../lib/company-tax-failure.js";
 import { companyTaxSent } from "../lib/company-tax-sent.js";
+import {
+  LOCKED_LONG_FIELDS,
+  changedFirstReturn,
+  firstReturnPanel,
+  readSecondReturn,
+  showSecondReturnFailure,
+} from "../lib/company-tax-second-return.js";
 import { canSendAgain, isSettled, noAnswerText, returnStatusWord, returnWaitText } from "../lib/company-tax-wait.js";
 import { noTokensText } from "../lib/accounts-filing-failure.js";
-import { longDateText, returnDueDate, taxDueDate } from "../lib/long-period.js";
+import { addDays, isIsoDate, longDateText, returnDueDate, taxDueDate } from "../lib/long-period.js";
 import { SECTION_413_URL, followedTerms } from "../lib/advance-terms.js";
 import { STANDARD_WORDING_FIELDS, offerStandardWordings } from "../lib/standard-wording.js";
 import {
@@ -164,6 +174,8 @@ const sending = {
   acceptedReturn: null,
   // A period of account over 12 months: the filing id both returns share and what each return has reached.
   longPeriod: null,
+  // Set while the form sends return 2 of a long period alone: what HMRC accepted for return 1, and how return 2 stands.
+  secondAlone: null,
   lastSend: null,
 };
 
@@ -188,6 +200,8 @@ const state = {
   touched: new Set(),
   edited: new Set(),
   workingSheet: undefined,
+  followAnswers: undefined,
+  following: undefined,
   problems: [],
 };
 
@@ -476,11 +490,11 @@ function ledgerCell(column, cell, describedBy) {
   );
 }
 
-function ledger({ caption, columns, rows, className }) {
+function ledger({ columns, rows, className }) {
   const head = create(
     "tr",
     {},
-    create("th", { scope: "col" }, caption ? visuallyHidden(siteText("ch.ct.column-line", "Line")) : siteText("ch.ct.column-line", "Line")),
+    create("th", { scope: "col" }, siteText("ch.ct.column-line", "Line")),
     ...columns.map((column) =>
       create("th", { scope: "col", class: ["ledger__figure", column.className].filter(Boolean).join(" ") }, column.title),
     ),
@@ -501,7 +515,6 @@ function ledger({ caption, columns, rows, className }) {
   return create(
     "table",
     { class: ["ledger", className].filter(Boolean).join(" ") },
-    ...(caption ? [create("caption", {}, caption)] : []),
     create("thead", {}, head),
     create("tbody", {}, ...body),
   );
@@ -519,7 +532,8 @@ const YEAR_COLUMNS = [
 
 // An accounts line's row heading: its label led by its reference, its note and its disclosure.
 function lineDetail(line, id) {
-  return { label: labelWithReference(line), detail: [noteOf(line, id), sourceDisclosure(line, { id })], noteId: `${id}-hint` };
+  const hint = [line.hint, line.boxHint].filter(Boolean).join(" ");
+  return { label: labelWithReference(line), detail: [noteOf({ ...line, hint }, id), sourceDisclosure(line, { id })], noteId: `${id}-hint` };
 }
 
 function yearLedger(fields, idOf) {
@@ -553,7 +567,6 @@ function noteLedger(assetClass) {
     "div",
     { class: "note-class" },
     ledger({
-      caption: labelWithReference(assetClass),
       columns: NOTE_COLUMNS,
       rows: NOTE_ROWS.map(([label, ...fields]) => ({
         label,
@@ -565,6 +578,12 @@ function noteLedger(assetClass) {
       id,
       rows: FIXED_ASSET_FIELDS.map((field) => ({ title: field.label, value: noteSheetCell(className, field.id) })),
     }),
+  );
+}
+
+function accountsTextGroups(among) {
+  return ACCOUNTS_TEXT_FIELDS.filter(({ id }) => among(id)).map((field) =>
+    field.smallOnly ? forRegime("small", accountsTextGroup(field)) : accountsTextGroup(field),
   );
 }
 
@@ -840,7 +859,9 @@ function accountsSection() {
       create(
         "div",
         { id: "fixedAssetNoteFields", style: "display: none" },
-        ...FIXED_ASSET_CLASSES.map((assetClass) => noteLedger(assetClass)),
+        ...FIXED_ASSET_CLASSES.map((assetClass) =>
+          fold(`foldAssetClass${assetClass.id}`, labelWithReference(assetClass), [noteLedger(assetClass)]),
+        ),
       ),
     ),
     forRegime(
@@ -864,7 +885,13 @@ function accountsSection() {
       microLedger(MICRO_BALANCE_SHEET_FIELDS, "ledger--micro-balance-sheet"),
     ),
     create("h4", {}, siteText("ch.ct.about-accounts", "About the accounts")),
-    ...ACCOUNTS_TEXT_FIELDS.map((field) => (field.smallOnly ? forRegime("small", accountsTextGroup(field)) : accountsTextGroup(field))),
+    ...accountsTextGroups((id) => !id.startsWith("directorsAdvance")),
+    fold(
+      "foldDirectorsAdvance",
+      siteText("ch.ct.fold-directors-advance", "Money that a director owed the company"),
+      accountsTextGroups((id) => id.startsWith("directorsAdvance")),
+      { words: true },
+    ),
     create("h4", {}, siteText("ch.ct.going-concern-heading", "Going concern")),
     goingConcernGroup(),
   ];
@@ -926,7 +953,10 @@ function allowanceClasses(fields) {
     }),
   );
   const ungrouped = [...byId].filter(([id]) => !ALLOWANCE_CLASSES.some(({ ids }) => ids.includes(id))).map(([, group]) => group);
-  return [fold("foldAllowances", SECTION_TITLE.allowances, [...grouped, ...ungrouped])];
+  return [
+    create("p", { id: "allowancesBookNote", class: "hint", hidden: "" }),
+    fold("foldAllowances", SECTION_TITLE.allowances, [...grouped, ...ungrouped]),
+  ];
 }
 
 // --- Folds: a block most returns leave at 0, closed until it holds an answer ----------------------
@@ -942,54 +972,9 @@ const TRADING_LOSS_IDS = [
 ];
 const OTHER_INCOME_IDS = ["frankedInvestmentIncome"];
 
-// A fold's summary reads "<title>, All 0" to a screen reader; a fold named as a heading (an allowance
-// class) keeps its title as that heading, so heading navigation still finds it.
-function fold(id, title, children, { heading } = {}) {
-  const titleNode = create(heading ?? "span", { class: "form-fold__title" }, title);
-  return create(
-    "details",
-    { id, "class": "form-fold", "data-fold": "" },
-    create("summary", {}, titleNode, create("span", { class: "visually-hidden" }, ","), " ", create("span", { class: "form-fold__count" })),
-    ...children,
-  );
-}
-
-// An answer other than the box's start: a figure other than 0 however it is written ("0.00", "£0"),
-// text other than its start, or a choice or tick changed.
-function answered(control) {
-  if (control.disabled) return false;
-  if (control.type === "radio" || control.type === "checkbox") return control.checked !== control.defaultChecked;
-  const value = control.value.trim();
-  if (value === "" || value === control.defaultValue) return false;
-  const amount = parsePounds(value);
-  return amount === null || amount !== 0;
-}
-
-// Each fold says "All 0" or how many of its boxes hold an answer, and opens itself when that count
-// grows (a value typed, a book or a file filling it, saved answers restored into it), and stays open
-// while one of its boxes shows a problem. A fold the reader closed stays closed until one of those happens.
 function updateFolds() {
   const shown = new Set(state.problems.filter((problem) => state.touched.has(problem.target)).map((problem) => problem.target));
-  for (const details of element("formSections").querySelectorAll("details[data-fold]")) {
-    const showsProblem = [...details.querySelectorAll("[data-error-target]")].some((control) => shown.has(control.dataset.errorTarget));
-    if (showsProblem) details.open = true;
-    const targets = new Set(
-      [...details.querySelectorAll("input[data-error-target], select[data-error-target]")]
-        .filter((control) => !control.closest("[hidden]") && answered(control))
-        .map((control) => control.dataset.errorTarget),
-    );
-    const count = targets.size;
-    let countText = siteText("ch.ct.fold-none", "All 0");
-    if (count === 1) countText = siteText("ch.ct.fold-one", "1 answered");
-    if (count > 1) countText = siteText("ch.ct.fold-many", "{count} answered", { count });
-    details.querySelector(".form-fold__count").textContent = countText;
-    if (count > Number(details.dataset.count ?? 0)) details.open = true;
-    details.dataset.count = String(count);
-  }
-}
-
-function openFoldsAround(node) {
-  for (let fold = node?.closest("details"); fold; fold = fold.parentElement?.closest("details")) fold.open = true;
+  updateFoldsUnder(element("formSections"), (control) => shown.has(control.dataset.errorTarget));
 }
 
 // --- Loans to participators: rows the customer adds and removes -------------------------------
@@ -1275,6 +1260,7 @@ function renderForm() {
   state.touched = new Set();
   state.edited = new Set();
   state.workingSheet = undefined;
+  state.followAnswers = undefined;
   applyRegime();
   setDefaults();
   refresh();
@@ -1621,10 +1607,6 @@ function today() {
   return new Date().toISOString().slice(0, 10);
 }
 
-function isIsoDate(text) {
-  return /^\d{4}-\d{2}-\d{2}$/.test(text ?? "") && !Number.isNaN(Date.parse(text));
-}
-
 // The terms of an advance to a director: a common arrangement while the advance has an amount and
 // the field is empty, until the customer types in it. The amount owed at the end is worked out for
 // micro-entity accounts and is the balance sheet's amount owed by directors for small company ones.
@@ -1926,7 +1908,7 @@ function workedItems(derived) {
       `£${formatPounds(derived.computationLines.adjustedProfit)}`,
       siteText(
         "ch.ct.worked-adjusted-rule",
-        "Profit per the accounts, less bank interest, plus depreciation, amortisation, entertaining and donations, less capital allowances. A loss shows in brackets.",
+        "Profit per the accounts, less bank interest, plus depreciation, amortisation, entertaining, a loss on assets sold and donations, less capital allowances. A loss shows in brackets.",
       ),
     ),
   ];
@@ -2167,10 +2149,7 @@ function showTouchedErrors() {
 
 function focusTarget(target) {
   const field = CT600_FORM_FIELDS.find((candidate) => candidate.id === target);
-  const node = element(field?.focus ?? target);
-  openFoldsAround(node);
-  node?.focus();
-  node?.scrollIntoView?.({ block: "center" });
+  focusField(element(field?.focus ?? target));
 }
 
 function summaryItems(problems) {
@@ -2283,7 +2262,7 @@ function periodHintText(id, period) {
   }
   const data = taxDataByYear();
   const years = new Map();
-  for (let day = period.periodStart; day <= period.periodEnd; day = addDay(day))
+  for (let day = period.periodStart; day <= period.periodEnd; day = addDays(day, 1))
     years.set(financialYearOf(day), (years.get(financialYearOf(day)) ?? 0) + 1);
   const rates = [...years].map(([year, days]) => ({ year, days, rate: data[year]?.capital_allowances?.writing_down_allowance_main }));
   if (rates.some(({ rate }) => rate === undefined)) return "";
@@ -2300,12 +2279,6 @@ function periodHintText(id, period) {
       rate: percentText(hybrid),
     },
   );
-}
-
-function addDay(isoDate) {
-  const date = new Date(`${isoDate}T00:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + 1);
-  return date.toISOString().slice(0, 10);
 }
 
 // A period of account over 12 months shows its panel, the second column of each per-period field, the donations paid and the second set of loans.
@@ -2381,6 +2354,7 @@ function handleFormInput(event) {
   if (control.id === "periodStart") toggleSections();
   setDefaults();
   refresh();
+  if (event.isTrusted && BOOK_TAX_ANSWERS.includes(control.id)) followBookTax(state, readValues(), refresh);
   answersSaver.schedule();
 }
 
@@ -2405,7 +2379,7 @@ const lookUpCompany = () => element("companyForm").requestSubmit();
 
 // A practice's return for a client, an amendment and a return already sent are not kept: the way back names none of them.
 function companyToKeep() {
-  return company && !agentClient && !sending.amendment && !readSavedJoint() ? company.companyNumber : null;
+  return company && !agentClient && !sending.amendment && !sending.secondAlone && !readSavedJoint() ? company.companyNumber : null;
 }
 
 // Puts back answers this browser kept, but for the statements and the declaration, which go with one return.
@@ -2438,9 +2412,11 @@ function mountBooksCard() {
     clientId: () => agentClient?.clientId,
     lookUpCompany,
     filingUnderWay: () => Boolean(readSavedJoint()),
-    onFilled: (workingSheet) => {
+    onFilled: (workingSheet, followAnswers) => {
       state.workingSheet = workingSheet;
+      state.followAnswers = followAnswers;
       refresh();
+      followBookTax(state, readValues(), refresh);
     },
   });
 }
@@ -2595,16 +2571,23 @@ async function handleCompanySubmit(event) {
   }
 }
 
-function changeLink(fieldId, label) {
-  const link = create("a", { "href": `#${fieldId}`, "class": "review-change", "data-field": fieldId }, siteText("ch.ct.change", "Change"));
-  link.append(visuallyHidden(` ${label}`));
-  return link;
+function companyChangeLink() {
+  return changeLink("company", siteText("ch.ct.change-company", " company").trim());
 }
 
-function companyChangeLink() {
-  const link = create("a", { "href": "#company", "class": "review-change", "data-field": "company" }, siteText("ch.ct.change", "Change"));
-  link.append(visuallyHidden(siteText("ch.ct.change-company", " company")));
-  return link;
+// A few answers of £0 stand with the rest. More than that hide the answers that were given, so they fold under their number.
+const MOST_NIL_ANSWERS = 2;
+
+function answersTables(rows, caption = null) {
+  const isNil = ({ value }) => value === NOT_GIVEN_TEXT || value === "£0";
+  const nil = rows.filter(isNil);
+  if (nil.length <= MOST_NIL_ANSWERS) return [answersTable(rows, caption)];
+  const given = rows.filter((row) => !isNil(row));
+  const title = siteText("ch.ct.review-nil-answers", "{count} answers of £0 or not given", { count: nil.length });
+  return [
+    ...(given.length > 0 ? [answersTable(given, caption)] : []),
+    create("details", { class: "form-fold" }, create("summary", {}, title), answersTable(nil)),
+  ];
 }
 
 // The answers under the accounts' statements are the notes to those accounts, so they carry a caption as the statements do.
@@ -2693,7 +2676,7 @@ function ledgerReviewTable(table, rows) {
 }
 
 function answersAfter(ledgers, answers) {
-  return ledgers.size > 0 ? answersTable(answers, ACCOUNTS_NOTES_TITLE) : answersTable(answers);
+  return ledgers.size > 0 ? answersTables(answers, ACCOUNTS_NOTES_TITLE) : answersTables(answers);
 }
 
 // A review section: its answers with their box, and the accounts' figures as their statements.
@@ -2706,7 +2689,7 @@ function reviewTable(id, title, rows) {
       answers.push(row);
       continue;
     }
-    if (answers.length > 0) parts.push(answersAfter(ledgers, answers));
+    if (answers.length > 0) parts.push(...answersAfter(ledgers, answers));
     answers = [];
     if (!ledgers.has(row.ledger.table)) {
       ledgers.set(row.ledger.table, []);
@@ -2714,7 +2697,7 @@ function reviewTable(id, title, rows) {
     }
     ledgers.get(row.ledger.table).push(row);
   }
-  if (answers.length > 0) parts.push(answersAfter(ledgers, answers));
+  if (answers.length > 0) parts.push(...answersAfter(ledgers, answers));
   return create(
     "section",
     { id: `review-${id}` },
@@ -2928,6 +2911,7 @@ async function handleReturnFormSubmit(event) {
   window.hideStatus();
   try {
     await ensureBundle();
+    await state.following;
     for (const target of state.targets) state.touched.add(target);
     refresh();
     if (state.problems.length > 0) {
@@ -2944,7 +2928,7 @@ async function handleReturnFormSubmit(event) {
     reviewedValues = values;
     window.narrateStage(siteText("ct.narrate-checking", "Checking your answers..."));
     const preview = await window.previewCtReturn(previewRequest);
-    if (Array.isArray(preview.returns) && !chooseAmendedReturns(preview)) return;
+    if (Array.isArray(preview.returns) && (refuseChangedFirstReturn(preview) || !chooseAmendedReturns(preview))) return;
     renderReview(preview);
     reviewedPreview = preview;
     reviewReached = true;
@@ -2953,6 +2937,7 @@ async function handleReturnFormSubmit(event) {
     clearSendCredentials();
     element("previewBtn").textContent = RETURN_TO_REVIEW;
     showView("previewView");
+    if (sending.secondAlone) persistJoint();
     if (changing) {
       focusReviewRow(changing);
       changing = null;
@@ -3012,16 +2997,15 @@ const { companiesHouseErrorText, renderErrors, returnFailedText, showCheckFailed
 function focusReviewRow(fieldId) {
   const row = element(`review-row-${fieldId}`);
   if (!row) return;
+  row.closest("details")?.setAttribute("open", "");
   row.focus();
   row.scrollIntoView?.({ block: "center" });
 }
 
 // A Change link opens the form with every answer kept and puts focus on the answer it names.
 function handleChangeClick(event) {
-  const link = event.target.closest?.("a.review-change");
-  if (!link) return;
-  event.preventDefault();
-  const fieldId = link.dataset.field;
+  const fieldId = fieldToChange(event);
+  if (!fieldId) return;
   if (fieldId === "company") {
     changeCompany();
     return;
@@ -3104,12 +3088,14 @@ async function renderReturnRecord(outcome) {
     company,
     utr: previewRequest.utr,
     boxes: reviewedPreview.boxes,
-    computation: COMPUTATION_LINES.map(({ field, meaning, deduction, style }) => ({
-      label: meaning,
-      value: reviewedPreview.computationLines[field],
-      deduction,
-      style,
-    })),
+    computation: COMPUTATION_LINES.filter(({ field }) => reviewedPreview.computationLines[field] !== undefined).map(
+      ({ field, meaning, deduction, style }) => ({
+        label: meaning,
+        value: reviewedPreview.computationLines[field],
+        deduction,
+        style,
+      }),
+    ),
     outcome,
     dateText: todayText(),
   });
@@ -3211,6 +3197,7 @@ function companiesHouseAccepted() {
 // the choice is fixed, so a later review keeps it. A period of account over 12 months names its two
 // returns with one filing id, which is the joint filing id when the accounts go to Companies House.
 function chooseSending(values) {
+  if (sending.secondAlone) return;
   if (!sending.companiesHouse) {
     sending.mode = sendToOf(values);
     sending.copy = copyOf(values);
@@ -3490,9 +3477,10 @@ function chooseAmendedReturns(preview) {
   if (!sending.amendment || !sending.longPeriod) return true;
   const changed = [1, 2].filter(
     (part) =>
-      sending.amendment.accounts ||
-      sending.amendment.attachedAccounts ||
-      boxesDiffer(filedLongBoxes[part - 1], preview.returns[part - 1].boxes),
+      filedLongBoxes[part - 1] &&
+      (sending.amendment.accounts ||
+        sending.amendment.attachedAccounts ||
+        boxesDiffer(filedLongBoxes[part - 1], preview.returns[part - 1].boxes)),
   );
   if (changed.length === 0) {
     window.showStatus(
@@ -3537,39 +3525,9 @@ function lastAcceptedReturn() {
   return accepted ? originalReturnOf(accepted.receiptId, accepted.correlationId) : null;
 }
 
-// A receipt id starts with the time the acceptance was recorded: <ISO time>-<correlation id>.
-function originalReturnOf(receiptId, correlationId) {
-  const id = String(receiptId ?? "").replace(/\.json$/, "");
-  return { acceptedOn: /^\d{4}-\d{2}-\d{2}T/.test(id) ? id.slice(0, 10) : null, reference: correlationId || id || null };
-}
-
-function amendingText() {
-  const original = sending.amendment?.original;
-  if (!original?.reference) {
-    return siteText("ch.ct.amending-plain", "You are amending a Company Tax Return HMRC accepted. HMRC replaces it with this one.");
-  }
-  if (!original.acceptedOn) {
-    return siteText(
-      "ch.ct.amending-undated",
-      "You are amending the Company Tax Return HMRC accepted ({reference}). HMRC replaces it with this one.",
-      {
-        reference: original.reference,
-      },
-    );
-  }
-  return siteText(
-    "ch.ct.amending",
-    "You are amending the Company Tax Return accepted on {date} ({reference}). HMRC replaces it with this one.",
-    {
-      date: longDateText(original.acceptedOn),
-      reference: original.reference,
-    },
-  );
-}
-
 // An amendment says so at the top of the form and of the review, naming the return it replaces.
 function showAmendingNotices() {
-  const text = sending.amendment ? amendingText() : "";
+  const text = sending.amendment ? amendingText(sending.amendment.original) : "";
   for (const id of ["amendingNotice", "amendingReviewNotice"]) {
     element(id).textContent = text;
     element(id).style.display = text ? "" : "none";
@@ -3679,6 +3637,7 @@ function readSavedJoint() {
 }
 
 function fillValues(values) {
+  state.followAnswers = undefined;
   for (const part of PARTS) {
     const missingRow = (numbers, container, attribute) =>
       numbers.find((row) => !element(container).querySelector(`[${attribute}="${row}"]`));
@@ -3726,6 +3685,7 @@ async function resumeJoint() {
     company = saved.company;
     Object.assign(sending, saved.sending);
     showAmendingNotices();
+    showFirstReturnPanel();
     element("formCompanyName").textContent = company.companyName;
     element("formCompanyNumber").textContent = company.companyNumber;
     fillValues(saved.values);
@@ -3798,7 +3758,7 @@ async function resumeLongReturns() {
     sending.taxReturnAccepted = true;
     if (!sending.companiesHouse || companiesHouseAccepted()) forgetSavedAnswers();
     await renderLongRecords();
-    showAmendPanel();
+    if (!sending.secondAlone) showAmendPanel();
     return;
   }
   showView("previewView", { push: false });
@@ -4063,7 +4023,7 @@ async function settleLongReturn(part, outcome) {
     forgetSavedAnswers();
   } else persistJoint();
   if (parts[0]?.statusCode === "ACCEPT" && !sending.amendment && !finished) lockFirstReturn();
-  if (finished) showAmendPanel();
+  if (finished && !sending.secondAlone) showAmendPanel();
   return outcome.statusCode === "ACCEPT";
 }
 
@@ -4150,15 +4110,20 @@ function renderLongOutcome() {
     element("returnErrors").style.display = "none";
   }
   if (irmarks.length > 0) {
-    element("returnIrmark").replaceChildren(
-      ...irmarks,
-      create("p", {}, siteText("ch.ct.keep-irmarks", "Keep the IRmarks. They are HMRC's record of exactly what you sent.")),
-      create(
-        "p",
-        { id: "receiptProof" },
-        siteText("ch.ct.receipts-proof", "The receipts below are the company's proof that it filed these returns."),
-      ),
-    );
+    const accepted = [1, 2].filter((part) => parts[part - 1]?.statusCode === "ACCEPT");
+    const [keep, proof] =
+      accepted.length === 1
+        ? [
+            siteText("ch.ct.keep-irmark", "Keep the IRmark. It is HMRC's record of exactly what you sent."),
+            siteText("ch.ct.receipt-proof-part", "The receipt below is the company's proof that it filed return {part} of 2.", {
+              part: accepted[0],
+            }),
+          ]
+        : [
+            siteText("ch.ct.keep-irmarks", "Keep the IRmarks. They are HMRC's record of exactly what you sent."),
+            siteText("ch.ct.receipts-proof", "The receipts below are the company's proof that it filed these returns."),
+          ];
+    element("returnIrmark").replaceChildren(...irmarks, create("p", {}, keep), create("p", { id: "receiptProof" }, proof));
     element("returnIrmark").style.display = "block";
   } else {
     element("returnIrmark").style.display = "none";
@@ -4171,7 +4136,7 @@ async function renderLongRecords() {
   const records = [];
   for (const part of [1, 2]) {
     const entry = sending.longPeriod.parts[part - 1];
-    if (entry?.statusCode !== "ACCEPT" || !reviewedPreview?.returns) continue;
+    if (entry?.statusCode !== "ACCEPT" || !reviewedPreview?.returns || (part === 1 && sending.secondAlone)) continue;
     const filed = reviewedPreview.returns[part - 1];
     const html = ctResultCopyHtml({
       company,
@@ -4194,23 +4159,6 @@ async function renderLongRecords() {
   element("returnRecord").replaceChildren(...records);
 }
 
-// Return 1 is filed with HMRC, so the accounts, the 15-month figures and the first column no longer change here.
-const LOCKED_LONG_FIELDS = [
-  "periodStart",
-  "periodEnd",
-  FIRST_PERIOD_START_FIELD,
-  "nonTradingLoanRelationshipCredits",
-  "depreciation",
-  "amortisation",
-  "entertaining",
-  "donations",
-  "lossOutsideUk",
-  "lossesBroughtForward",
-  "priorPeriodChargeableProfits",
-  "tradeName",
-  "sendTo",
-];
-
 function firstColumnControls() {
   const firstColumnIds = new Set([...PER_PERIOD_FIELD_IDS, DONATIONS_PAID_FIELD.id, ...PER_PERIOD_LOAN_QUESTION_IDS]);
   const named = [...element("returnForm").querySelectorAll("input, select, button")].filter((control) => {
@@ -4230,6 +4178,7 @@ function lockFirstReturn() {
   for (const control of firstColumnControls()) control.disabled = true;
   element("booksImport").hidden = true;
   element("firstReturnLockNote")?.remove();
+  if (sending.secondAlone) return;
   element("formSections").prepend(create("p", { id: "firstReturnLockNote", class: "hint", role: "status" }, FIRST_RETURN_LOCK_NOTE));
 }
 
@@ -4419,9 +4368,11 @@ function startAgain({ client = null } = {}) {
     revision: null,
     acceptedReturn: null,
     longPeriod: null,
+    secondAlone: null,
     lastSend: null,
   });
   showAmendingNotices();
+  showFirstReturnPanel();
   filedLongBoxes = [null, null];
   longErrors = [null, null];
   forgetJoint();
@@ -4460,33 +4411,29 @@ function refuseAmendment(text) {
   window.showStatus(text, "error");
 }
 
-// An amendment of a long period compares each return with the boxes HMRC holds for it, so it reads the
-// latest accepted receipt of both returns of the filing.
+// An amendment of a long period compares each return with the boxes HMRC holds for it. Return 2 can still be left to send.
 async function loadFiledLongReturns(receipt) {
-  const list = await window.fetchWithIdToken("/api/v1/hmrc/receipt?receiptKind=company-tax-return", {});
-  const { receipts = [] } = list.ok ? await list.json() : {};
-  const filed = [null, null];
-  for (const part of [1, 2]) {
-    const entry = receipts.find(
-      (candidate) =>
-        candidate.kind === "company-tax-return" &&
-        candidate.longPeriod?.filingId === receipt.longPeriod.filingId &&
-        candidate.longPeriod.part === part,
-    );
-    const detail = entry ? await window.fetchWithIdToken(`/api/v1/hmrc/receipt/${encodeURIComponent(entry.name)}`, {}) : null;
-    filed[part - 1] = detail?.ok ? ((await detail.json()).filed?.boxes ?? null) : null;
-  }
-  if (!filed[0] || !filed[1]) {
-    refuseAmendment(
-      siteText(
-        "ch.ct.refuse-one-receipt",
-        "Only one of the two returns of this filing has an accepted receipt. Send the other return first, then amend from its receipt.",
-      ),
-    );
-    return false;
-  }
-  filedLongBoxes = filed;
-  return true;
+  filedLongBoxes = await filedBoxesOfLongPeriod(receipt.longPeriod.filingId);
+  if (filedLongBoxes[0]) return true;
+  refuseAmendment(
+    siteText(
+      "ch.ct.refuse-no-first-receipt",
+      "Return 1 of this filing has no accepted receipt here, so its returns cannot be amended here.",
+    ),
+  );
+  return false;
+}
+
+async function fillFromReceipt({ formRequest }, values = formRequest.values) {
+  // The register says whether the filed accounts were the company's first; the receipt does not.
+  const profile = await window.getCompanyProfile(formRequest.company.companyNumber);
+  const { dateOfCreation, accountsLastPeriodStart } = companyFromProfile(profile);
+  company = { ...formRequest.company, dateOfCreation, accountsLastPeriodStart };
+  element("formCompanyName").textContent = company.companyName;
+  element("formCompanyNumber").textContent = company.companyNumber;
+  fillValues(values);
+  await ensureBundle();
+  refresh();
 }
 
 // The receipt holds the answers the filing was made from. The form refills from them, the amended
@@ -4554,15 +4501,7 @@ async function loadAmendment(receiptName) {
       return;
     }
     if (receipt.longPeriod && !(await loadFiledLongReturns(receipt))) return;
-    // The register says whether the filed accounts were the company's first; the receipt does not.
-    const profile = await window.getCompanyProfile(receipt.formRequest.company.companyNumber);
-    const { dateOfCreation, accountsLastPeriodStart } = companyFromProfile(profile);
-    company = { ...receipt.formRequest.company, dateOfCreation, accountsLastPeriodStart };
-    element("formCompanyName").textContent = company.companyName;
-    element("formCompanyNumber").textContent = company.companyNumber;
-    fillValues(receipt.formRequest.values);
-    await ensureBundle();
-    refresh();
+    await fillFromReceipt(receipt);
     Object.assign(sending, {
       mode: receipt.jointFilingId ? "both" : "hmrc",
       copy: copyOf(receipt.formRequest.values),
@@ -4573,6 +4512,52 @@ async function loadAmendment(receiptName) {
   } catch (error) {
     console.error("Failed to load the filing to amend:", error);
     refuseAmendment(error.message || siteText("ch.ct.amend-load-failed", "Failed to load the filing to amend."));
+  } finally {
+    window.hideLoading();
+  }
+}
+
+// --- Sending return 2 of a long period alone ---------------------------------------------------
+
+function showFirstReturnPanel() {
+  element("firstReturnPanel")?.remove();
+  if (sending.secondAlone) element("returnForm").before(firstReturnPanel(sending.secondAlone, { create }));
+}
+
+function refuseChangedFirstReturn(preview) {
+  if (!sending.secondAlone) return false;
+  const failure = changedFirstReturn(sending.secondAlone, filedLongBoxes[0], preview.returns[0].boxes);
+  if (failure) showSecondReturnFailure(failure, siteText("ch.ct.second-changes-first-title", "These answers change return 1"));
+  return failure !== null;
+}
+
+// The accounts went with return 1, and to Companies House when the filing was a joint one, so only return 2 is left to send.
+async function loadSecondReturn(receiptName, clientId) {
+  window.showLoading();
+  window.hideStatus();
+  try {
+    const read = await readSecondReturn(receiptName, clientId);
+    if (clientId) await loadPracticeClients();
+    if (read.refusal) {
+      showSecondReturnFailure(read.refusal, siteText("ch.ct.second-refused-title", "Return 2 cannot be sent from here"));
+      return;
+    }
+    const { receipt, longPeriod, secondAlone } = read;
+    const saved = readSavedJoint();
+    const ofThisFiling = saved?.sending.longPeriod?.filingId === longPeriod.filingId ? saved : null;
+    if (clientId) chooseClient(clientId);
+    await fillFromReceipt(receipt, ofThisFiling?.values);
+    if (agentClient) applyClientToForm();
+    element("sendToHmrc").checked = true;
+    const lastSend = ofThisFiling?.sending.lastSend ?? null;
+    Object.assign(sending, { mode: "hmrc", jointFilingId: receipt.jointFilingId ?? null, longPeriod, secondAlone, lastSend });
+    filedLongBoxes = [receipt.filed.boxes, null];
+    lockFirstReturn();
+    showFirstReturnPanel();
+    showView("formView");
+  } catch (error) {
+    console.error("Failed to open return 2 of the filing:", error);
+    window.showStatus(error.message || siteText("ch.ct.resume-failed", "Failed to resume the filing."), "error");
   } finally {
     window.hideLoading();
   }
@@ -4625,15 +4610,20 @@ const changeCompany = window.changeCompany.followLink(
   (options) => (answersSaver.flush(), startAgain(options)),
 );
 
-const amendReceiptName = new URLSearchParams(window.location.search).get("amend");
+const openedWith = new URLSearchParams(window.location.search);
+const amendReceiptName = openedWith.get("amend");
+const secondReceiptName = openedWith.get("second");
+const loadOpened = secondReceiptName
+  ? () => loadSecondReturn(secondReceiptName, openedWith.get("clientId"))
+  : amendReceiptName && (() => loadAmendment(amendReceiptName));
 bundleTrip.then(({ keepOnTheWayToBundles, resumeDraft }) => {
   keepOnTheWayToBundles(companyToKeep, () => ({ values: readValues(), workingSheet: state.workingSheet }));
-  if (!amendReceiptName && !readSavedJoint()) resumeDraft(lookUpCompany);
+  if (!loadOpened && !readSavedJoint()) resumeDraft(lookUpCompany);
 });
-if (!amendReceiptName) {
+if (!loadOpened) {
   resumeJoint();
 } else if (window.__submitReady__) {
-  loadAmendment(amendReceiptName);
+  loadOpened();
 } else {
-  document.addEventListener("submit-ready", () => loadAmendment(amendReceiptName), { once: true });
+  document.addEventListener("submit-ready", loadOpened, { once: true });
 }

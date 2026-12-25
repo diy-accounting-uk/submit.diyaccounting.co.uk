@@ -158,21 +158,15 @@ const paddedCompanyNumber = (number) =>
     .padStart(8, "0");
 
 /**
- * Whether a filer holds the receipt of an accepted Companies House filing of one form, company and period that was sent
- * after a given time. A receipt id starts with the time its filing was sent, so the query reads only the later receipts,
- * and none of the documents filed with them. A receipt that names no company or no period matches nothing.
+ * The Companies House filings of one kind that a filer holds a receipt of, filed for the same client or for none. A receipt
+ * id starts with the time its filing was sent. No document filed with a receipt is read.
  * @param {string} userSub
- * @param {{kind: string, companyNumber: string, periodEnd: string, amended: boolean, sentAt: string}} filing
- * @returns {Promise<boolean>}
+ * @param {{kind: string, clientId?: string}} filing
+ * @returns {Promise<Array<{kind: string, companyNumber: string|undefined, periodEnd: string|undefined, amended: boolean, sentAt: string}>>}
  */
-export async function hasLaterAcceptedFiling(userSub, { kind, companyNumber, periodEnd, amended, sentAt }) {
+export async function listAcceptedFilings(userSub, { kind, clientId }) {
   const tableName = getResourceName("RECEIPTS_DYNAMODB_TABLE_NAME");
-  const isLaterFiling = ({ receiptKind, company, requestCompany, period, requestPeriod, receiptAmended }) =>
-    receiptKind === kind &&
-    Boolean(company ?? requestCompany) &&
-    paddedCompanyNumber(company ?? requestCompany) === paddedCompanyNumber(companyNumber) &&
-    (period ?? requestPeriod) === periodEnd &&
-    Boolean(receiptAmended) === amended;
+  const accepted = [];
   for (const { hashedSub } of subHashCandidates(userSub)) {
     let startKey;
     do {
@@ -181,25 +175,69 @@ export async function hasLaterAcceptedFiling(userSub, { kind, companyNumber, per
         (module) =>
           new module.QueryCommand({
             TableName: tableName,
-            KeyConditionExpression: "hashedSub = :hashedSub AND receiptId > :sentAt",
-            ExpressionAttributeValues: { ":hashedSub": hashedSub, ":sentAt": sentAt },
+            KeyConditionExpression: "hashedSub = :hashedSub",
+            ExpressionAttributeValues: { ":hashedSub": hashedSub },
             ProjectionExpression:
-              "#receipt.receiptKind, #receipt.companyNumber, #receipt.receiptPeriod, #receipt.amended, #receipt.formRequest.companyNumber, #receipt.formRequest.periodEnd",
+              "receiptId, clientId, #receipt.receiptKind, #receipt.companyNumber, #receipt.receiptPeriod, #receipt.amended, #receipt.formRequest.companyNumber, #receipt.formRequest.periodEnd",
             ExpressionAttributeNames: { "#receipt": "receipt" },
             ExclusiveStartKey: exclusiveStartKey,
           }),
       );
-      const found = (response.Items ?? []).some(({ receipt }) =>
-        isLaterFiling({
-          receiptKind: receipt?.receiptKind,
-          company: receipt?.companyNumber,
-          requestCompany: receipt?.formRequest?.companyNumber,
-          period: receipt?.receiptPeriod?.end,
-          requestPeriod: receipt?.formRequest?.periodEnd,
-          receiptAmended: receipt?.amended,
-        }),
+      for (const { receiptId, clientId: receiptClientId, receipt } of response.Items ?? []) {
+        if (receipt?.receiptKind !== kind || (receiptClientId ?? null) !== (clientId ?? null)) continue;
+        accepted.push({
+          kind,
+          companyNumber: receipt.companyNumber ?? receipt.formRequest?.companyNumber,
+          periodEnd: receipt.receiptPeriod?.end ?? receipt.formRequest?.periodEnd,
+          amended: receipt.amended === true,
+          sentAt: receiptId.slice(0, receiptId.indexOf("Z-") + 1),
+        });
+      }
+      startKey = response.LastEvaluatedKey;
+    } while (startKey);
+  }
+  return accepted;
+}
+
+/**
+ * Whether a filer holds the receipt of a Company Tax Return that HMRC accepted for one company and period, filed for the
+ * same client or for none. No document filed with a receipt is read.
+ * @param {string} userSub
+ * @param {{companyNumber: string, periodStart: string, periodEnd: string, clientId?: string}} taxReturn
+ * @returns {Promise<boolean>}
+ */
+export async function hasAcceptedCompanyTaxReturn(userSub, { companyNumber, periodStart, periodEnd, clientId }) {
+  const tableName = getResourceName("RECEIPTS_DYNAMODB_TABLE_NAME");
+  const isTheReturn = ({ receipt, clientId: receiptClientId }) => {
+    const boxes = receipt?.filed?.boxes;
+    const receiptCompany = receipt?.formRequest?.company?.companyNumber ?? boxes?.["2"];
+    return (
+      receipt?.receiptKind === "ct-return" &&
+      (receiptClientId ?? null) === (clientId ?? null) &&
+      Boolean(receiptCompany) &&
+      paddedCompanyNumber(receiptCompany) === paddedCompanyNumber(companyNumber) &&
+      boxes?.["30"] === periodStart &&
+      boxes?.["35"] === periodEnd
+    );
+  };
+  for (const { hashedSub } of subHashCandidates(userSub)) {
+    let startKey;
+    do {
+      const exclusiveStartKey = startKey;
+      const response = await executeDynamoDbCommand(
+        (module) =>
+          new module.QueryCommand({
+            TableName: tableName,
+            KeyConditionExpression: "hashedSub = :hashedSub",
+            ExpressionAttributeValues: { ":hashedSub": hashedSub },
+            ProjectionExpression:
+              "clientId, #receipt.receiptKind, #receipt.formRequest.company.companyNumber, #receipt.filed.boxes.#company, #receipt.filed.boxes.#periodStart, #receipt.filed.boxes.#periodEnd",
+            // CT600 boxes 2, 30 and 35: the company's number, and the start and end of the period.
+            ExpressionAttributeNames: { "#receipt": "receipt", "#company": "2", "#periodStart": "30", "#periodEnd": "35" },
+            ExclusiveStartKey: exclusiveStartKey,
+          }),
       );
-      if (found) return true;
+      if ((response.Items ?? []).some(isTheReturn)) return true;
       startKey = response.LastEvaluatedKey;
     } while (startKey);
   }
@@ -408,6 +446,13 @@ function filedBookOf(receipt) {
   return typeof bookId === "string" && typeof product === "string" ? { book: { bookId, product } } : {};
 }
 
+// The accounting period of a Company Tax Return, boxes 30 and 35. Two returns of one long period of account
+// share the period of the form's answers, and each has its own accounting period.
+function accountingPeriodOf(receipt) {
+  const { 30: start, 35: end } = receipt?.filed?.boxes ?? {};
+  return start && end ? { accountingPeriod: { start, end } } : {};
+}
+
 function filedCompanyAndPeriod(receipt) {
   const boxes = receipt?.filed?.boxes;
   const request = receipt?.formRequest;
@@ -513,6 +558,7 @@ export async function listUserReceipts(userSub, clientId) {
           amended: item.receipt?.amended === true,
           ...filedBookOf(item.receipt),
           ...filedCompanyAndPeriod(item.receipt),
+          ...accountingPeriodOf(item.receipt),
           size: Buffer.byteLength(JSON.stringify(item.receipt ?? {})),
         };
       });

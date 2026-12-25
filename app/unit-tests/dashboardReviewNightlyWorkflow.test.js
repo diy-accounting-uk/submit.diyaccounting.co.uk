@@ -6,11 +6,11 @@
 // can leave a figure, a screenshot or a model answer in this public repository's logs, summaries or artifacts.
 
 import { afterEach, beforeEach, describe, it, expect } from "vitest";
-import { execFileSync, spawnSync } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join, resolve, dirname } from "node:path";
+import { readdirSync, readFileSync } from "node:fs";
+import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { githubRepositoryDouble } from "./helpers/githubRepositoryDouble.js";
 
 const AWS_ROLE_STEP = /configure-aws-credentials|\.\/\.github\/actions\/aws-role/;
 
@@ -218,142 +218,80 @@ describe("dashboard-review-nightly.yml", () => {
   });
 });
 
-// Runs the step's own script in a sparse, shallow clone, as the runner does, against a bare
-// repository. The stub gh answers the two API calls as GitHub does: the ref exists, and a commit is
-// made only when expectedHeadOid is the tip of main.
+// Runs the step's own script in a sparse, shallow clone, as the runner does.
 describe("the Commit the report step", () => {
   const REPORT = "operator/dashboard-reviews/REPORT_DASHBOARD_REVIEW_2026-01-02-nightly.md";
-  const GH_STUB = `#!/usr/bin/env node
-const { execFileSync } = require("node:child_process");
-const { appendFileSync, readFileSync, writeFileSync, mkdirSync, rmSync } = require("node:fs");
-const { dirname, join } = require("node:path");
-const args = process.argv.slice(2);
-const { STUB_DIR, GH_TOKEN } = process.env;
-const fail = (message) => { console.error(message); process.exit(1); };
-if (GH_TOKEN !== "app-token") fail("bad credentials");
-if (args[1].endsWith("/git/refs")) fail("gh: Reference already exists (HTTP 422)");
-if (args[1] !== "graphql") fail("unexpected call");
-const { input } = JSON.parse(readFileSync(args[args.indexOf("--input") + 1], "utf8")).variables;
-appendFileSync(join(STUB_DIR, "calls.jsonl"), JSON.stringify(input) + "\\n");
-const other = join(STUB_DIR, "other");
-const git = (...rest) => execFileSync("git", ["-C", other, ...rest], { encoding: "utf8" }).trim();
-git("pull", "-q", "origin", "main");
-if (process.env.STUB_REFUSES) fail("gh: Repository rule violations found");
-if (git("rev-parse", "HEAD") !== input.expectedHeadOid) fail("gh: Expected branch to point to another commit");
-for (const { path, contents } of input.fileChanges.additions) {
-  mkdirSync(dirname(join(other, path)), { recursive: true });
-  writeFileSync(join(other, path), Buffer.from(contents, "base64"));
-}
-for (const { path } of input.fileChanges.deletions) rmSync(join(other, path));
-git("add", "-A");
-git("commit", "-q", "-m", input.message.headline);
-git("push", "-q", "origin", "HEAD:main");
-const oid = git("rev-parse", "HEAD");
-console.log(JSON.stringify({ data: { createCommitOnBranch: { commit: { oid, url: "https://private.example/" + oid } } } }));
-`;
-  let dir;
-  let env;
+  const REFUSED = "github-api-commit: call=createCommitOnBranch http-status=200 type=UNPROCESSABLE\n";
+  let repository;
 
-  const git = (folder, ...args) => execFileSync("git", ["-C", join(dir, folder), ...args], { encoding: "utf8", env }).trim();
-  const put = (folder, file, contents) => {
-    mkdirSync(dirname(join(dir, folder, file)), { recursive: true });
-    writeFileSync(join(dir, folder, file), contents);
-  };
-  const landOnMain = (file, contents) => {
-    put("other", file, contents);
-    git("other", "add", "-A");
-    git("other", "commit", "-q", "-m", "a private subject");
-    git("other", "push", "-q", "origin", "HEAD:main");
-  };
-  const runStep = (extra = {}) => {
-    const step = jobBlock("write").split("- name: Commit the report\n")[1];
-    const script = step
-      .split("run: |\n")[1]
-      .match(/^(?: {10}.*\n|\n)+/)[0]
-      .replaceAll(/^ {10}/gm, "");
-    const { status, stdout, stderr } = spawnSync("bash", ["-e", "-c", script], {
-      cwd: join(dir, "private"),
-      encoding: "utf8",
-      env: { ...env, ...extra },
-    });
-    return { status, log: stdout + stderr };
-  };
-  const filesOnMain = () => git("remote.git", "ls-tree", "-r", "--name-only", "main").split("\n");
-  const commitRequests = () =>
-    readFileSync(join(dir, "calls.jsonl"), "utf8")
-      .trim()
-      .split("\n")
-      .map((line) => JSON.parse(line));
+  const runStep = (extra = {}) =>
+    repository.runStep(jobBlock("write").split("- name: Commit the report\n")[1], { cwd: "private", ...extra });
+  const onMain = (file) => repository.git("remote.git", "show", `main:${file}`);
 
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), "commit-report-"));
-    env = {
-      ...process.env,
-      PATH: `${join(dir, "bin")}:${process.env.PATH}`,
-      HOME: dir,
-      GIT_CONFIG_NOSYSTEM: "1",
-      GIT_AUTHOR_NAME: "test",
-      GIT_AUTHOR_EMAIL: "test@example.com",
-      GIT_COMMITTER_NAME: "test",
-      GIT_COMMITTER_EMAIL: "test@example.com",
-      STUB_DIR: dir,
-      GH_TOKEN: "app-token",
-      GITHUB_WORKSPACE: ROOT,
-      RUNNER_TEMP: dir,
-      PRIVATE_REPO: "owner/private",
-    };
-    put("bin", "gh", GH_STUB);
-    chmodSync(join(dir, "bin/gh"), 0o755);
-    mkdirSync(join(dir, "remote.git"));
-    git("remote.git", "init", "-q", "--bare", "-b", "main");
-    mkdirSync(join(dir, "other"));
-    git("other", "init", "-q", "-b", "main");
-    git("other", "remote", "add", "origin", join(dir, "remote.git"));
-    put("other", "finance/kept.md", "kept");
-    landOnMain("operator/dashboard-reviews/earlier.md", "earlier");
-    execFileSync("git", ["clone", "-q", "--depth", "1", "--sparse", `file://${join(dir, "remote.git")}`, join(dir, "private")], { env });
-    git("private", "sparse-checkout", "set", "operator/dashboard-reviews");
-    put("private", REPORT, "the report");
+    repository = githubRepositoryDouble(ROOT);
+    repository.landOnMain("operator/dashboard-reviews/earlier.md", "earlier");
+    repository.clone("private", "--sparse");
+    repository.git("private", "sparse-checkout", "set", "operator/dashboard-reviews");
+    repository.put("private", REPORT, "the report");
   });
 
-  afterEach(() => rmSync(dir, { recursive: true, force: true }));
+  afterEach(() => repository.remove());
 
   it("puts the report on main and prints one fixed line", () => {
     expect(runStep()).toEqual({ status: 0, log: "The report is committed.\n" });
-    expect(filesOnMain()).toEqual(["finance/kept.md", "operator/dashboard-reviews/earlier.md", REPORT].sort());
-    expect(git("remote.git", "show", `main:${REPORT}`)).toBe("the report");
-    expect(commitRequests()[0].message.headline).toMatch(/^Nightly dashboard review \d{4}-\d\d-\d\d$/);
+    expect(repository.filesOnMain()).toEqual(["finance/kept.md", "operator/dashboard-reviews/earlier.md", REPORT].sort());
+    expect(onMain(REPORT)).toBe("the report");
+    expect(repository.commitRequests()[0].message.headline).toMatch(/^Nightly dashboard review \d{4}-\d\d-\d\d$/);
   });
 
   it("commits onto the new main when main moved, and keeps what landed in between", () => {
-    landOnMain("finance/landed.md", "landed");
-    landOnMain("operator/dashboard-reviews/earlier.md", "changed by a person");
+    repository.landOnMain("finance/landed.md", "landed");
+    repository.landOnMain("operator/dashboard-reviews/earlier.md", "changed by a person");
 
     expect(runStep()).toEqual({ status: 0, log: "The report is committed.\n" });
 
-    expect(filesOnMain()).toContain("finance/landed.md");
-    expect(git("remote.git", "show", "main:operator/dashboard-reviews/earlier.md")).toBe("changed by a person");
-    expect(git("remote.git", "show", `main:${REPORT}`)).toBe("the report");
-    const requests = commitRequests();
+    expect(repository.filesOnMain()).toContain("finance/landed.md");
+    expect(onMain("operator/dashboard-reviews/earlier.md")).toBe("changed by a person");
+    expect(onMain(REPORT)).toBe("the report");
+    const requests = repository.commitRequests();
     expect(requests).toHaveLength(2);
     expect(requests[1].fileChanges.additions.map(({ path }) => path)).toEqual([REPORT]);
     expect(requests[1].fileChanges.deletions).toEqual([]);
   });
 
-  it("fails after one try when the commit is refused and main has not moved", () => {
-    expect(runStep({ STUB_REFUSES: "1" })).toEqual({ status: 1, log: "::error::The commit was refused and main has not moved.\n" });
-    expect(commitRequests()).toHaveLength(1);
+  it("names the refused call and fails after one try when main has not moved", () => {
+    expect(runStep({ STUB_REFUSES: "createCommitOnBranch" })).toEqual({
+      status: 1,
+      log: `${REFUSED}::error::The commit was refused and main has not moved.\n`,
+    });
+    expect(repository.commitRequests()).toHaveLength(1);
   });
 
-  it("fails after two tries when the commit is refused on the new main as well", () => {
-    landOnMain("finance/landed.md", "landed");
-    expect(runStep({ STUB_REFUSES: "1" })).toEqual({ status: 1, log: "::error::The commit was refused again after main moved.\n" });
-    expect(commitRequests()).toHaveLength(2);
+  it("names the refused call and fails after two tries when the new main is refused as well", () => {
+    repository.landOnMain("finance/landed.md", "landed");
+    expect(runStep({ STUB_REFUSES: "createCommitOnBranch" })).toEqual({
+      status: 1,
+      log: `${REFUSED}::error::The commit was refused again after main moved.\n`,
+    });
+    expect(repository.commitRequests()).toHaveLength(2);
+  });
+
+  it("says that no call was refused when the script stops before its calls", () => {
+    repository.git("private", "clean", "-fdq");
+    expect(runStep()).toEqual({
+      status: 1,
+      log: "github-api-commit: stopped outside its API calls\n::error::The commit was refused and main has not moved.\n",
+    });
+    expect(repository.calls()).toEqual([]);
   });
 
   it("does not overwrite the same report when another commit put it on main", () => {
-    landOnMain(REPORT, "another report");
-    expect(runStep()).toEqual({ status: 1, log: "::error::The commit was refused again after main moved.\n" });
-    expect(git("remote.git", "show", `main:${REPORT}`)).toBe("another report");
+    repository.landOnMain(REPORT, "another report");
+    expect(runStep()).toEqual({
+      status: 1,
+      log: "github-api-commit: call=createCommitOnBranch http-status=200 type=STALE_DATA\n::error::The commit was refused again after main moved.\n",
+    });
+    expect(onMain(REPORT)).toBe("another report");
   });
 });

@@ -35,6 +35,9 @@ export async function serveFilingResultRecord(page) {
     "submission-record",
     "review-links",
     "ct600-fields",
+    "company-tax-differences",
+    "micro-profit-and-loss",
+    "pounds",
     "balance-sheet-headings",
     "company-size",
     "long-period",
@@ -54,6 +57,9 @@ export async function serveRegisteredChange(page) {
     "filing-failure",
     "bundles-href",
     "ct600-fields",
+    "company-tax-differences",
+    "micro-profit-and-loss",
+    "pounds",
     "ct600-source-cells",
     "accounts-page-lines",
     "balance-sheet-headings",
@@ -86,6 +92,9 @@ export async function serveHmrcWrite(page) {
     "itsa-year-end-fields",
     "field-detail",
     "ct600-fields",
+    "company-tax-differences",
+    "micro-profit-and-loss",
+    "pounds",
     "ct600-source-cells",
     "accounts-page-lines",
     "balance-sheet-headings",
@@ -143,8 +152,18 @@ export function serveSelfEmploymentExpenses(page) {
   return serveFile(page, "**/lib/self-employment-expenses.js", "lib/self-employment-expenses.js", "application/javascript");
 }
 
-// The real UK property period field module, for the quarterly update and amend pages.
-export function serveUkPropertyPeriodFields(page) {
+// The scripts that build the UK property figures that fill from records.
+export async function serveUkPropertyRecordsFields(page) {
+  for (const name of ["lib/self-employment-expenses.js", "lib/uk-property-records.js", "lib/long-date.js", "widgets/books-import.js"]) {
+    await serveFile(page, `**/${name}`, name, "application/javascript");
+  }
+}
+
+// The real UK property period field module, for the quarterly update and amend pages, with the
+// records statement it stands on.
+export async function serveUkPropertyPeriodFields(page) {
+  await serveFile(page, "**/lib/uk-property-records.js", "lib/uk-property-records.js", "application/javascript");
+  await serveFile(page, "**/lib/long-date.js", "lib/long-date.js", "application/javascript");
   return serveFile(page, "**/lib/uk-property-period-fields.js", "lib/uk-property-period-fields.js", "application/javascript");
 }
 
@@ -157,7 +176,10 @@ const FOREIGN_PROPERTY_REGISTER_MODULES = [
   "long-period.js",
   "first-accounts.js",
   "balance-sheet-headings.js",
+  "micro-profit-and-loss.js",
   "company-size.js",
+  "company-tax-differences.js",
+  "pounds.js",
   "ct600-source-cells.js",
   "accounts-page-lines.js",
 ];
@@ -174,6 +196,8 @@ export async function serveForeignPropertyScripts(page) {
   await serveFile(page, "**/lib/foreign-property-fields.js", "lib/foreign-property-fields.js", "application/javascript");
   await serveFile(page, "**/widgets/foreign-property-entries.js", "widgets/foreign-property-entries.js", "application/javascript");
   await serveFile(page, "**/lib/foreign-property-period-form.js", "lib/foreign-property-period-form.js", "application/javascript");
+  await serveFile(page, "**/lib/records-fill-rules.js", "lib/records-fill-rules.js", "application/javascript");
+  await serveFile(page, "**/lib/foreign-property-records.js", "lib/foreign-property-records.js", "application/javascript");
 }
 
 export function serveFormErrors(page) {
@@ -256,6 +280,61 @@ export async function serveFilingResultPanel(page) {
   await serveFile(page, "**/lib/itsa-filing-result.js", "lib/itsa-filing-result.js", "application/javascript");
 }
 
+// The figures from the person's records on a self-employment form, with a card that reads no file. A test that serves the
+// real widgets/books-import.js after this gets the real card.
+async function serveRecordsStatement(page) {
+  for (const name of [
+    "records-statement",
+    "self-employment-records",
+    "self-employment-check",
+    "self-employment-expense-basis",
+    "itsa-check-page",
+    "review-change",
+    "field-detail",
+    "ct600-fields",
+    "company-tax-differences",
+    "micro-profit-and-loss",
+    "pounds",
+    "first-accounts",
+    "balance-sheet-headings",
+    "company-size",
+    "ct600-source-cells",
+    "accounts-page-lines",
+    "vat-statement",
+    "records-questions",
+    "vat-return-record",
+    "vat-box-labels",
+    "book-store",
+    "diya-gl-link",
+    "diya-gl-site",
+    "diya-gl-book-name",
+    "long-date",
+  ]) {
+    await serveFile(page, `**/lib/${name}.js`, `lib/${name}.js`, "application/javascript");
+  }
+  await page.route("**/widgets/books-import.js", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/javascript",
+      // An element with the id booksImport is window.booksImport until a script sets it.
+      body: `if (typeof window.booksImport?.mount !== "function") {
+        window.booksImport = { mount: () => {}, applyPendingHandoff: () => {} };
+      }`,
+    }),
+  );
+}
+
+// Puts figures in the read-only fields of a self-employment form, as a fill from the person's records does.
+export async function putRecordsFigures(page, figures) {
+  await page.evaluate((values) => {
+    for (const [id, value] of Object.entries(values)) {
+      const field = document.getElementById(id);
+      if (!field.readOnly) throw new Error(`${id} does not fill from records`);
+      field.value = value;
+    }
+  }, figures);
+}
+
 export async function serveItsaPageScripts(page) {
   await page.route("**/lib/hmrc-scope-check.js", async (route) => {
     await route.fulfill({
@@ -287,8 +366,10 @@ export async function serveItsaPageScripts(page) {
   await serveFile(page, "**/lib/submission-record.js", "lib/submission-record.js", "application/javascript");
   await serveFile(page, "**/lib/review-links.js", "lib/review-links.js", "application/javascript");
   await serveFile(page, "**/lib/itsa-calculation-record.js", "lib/itsa-calculation-record.js", "application/javascript");
+  await serveFile(page, "**/lib/foreign-property-names.js", "lib/foreign-property-names.js", "application/javascript");
   await serveFile(page, "**/lib/itsa-submission-record.js", "lib/itsa-submission-record.js", "application/javascript");
   await serveFilingResultPanel(page);
+  await serveRecordsStatement(page);
   await serveSelfEmploymentExpenses(page);
   await serveUkPropertyPeriodFields(page);
   await serveItsaSubmissionModel(page);

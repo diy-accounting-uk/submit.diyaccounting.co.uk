@@ -13,7 +13,8 @@ window.CarriedIdentifiers.bind("businessId", document.getElementById("businessId
 window.CarriedIdentifiers.bind("taxYear", document.getElementById("taxYear"));
 
 const PENDING_KEY = "pendingForeignPropertyBsasRequest";
-const MONEY_HINT = siteText("itsa.money-example", "For example, £600 or £193.54");
+// HMRC takes this figure up to 2025-26 and returns 0 for it in the summary, before and after an adjustment.
+const RESIDENTIAL_COST_ID = "residentialFinancialCost";
 
 // The figures HMRC lets a person adjust in one entry: the same names as the UK property adjustment,
 // with the premium for a lease grant, the other expense lines and one total for all expenses.
@@ -44,23 +45,31 @@ const ITEMISED_EXPENSE_FIELDS = [
   { id: "travelCosts", label: siteText("itsa.field-travel-costs", "Travel costs") },
   { id: "other", label: siteText("itsa.field-other-property-expenses", "Other property expenses") },
   {
-    id: "residentialFinancialCost",
+    id: RESIDENTIAL_COST_ID,
     label: siteText("itsa.field-residential-property-finance-costs", "Residential property finance costs"),
   },
 ];
 
 const CONSOLIDATED_FIELD = { id: "consolidatedExpenses", label: siteText("itsa-fp-adjustments.one-total", "Expenses as one total") };
 
-// Furnished holiday lettings in the EEA, adjusted up to 2024-25: rents only, and no residential
-// finance costs.
-const FHL_PREFIX = "adjust-fhl";
-const FHL_NAME = siteText("itsa.fhl-eea", "Furnished holiday lettings in the EEA");
-const FHL_INCOME_FIELDS = [INCOME_FIELDS[0]];
-const FHL_ITEMISED_EXPENSE_FIELDS = ITEMISED_EXPENSE_FIELDS.filter((field) => field.id !== "residentialFinancialCost");
+const ADJUSTABLE_FIELDS = [
+  ...INCOME_FIELDS.map((field) => ({ ...field, group: "income" })),
+  ...[...ITEMISED_EXPENSE_FIELDS, CONSOLIDATED_FIELD].map((field) => ({ ...field, group: "expenses" })),
+];
 
-let triggered = { nino: "", taxYear: "", calculationId: "" };
+// HMRC's service guide: a quarterly update or an annual submission after an adjustment makes it invalid.
+const ENDS_WITH_UPDATE = siteText(
+  "itsa.adjustment-ends-with-update",
+  "A quarterly update or an annual submission that you send after a year-end adjustment cancels the adjustment. Send those first. If you send one later, request the summary and send the adjustment again.",
+);
+
+let triggered = { nino: "", taxYear: "", calculationId: "", periodStart: "", periodEnd: "" };
 let adjustableEntries = [];
 let summaryCalculation = null;
+// What HMRC answered, and the names of its properties: the summary as the page draws it.
+let summaryShown = null;
+// The changes that the records make, by country or property, or null before a fill.
+let adjustments = null;
 
 function el(tag, props = {}, children = []) {
   const node = document.createElement(tag);
@@ -104,7 +113,7 @@ function entryKeyName(taxYear) {
 
 // The entries of the summary that the adjustment can change: one for each country up to 2025-26, one
 // for each property from 2026-27. Each is { key, name, detail } where detail is HMRC's figures.
-function adjustableEntriesOf(bsas, taxYear) {
+function adjustableEntriesOf(bsas, taxYear, propertyNames) {
   const countries = bsas?.adjustableSummaryCalculation?.countryLevelDetail || [];
   if (entryKeyName(taxYear) === "countryCode") {
     return countries.map((detail) => ({ key: detail.countryCode, name: window.countryCodes.countryName(detail.countryCode), detail }));
@@ -112,7 +121,12 @@ function adjustableEntriesOf(bsas, taxYear) {
   return countries.flatMap((country) =>
     (country.propertyLevelDetail || []).map((detail) => ({
       key: detail.propertyId,
-      name: `Property ${detail.propertyId} (${window.countryCodes.countryName(country.countryCode)})`,
+      name:
+        propertyNames.get(detail.propertyId) ??
+        siteText("itsa-fp-adjustments.property-in-country", "Property {id} ({country})", {
+          id: detail.propertyId,
+          country: window.countryCodes.countryName(country.countryCode),
+        }),
       detail,
     })),
   );
@@ -139,15 +153,28 @@ async function retrieveSummary(criteria, calculationId, hmrcGrantId) {
   return window.getBsasForeignProperty(criteria.nino, calculationId, criteria.taxYear, hmrcGrantId, govClientHeaders, false, scenario);
 }
 
-// A country's or a property's field is led by its SA106 box. The SA106 has no box of its own for
-// the furnished holiday lettings in the EEA, so their fields keep their labels.
-function moneyGroup(prefix, field) {
-  const group = { id: `${prefix}-${field.id}`, label: field.label };
-  if (prefix === FHL_PREFIX) return window.selfEmploymentExpenses.moneyGroup(group, MONEY_HINT);
-  return window.foreignPropertyRegister.moneyGroup(field.id, group, MONEY_HINT);
+const labelOf = (field) => ADJUSTABLE_FIELDS.find(({ id }) => field.endsWith(`.${id}`))?.label ?? field;
+
+// One change, read from the journals of the records, with what it makes of HMRC's figure. A country's or a property's field ends with its SA106 box.
+function adjustmentGroup(prefix, { id, label, group }, { amount }, detail) {
+  const inputId = `${prefix}-${id}`;
+  const held = calculatedFigure(detail, group, id) ?? 0;
+  const note =
+    id === RESIDENTIAL_COST_ID
+      ? siteText(
+          "itsa-fp-adjustments.residential-left-out",
+          "HMRC leaves this figure out of the year-end summary, so your totals stay the same.",
+        )
+      : siteText("itsa-fp-adjustments.sum-after-change", "HMRC has {held}. After your change: {after}.", {
+          held: window.formatGbp(held),
+          after: window.formatGbp(held + amount),
+        });
+  return window.foreignPropertyRegister.recordFigure(id, { id: inputId, label, amount }, [
+    el("p", { id: `${inputId}-sum`, className: "hint", textContent: note }),
+  ]);
 }
 
-function mountAdjustmentFields() {
+function drawAdjustments() {
   const container = document.getElementById("adjustEntries");
   if (adjustableEntries.length === 0) {
     container.replaceChildren(
@@ -161,66 +188,57 @@ function mountAdjustmentFields() {
     );
     return;
   }
+  if (!adjustments) {
+    container.replaceChildren(
+      el("p", { className: "vat-box-pending", textContent: siteText("vat.statement-pending", "Fills from your records") }),
+    );
+    return;
+  }
   container.replaceChildren(
-    ...adjustableEntries.map((entry, index) => {
+    window.foreignPropertyRegister.boxesLine(),
+    ...adjustments.map((entry, index) => {
       const prefix = `adjust-${index + 1}`;
+      const { detail } = adjustableEntries.find(({ key }) => key === entry.key);
+      const changed = ADJUSTABLE_FIELDS.filter(({ group, id }) => entry.figures[`${group}.${id}`]);
       return el("fieldset", { className: "form-group foreign-property-entry", id: prefix }, [
         el("legend", { textContent: entry.name }),
-        el("h4", { textContent: siteText("itsa.income", "Income") }),
-        ...INCOME_FIELDS.map((field) => moneyGroup(prefix, field)),
-        el("details", { className: "field-group", id: `${prefix}-expenses` }, [
-          el("summary", { textContent: siteText("itsa.expenses", "Expenses") }),
-          el("p", {
-            className: "hint",
-            textContent: siteText("itsa.itemised-or-total", "Enter the itemised expenses or one total, not both."),
-          }),
-          ...ITEMISED_EXPENSE_FIELDS.map((field) => moneyGroup(prefix, field)),
-          moneyGroup(prefix, CONSOLIDATED_FIELD),
-        ]),
+        ...changed.map((field) => adjustmentGroup(prefix, field, entry.figures[`${field.group}.${field.id}`], detail)),
       ]);
     }),
   );
 }
 
-function hasFhlSection(taxYear) {
-  return window.itsaSubmissionModel.resolveItsaSubmissionModel(taxYear) === "dated";
+const records = window.foreignPropertyRecords.create({
+  statement: document.getElementById("recordsStatement"),
+  form: () => triggered,
+  onEmpty: () => {
+    adjustments = null;
+    drawAdjustments();
+  },
+});
+
+function showAdjustments(result, fillSource) {
+  adjustments = result.entries;
+  drawAdjustments();
+  records.showFill(fillSource);
+  return [];
 }
 
-function mountFhlFields(taxYear) {
-  const container = document.getElementById("adjustFhl");
-  if (!hasFhlSection(taxYear)) {
-    container.replaceChildren();
-    return;
-  }
-  container.replaceChildren(
-    el("fieldset", { className: "form-group foreign-property-entry", id: FHL_PREFIX }, [
-      el("legend", { textContent: FHL_NAME }),
-      el("p", {
-        className: "hint",
-        textContent: siteText("itsa-fp-adjustments.fhl-hint", "Only for tax years up to 2024-25. Leave blank if you had none."),
-      }),
-      el("h4", { textContent: siteText("itsa.income", "Income") }),
-      ...FHL_INCOME_FIELDS.map((field) => moneyGroup(FHL_PREFIX, field)),
-      el("details", { className: "field-group", id: `${FHL_PREFIX}-expenses` }, [
-        el("summary", { textContent: siteText("itsa.expenses", "Expenses") }),
-        el("p", {
-          className: "hint",
-          textContent: siteText("itsa.itemised-or-total", "Enter the itemised expenses or one total, not both."),
-        }),
-        ...FHL_ITEMISED_EXPENSE_FIELDS.map((field) => moneyGroup(FHL_PREFIX, field)),
-        moneyGroup(FHL_PREFIX, CONSOLIDATED_FIELD),
-      ]),
-    ]),
-  );
+// What the fill needs of HMRC's summary: its accounting period, and which countries or properties it holds, each with
+// one total of its expenses or with single ones.
+function summaryForFill() {
+  const holdsTotal = ({ detail }) => detail.expenses?.consolidatedExpenses !== undefined;
+  const held = new Map(adjustableEntries.map((entry) => [entry.key, { name: entry.name, holdsTotal: holdsTotal(entry) }]));
+  return { ...triggered, held };
 }
 
-function displaySummary(bsas, taxYear) {
+function displaySummary(bsas, taxYear, propertyNames = new Map()) {
   const calculation = bsas?.adjustableSummaryCalculation;
   HmrcFieldTable.mountFieldTable(document.getElementById("summaryDetails"), HmrcFieldTable.foreignPropertySummaryRows(calculation), {
     caption: siteText("itsa.year-end-summary", "Year-end summary"),
   });
   summaryCalculation = calculation;
-  adjustableEntries = adjustableEntriesOf(bsas, taxYear);
+  adjustableEntries = adjustableEntriesOf(bsas, taxYear, propertyNames);
   document.getElementById("summaryEntries").replaceChildren(
     ...adjustableEntries.map((entry, index) => {
       const tableContainer = el("div", { id: `summary-entry-${index + 1}` });
@@ -234,8 +252,9 @@ function displaySummary(bsas, taxYear) {
       return el("section", { className: "foreign-summary-entry" }, [el("h4", { textContent: entry.name }), tableContainer]);
     }),
   );
-  mountAdjustmentFields();
-  mountFhlFields(taxYear);
+  summaryShown = { bsas, names: [...propertyNames] };
+  document.getElementById("adjustmentEnds").textContent = ENDS_WITH_UPDATE;
+  drawAdjustments();
 }
 
 async function runTriggerAndRetrieve(criteria, hmrcGrantId) {
@@ -262,20 +281,35 @@ async function runTriggerAndRetrieve(criteria, hmrcGrantId) {
         criteria.testScenario,
       ),
   );
-  triggered = { nino: criteria.nino, taxYear: criteria.taxYear, calculationId: triggerResult.calculationId };
+  window.booksImport.forgetBook();
+  records.empty();
+  triggered = {
+    nino: criteria.nino,
+    taxYear: criteria.taxYear,
+    calculationId: triggerResult.calculationId,
+    periodStart: criteria.accountingPeriodStartDate,
+    periodEnd: criteria.accountingPeriodEndDate,
+  };
   showStatus(siteText("itsa.year-end-retrieving", "Retrieving year-end summary..."), "info");
   const bsas = await retrieveSummary(criteria, triggered.calculationId, hmrcGrantId);
-  displaySummary(bsas, criteria.taxYear);
+  const { foreignPropertyNames } = await import("../../lib/foreign-property-names.js");
+  displaySummary(bsas, criteria.taxYear, await foreignPropertyNames(criteria, hmrcGrantId, govClientHeaders));
   document.getElementById("triggerForm").style.display = "none";
   document.getElementById("summaryContainer").style.display = "block";
   hideStatus();
 }
 
-const FIELD_LABELS = Object.fromEntries(
-  [...INCOME_FIELDS, ...ITEMISED_EXPENSE_FIELDS, CONSOLIDATED_FIELD].map((field) => [field.id, field.label]),
-);
+const FIELD_LABELS = Object.fromEntries(ADJUSTABLE_FIELDS.map((field) => [field.id, field.label]));
 
-// One row for each figure the person adjusted: the figure HMRC calculated and the figure now held.
+// The figure HMRC calculated for one line. Its one total of the expenses is there for an entry that reported them itemised too.
+function calculatedFigure(detail, group, id) {
+  return id === CONSOLIDATED_FIELD.id ? (detail?.expenses?.[id] ?? detail?.totalExpenses) : detail?.[group]?.[id];
+}
+
+// What an adjustment adds to HMRC's figure.
+const changeOf = (id, value) => (id === RESIDENTIAL_COST_ID ? 0 : value);
+
+// One row for each figure the person adjusted: the figure HMRC calculated, the change, and the figure after it.
 function adjustedFigureRows(adjustDetails) {
   const rows = [];
   for (const sent of adjustDetails.foreignProperty || []) {
@@ -283,34 +317,23 @@ function adjustedFigureRows(adjustDetails) {
     const held = adjustableEntries.find((entry) => entry.key === key);
     for (const group of ["income", "expenses"]) {
       for (const [id, value] of Object.entries(sent[group] || {})) {
-        rows.push([`${held?.name ?? key}: ${FIELD_LABELS[id]}`, held?.detail?.[group]?.[id], value]);
+        const before = calculatedFigure(held?.detail, group, id) ?? 0;
+        rows.push([`${held?.name ?? key}: ${FIELD_LABELS[id]}`, before, value, before + changeOf(id, value)]);
       }
-    }
-  }
-  for (const group of ["income", "expenses"]) {
-    for (const [id, value] of Object.entries(adjustDetails.foreignFhlEea?.[group] || {})) {
-      rows.push([`${FHL_NAME}: ${FIELD_LABELS[id]}`, undefined, value]);
     }
   }
   return rows;
 }
 
-// The summary's income, expenses and net profit before the adjustment and after it. An entry that
-// sent one total for its expenses replaces that entry's expenses; otherwise each figure replaces HMRC's.
+// The summary's income, expenses and net profit before the adjustment and after it. HMRC adds each
+// adjustment to the figure it calculated.
 function totalsAfterAdjustment(calculation, adjustDetails) {
-  let incomeChange = 0;
-  let expensesChange = 0;
-  for (const sent of adjustDetails.foreignProperty || []) {
-    const held = adjustableEntries.find((entry) => entry.key === (sent.countryCode ?? sent.propertyId));
-    const before = (group, id) => held?.detail?.[group]?.[id] ?? 0;
-    for (const [id, value] of Object.entries(sent.income || {})) incomeChange += value - before("income", id);
-    const expenses = sent.expenses || {};
-    if (expenses.consolidatedExpenses !== undefined) {
-      expensesChange += expenses.consolidatedExpenses - (held?.detail?.totalExpenses ?? 0);
-    } else {
-      for (const [id, value] of Object.entries(expenses)) expensesChange += value - before("expenses", id);
-    }
-  }
+  const changeIn = (group) =>
+    (adjustDetails.foreignProperty || [])
+      .flatMap((sent) => Object.entries(sent[group] || {}))
+      .reduce((sum, [id, value]) => sum + changeOf(id, value), 0);
+  const incomeChange = changeIn("income");
+  const expensesChange = changeIn("expenses");
   const income = { before: calculation.totalIncome ?? 0, after: (calculation.totalIncome ?? 0) + incomeChange };
   const expenses = { before: calculation.totalExpenses ?? 0, after: (calculation.totalExpenses ?? 0) + expensesChange };
   return [
@@ -325,15 +348,20 @@ function totalsAfterAdjustment(calculation, adjustDetails) {
 }
 
 // The result states what HMRC accepted (the tax year and HMRC's references) above the figures adjusted.
+function filedWords(zeroAdjustments) {
+  return zeroAdjustments
+    ? siteText("itsa.result-filed-foreign-property-confirmed", "Foreign property year-end summary, confirmed with no adjustments")
+    : siteText("itsa.result-filed-foreign-property-adjustment", "Foreign property year-end summary, adjusted");
+}
+
 async function displayResult(result, adjustDetails = {}) {
   const { renderItsaFilingResult } = await import("../../lib/itsa-filing-result.js");
   renderItsaFilingResult(document.getElementById("adjustmentResults"), {
     heading: siteText("itsa.result-adjustment-submitted", "Adjustment submitted"),
-    filed: adjustDetails.zeroAdjustments
-      ? siteText("itsa.result-filed-foreign-property-confirmed", "Foreign property year-end summary, confirmed with no adjustments")
-      : siteText("itsa.result-filed-foreign-property-adjustment", "Foreign property year-end summary, adjusted"),
+    filed: filedWords(adjustDetails.zeroAdjustments),
     filing: adjustDetails,
     result,
+    partOfTaxReturn: true,
     idReference: { label: siteText("itsa.result-calculation-id", "HMRC calculation ID"), value: adjustDetails.calculationId },
   });
 }
@@ -343,7 +371,8 @@ function showAdjustmentResult(adjustDetails) {
   const columns = [
     { label: siteText("widget.field-item", "Item") },
     { label: siteText("itsa-fp-adjustments.hmrc-calculated", "HMRC calculated"), kind: "money" },
-    { label: siteText("itsa-fp-adjustments.now-held", "Now held"), kind: "money" },
+    { label: siteText("itsa-fp-adjustments.your-adjustment", "Your adjustment"), kind: "money" },
+    { label: siteText("itsa-fp-adjustments.after-adjustment", "After the adjustment"), kind: "money" },
   ];
   const figures = adjustedFigureRows(adjustDetails);
   const parts = [];
@@ -371,6 +400,7 @@ function showAdjustmentResult(adjustDetails) {
     );
     parts.push(el("h4", { textContent: siteText("itsa-fp-adjustments.year-end-totals", "Your year-end totals") }), totals);
   }
+  parts.push(el("p", { id: "adjustmentEndsNote", className: "hint", textContent: ENDS_WITH_UPDATE }));
   container.replaceChildren(...parts);
 }
 
@@ -409,6 +439,7 @@ async function runRequest(request, hmrcGrantId) {
         },
         () => sendAdjustment(request, hmrcGrantId),
       );
+      return "filed";
     }
   } catch (error) {
     // A failure fileWithHmrc has shown in the panel gets no message of the page's own.
@@ -427,11 +458,13 @@ async function runRequest(request, hmrcGrantId) {
         "error",
       );
     }
+    return "not-filed";
   } finally {
     hideLoading();
   }
 }
 
+// Answers what became of the request: "filed", "leaving" for HMRC's sign-in, or "not-filed".
 async function ensureAuthorizedThen(request) {
   const hmrcGrantId = window.hmrcScopeCheck.storedGrantId();
   const scopeSufficient = hmrcGrantId && window.hmrcScopeCheck ? await window.hmrcScopeCheck.isTokenSufficient() : !!hmrcGrantId;
@@ -451,13 +484,14 @@ async function ensureAuthorizedThen(request) {
         window.__correlation?.prepareRedirect?.();
       } catch {}
       window.location.href = authResponseUrl;
+      return "leaving";
     } catch (error) {
       showStatus(siteText("widget.hmrc-auth-failed", "Authentication failed: {reason}", { reason: error.message }), "error");
       hideLoading();
+      return "not-filed";
     }
-    return;
   }
-  await runRequest(request, hmrcGrantId);
+  return runRequest(request, hmrcGrantId);
 }
 
 async function continueAfterOAuth() {
@@ -467,12 +501,23 @@ async function continueAfterOAuth() {
   sessionStorage.removeItem(PENDING_KEY);
   sessionStorage.removeItem("currentActivity");
   sessionStorage.removeItem("oauth_state");
+  if (pending.action === "adjust") restoreSummary(pending.kept);
   if ((await window.EntitlementStatus?.activityBundleHeld()) === false) {
     window.EntitlementStatus.showPassNeeded("hmrc");
     return;
   }
   if (pending.action === "trigger") document.getElementById("taxYear").value = pending.criteria.taxYear;
   await runRequest(pending, hmrcGrantId);
+}
+
+// Draws the summary and the changes again for a person who comes back from HMRC's sign-in with an adjustment.
+function restoreSummary(kept) {
+  if (!kept) return;
+  ({ triggered, adjustments } = kept);
+  displaySummary(kept.summaryShown.bsas, triggered.taxYear, new Map(kept.summaryShown.names));
+  records.restore(kept.fill);
+  document.getElementById("triggerForm").style.display = "none";
+  document.getElementById("summaryContainer").style.display = "block";
 }
 
 async function requestYearEndSummary(event) {
@@ -512,119 +557,79 @@ async function requestYearEndSummary(event) {
 // One filing at a time: a second press while one is in flight does nothing, and the button is disabled until it settles.
 const handleTriggerFormSubmission = window.guardOnce(requestYearEndSummary, "triggerBtn");
 
-// One entry's figures as { income, expenses }, leaving out a field that is blank.
-function readEntryFigures(prefix, incomeFields = INCOME_FIELDS, itemisedExpenseFields = ITEMISED_EXPENSE_FIELDS) {
-  const read = (field) => {
-    const text = document.getElementById(`${prefix}-${field.id}`).value;
-    return String(text).trim() === "" ? undefined : window.parseMoneyInput(text);
-  };
-  const collect = (fields) =>
-    Object.fromEntries(fields.map((field) => [field.id, read(field)]).filter(([, value]) => value !== undefined && value !== null));
-  return { income: collect(incomeFields), expenses: collect([...itemisedExpenseFields, CONSOLIDATED_FIELD]) };
-}
-
-// The problems that stop an adjustment: an entry with one total and itemised expenses together.
-function adjustmentProblems(figuresByEntry, fhlFigures) {
-  const sections = figuresByEntry.map((figures, index) => ({
-    figures,
-    name: adjustableEntries[index].name,
-    prefix: `adjust-${index + 1}`,
-  }));
-  if (fhlFigures) sections.push({ figures: fhlFigures, name: FHL_NAME, prefix: FHL_PREFIX });
-  return sections
-    .filter(({ figures }) => figures.expenses.consolidatedExpenses !== undefined && Object.keys(figures.expenses).length > 1)
-    .map(({ name, prefix }) => ({
-      input: document.getElementById(`${prefix}-${CONSOLIDATED_FIELD.id}`),
-      message: siteText(
-        "itsa-fp-adjustments.total-or-itemised",
-        "{name}: enter either the total expenses or the itemised expenses, not both",
-        {
-          name,
-        },
-      ),
-    }));
-}
-
-function buildForeignFhlEea(fhlFigures) {
-  if (!fhlFigures) return undefined;
-  const section = {};
-  if (Object.keys(fhlFigures.income).length > 0) section.income = fhlFigures.income;
-  if (Object.keys(fhlFigures.expenses).length > 0) section.expenses = fhlFigures.expenses;
-  return Object.keys(section).length > 0 ? section : undefined;
-}
-
-function buildForeignProperty(figuresByEntry) {
+// The changes as HMRC takes them: one entry for each country or property.
+function foreignPropertyOf(entries) {
   const keyName = entryKeyName(triggered.taxYear);
-  return figuresByEntry
-    .map((figures, index) => {
-      const entry = { [keyName]: adjustableEntries[index].key };
-      if (Object.keys(figures.income).length > 0) entry.income = figures.income;
-      if (Object.keys(figures.expenses).length > 0) entry.expenses = figures.expenses;
-      return entry;
-    })
-    .filter((entry) => entry.income || entry.expenses);
+  return entries.map(({ key, figures }) => {
+    const entry = { [keyName]: key };
+    ADJUSTABLE_FIELDS.forEach(({ group, id }) => {
+      const figure = figures[`${group}.${id}`];
+      if (figure) entry[group] = { ...entry[group], [id]: figure.amount };
+    });
+    return entry;
+  });
 }
 
-async function fileAdjustment(zeroAdjustments) {
-  const adjustDetails = { nino: triggered.nino, calculationId: triggered.calculationId, taxYear: triggered.taxYear, zeroAdjustments };
+function checkSections() {
+  return adjustments.map(({ name, figures }) => ({
+    title: name,
+    figures: ADJUSTABLE_FIELDS.filter(({ group, id }) => figures[`${group}.${id}`]).map(({ group, id, label }) => ({
+      label,
+      reference: window.foreignPropertyRegister.registeredField(id, { id, label }).reference,
+      ...figures[`${group}.${id}`],
+    })),
+  }));
+}
+
+// The person checks the changes, or that there are none, before anything goes to HMRC.
+async function openCheckPage(zeroAdjustments) {
+  const { nino, calculationId, taxYear, periodStart, periodEnd } = triggered;
+  const adjustDetails = { nino, calculationId, taxYear, zeroAdjustments };
   if (!zeroAdjustments) {
-    if (window.formErrors.reportMoneyProblems()) return;
-    const figuresByEntry = adjustableEntries.map((_, index) => readEntryFigures(`adjust-${index + 1}`));
-    const fhlFigures = hasFhlSection(triggered.taxYear)
-      ? readEntryFigures(FHL_PREFIX, FHL_INCOME_FIELDS, FHL_ITEMISED_EXPENSE_FIELDS)
-      : null;
-    const problems = adjustmentProblems(figuresByEntry, fhlFigures);
+    const problems = records.problems();
     if (problems.length > 0) {
       window.formErrors.showFormErrors(problems);
       return;
     }
-    const foreignProperty = buildForeignProperty(figuresByEntry);
-    const foreignFhlEea = buildForeignFhlEea(fhlFigures);
-    if (foreignProperty.length === 0 && !foreignFhlEea) {
-      window.formErrors.showFormErrors([
-        {
-          input: document.querySelector("#adjustEntries input") || document.getElementById("adjustEntries"),
-          message: siteText("itsa-fp-adjustments.enter-one", "Enter at least one adjustment, or choose Nothing to adjust"),
-        },
-      ]);
-      return;
-    }
-    if (foreignProperty.length > 0) adjustDetails.foreignProperty = foreignProperty;
-    if (foreignFhlEea) adjustDetails.foreignFhlEea = foreignFhlEea;
+    adjustDetails.foreignProperty = foreignPropertyOf(adjustments);
   }
-  const criteria = readCriteria();
   if ((await window.EntitlementStatus?.activityBundleHeld()) === false) {
     window.EntitlementStatus.showPassNeeded("hmrc");
     return;
   }
-  await ensureAuthorizedThen({
-    action: "adjust",
-    adjustDetails,
-    testScenario: criteria.testScenario,
-    runFraudPreventionHeaderValidation: criteria.runFraudPreventionHeaderValidation,
+  const criteria = readCriteria();
+  const { showItsaCheckPage } = await import("../../lib/itsa-check-page.js");
+  const fromRecords = zeroAdjustments ? {} : records.forCheck();
+  showItsaCheckPage(document.getElementById("checkPage"), {
+    kind: "adjustment",
+    nothingToAdjust: zeroAdjustments,
+    form: document.getElementById("summaryContainer"),
+    filed: filedWords(zeroAdjustments),
+    filing: { nino, businessId: criteria.businessId, taxYear, periodStart, periodEnd, businessName: fromRecords.businessName },
+    note: ENDS_WITH_UPDATE,
+    records: fromRecords.records,
+    sections: zeroAdjustments ? [] : checkSections(),
+    onFile: () =>
+      ensureAuthorizedThen({
+        action: "adjust",
+        adjustDetails,
+        testScenario: criteria.testScenario,
+        runFraudPreventionHeaderValidation: criteria.runFraudPreventionHeaderValidation,
+        kept: { triggered, adjustments, summaryShown, fill: records.current() },
+      }),
   });
 }
 
-// One adjustment at a time: a press of either button while one is in flight does nothing, and both buttons are disabled until it settles.
-const adjustmentButtons = {
-  get disabled() {
-    return document.getElementById("submitAdjustmentBtn").disabled;
-  },
-  set disabled(value) {
-    document.getElementById("submitAdjustmentBtn").disabled = value;
-    document.getElementById("zeroAdjustmentsBtn").disabled = value;
-  },
-};
-const fileAdjustmentOnce = window.guardOnce((zeroAdjustments) => fileAdjustment(zeroAdjustments), adjustmentButtons);
-
 document.getElementById("itsaForeignBsasTriggerForm").addEventListener("submit", handleTriggerFormSubmission);
-document.getElementById("submitAdjustmentBtn").addEventListener("click", () => fileAdjustmentOnce(false));
-document.getElementById("zeroAdjustmentsBtn").addEventListener("click", () => fileAdjustmentOnce(true));
+document.getElementById("submitAdjustmentBtn").addEventListener("click", () => openCheckPage(false));
+document.getElementById("zeroAdjustmentsBtn").addEventListener("click", () => openCheckPage(true));
 
 document.getElementById("newSearchBtn")?.addEventListener("click", () => {
   document.getElementById("adjustmentResults").style.display = "none";
   document.getElementById("triggerForm").style.display = "block";
   document.getElementById("itsaForeignBsasTriggerForm").reset();
+  records.empty();
+  window.booksImport.forgetBook();
   hideStatus();
 });
 
@@ -635,4 +640,12 @@ document.getElementById("nino").addEventListener("input", function (e) {
 document.addEventListener("DOMContentLoaded", function () {
   initializePage();
   continueAfterOAuth();
+});
+
+window.booksImport.mount(document.getElementById("booksImport"), {
+  kind: "foreign-property-adjustments",
+  form: summaryForFill,
+  labelOf,
+  show: showAdjustments,
+  onRefused: records.emptyRefused,
 });

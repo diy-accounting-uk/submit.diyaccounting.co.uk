@@ -215,3 +215,145 @@ test.describe("Home page when the account's bundles cannot be read", () => {
     await expect(page.locator("#dynamicActivities .activity-message--error")).toContainText("Nid oedd modd darllen eich bwndeli");
   });
 });
+
+test.describe("The fee on the confirmation statement's button", () => {
+  const LTD_BUNDLES = {
+    bundles: [{ bundleId: "resident-ltd", allocated: true, subscriptionStatus: "active", tokensGranted: 100 }],
+    tokensRemaining: 100,
+  };
+  const STATES = [
+    { state: "a person who can file", bundles: LTD_BUNDLES, note: {} },
+    {
+      state: "a signed-in person without the bundle",
+      bundles: { bundles: [], tokensRemaining: 0 },
+      note: { en: "Requires: Resident Ltd or Resident Pro", cy: "Angen: Resident Ltd neu Resident Pro" },
+    },
+    { state: "a signed-out visitor", signedOut: true, note: {} },
+  ];
+  const LANGUAGES = [
+    { language: "en", address: "/", label: "File Confirmation Statement (Companies House) (up to £61.35)" },
+    { language: "cy", address: "/cy/index.html", label: "Ffeilio datganiad cadarnhau (Tŷ'r Cwmnïau) (hyd at £61.35)" },
+  ];
+
+  for (const { state, bundles, signedOut, note } of STATES) {
+    for (const { language, address, label } of LANGUAGES) {
+      for (const width of [1440, 390, 320]) {
+        test(`${state} reads the fee at ${width} wide, in ${language === "cy" ? "Welsh" : "English"}`, async ({ page }) => {
+          await page.setViewportSize({ width, height: 900 });
+          await serveHomeForResident(page, "prod", { status: 200, body: bundles });
+          if (signedOut) await page.addInitScript(() => localStorage.removeItem("cognitoIdToken"));
+          await page.goto(`http://localhost:3000${address}`, { waitUntil: "networkidle" });
+
+          const item = page.locator("#dynamicActivities .activity-item", { has: page.getByRole("button", { name: label, exact: true }) });
+          const button = item.getByRole("button");
+          await expect(button).toBeVisible();
+          await expect(button).toBeEnabled();
+          await expect(item.locator(".activity-note")).toHaveText(note[language] ? [note[language]] : []);
+          const box = await button.evaluate((element) => ({
+            isWhole: element.scrollWidth <= element.clientWidth && element.scrollHeight <= element.clientHeight,
+            pageWidth: document.documentElement.scrollWidth,
+          }));
+          expect(box).toEqual({ isWhole: true, pageWidth: width });
+          if (SCREENSHOT_DIR) {
+            const name = `fee-${language}-${width}-${state.replaceAll(" ", "-")}.png`;
+            await item.screenshot({ path: path.join(SCREENSHOT_DIR, name) });
+          }
+        });
+      }
+    }
+  }
+});
+
+test.describe("The Company Tax Return's button", () => {
+  const LANGUAGES = [
+    { language: "en", address: "/", label: "File Company Tax Return and Accounts (HMRC+Companies House)", cost: " (1 or 2 tokens)" },
+    {
+      language: "cy",
+      address: "/cy/index.html",
+      label: "Ffeilio Ffurflen Dreth Cwmni a chyfrifon (CThEF+Tŷ'r Cwmnïau)",
+      cost: " (credyd: 1 neu 2)",
+    },
+  ];
+  const account = (tokensRemaining) => ({
+    bundles: [{ bundleId: "resident-ltd", allocated: true, subscriptionStatus: "active", tokensGranted: 100 }],
+    tokensRemaining,
+  });
+
+  for (const { language, address, label, cost } of LANGUAGES) {
+    for (const width of [1440, 390, 320]) {
+      test(`names both filings and both costs at ${width} wide, in ${language === "cy" ? "Welsh" : "English"}`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await serveHomeForResident(page, "prod", { status: 200, body: account(1) });
+        await page.goto(`http://localhost:3000${address}`, { waitUntil: "networkidle" });
+
+        const button = page.locator("#dynamicActivities").getByRole("button", { name: `${label}${cost}`, exact: true });
+        await expect(button).toBeEnabled();
+        const box = await button.evaluate((element) => ({
+          isWhole: element.scrollWidth <= element.clientWidth && element.scrollHeight <= element.clientHeight,
+          pageWidth: document.documentElement.scrollWidth,
+        }));
+        expect(box).toEqual({ isWhole: true, pageWidth: width });
+        if (SCREENSHOT_DIR) await button.screenshot({ path: path.join(SCREENSHOT_DIR, `tax-return-${language}-${width}.png`) });
+      });
+    }
+
+    test(`is disabled only when no token is left, in ${language === "cy" ? "Welsh" : "English"}`, async ({ page }) => {
+      await serveHomeForResident(page, "prod", { status: 200, body: account(0) });
+      await page.goto(`http://localhost:3000${address}`, { waitUntil: "networkidle" });
+
+      const button = page.locator("#dynamicActivities").getByRole("button", { name: label });
+      await expect(button).toBeDisabled();
+      await expect(button).not.toContainText(cost);
+    });
+  }
+});
+
+test.describe("The bundles an activity's note names", () => {
+  const noteUnder = (page, name) =>
+    page.locator("#dynamicActivities .activity-item", { has: page.getByRole("button", { name, exact: true }) }).locator(".activity-note");
+  const LTD_HOLDER = { bundles: [{ bundleId: "resident-ltd", allocated: true, tokensGranted: 100 }], tokensRemaining: 100 };
+
+  test("are the ones on offer, so a Resident Ltd holder reads which other bundle files VAT", async ({ page }) => {
+    await serveHomeForResident(page, "prod", { status: 200, body: LTD_HOLDER });
+    await page.goto("http://localhost:3000/", { waitUntil: "networkidle" });
+    await expect(noteUnder(page, "Submit VAT (HMRC)")).toHaveText("Requires: Day pass, Resident VAT or Resident Pro");
+  });
+
+  test("read in Welsh on the Welsh page", async ({ page }) => {
+    await serveHomeForResident(page, "prod", { status: 200, body: LTD_HOLDER });
+    await page.goto("http://localhost:3000/cy/index.html", { waitUntil: "networkidle" });
+    await expect(noteUnder(page, "Cyflwyno TAW (CThEF)")).toHaveText("Angen: Tocyn diwrnod, Resident VAT neu Resident Pro");
+  });
+
+  test("include the practice bundle where the catalogue lists it", async ({ page }) => {
+    await serveHomeForResident(page, "ci", { status: 200, body: { bundles: [], tokensRemaining: 0 } });
+    await page.goto("http://localhost:3000/", { waitUntil: "networkidle" });
+    await expect(noteUnder(page, "File Micro-entity Accounts (Companies House)")).toHaveText(
+      "Requires: Resident Ltd, Resident Pro or Resident Tax Agent",
+    );
+  });
+});
+
+test.describe("With no token left", () => {
+  const holderOf = (bundleId) => ({ bundles: [{ bundleId, allocated: true, tokensGranted: 100 }], tokensRemaining: 0 });
+  const buttonNamed = (page, name) => page.locator("#dynamicActivities").getByRole("button", { name, exact: true });
+
+  test("a confirmation statement, which costs a fee and no token, still opens and shows its fee", async ({ page }) => {
+    await serveHomeForResident(page, "prod", { status: 200, body: holderOf("resident-ltd") });
+    await page.goto("http://localhost:3000/", { waitUntil: "networkidle" });
+    await expect(page.locator("#dynamicActivities").getByRole("button", { name: /File Micro-entity Accounts/ })).toBeDisabled();
+    const button = buttonNamed(page, "File Confirmation Statement (Companies House) (up to £61.35)");
+    await expect(button).toBeEnabled();
+    await button.click();
+    await page.waitForURL(/fileConfirmationStatement\.html/);
+  });
+
+  test("the VAT reads, which cost no token, stay open while the VAT return does not", async ({ page }) => {
+    await serveHomeForResident(page, "prod", { status: 200, body: holderOf("resident-vat") });
+    await page.goto("http://localhost:3000/", { waitUntil: "networkidle" });
+    await expect(page.locator("#dynamicActivities").getByRole("button", { name: /Submit VAT/ })).toBeDisabled();
+    for (const name of ["VAT Obligations (HMRC)", "VAT Liabilities (HMRC)", "VAT Payments (HMRC)", "View VAT Return (HMRC)"]) {
+      await expect(buttonNamed(page, name)).toBeEnabled();
+    }
+  });
+});

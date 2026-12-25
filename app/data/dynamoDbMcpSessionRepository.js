@@ -74,7 +74,7 @@ export async function getMcpSession(sessionId) {
  * Reads the pointer to the cloud book a user opened or saved last, in any session.
  *
  * @param {string} hashedSub - the user's hashed sub
- * @returns {Promise<{bookId: string, clientId: string|null, etag: string}|null>}
+ * @returns {Promise<{bookId: string, clientId: string|null, etag: string, newerVersionRead?: boolean}|null>}
  */
 export async function getMcpUserBook(hashedSub) {
   const result = await executeDynamoDbCommand(
@@ -89,7 +89,7 @@ export async function getMcpUserBook(hashedSub) {
  * Stores the pointer to the cloud book a user opened or saved last and refreshes the ttl.
  *
  * @param {string} hashedSub - the user's hashed sub
- * @param {{bookId: string, clientId: string|null, etag: string}} cloud
+ * @param {{bookId: string, clientId: string|null, etag: string, newerVersionRead?: boolean}} cloud
  * @returns {Promise<void>}
  */
 export async function putMcpUserBook(hashedSub, cloud) {
@@ -101,7 +101,7 @@ export async function putMcpUserBook(hashedSub, cloud) {
  * Stores the cloud book pointer the session has open and refreshes the ttl.
  *
  * @param {string} sessionId
- * @param {{bookId: string, clientId: string|null, etag: string}|null} cloud
+ * @param {{bookId: string, clientId: string|null, etag: string, newerVersionRead?: boolean}|null} cloud
  * @returns {Promise<void>}
  */
 export async function updateMcpSessionCloud(sessionId, cloud) {

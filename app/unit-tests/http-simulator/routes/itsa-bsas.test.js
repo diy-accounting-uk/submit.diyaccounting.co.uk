@@ -55,6 +55,15 @@ describe("http-simulator/routes/itsa-bsas UK property adjust", () => {
     expect(response.body.code).toBe("RULE_INCORRECT_OR_EMPTY_BODY_SUBMITTED");
   });
 
+  test("takes residential finance costs up to 2025-26 and refuses them from 2026-27", async () => {
+    const body = { ukProperty: { expenses: { residentialFinancialCost: 1 } } };
+    const taken = await request(buildApp()).post(ADJUST_URL).send(body);
+    expect(taken.status).toBe(200);
+    const refused = await request(buildApp()).post(ADJUST_URL.replace("2025-26", "2026-27")).send(body);
+    expect(refused.status).toBe(400);
+    expect(refused.body.code).toBe("RULE_RESIDENTIAL_FINANCIAL_COST_NOT_ALLOWED");
+  });
+
   test("accepts income and expenses fields the schema defines", async () => {
     const response = await request(buildApp())
       .post(ADJUST_URL)
@@ -105,6 +114,14 @@ describe("http-simulator/routes/itsa-bsas foreign property", () => {
     ["2026-27", { foreignProperty: { propertyLevelDetail: [{ propertyId: HELD_PROPERTY_ID, ...figures }] } }],
   ])("POST accepts the %s adjustment shape", async (taxYear, body) => {
     const response = await request(buildApp()).post(foreignAdjustUrl(taxYear)).send(body);
+    expect(response.status).toBe(200);
+  });
+
+  test("POST accepts residential finance costs beside a total in 2025-26", async () => {
+    const expenses = { consolidatedExpenses: 1, residentialFinancialCost: 1 };
+    const response = await request(buildApp())
+      .post(foreignAdjustUrl("2025-26"))
+      .send({ foreignProperty: { countryLevelDetail: [{ countryCode: "FRA", expenses }] } });
     expect(response.status).toBe(200);
   });
 
@@ -162,6 +179,12 @@ describe("http-simulator/routes/itsa-bsas foreign property", () => {
       "2025-26",
       { foreignProperty: { countryLevelDetail: [{ countryCode: "FRA", expenses: { consolidatedExpenses: 1, other: 1 } }] } },
       "RULE_BOTH_EXPENSES_SUPPLIED",
+    ],
+    [
+      "residential finance costs from 2026-27",
+      "2026-27",
+      { foreignProperty: { propertyLevelDetail: [{ propertyId: HELD_PROPERTY_ID, expenses: { residentialFinancialCost: 1 } }] } },
+      "RULE_RESIDENTIAL_FINANCIAL_COST_NOT_ALLOWED",
     ],
   ])("POST refuses %s", async (_name, taxYear, body, code) => {
     const response = await request(buildApp()).post(foreignAdjustUrl(taxYear)).send(body);

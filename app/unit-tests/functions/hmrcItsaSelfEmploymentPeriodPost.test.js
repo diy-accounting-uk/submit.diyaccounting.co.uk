@@ -488,6 +488,18 @@ describe("hmrcItsaSelfEmploymentPeriodPost ingestHandler", () => {
     expect(body.message).toBe("An empty or non-matching body was submitted: /periodDisallowableExpenses");
   });
 
+  test("keeps the person's answer about their records in the receipt, and sends none of it to HMRC", async () => {
+    const lib = await import("@aws-sdk/lib-dynamodb");
+    const answered = async (notRefunds) =>
+      hmrcItsaSelfEmploymentPeriodPostHandler(buildHmrcEvent({ body: buildPeriodBody({ notRefunds }), headers: { ...hmrcGrantHeader() } }));
+    mockHmrcSuccess(mockFetch, {});
+    expect((await answered(2)).statusCode).toBe(200);
+    expect(mockFetch.mock.calls[0][1].body).not.toContain("notRefunds");
+    const stored = mockSend.mock.calls.map(([command]) => command).filter((command) => command instanceof lib.PutCommand);
+    expect(stored.some(({ input }) => input.Item?.receipt?.notRefunds === 2)).toBe(true);
+    expect((await answered("2")).statusCode).toBe(400);
+  });
+
   test("publishes the itsa-self-employment-period-created event with the hashed sub, never the raw sub", async () => {
     mockHmrcSuccess(mockFetch, { periodId: "2024-04-06_2024-07-05" });
 

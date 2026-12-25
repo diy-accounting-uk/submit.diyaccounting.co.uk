@@ -8,6 +8,7 @@ import {
   buildForeignPropertyEntries,
   buildForeignPropertyDetailsBody,
   buildForeignFhlEeaSection,
+  checkOneKindOfExpenses,
   ForeignPropertyValidationError,
 } from "@app/lib/foreignPropertyBody.js";
 
@@ -80,6 +81,32 @@ describe("buildForeignPropertyEntries", () => {
     }
   });
 
+  test.each([
+    ["this year's", { residentialFinancialCost: 5 }],
+    ["the ones brought forward", { broughtFwdResidentialFinancialCost: 6 }],
+    ["both", { residentialFinancialCost: 5, broughtFwdResidentialFinancialCost: 6 }],
+  ])("takes residential finance costs beside one total of the expenses: %s", (name, costs) => {
+    const expenses = { consolidatedExpenses: 10, ...costs };
+    expect(buildForeignPropertyEntries("2025-26", [{ countryCode: "FRA", expenses }])).toEqual([{ countryCode: "FRA", expenses }]);
+    expect(buildForeignPropertyEntries("2026-27", [{ propertyId: "P1", expenses }])).toEqual([{ propertyId: "P1", expenses }]);
+  });
+
+  test("refuses each single expense beside a total, with a residential finance cost there too", () => {
+    const singles = [
+      "premisesRunningCosts",
+      "repairsAndMaintenance",
+      "financialCosts",
+      "professionalFees",
+      "costOfServices",
+      "travelCosts",
+      "other",
+    ];
+    for (const name of singles) {
+      const expenses = { consolidatedExpenses: 10, residentialFinancialCost: 5, [name]: 1 };
+      expect(() => buildForeignPropertyEntries("2025-26", [{ countryCode: "FRA", expenses }]), name).toThrow(/both itemised expenses/);
+    }
+  });
+
   test("refuses a missing or malformed key", () => {
     expect(() => buildForeignPropertyEntries("2025-26", [{ income: { a: 1 } }])).toThrow(/needs a countryCode/);
     expect(() => buildForeignPropertyEntries("2025-26", [{ countryCode: "fra", income: { a: 1 } }])).toThrow(/Invalid countryCode/);
@@ -101,6 +128,27 @@ describe("buildForeignPropertyEntries", () => {
     ];
     const result = buildForeignPropertyEntries("2026-27", [{ propertyId: "P1", allowances: { structuredBuildingAllowance: rows } }]);
     expect(result[0].allowances.structuredBuildingAllowance).toEqual(rows);
+  });
+});
+
+describe("checkOneKindOfExpenses", () => {
+  const total = { countryCode: "FRA", expenses: { consolidatedExpenses: 10, residentialFinancialCost: 5 } };
+  const itemised = { countryCode: "ESP", expenses: { travelCosts: 1, broughtFwdResidentialFinancialCost: 5 } };
+  const neither = { countryCode: "ITA", income: { otherPropertyIncome: 1 }, expenses: { residentialFinancialCost: 5 } };
+
+  test("takes entries of one kind, beside entries with no expenses or residential finance costs alone", () => {
+    for (const entries of [[], [neither], [total, total, neither], [itemised, neither, itemised]])
+      expect(() => checkOneKindOfExpenses(entries)).not.toThrow();
+  });
+
+  test("refuses a total in one entry and itemised expenses in another", () => {
+    try {
+      checkOneKindOfExpenses([total, neither, itemised]);
+      expect.unreachable();
+    } catch (error) {
+      expect(error).toBeInstanceOf(ForeignPropertyValidationError);
+      expect(error.code).toBe("RULE_BOTH_EXPENSES_SUPPLIED");
+    }
   });
 });
 

@@ -12,7 +12,7 @@ import { pathToFileURL } from "url";
 import { CASES, renderCustomerEmails } from "../../scripts/render-customer-emails.mjs";
 
 const OUTPUT_DIRECTORY = path.join(process.cwd(), "target", "customer-emails");
-const WIDTHS = [600, 360];
+const WIDTHS = [600, 390, 360];
 
 const EXPECTED_TEXT = {
   "physical-pass": [
@@ -90,6 +90,60 @@ const EXPECTED_TEXT = {
     "Total exemption full accounts made up to 31 Mawrth 2026, ffeiliwyd 20 Tachwedd 2026",
     "Hanes ffeilio SC000000",
   ],
+  "return-refused": [
+    "HMRC refused your Company Tax Return",
+    "it shows what HMRC has for this company and period now, and what to do next.",
+    "If you have not sent another return for the period since, correct this one and send it again.",
+    "9284: Box 145 holds […] and must agree with Box 235",
+    "Choose “See the filing” to read HMRC’s reason in full.",
+    "See the filing",
+    "Correct the return",
+  ],
+  "return-refused-cy": [
+    "Gwrthododd CThEF eich Ffurflen Dreth y Cwmni",
+    "Os nad ydych wedi anfon Ffurflen arall ar gyfer y cyfnod ers hynny, cywirwch hon a’i hanfon eto.",
+    "Dewiswch “Gweld y ffeilio” i ddarllen rheswm CThEF yn llawn.",
+    "Gweld y ffeilio",
+    "Cywiro’r Ffurflen",
+  ],
+  "return-refused-accepted": [
+    "HMRC refused your Company Tax Return",
+    "HMRC has accepted another return for this company and period, so do not send this one again.",
+    "See the filing",
+  ],
+  "return-refused-accepted-cy": [
+    "Mae CThEF wedi derbyn Ffurflen arall ar gyfer y cwmni a’r cyfnod hwn, felly peidiwch ag anfon yr un hon eto.",
+    "Gweld y ffeilio",
+  ],
+  "accounts-refused": [
+    "Companies House rejected your filing: Annual accounts",
+    "it shows what Companies House has accepted since, and what to do next.",
+    "If you have not filed it again since, correct it and file it again.",
+    "See the filing",
+    "Correct the filing",
+  ],
+  "accounts-refused-cy": ["Gwrthododd Tŷ’r Cwmnïau eich ffeilio: Cyfrifon blynyddol", "Gweld y ffeilio", "Cywiro’r ffeilio"],
+  "accounts-refused-accepted": [
+    "has accepted the same kind of filing for this company and period, so do not file this one again.",
+    "See the filing",
+  ],
+  "accounts-refused-accepted-cy": ["felly peidiwch â ffeilio’r un hwn eto.", "Gweld y ffeilio"],
+  "officer-change-refused-since": [
+    "has accepted another filing of this kind for the company since.",
+    "The accepted one can hold the same change.",
+    "See the filing",
+  ],
+  "officer-change-refused-since-cy": ["Gall yr un a dderbyniwyd gynnwys yr un newid.", "Gweld y ffeilio"],
+};
+
+// What each email leaves out: the way to send a return that HMRC has accepted for the period.
+const ABSENT_TEXT = {
+  "return-refused-accepted": ["Correct"],
+  "return-refused-accepted-cy": ["Cywir"],
+  "accounts-refused-accepted": ["Correct"],
+  "accounts-refused-accepted-cy": ["Cywir"],
+  "officer-change-refused-since": ["Correct"],
+  "officer-change-refused-since-cy": ["Cywir"],
 };
 
 let written;
@@ -109,6 +163,7 @@ test.describe("Customer emails as a reader sees them", () => {
 
         const text = await page.evaluate(() => document.body.innerText);
         for (const expected of EXPECTED_TEXT[name]) expect(text, `"${expected}" is visible`).toContain(expected);
+        for (const absent of ABSENT_TEXT[name] ?? []) expect(text).not.toContain(absent);
         expect(text).toContain("support@diyaccounting.co.uk");
         expect(text).not.toMatch(/<[a-z]|&amp;|&lt;|undefined|null/);
 

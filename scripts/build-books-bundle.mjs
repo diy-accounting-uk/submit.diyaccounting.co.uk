@@ -24,9 +24,10 @@ import { build } from "esbuild";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { generateStandaloneValidatorSource, STANDALONE_VALIDATOR_NAMES } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-schema.js";
+import { STANDALONE_VALIDATOR_NAMES } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-schema.js";
 import { SCHEMA_VERSIONS } from "@diy-accounting-uk/diya-gl/dist/app/lib/app-resources.js";
 import { parse as parseToml } from "smol-toml";
+import { bookValidatorSource, withoutReaderWords } from "./lib/bookSchemaValidators.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const PACKAGE_DIR = resolve(ROOT, "node_modules", "@diy-accounting-uk", "diya-gl");
@@ -220,6 +221,17 @@ export default Ajv2020Stub;`,
   };
 }
 
+// The writers take a book's field order and types from the schemas, and no words.
+const schemaWordsAbsentPlugin = {
+  name: "schema-words-absent",
+  setup(pluginBuild) {
+    pluginBuild.onLoad({ filter: /\/public\/schema\/diya-gl-(book|lines)-v\d+\.schema\.json$/ }, ({ path }) => ({
+      contents: JSON.stringify(withoutReaderWords(JSON.parse(readFileSync(path, "utf8")))),
+      loader: "json",
+    }));
+  },
+};
+
 // The bundle's public surface: the engine read, the book of a company's next period from the register, the book writers (a JSON file, book.toml and lines.jsonl text, the provenance stamps), the three derivations, the CT600 figures
 // model (ct600Figures.js and ct600LongPeriod.js, the modules the server works the boxes with), the two accounts derivations, and the schemas
 // registered so the read validates and the writers order their keys with no further setup.
@@ -261,20 +273,22 @@ import { readBookSource as readBookSourceWith, readBookSources as readBookSource
 import { PRODUCTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
 export const readBookSource = (bytes, name) => readBookSourceWith(bytes, name, { products: PRODUCTS });
 export const readBookSources = (files, deps = {}) => readBookSourcesWith(files, { products: PRODUCTS, ...deps });
-export { deriveVatReturn, deriveItsaQuarterlyUpdate, deriveItsaAnnualSubmission, deriveUkPropertyPeriod, deriveUkPropertyAnnual } from "@diy-accounting-uk/diya-gl";
+export { deriveVatReturn, deriveItsaQuarterlyUpdate, deriveItsaAnnualSubmission, deriveUkPropertyPeriod, deriveUkPropertyAnnual, deriveForeignPropertyPeriod, deriveForeignPropertyAnnual } from "@diy-accounting-uk/diya-gl";
+export { PROPERTY_ACCOUNT_WELSH_NAMES, PROPERTY_CHARTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/property-accounts.js";
 import { parse as parseToml } from "smol-toml";
 import { readFileSync } from "node:fs";
 import { registerPayrollYear } from "@diy-accounting-uk/diya-gl/dist/app/lib/payroll-year.js";
 for (const payroll of ${PAYROLL_YEARS_SOURCE}) registerPayrollYear(payroll);
-import { diyaGlToScenario } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-loader.js";
-import { calculateFromDiyaGl } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-calculator.js";
-import { loadTaxDataForBook, productOf } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
+import { companyBookResults } from "./app/services/companyBookResults.js";
 import { ct600FiguresFromResults } from "./app/services/ct600Figures.js";
 import { smallCompanyAccountsFromResults } from "./app/services/smallCompanyAccountsFromResults.js";
 import { microEntityAccountsFromResults } from "./app/services/microEntityAccountsFromResults.js";
 export { mapIxbrlAccounts } from "@diy-accounting-uk/diya-gl/dist/app/lib/ixbrl-accounts.js";
 export { writeBookJson, writeDiyaGlZip } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
+export { propertyMarkRefusal } from "./app/services/propertyMarks.js";
 export { reportOfBook } from "./app/services/bookReport.js";
+export { selfEmploymentAdjustmentsFromBook } from "./app/services/selfEmploymentAdjustments.js";
+export { selfEmploymentSourcesFromBook } from "./app/services/selfEmploymentSources.js";
 export { canonicalBookToml, canonicalLinesJsonl } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-canonical.js";
 import JSZip from "jszip";
 import { buildSheetMap, loadSharedStrings, readCellValue } from "@diy-accounting-uk/diya-gl/dist/app/lib/xlsx-parts.js";
@@ -300,24 +314,35 @@ export { accountingPeriodsOf, deriveLongPeriodReturns, splitLongPeriodFigures } 
 export async function ltdTaxData(financialYear) {
   return parseToml(readFileSync("data/ltd-" + financialYear + ".toml", "utf8"));
 }
-function calculatedResultsFor(book, lines, taxData) {
-  const packageName = productOf(book);
-  return calculateFromDiyaGl(book, lines, packageName, taxData, diyaGlToScenario(book, lines, packageName));
-}
-export async function ct600FiguresFromBook(book, lines) {
-  const results = calculatedResultsFor(book, lines, await loadTaxDataForBook(book));
-  return ct600FiguresFromResults(results, { profitAndLoss: {} });
+export async function companyFormFiguresFromBook(book, lines, answers) {
+  const { results, scenario, companyTax } = await companyBookResults(book, lines, answers);
+  const small = smallCompanyAccountsFromResults(book, results, scenario, { requireDirectorsNote: false });
+  return {
+    figures: ct600FiguresFromResults(results, { profitAndLoss: {} }, companyTax),
+    accounts: {
+      ...small,
+      tradeName: book.entityInformation?.organizationDescription || small.companyName,
+      principalActivity: book.entityInformation?.organizationDescription,
+    },
+    microAccounts: microEntityAccountsFromResults(book, results, scenario, { requireDirectorsNote: false }),
+    workbookDifferences: companyTax.workbookDifferences,
+    sideUnclear: companyTax.sideUnclear,
+  };
 }
 export async function smallCompanyAccountsFromBook(book, lines) {
-  const results = calculatedResultsFor(book, lines, await loadTaxDataForBook(book));
-  const scenario = diyaGlToScenario(book, lines, productOf(book));
+  const { results, scenario, companyTax } = await companyBookResults(book, lines);
   const accounts = smallCompanyAccountsFromResults(book, results, scenario, { requireDirectorsNote: false });
-  return { ...accounts, tradeName: book.entityInformation?.organizationDescription || accounts.companyName };
+  return {
+    ...accounts,
+    tradeName: book.entityInformation?.organizationDescription || accounts.companyName,
+    workbookDifferences: companyTax.workbookDifferences,
+    sideUnclear: companyTax.sideUnclear,
+  };
 }
 export async function microEntityAccountsFromBook(book, lines) {
-  const results = calculatedResultsFor(book, lines, await loadTaxDataForBook(book));
-  const scenario = diyaGlToScenario(book, lines, productOf(book));
-  return microEntityAccountsFromResults(book, results, scenario, { requireDirectorsNote: false });
+  const { results, scenario, companyTax } = await companyBookResults(book, lines);
+  const accounts = microEntityAccountsFromResults(book, results, scenario, { requireDirectorsNote: false });
+  return { ...accounts, workbookDifferences: companyTax.workbookDifferences, sideUnclear: companyTax.sideUnclear };
 }
 `;
 
@@ -335,10 +360,7 @@ async function main() {
       ),
     ]),
   );
-  const generatedSource = generateStandaloneValidatorSource(schemas).replaceAll(
-    JSON.stringify({ _items: ['require("ajv-formats/dist/formats").', { str: "fullFormats" }, ""] }),
-    'require("ajv-formats/dist/formats").fullFormats',
-  );
+  const generatedSource = bookValidatorSource(schemas, STANDALONE_VALIDATOR_NAMES, PACKAGE_DIR);
 
   const result = await build({
     stdin: { contents: ENTRY_SOURCE, resolveDir: ROOT, loader: "js", sourcefile: "books-bundle-entry.js" },
@@ -351,7 +373,12 @@ async function main() {
     sourcemap: false,
     legalComments: "eof",
     banner: { js: LICENCE_COMMENT },
-    plugins: [nodeAbsentPlugin(embeddedResources()), overtypeSidecarAbsentPlugin(), ajvAbsentPlugin(generatedSource)],
+    plugins: [
+      nodeAbsentPlugin(embeddedResources()),
+      overtypeSidecarAbsentPlugin(),
+      ajvAbsentPlugin(generatedSource),
+      schemaWordsAbsentPlugin,
+    ],
     metafile: true,
     // export.js tests process.argv when it loads, to run as a command; a browser has no argv.
     define: { "process.env.NODE_ENV": '"production"', "process.argv": "[]", "DIYA_GL_BUNDLE": "true" },

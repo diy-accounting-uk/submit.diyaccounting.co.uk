@@ -10,6 +10,7 @@ import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
 import { setTimeout as delay } from "timers/promises";
+import { fileFromCheckPage } from "./ukPropertyBooks.js";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
 import {
   serveCarriedIdentifiers,
@@ -19,6 +20,7 @@ import {
   serveMoneyInput,
   serveFormErrors,
   serveHmrcFieldTableAssets,
+  putRecordsFigures,
 } from "./hmrcFieldTableAssets.js";
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
@@ -61,9 +63,9 @@ window.hmrcRequestFailure = window.hmrcRequestFailure || function(message, respo
 </script>`,
   );
 
-  // setContent loads no new document, so the write helper stand-ins of serveItsaPageScripts, an
-  // init script, do not run; the inline script above stands in for them.
-  await page.setContent(modifiedHtml, { url, waitUntil: "domcontentloaded" });
+  // A document with an address, because the page's modules load from it.
+  await page.route(url, (route) => route.fulfill({ status: 200, contentType: "text/html", body: modifiedHtml }));
+  await page.goto(url, { waitUntil: "domcontentloaded" });
 
   await delay(200);
 }
@@ -119,13 +121,16 @@ test.describe("ITSA cumulative model - self-employment period", () => {
     await expect(page.locator("#loadCurrentTotalGroup")).toBeHidden();
   });
 
-  test("labels the money fields as year-to-date totals for a cumulative tax year", async ({ page }) => {
+  test("says once over the figures, and on the typed one, that they are year-to-date totals for a cumulative tax year", async ({
+    page,
+  }) => {
     await loadPage(page, html, "http://localhost:3000/hmrc/itsa/selfEmploymentPeriod.html");
 
     await page.locator("#taxYear").selectOption("2025-26");
     await page.locator("#taxYear").dispatchEvent("input");
 
-    await expect(page.locator('label[for="turnover"]')).toHaveText("Turnover (year to date)");
+    await expect(page.locator('label[for="turnover"]')).toHaveText("Turnover");
+    await expect(page.locator('label[for="taxTakenOffTradingIncome"]')).toContainText("(year to date)");
     await expect(page.locator("#periodStartDate")).not.toHaveAttribute("required", "");
     await expect(page.locator("#cumulativeMoneyNote")).toBeVisible();
     await expect(page.locator("#loadCurrentTotalGroup")).toBeVisible();
@@ -136,10 +141,11 @@ test.describe("ITSA cumulative model - self-employment period", () => {
     await stubSignedInFetch(page, { model: "cumulative" });
 
     await fillIdentity(page, "2025-26");
-    await page.locator("#turnover").fill("5000");
+    await putRecordsFigures(page, { turnover: "5000" });
     await page.locator("#taxTakenOffTradingIncome").fill("250.50");
     await captureShots(page, "selfEmploymentPeriod-taxTakenOff");
     await page.locator("#submitBtn").click();
+    await fileFromCheckPage(page);
     await expect.poll(() => page.evaluate(() => window.__sentRequests.length)).toBe(1);
     const cumulative = await page.evaluate(() => window.__sentRequests[0].body);
     expect(cumulative.periodIncome).toEqual({ turnover: 5000, other: 0, taxTakenOffTradingIncome: 250.5 });
@@ -152,9 +158,10 @@ test.describe("ITSA cumulative model - self-employment period", () => {
     await fillIdentity(page, "2024-25");
     await page.locator("#periodStartDate").fill("2024-04-06");
     await page.locator("#periodEndDate").fill("2024-07-05");
-    await page.locator("#turnover").fill("1000");
+    await putRecordsFigures(page, { turnover: "1000" });
     await page.locator("#taxTakenOffTradingIncome").fill("250.50");
     await page.locator("#submitBtn").click();
+    await fileFromCheckPage(page);
     await expect.poll(() => page.evaluate(() => window.__sentRequests.length)).toBe(1);
     const dated = await page.evaluate(() => window.__sentRequests[0].body);
     expect(dated.periodIncome.taxTakenOffTradingIncome).toBe(250.5);
@@ -165,8 +172,9 @@ test.describe("ITSA cumulative model - self-employment period", () => {
     await stubSignedInFetch(page, { model: "cumulative" });
 
     await fillIdentity(page, "2025-26");
-    await page.locator("#turnover").fill("5000");
+    await putRecordsFigures(page, { turnover: "5000" });
     await page.locator("#submitBtn").click();
+    await fileFromCheckPage(page);
     await expect.poll(() => page.evaluate(() => window.__sentRequests.length)).toBe(1);
     const sent = await page.evaluate(() => window.__sentRequests[0].body);
     expect(sent.periodIncome).toEqual({ turnover: 5000, other: 0 });
@@ -180,7 +188,8 @@ test.describe("ITSA cumulative model - self-employment period", () => {
     await page.locator("#loadCurrentTotalBtn").click();
 
     await expect(page.locator("#taxTakenOffTradingIncome")).toHaveValue("125");
-    await expect(page.locator("#turnover")).toHaveValue("7000");
+    await expect(page.locator('#currentTotal [data-hmrc-field="turnover"]')).toContainText("£7,000.00");
+    await expect(page.locator("#turnover")).toHaveValue("");
   });
 });
 
@@ -221,8 +230,10 @@ test.describe("ITSA cumulative model - self-employment amend", () => {
     await expect(page.locator("#taxTakenOffTradingIncome")).toHaveValue("125");
     await captureShots(page, "selfEmploymentPeriodAmend-taxTakenOff");
 
+    await putRecordsFigures(page, { turnover: "7100" });
     await page.locator("#taxTakenOffTradingIncome").fill("300");
     await page.locator("button[type=submit]").click();
+    await fileFromCheckPage(page);
     await expect.poll(() => page.evaluate(() => window.__sentRequests.length)).toBe(2);
     const sent = await page.evaluate(() => window.__sentRequests[1].body);
     expect(sent.periodIncome.taxTakenOffTradingIncome).toBe(300);

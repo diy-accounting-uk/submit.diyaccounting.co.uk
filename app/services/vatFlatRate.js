@@ -74,13 +74,28 @@ export function flatRatePackageRefusal() {
 }
 
 /**
- * The line beside boxes that came from a DIYA-GL book or a link, neither of which can say for certain that the business is
- * not on the scheme.
+ * The line beside boxes that came from a DIYA-GL book or a link. A book that states the scheme's percentage gives the
+ * scheme's boxes. Any other cannot say for certain that the business is not on the scheme.
+ * @param {string} [scheme] - as deriveVatReturn answers it: "flat-rate" or "standard"
  */
-export function vatRatesNote() {
+export function vatRatesNote(scheme) {
+  if (scheme === "flat-rate") {
+    return siteText(
+      "vat.flat-rate-followed",
+      "These boxes follow the VAT Flat Rate Scheme, at the percentage in your DIYA-GL book. Check that it is the percentage for this period before you send them.",
+    );
+  }
   return siteText(
     "vat.flat-rate-note",
     "These boxes are worked out at the standard, reduced and zero rates of VAT. If your business is on the VAT Flat Rate Scheme, do not send them: your VAT workbook has the nine boxes. On the VAT form, open “Your own spreadsheet?” and load Vat.xlsx, or Vatreturns.xlsx for a company. Choose the sheet of your quarter, from VATQtr1 to VATQtr5, and G9 as the cell that holds box 1.",
+  );
+}
+
+/** The line beside every return's boxes for a business that accounts for VAT by payment. */
+export function vatPaymentDatesNote() {
+  return siteText(
+    "vat.payment-dates-note",
+    "These boxes count each sale and purchase on the date that your records give it. On the VAT Cash Accounting Scheme, that must be the day it was paid. If your records hold invoice dates, do not send these boxes.",
   );
 }
 

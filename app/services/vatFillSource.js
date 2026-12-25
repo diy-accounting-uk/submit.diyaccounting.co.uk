@@ -30,6 +30,19 @@ export function otherPeriodFillSource(filled, period) {
 }
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+// Days of the period that are outside the year of the records. A period can run over both ends of a short book's year, so there
+// are two ranges at most. With leastLines, each range has the number of lines that count for it.
+function areDayRanges(value, leastLines) {
+  if (!Array.isArray(value) || value.length < 1 || value.length > 2) return false;
+  return value.every((range) => {
+    const fields = leastLines === undefined ? "from,to" : "from,lines,to";
+    if (range === null || typeof range !== "object" || Object.keys(range).sort().join() !== fields) return false;
+    const { from, to, lines } = range;
+    if (leastLines !== undefined && !(Number.isInteger(lines) && lines >= leastLines)) return false;
+    return [from, to].every((day) => typeof day === "string" && ISO_DATE.test(day)) && from <= to;
+  });
+}
+
 const FIELD_CHECKS = {
   route: (value) => VAT_FILL_ROUTES.includes(value),
   fileName: (value) => typeof value === "string" && value.length > 0 && value.length <= 255,
@@ -40,6 +53,16 @@ const FIELD_CHECKS = {
   bookId: (value) => typeof value === "string" && /^[A-Za-z0-9._-]{1,128}$/.test(value),
   product: (value) => ["se", "ltd", "bst", "taxi"].includes(value),
   figuresOnly: (value) => value === true,
+  // What the person said of those days: nothing was sold or bought, or the lines that the records hold for them are all.
+  nothingOn: (value) => areDayRanges(value),
+  allHeldOn: (value) => areDayRanges(value, 1),
+  // The figures of a link hold these lines of another file.
+  otherFileOn: (value) => areDayRanges(value, 0),
+  // The second file of a period that runs over the year end of the first.
+  otherFileName: (value) => FIELD_CHECKS.fileName(value),
+  otherFileSha256: (value) => FIELD_CHECKS.fileSha256(value),
+  // How many entries on the side of a refund the person said are no refunds.
+  notRefunds: (value) => Number.isInteger(value) && value > 0,
 };
 // The routes whose figures come by a link, which can carry no lines.
 const LINK_ROUTES = ["diya-gl-book", "summary-entry", "mcp-link"];
@@ -52,11 +75,21 @@ function isForReturnPeriod(fillSource, period) {
 }
 
 /**
+ * Whether the figures count from a day inside a month, as those of a first VAT period do. They hold no line dated before
+ * it, so they are for a period that HMRC starts on that very day and no other.
+ * @param {{route: string, periodStart: string}} fillSource - checked by validatedVatFillSource
+ * @returns {boolean}
+ */
+export function countsFromDayOfMonth({ route, periodStart }) {
+  return route !== "own-spreadsheet" && !periodStart.endsWith("-01");
+}
+
+/**
  * The fill source of a VAT return request, checked. Each fault goes to errorMessages and the answer is null.
  * @param {unknown} fillSource - the request body's fillSource
  * @param {string[]} errorMessages - each fault is pushed here
  * @param {{periodStart?: string, periodEnd?: string}} period - the return's period, which the figures must be for
- * @returns {{route: string, fileName?: string, fileSha256?: string, diyaGlVersion?: string, periodStart?: string, periodEnd?: string, bookId?: string, product?: string} | null}
+ * @returns {{route: string, fileName?: string, fileSha256?: string, diyaGlVersion?: string, periodStart?: string, periodEnd?: string, bookId?: string, product?: string, nothingOn?: {from: string, to: string}[], allHeldOn?: {from: string, to: string, lines: number}[], otherFileOn?: {from: string, to: string, lines: number}[], notRefunds?: number, otherFileName?: string, otherFileSha256?: string} | null}
  */
 export function validatedVatFillSource(fillSource, errorMessages, period) {
   if (fillSource === undefined || fillSource === null) {
@@ -83,6 +116,12 @@ export function validatedVatFillSource(fillSource, errorMessages, period) {
   const comparable = faults.length === 0 && ISO_DATE.test(period.periodStart) && ISO_DATE.test(period.periodEnd);
   if (comparable && !isForReturnPeriod(fillSource, period)) {
     faults.push(otherPeriodFillSource(fillSource, period));
+  }
+  if (comparable) {
+    const isOutside = ({ from, to }) => from < fillSource.periodStart || to > fillSource.periodEnd;
+    for (const field of ["nothingOn", "allHeldOn", "otherFileOn"]) {
+      if (fillSource[field]?.some(isOutside)) faults.push(`Invalid fillSource.${field}`);
+    }
   }
   errorMessages.push(...faults);
   return faults.length === 0 ? { ...fillSource } : null;

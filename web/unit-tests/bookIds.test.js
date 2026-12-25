@@ -12,7 +12,7 @@ import { savedBookAddress } from "../public/lib/diya-gl-site.js";
 const saved = [];
 vi.mock("../public/lib/book-store.js", async (importOriginal) => ({
   ...(await importOriginal()),
-  saveBook: async (record) => {
+  keepBook: async (record) => {
     saved.push(record);
   },
 }));
@@ -40,6 +40,18 @@ function page() {
       fields[id] = value;
     },
     figureText: (value) => Number(value).toFixed(2),
+    loadBundle: async () => ({
+      declaresFlatRateScheme: () => false,
+      readBookSource: async () => ({ book: {}, lines: [] }),
+      deriveVatReturn: async () => ({
+        hmrc: { vatDueSales: 100, netVatDue: 100 },
+        lines: {},
+        notCovered: [],
+        leftOut: [],
+        sideUnclear: [],
+        scheme: "standard",
+      }),
+    }),
   };
 }
 
@@ -50,6 +62,12 @@ function handoff(carried) {
     packageVersion: "4.0.0",
     period: { periodStart: "2026-01-01", periodEnd: "2026-03-31" },
     figures: { vatDueSales: 100, netVatDue: 100 },
+    notCovered: [],
+    leftOut: [],
+    leftOutCount: 0,
+    sideUnclear: [],
+    sideUnclearCount: 0,
+    scheme: "standard",
     carried,
   };
 }

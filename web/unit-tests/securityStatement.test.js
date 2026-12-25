@@ -38,7 +38,9 @@ describe("the security statement", () => {
   test("says the Company Tax Return credentials go to HMRC again only to ask after a lost reply, and are kept nowhere", () => {
     const filing = read("app/functions/hmrc/hmrcCtReturnPost.js");
     expect(filing).toMatch(/findHeldCtSubmission\(\{[^}]*password: returnRequest\.gatewayPassword/);
-    expect(filing).toContain("redactGatewayCredentials(");
+    const logged = [...filing.matchAll(/logger\.\w+\(\{[\s\S]*?\}\);/g)].map(([call]) => call).join("\n");
+    expect(logged).toContain("CT600 submission request");
+    expect(logged).not.toMatch(/xml:|gateway(?:UserId|Password)|returnRequest/i);
     expect(NEVER_SAVED_FIELDS).toEqual(expect.arrayContaining(["gatewayUserId", "gatewayPassword"]));
     expect(statement).not.toContain("once in the filing");
     expect(statement).not.toContain("once in that filing message");

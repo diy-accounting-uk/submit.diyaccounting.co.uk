@@ -29,15 +29,15 @@ import {
 import { ensureBundleViaPassApi } from "./steps/behaviour-bundle-steps.js";
 import {
   addItsaForeignProperty,
-  changeItsaForeignPropertyAmendRent,
   endItsaForeignProperty,
   fillInItsaBusinessDetails,
+  fillInItsaForeignPropertyAmendment,
   fillInItsaForeignPropertyPeriod,
+  readItsaForeignPropertyIds,
   initItsaBusinessDetails,
   initItsaForeignPropertyPeriod,
   initItsaForeignPropertyPeriodAmend,
   listItsaForeignPropertyPeriods,
-  loadAndFillItsaForeignPropertyPropertyRents,
   loadItsaForeignPropertyCurrentTotal,
   loadItsaForeignPropertyDetails,
   loadItsaForeignPropertyPeriodForAmend,
@@ -336,8 +336,8 @@ test("Click through: File a Foreign Property Quarterly Update with HMRC", async 
   /*  FILE A CUMULATIVE UPDATE FOR TWO COUNTRIES      */
   /* ************************************************ */
 
-  // 2025-26 reports one running total for the year, keyed by country. France itemises its
-  // expenses and Spain gives one total, so the request carries both shapes of an entry.
+  // 2025-26 reports one running total for the year, keyed by country. The landlord's book holds one
+  // total of expenses for each country, and Spain has a residential finance cost beside it.
   const taxYear = "2025-26";
   // The sandbox business reports quarterly, so HMRC refuses a cumulative update without the
   // period's dates (RULE_MISSING_SUBMISSION_DATES). Every update below names the first quarter.
@@ -355,8 +355,8 @@ test("Click through: File a Foreign Property Quarterly Update with HMRC", async 
       taxYear,
       ...quarter,
       entries: [
-        { countryCode: "FRA", rentAmount: 1000, premisesRunningCosts: 200 },
-        { countryCode: "ESP", rentAmount: 500, consolidatedExpenses: 100 },
+        { countryCode: "FRA", figures: { rentAmount: 1000, consolidatedExpenses: 200 } },
+        { countryCode: "ESP", figures: { rentAmount: 500, consolidatedExpenses: 100, residentialFinancialCost: 40 } },
       ],
       testScenario: storeScenario,
       runFraudPreventionHeaderValidation,
@@ -389,8 +389,12 @@ test("Click through: File a Foreign Property Quarterly Update with HMRC", async 
 
   // These pages send HMRC's named retrieve scenario for a synthetic account themselves.
   // 2025-26 has no submission ID: the amendment replaces the year's running total, so it loads
-  // that total, corrects one figure and sends every entry again.
+  // that total, and the corrected book replaces every entry of it.
   const amendedRent = 1200;
+  const correctedEntries = [
+    { countryCode: "FRA", figures: { rentAmount: amendedRent, consolidatedExpenses: 200 } },
+    { countryCode: "ESP", figures: { rentAmount: 500, consolidatedExpenses: 101, residentialFinancialCost: 40 } },
+  ];
   await initItsaForeignPropertyPeriodAmend(page, screenshotPath);
   const amendEntries = await loadItsaForeignPropertyPeriodForAmend(
     page,
@@ -398,7 +402,7 @@ test("Click through: File a Foreign Property Quarterly Update with HMRC", async 
     screenshotPath,
   );
   expect(amendEntries).toBeGreaterThan(0);
-  await changeItsaForeignPropertyAmendRent(page, 0, amendedRent, screenshotPath);
+  await fillInItsaForeignPropertyAmendment(page, { taxYear, entries: correctedEntries }, screenshotPath);
   await submitItsaForeignPropertyPeriodAmendForm(page, screenshotPath);
   await verifyItsaForeignPropertyPeriodAmendResults(page, screenshotPath);
 
@@ -459,7 +463,7 @@ test("Click through: File a Foreign Property Quarterly Update with HMRC", async 
         fromDate: "2024-04-06",
         toDate: "2024-07-05",
         fhl: { rentAmount: 800, premisesRunningCosts: 100 },
-        entries: [{ countryCode: "DEU", rentAmount: 300 }],
+        entries: [{ countryCode: "DEU", figures: { rentAmount: 300 } }],
         runFraudPreventionHeaderValidation,
       },
       screenshotPath,
@@ -500,14 +504,29 @@ test("Click through: File a Foreign Property Quarterly Update with HMRC", async 
       screenshotPath,
     );
     for (const property of properties) await addItsaForeignProperty(page, property, screenshotPath);
+    const idOf = await readItsaForeignPropertyIds(page);
+    const rents = { "Lyon apartment": 2000, "Malaga villa": 750 };
+    const propertyEntries = properties.map(({ propertyName, countryCode }) => ({
+      name: propertyName,
+      countryCode,
+      hmrcPropertyId: idOf[propertyName],
+      figures: { rentAmount: rents[propertyName] },
+    }));
 
     await initItsaForeignPropertyPeriod(page, screenshotPath);
     await fillInItsaForeignPropertyPeriod(
       page,
-      { hmrcNino: testNino, businessId, taxYear: propertyYear, runFraudPreventionHeaderValidation },
+      {
+        hmrcNino: testNino,
+        businessId,
+        taxYear: propertyYear,
+        fromDate: "2026-04-06",
+        toDate: "2026-07-05",
+        entries: propertyEntries,
+        runFraudPreventionHeaderValidation,
+      },
       screenshotPath,
     );
-    await loadAndFillItsaForeignPropertyPropertyRents(page, { "Lyon apartment": 2000, "Malaga villa": 750 }, screenshotPath);
     await submitItsaForeignPropertyPeriodForm(page, screenshotPath);
     await verifyItsaForeignPropertyPeriodResults(page, screenshotPath);
 
@@ -670,17 +689,15 @@ test("Click through: File a Foreign Property Quarterly Update with HMRC", async 
       body.foreignProperty.some((entry) => entry.income?.rentIncome?.rentAmount === amendedRent),
     );
     expect(amendRequest, "the amendment's cumulative update").toBeDefined();
-    expect(amendRequest.body.foreignProperty).toHaveLength(amendEntries);
+    expect(amendRequest.body.foreignProperty).toHaveLength(correctedEntries.length);
     expect(countHmrcApiRequestValues(amendRequest.cumulativeRequest, { "httpResponse.statusCode": 204 })).toBe(1);
     expect(formRequest, "the form's cumulative update").toBeDefined();
     const formEntries = Object.fromEntries(formRequest.body.foreignProperty.map((entry) => [entry.countryCode, entry]));
     expect(Object.keys(formEntries).sort()).toEqual(["ESP", "FRA"]);
     expect(formEntries.FRA.income.rentIncome.rentAmount).toBe(1000);
-    expect(formEntries.FRA.expenses.premisesRunningCosts).toBe(200);
-    expect(formEntries.FRA.expenses.consolidatedExpenses).toBeUndefined();
+    expect(formEntries.FRA.expenses).toEqual({ consolidatedExpenses: 200 });
     expect(formEntries.ESP.income.rentIncome.rentAmount).toBe(500);
-    expect(formEntries.ESP.expenses.consolidatedExpenses).toBe(100);
-    expect(formEntries.ESP.expenses.premisesRunningCosts).toBeUndefined();
+    expect(formEntries.ESP.expenses).toEqual({ consolidatedExpenses: 100, residentialFinancialCost: 40 });
     expect(countHmrcApiRequestValues(formRequest.cumulativeRequest, { "httpResponse.statusCode": 204 })).toBe(1);
 
     if (usingHttpSimulator) {

@@ -16,8 +16,8 @@
 // nothing. Both leave the client with no CorrelationID.
 // A return whose period (boxes 30 and 35) is longer than 12 months gets business error 9101 in its
 // final response, as on HMRC's Third Party Validation Service. A Gov-Test-Scenario of
-// CT600_REJECT_SECOND_RETURN accepts the first submission that carries it and answers business
-// error 9043 to each later submission that carries it.
+// CT600_REJECT_SECOND_RETURN accepts the first submission that carries it, answers business error 9043
+// to the second, and starts again with the third, so each filing of two returns gets the same answers.
 // A Gov-Test-Scenario of CT600_SLOW_REFUSAL keeps the submission processing for SLOW_REFUSAL_POLLS polls,
 // longer than a test stays on the page, and then answers business error 9043.
 // A DATA_REQUEST (Function list) to either path is answered with a DATA_RESPONSE listing the
@@ -220,11 +220,8 @@ function returnBusinessError(document, scenario) {
   if (from && to && to > lastDayOfTwelveMonths(from)) return RETURN_PERIOD_TOO_LONG;
   if (scenario === SLOW_REFUSAL_SCENARIO) return MARGINAL_RELIEF_DISAGREES;
   if (scenario !== REJECT_SECOND_RETURN_SCENARIO) return undefined;
-  if (!secondReturnScenarioSeen) {
-    secondReturnScenarioSeen = true;
-    return undefined;
-  }
-  return MARGINAL_RELIEF_DISAGREES;
+  secondReturnScenarioSeen = !secondReturnScenarioSeen;
+  return secondReturnScenarioSeen ? undefined : MARGINAL_RELIEF_DISAGREES;
 }
 
 function followOn(res, document) {

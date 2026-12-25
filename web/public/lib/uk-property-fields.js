@@ -15,6 +15,9 @@
 
 import { labelWithReference, noteOf } from "./field-detail.js";
 
+// page-chrome.js gives the text in the reader's language; without it the English stands.
+const siteText = (id, english) => (globalThis.siteText ? globalThis.siteText(id, english) : english);
+
 export const SA105_NOTES = "https://www.gov.uk/government/publications/self-assessment-uk-property-sa105";
 
 const box = (number) => ({ reference: `SA105 box ${number}`, termSource: SA105_NOTES });
@@ -49,12 +52,25 @@ export const UK_PROPERTY_FIELD_REGISTER = {
   costOfReplacingDomesticItems: box(36),
   // The year-end adjustments.
   adjustTotalRentsReceived: box(20),
+  adjustOtherPropertyIncome: box(20),
+  adjustPremiumsOfLeaseGrant: box(22),
+  adjustReversePremiums: box(23),
+  adjustConsolidatedExpenses: { reference: "SA105 boxes 24 to 29", termSource: SA105_NOTES },
+  adjustPremisesRunningCosts: box(24),
   adjustRepairsAndMaintenance: box(25),
+  adjustFinancialCosts: box(26),
+  adjustProfessionalFees: box(27),
+  adjustCostOfServices: box(28),
+  adjustOtherExpenses: box(29),
+  adjustTravelCosts: box(29),
+  adjustResidentialFinancialCost: box(44),
 };
 
+const NOTES_ID = "ukPropertyBoxes-hint";
+
 /**
- * Leads each registered field's label on the page with its box and puts the note that links to the
- * SA105 notes under the label. A label rewritten later from its data-base-label keeps the box.
+ * Leads each registered field's label on the page with its box, and puts one note that links to the SA105
+ * notes over the first of them. A label rewritten later from its data-base-label keeps the box.
  * @param {Document|Element} [root]
  * @returns {string[]} the ids of the fields it marked
  */
@@ -69,12 +85,16 @@ export function markUkPropertyFields(root = document) {
     label.textContent = text;
     label.dataset.baseLabel = text;
     label.dataset.reference = entry.reference;
-    const note = noteOf({ id, termSource: entry.termSource }, `${id}-term`);
-    label.after(note);
-    const describedBy = new Set((input.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean));
-    describedBy.add(note.id);
-    input.setAttribute("aria-describedby", [...describedBy].join(" "));
     marked.push(id);
+  }
+  const first = root.querySelector("label[data-reference]")?.closest(".form-group");
+  if (first && !document.getElementById(NOTES_ID)) {
+    first.before(
+      noteOf(
+        { id: NOTES_ID, hint: siteText("itsa.uk-box-numbers", "HMRC's notes say what goes in each box."), termSource: SA105_NOTES },
+        "ukPropertyBoxes",
+      ),
+    );
   }
   return marked;
 }

@@ -69,7 +69,7 @@ export function baseUrl() {
  *   assistant's kind from client-kind.js
  * @param {boolean} [options.anonymous] - true for a hosted caller with no sign-in
  * @returns {{client: string, anonymous: boolean, book: Object|null, lines: Array|null, product: string|null, sourcePath: string|null,
- *   cloud: {bookId: string, clientId: string|null, etag: string}|null,
+ *   cloud: {bookId: string, clientId: string|null, etag: string}|null, newerVersionOf: string|null,
  *   credentials: {accessToken: () => Promise<string>, idToken: () => Promise<string|null>},
  *   pollBudgetMs: number|null, clientHeaders: () => Promise<Object>}}
  */
@@ -88,11 +88,17 @@ export function createSession({
     product: null,
     sourcePath: null,
     cloud: null,
+    newerVersionOf: null,
     hmrcGrant: null,
     credentials,
     pollBudgetMs,
     clientHeaders,
   };
+}
+
+/** The name of the business a book belongs to, or null for a book that names none. */
+export function businessOf(book) {
+  return book.entityInformation?.organizationIdentifier || null;
 }
 
 function requireLoaded(session) {
@@ -192,10 +198,9 @@ async function summarise(session) {
   const { book, lines, product } = session;
   const analysis = await bookAnalysis(book, lines);
   const info = book.documentInfo ?? {};
-  const entity = book.entityInformation ?? {};
   return {
     product,
-    entity: entity.organizationIdentifier ?? null,
+    entity: businessOf(book),
     period: { start: isoDate(info.periodCoveredStart), end: isoDate(info.periodCoveredEnd) },
     lineCount: lines.length,
     bookChecks: analysis.bookChecks.summary,
@@ -297,6 +302,52 @@ export async function restoreCloudBook(session, { bookId, clientId } = {}) {
 }
 
 /**
+ * Marks that the session's cloud book was read again at a version newer than the one it held, so the
+ * figures it gives next are not from the version the person saw.
+ * @param {Object} session
+ */
+export function markNewerVersionRead(session) {
+  session.newerVersionOf = session.cloud.bookId;
+}
+
+/**
+ * Whether the open cloud book is marked: a mark left by a book since replaced says nothing of this one.
+ * @param {Object} session
+ */
+export function holdsNewerVersion(session) {
+  return Boolean(session.cloud) && session.newerVersionOf === session.cloud.bookId;
+}
+
+/**
+ * The sentence for a marked book, once: it takes the mark off. Null for a book with no mark.
+ * @param {Object} session
+ * @returns {string|null}
+ */
+export function takeNewerVersionNotice(session) {
+  if (!holdsNewerVersion(session)) return null;
+  session.newerVersionOf = null;
+  return "The DIYA-GL book changed in your account since it was opened. These figures are from the version saved now.";
+}
+
+/** True for a call that carries the records it works on, in place of the open book. */
+export function attachedRecordsGiven(params) {
+  return Boolean(params?.bookToml || params?.linesJsonl || params?.base64);
+}
+
+/**
+ * The handler of a tool that works out figures from the open book, whose answer starts with
+ * bookChanged when a newer version of the book was read since the last such answer.
+ * @param {(session: Object, params: Object) => Promise<Object>} handler
+ */
+export function withNewerVersionNotice(handler) {
+  return async (session, params) => {
+    const answer = await handler(session, params);
+    const bookChanged = attachedRecordsGiven(params) ? null : takeNewerVersionNotice(session);
+    return bookChanged ? { bookChanged, ...answer } : answer;
+  };
+}
+
+/**
  * open_book: a path in, the loaded book's summary out. A directory is read
  * as book.toml + lines.jsonl; a file is read by content, whichever of the
  * engine's kinds it sniffs as. With cloud: true, reads bookId from the DIYA
@@ -306,7 +357,11 @@ export async function restoreCloudBook(session, { bookId, clientId } = {}) {
  * @param {{path: string} | {cloud: true, bookId: string, clientId?: string}} params
  */
 export async function openBook(session, { path, cloud, bookId, clientId } = {}) {
-  if (cloud) return openCloudBook(session, { bookId, clientId });
+  if (cloud) {
+    const summary = await openCloudBook(session, { bookId, clientId });
+    session.newerVersionOf = null;
+    return summary;
+  }
   if (!path) throw new Error("open_book requires a path, or cloud: true and bookId");
   const resolved = resolvePath(path);
   if (!existsSync(resolved)) throw new Error(`No such file or directory: ${resolved}`);
@@ -446,7 +501,7 @@ export async function putCloudZip(
 export async function diyaGlZipOf(book, lines) {
   const { results } = await bookChecksFor(book, lines);
   const bookchecks = JSON.parse(bookChecksJson(results));
-  return Buffer.from(await writeDiyaGlZip({ book, lines, report: await reportOfBook(book, lines), bookchecks }));
+  return Buffer.from(await writeDiyaGlZip({ book, lines, report: reportOfBook(book, lines), bookchecks }));
 }
 
 /**
@@ -460,7 +515,6 @@ async function saveCloudBook(session, { bookId, clientId, change, newBook = fals
   if (!bookId) throw new Error("save_book with cloud: true requires bookId");
   const { book, lines } = session;
   const info = book.documentInfo ?? {};
-  const entity = book.entityInformation ?? {};
 
   const zipBytes = await diyaGlZipOf(book, lines);
   const ifMatch = !newBook && session.cloud?.bookId === bookId ? session.cloud.etag : undefined;
@@ -468,7 +522,7 @@ async function saveCloudBook(session, { bookId, clientId, change, newBook = fals
     bookId,
     clientId,
     zipBytes,
-    title: entity.organizationIdentifier || bookId,
+    title: businessOf(book) || bookId,
     product: session.product,
     periodCoveredStart: isoDateOrNull(info.periodCoveredStart),
     periodCoveredEnd: isoDateOrNull(info.periodCoveredEnd),
@@ -544,7 +598,7 @@ export async function saveBook(session, { path, format, cloud, bookId, clientId,
   } else if (chosen === "diya-gl-zip") {
     const { results } = await bookChecksFor(book, lines);
     const bookchecks = JSON.parse(bookChecksJson(results));
-    bytes = Buffer.from(await writeDiyaGlZip({ book, lines, report: await reportOfBook(book, lines), bookchecks }));
+    bytes = Buffer.from(await writeDiyaGlZip({ book, lines, report: reportOfBook(book, lines), bookchecks }));
   } else if (chosen === "zip") {
     if (declaresFlatRateScheme(book)) throw new Error(flatRatePackageRefusal());
     bytes = Buffer.from((await savePackageZip(book, lines)).zip);

@@ -13,6 +13,7 @@
 
 // behaviour-tests/steps/behaviour-hmrc-itsa-steps.js
 
+import path from "node:path";
 import { expect, test } from "@playwright/test";
 import {
   loggedClick,
@@ -23,6 +24,12 @@ import {
   isSyntheticMode,
   takeScreenshot,
 } from "../helpers/behaviour-helpers.js";
+import {
+  dropBookOnForm,
+  writeForeignLandlordBookFile,
+  writeLandlordBookFile,
+  writeSelfEmploymentBookFile,
+} from "./behaviour-books-import-steps.js";
 import { waitForFailurePanel, waitForScenarioError, waitForSuccessOrError } from "../helpers/waitForSuccessOrError.js";
 
 const defaultScreenshotPath = "target/behaviour-test-results/screenshots/behaviour-hmrc-itsa-steps";
@@ -355,7 +362,7 @@ export async function initItsaSelfEmploymentPeriod(page, screenshotPath = defaul
 
 export async function fillInItsaSelfEmploymentPeriod(page, periodQuery = {}, screenshotPath = defaultScreenshotPath) {
   await test.step("The user fills in the quarterly update form", async () => {
-    const { hmrcNino, businessId, taxYear, periodStartDate, periodEndDate, turnover, testScenario, runFraudPreventionHeaderValidation } =
+    const { hmrcNino, businessId, taxYear, periodStartDate, periodEndDate, testScenario, runFraudPreventionHeaderValidation } =
       periodQuery || {};
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-01-self-employment-period-fill-in.png`, readerView: true });
 
@@ -382,8 +389,13 @@ export async function fillInItsaSelfEmploymentPeriod(page, periodQuery = {}, scr
       if (taxYear) await loggedSelectOption(page, "#taxYear", taxYear, "the tax year", { screenshotPath });
       if (periodStartDate) await loggedFill(page, "#periodStartDate", periodStartDate, "Entering period start date", { screenshotPath });
       if (periodEndDate) await loggedFill(page, "#periodEndDate", periodEndDate, "Entering period end date", { screenshotPath });
-      if (turnover !== undefined) await loggedFill(page, "#turnover", String(turnover), "Entering turnover", { screenshotPath });
     }
+
+    // The figures fill from the person's records alone: the DIYA-GL book of the form's tax year.
+    const formTaxYear = await page.locator("#taxYear").inputValue();
+    const bookFile = writeSelfEmploymentBookFile(formTaxYear, path.join(process.cwd(), "target/behaviour-test-books"));
+    await dropBookOnForm(page, bookFile, `from ${path.basename(bookFile)} for the period ending`, screenshotPath);
+    await expect(page.locator("#turnover")).toBeVisible();
 
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-04-self-employment-period-fill-in.png`, readerView: true });
     await page.waitForTimeout(50);
@@ -427,11 +439,8 @@ export async function fillInItsaSelfEmploymentPeriod(page, periodQuery = {}, scr
 export async function submitItsaSelfEmploymentPeriodForm(page, screenshotPath = defaultScreenshotPath) {
   await test.step("The user submits the quarterly update form", async () => {
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-01-self-employment-period-submit.png`, readerView: true });
-    // Clicking submit may trigger HMRC OAuth redirect (if no valid token with sufficient scope).
-    await Promise.all([
-      page.waitForURL(/.*/, { timeout: 15000 }),
-      loggedClick(page, "#submitBtn", "Submitting quarterly update form", { screenshotPath }),
-    ]);
+    // Filing may go to HMRC's sign-in, when no token with the scopes is held.
+    await openAndFileCheckPage(page, "#submitBtn", "Checking the quarterly update", screenshotPath);
     await page.waitForLoadState("domcontentloaded");
     await page.waitForTimeout(500);
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-02-self-employment-period-submit.png`, readerView: true });
@@ -508,17 +517,8 @@ export async function initItsaUkPropertyPeriod(page, screenshotPath = defaultScr
 
 export async function fillInItsaUkPropertyPeriod(page, periodQuery = {}, screenshotPath = defaultScreenshotPath) {
   await test.step("The user fills in the UK property quarterly update form", async () => {
-    const {
-      hmrcNino,
-      businessId,
-      taxYear,
-      propertyType,
-      fromDate,
-      toDate,
-      periodAmount,
-      testScenario,
-      runFraudPreventionHeaderValidation,
-    } = periodQuery || {};
+    const { hmrcNino, businessId, taxYear, propertyType, fromDate, toDate, testScenario, runFraudPreventionHeaderValidation } =
+      periodQuery || {};
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-01-uk-property-period-fill-in.png`, readerView: true });
 
     const testDataLink = page.locator("#testDataLink.visible");
@@ -538,9 +538,10 @@ export async function fillInItsaUkPropertyPeriod(page, periodQuery = {}, screens
       if (propertyType) await loggedSelectOption(page, "#propertyType", propertyType, "the property type", { screenshotPath });
       if (fromDate) await loggedFill(page, "#fromDate", fromDate, "Entering period start date", { screenshotPath });
       if (toDate) await loggedFill(page, "#toDate", toDate, "Entering period end date", { screenshotPath });
-      if (periodAmount !== undefined)
-        await loggedFill(page, "#periodAmount", String(periodAmount), "Entering rental income", { screenshotPath });
     }
+    const periodStart = await page.locator("#fromDate").inputValue();
+    const bookFile = writeLandlordBookFile(Number(periodStart.slice(0, 4)), "target/behaviour-test-results/books");
+    await dropBookOnForm(page, bookFile, "Filled 6 figures", screenshotPath);
 
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-04-uk-property-period-fill-in.png`, readerView: true });
     await page.waitForTimeout(50);
@@ -578,14 +579,23 @@ export async function fillInItsaUkPropertyPeriod(page, periodQuery = {}, screens
   });
 }
 
+// The form's button opens the check page; the person confirms the figures there and files.
+async function openAndFileCheckPage(page, openButton, description, screenshotPath) {
+  await loggedClick(page, openButton, description, { screenshotPath });
+  await expect(page.locator("#itsaCheckHeading")).toBeVisible();
+  await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-itsa-check-page.png`, readerView: true });
+  await page.locator("#itsaCheckConfirmation").check();
+  await Promise.all([
+    page.waitForURL(/.*/, { timeout: 15000 }),
+    loggedClick(page, "#itsaCheckFileBtn", "Filing from the check page", { screenshotPath }),
+  ]);
+}
+
 export async function submitItsaUkPropertyPeriodForm(page, screenshotPath = defaultScreenshotPath) {
   await test.step("The user submits the UK property quarterly update form", async () => {
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-01-uk-property-period-submit.png`, readerView: true });
-    // Clicking submit may trigger HMRC OAuth redirect (if no valid token with sufficient scope).
-    await Promise.all([
-      page.waitForURL(/.*/, { timeout: 15000 }),
-      loggedClick(page, "#submitBtn", "Submitting UK property quarterly update form", { screenshotPath }),
-    ]);
+    // Filing may go to HMRC's sign-in, when no token with the scopes is held.
+    await openAndFileCheckPage(page, "#submitBtn", "Checking the UK property quarterly update", screenshotPath);
     await page.waitForLoadState("domcontentloaded");
     await page.waitForTimeout(500);
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-02-uk-property-period-submit.png`, readerView: true });
@@ -736,10 +746,7 @@ export async function fillInItsaAnnualEdits(page, annualEdits = {}, screenshotPa
 
 export async function submitItsaAnnualSaveForm(page, screenshotPath = defaultScreenshotPath) {
   await test.step("The user saves the Annual Submission", async () => {
-    await Promise.all([
-      page.waitForURL(/.*/, { timeout: 15000 }),
-      loggedClick(page, "#saveBtn", "Saving the Annual Submission", { screenshotPath }),
-    ]);
+    await openAndFileCheckPage(page, "#saveBtn", "Checking the Annual Submission", screenshotPath);
     await page.waitForLoadState("domcontentloaded");
     await page.waitForTimeout(500);
   });
@@ -757,6 +764,13 @@ export async function verifyItsaAnnualSaveResults(page, screenshotPath = default
     await expect(page.locator("#annualSubmissionResults .filing-result h3")).toHaveText("Annual submission saved");
     await expect(page.locator("#annualSubmissionResults .filing-result")).toContainText("Tax year");
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-annual-saved.png`, readerView: true });
+  });
+}
+
+/** The form is open for a year that HMRC holds nothing for, and says so. */
+export async function verifyItsaFirstAnnualForm(page) {
+  await test.step("The user reads that HMRC holds no annual submission yet", async () => {
+    await expect(page.locator("#annualEditForm")).toContainText("HMRC holds no annual submission yet for this tax year.");
   });
 }
 
@@ -829,10 +843,11 @@ export async function verifyItsaUkPropertyAnnualLoadResults(page, screenshotPath
 }
 
 export async function fillInItsaUkPropertyAnnualEdits(page, annualEdits = {}, screenshotPath = defaultScreenshotPath) {
-  await test.step("The user enters property adjustments and allowances", async () => {
-    const { balancingCharge, allowanceType, propertyIncomeAllowance } = annualEdits || {};
-    if (balancingCharge !== undefined) {
-      await loggedFill(page, "#balancingCharge", String(balancingCharge), "Entering balancing charge", { screenshotPath });
+  await test.step("The user fills property adjustments and allowances from a book, and types their claims", async () => {
+    const { taxYear, allowanceType, propertyIncomeAllowance } = annualEdits || {};
+    if (taxYear) {
+      const bookFile = writeLandlordBookFile(Number(taxYear.slice(0, 4)), "target/behaviour-test-results/books");
+      await dropBookOnForm(page, bookFile, "Imported 4 figures", screenshotPath);
     }
     // The page offers three, and they are not interchangeable: the property income allowance is an
     // alternative to claiming real costs, so HMRC rejects it alongside a private use adjustment.
@@ -855,10 +870,7 @@ export async function fillInItsaUkPropertyAnnualEdits(page, annualEdits = {}, sc
 
 export async function submitItsaUkPropertyAnnualSaveForm(page, screenshotPath = defaultScreenshotPath) {
   await test.step("The user saves the UK Property Annual Submission", async () => {
-    await Promise.all([
-      page.waitForURL(/.*/, { timeout: 15000 }),
-      loggedClick(page, "#saveBtn", "Saving the UK Property Annual Submission", { screenshotPath }),
-    ]);
+    await openAndFileCheckPage(page, "#saveBtn", "Checking the UK Property Annual Submission", screenshotPath);
     await page.waitForLoadState("domcontentloaded");
     await page.waitForTimeout(500);
   });
@@ -1172,8 +1184,8 @@ export async function initItsaForeignPropertyPeriod(page, screenshotPath = defau
 
 /**
  * Fills the foreign property quarterly update form.
- * entries: [{ countryCode, rentAmount, premisesRunningCosts, consolidatedExpenses }] - a
- * consolidatedExpenses figure switches that entry to "One total for all expenses".
+ * entries: [{ countryCode, name?, hmrcPropertyId?, figures }] - the properties of the landlord's DIYA-GL book that fills the
+ * form, each with its figures by HMRC's name (writeForeignLandlordBookFile).
  * fhl: { rentAmount, premisesRunningCosts } for the 2024-25 furnished holiday lettings section.
  */
 export async function fillInItsaForeignPropertyPeriod(page, periodQuery = {}, screenshotPath = defaultScreenshotPath) {
@@ -1205,31 +1217,10 @@ export async function fillInItsaForeignPropertyPeriod(page, periodQuery = {}, sc
       }
     }
 
-    for (const entry of entries) {
-      const prefix = await addForeignPropertyCountry(page, "#fp-add", entry.countryCode);
-      if (entry.rentAmount !== undefined) {
-        await loggedFill(page, `#${prefix}-rentAmount`, String(entry.rentAmount), `Entering rental income for ${entry.countryCode}`, {
-          screenshotPath,
-        });
-      }
-      if (entry.consolidatedExpenses !== undefined) {
-        await page.locator(`#${prefix}-expenseBasisTotal`).check();
-        await loggedFill(
-          page,
-          `#${prefix}-consolidatedExpenses`,
-          String(entry.consolidatedExpenses),
-          `Entering total expenses for ${entry.countryCode}`,
-          { screenshotPath },
-        );
-      } else if (entry.premisesRunningCosts !== undefined) {
-        await loggedFill(
-          page,
-          `#${prefix}-premisesRunningCosts`,
-          String(entry.premisesRunningCosts),
-          `Entering running costs for ${entry.countryCode}`,
-          { screenshotPath },
-        );
-      }
+    if (entries.length > 0) {
+      const bookFile = writeForeignLandlordBookFile({ taxYear, entries }, "target/behaviour-test-results/books");
+      const count = entries.reduce((sum, { figures }) => sum + Object.keys(figures).length, 0);
+      await dropBookOnForm(page, bookFile, `Filled ${count} figure`, screenshotPath);
     }
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-02-foreign-property-period-fill-in.png`, readerView: true });
 
@@ -1243,10 +1234,7 @@ export async function submitItsaForeignPropertyPeriodForm(page, screenshotPath =
   await test.step("The user submits the foreign property quarterly update form", async () => {
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-03-foreign-property-period-submit.png`, readerView: true });
     // Clicking submit may trigger the HMRC OAuth redirect when the token lacks the scope.
-    await Promise.all([
-      page.waitForURL(/.*/, { timeout: 15000 }),
-      loggedClick(page, "#submitBtn", "Submitting foreign property quarterly update form", { screenshotPath }),
-    ]);
+    await openAndFileCheckPage(page, "#submitBtn", "Checking the foreign property quarterly update", screenshotPath);
     await page.waitForLoadState("domcontentloaded");
     await page.waitForTimeout(500);
   });
@@ -1279,7 +1267,7 @@ export async function loadItsaForeignPropertyCurrentTotal(page, screenshotPath =
     await page.waitForLoadState("domcontentloaded");
     // The load is asynchronous: the entries appear when HMRC has answered. A total HMRC does not
     // hold yet leaves the list empty, so a timeout here is an answer, not a failure.
-    const entries = page.locator(".foreign-property-entry-list > fieldset");
+    const entries = page.locator(".foreign-property-entries > fieldset");
     await entries
       .first()
       .waitFor({ state: "visible", timeout: 60_000 })
@@ -1344,6 +1332,7 @@ export async function verifyItsaForeignPropertyAnnualLoadResults(page, screensho
 export async function fillInItsaForeignPropertyAnnualEdits(page, annualEdit = {}, screenshotPath = defaultScreenshotPath) {
   await test.step(`The user enters adjustments and allowances for ${annualEdit.countryCode}`, async () => {
     const { countryCode, balancingCharge, allowanceType, annualInvestmentAllowance, propertyIncomeAllowance, sbaClaim } = annualEdit;
+    const { taxYear, costOfReplacingDomesticItems } = annualEdit;
     const prefix = await addForeignPropertyCountry(page, "#fa-add", countryCode);
     if (balancingCharge !== undefined) {
       await loggedFill(page, `#${prefix}-balancingCharge`, String(balancingCharge), "Entering balancing charge", { screenshotPath });
@@ -1373,16 +1362,18 @@ export async function fillInItsaForeignPropertyAnnualEdits(page, annualEdit = {}
         screenshotPath,
       });
     }
+    if (costOfReplacingDomesticItems !== undefined) {
+      const entries = [{ countryCode, figures: { costOfReplacingDomesticItems } }];
+      const bookFile = writeForeignLandlordBookFile({ taxYear, entries, name: "foreign-year" }, "target/behaviour-test-results/books");
+      await dropBookOnForm(page, bookFile, "Filled 1 figure", screenshotPath);
+    }
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-foreign-property-annual-edits-filled.png`, readerView: true });
   });
 }
 
 export async function submitItsaForeignPropertyAnnualSaveForm(page, screenshotPath = defaultScreenshotPath) {
   await test.step("The user saves the Foreign Property Annual Submission", async () => {
-    await Promise.all([
-      page.waitForURL(/.*/, { timeout: 15000 }),
-      loggedClick(page, "#saveBtn", "Saving the Foreign Property Annual Submission", { screenshotPath }),
-    ]);
+    await openAndFileCheckPage(page, "#saveBtn", "Checking the Foreign Property Annual Submission", screenshotPath);
     await page.waitForLoadState("domcontentloaded");
     await page.waitForTimeout(500);
   });
@@ -1429,7 +1420,7 @@ export async function loadItsaForeignPropertyPeriodForAmend(page, query = {}, sc
     await enableForeignPropertyDeveloperOptions(page, { testScenario, runFraudPreventionHeaderValidation }, screenshotPath);
     await Promise.all([page.waitForURL(/.*/, { timeout: 15000 }), loggedClick(page, "#loadBtn", "Loading the period", { screenshotPath })]);
     await page.waitForLoadState("domcontentloaded");
-    const entries = page.locator(".foreign-property-entry-list > fieldset");
+    const entries = page.locator(".foreign-property-entries > fieldset");
     await entries
       .first()
       .waitFor({ state: "visible", timeout: 60_000 })
@@ -1439,21 +1430,17 @@ export async function loadItsaForeignPropertyPeriodForAmend(page, query = {}, sc
   });
 }
 
-// Changes the rental income of the entry at the given position (0 is the first fieldset).
-export async function changeItsaForeignPropertyAmendRent(page, position, rentAmount, screenshotPath = defaultScreenshotPath) {
-  await test.step(`The user changes the rental income of entry ${position + 1}`, async () => {
-    const prefix = await page.locator(".foreign-property-entry-list > fieldset").nth(position).getAttribute("id");
-    await loggedFill(page, `#${prefix}-rentAmount`, String(rentAmount), "Entering the corrected rental income", { screenshotPath });
-  });
+// Loads the corrected DIYA-GL book of the period over the figures that HMRC holds.
+export async function fillInItsaForeignPropertyAmendment(page, { taxYear, entries }, screenshotPath = defaultScreenshotPath) {
+  const bookFile = writeForeignLandlordBookFile({ taxYear, entries, name: "foreign-corrected" }, "target/behaviour-test-results/books");
+  const count = entries.reduce((sum, { figures }) => sum + Object.keys(figures).length, 0);
+  await dropBookOnForm(page, bookFile, `Filled ${count} figure`, screenshotPath);
 }
 
 export async function submitItsaForeignPropertyPeriodAmendForm(page, screenshotPath = defaultScreenshotPath) {
   await test.step("The user submits the foreign property period amendment", async () => {
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-03-foreign-property-period-amend-submit.png`, readerView: true });
-    await Promise.all([
-      page.waitForURL(/.*/, { timeout: 15000 }),
-      loggedClick(page, "#submitBtn", "Submitting the foreign property period amendment", { screenshotPath }),
-    ]);
+    await openAndFileCheckPage(page, "#submitBtn", "Checking the foreign property period amendment", screenshotPath);
     await page.waitForLoadState("domcontentloaded");
     await page.waitForTimeout(500);
   });
@@ -1620,23 +1607,12 @@ export async function endItsaForeignProperty(page, { propertyName, endDate, endR
   });
 }
 
-// Loads the properties on the period page (2026-27 on) and fills a rent for each by property name.
-// rents: { [propertyName]: rentAmount }
-export async function loadAndFillItsaForeignPropertyPropertyRents(page, rents, screenshotPath = defaultScreenshotPath) {
-  await test.step("The user loads the properties and enters the rental income for each", async () => {
-    await Promise.all([
-      page.waitForURL(/.*/, { timeout: 15000 }),
-      loggedClick(page, "#loadPropertiesBtn", "Loading the properties", { screenshotPath }),
-    ]);
-    await page.waitForLoadState("domcontentloaded");
-    const entries = page.locator(".foreign-property-entry-list > fieldset");
-    await entries.first().waitFor({ state: "visible", timeout: 60_000 });
-    for (const [propertyName, rentAmount] of Object.entries(rents)) {
-      const prefix = await entries.filter({ hasText: propertyName }).first().getAttribute("id");
-      await loggedFill(page, `#${prefix}-rentAmount`, String(rentAmount), `Entering rental income for ${propertyName}`, { screenshotPath });
-    }
-    await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-02-foreign-property-period-properties.png`, readerView: true });
-  });
+// The ID that HMRC gave each property, by name, from the list on the foreign property details page.
+export async function readItsaForeignPropertyIds(page) {
+  const rows = await page
+    .locator("#propertiesTable tbody tr")
+    .evaluateAll((all) => all.map((row) => [row.cells[0].textContent, row.querySelector('[data-label="HMRC property ID"]').textContent]));
+  return Object.fromEntries(rows);
 }
 
 // Foreign property year-end summary (BSAS) and adjustments page.
@@ -1691,27 +1667,17 @@ export async function verifyItsaForeignPropertyYearEndSummary(page, screenshotPa
   });
 }
 
-// Fills the adjustment fields of the entry at the given position: { totalRentsReceived, premisesRunningCosts, ... }.
-export async function fillInItsaForeignPropertyAdjustment(page, position, figures, screenshotPath = defaultScreenshotPath) {
-  await test.step(`The user enters an adjustment for entry ${position + 1}`, async () => {
-    const prefix = `adjust-${position + 1}`;
-    const expenseFields = Object.keys(figures).filter(
-      (field) => !["totalRentsReceived", "premiumsOfLeaseGrant", "otherPropertyIncome"].includes(field),
-    );
-    if (expenseFields.length > 0) await page.locator(`#${prefix}-expenses > summary`).click();
-    for (const [field, value] of Object.entries(figures)) {
-      await loggedFill(page, `#${prefix}-${field}`, String(value), `Entering ${field}`, { screenshotPath });
-    }
-    await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-03-foreign-property-adjustment-filled.png`, readerView: true });
-  });
+// Loads a DIYA-GL book whose journals change the figures of the first country in HMRC's summary: { rentAmount, premisesRunningCosts, ... }.
+export async function fillInItsaForeignPropertyAdjustment(page, { taxYear, changes }, screenshotPath = defaultScreenshotPath) {
+  const countryCode = await page.evaluate(() => adjustableEntries[0].key);
+  const entries = [{ countryCode, changes }];
+  const bookFile = writeForeignLandlordBookFile({ taxYear, entries, name: "foreign-journals" }, "target/behaviour-test-results/books");
+  await dropBookOnForm(page, bookFile, `Filled ${Object.keys(changes).length} figures from the journals`, screenshotPath);
 }
 
 export async function submitItsaForeignPropertyAdjustment(page, screenshotPath = defaultScreenshotPath) {
   await test.step("The user submits the foreign property adjustment", async () => {
-    await Promise.all([
-      page.waitForURL(/.*/, { timeout: 15000 }),
-      loggedClick(page, "#submitAdjustmentBtn", "Submit adjustment", { screenshotPath }),
-    ]);
+    await openAndFileCheckPage(page, "#submitAdjustmentBtn", "Checking the foreign property adjustment", screenshotPath);
     await page.waitForLoadState("domcontentloaded");
     await page.waitForTimeout(500);
   });

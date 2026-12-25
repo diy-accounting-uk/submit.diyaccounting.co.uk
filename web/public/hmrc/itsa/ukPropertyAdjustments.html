@@ -125,41 +125,17 @@
 
         <h3>Submit an adjustment</h3>
         <p class="hint">
-          Change a figure if HMRC's calculation is wrong, or confirm no change is needed. These figures adjust the year-end summary above,
-          not your quarterly updates.
+          If HMRC's calculation is wrong, correct it in your DIYA-GL book with a journal dated in the accounting period, then load the book.
+          Each figure below is the change to HMRC's figure in the year-end summary above: if HMRC has £250 of repairs and £200 is right, the
+          change is -£50. Your quarterly updates stay as they are. If HMRC's figures are right, confirm that no change is needed.
         </p>
-        <div class="form-group">
-          <label for="adjustTotalRentsReceived">Total rents received</label>
-          <p id="adjustTotalRentsReceived-money-hint" class="hint">For example, £600 or £193.54</p>
-          <div class="input-prefix input-prefix--amount">
-            <span class="prefix">£</span>
-            <input
-              type="text"
-              id="adjustTotalRentsReceived"
-              name="adjustTotalRentsReceived"
-              data-hmrc-field="income.totalRentsReceived"
-              aria-describedby="adjustTotalRentsReceived-money-hint"
-              inputmode="decimal"
-              data-money="pounds-and-pence"
-            />
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="adjustRepairsAndMaintenance">Repairs and maintenance</label>
-          <p id="adjustRepairsAndMaintenance-money-hint" class="hint">For example, £600 or £193.54</p>
-          <div class="input-prefix input-prefix--amount">
-            <span class="prefix">£</span>
-            <input
-              type="text"
-              id="adjustRepairsAndMaintenance"
-              name="adjustRepairsAndMaintenance"
-              data-hmrc-field="expenses.repairsAndMaintenance"
-              aria-describedby="adjustRepairsAndMaintenance-money-hint"
-              inputmode="decimal"
-              data-money="pounds-and-pence"
-            />
-          </div>
-        </div>
+        <div id="booksImport"></div>
+        <div id="adjustmentFields"></div>
+        <div id="recordsStatement"></div>
+        <p class="hint">
+          If you send an update, an amendment or an annual submission after this adjustment, HMRC cancels the adjustment. Make it again
+          then.
+        </p>
         <div class="button-group">
           <button type="button" id="submitAdjustmentBtn" class="btn">Submit adjustment</button>
           <button type="button" id="zeroAdjustmentsBtn" class="secondary-button">Nothing to adjust</button>
@@ -194,6 +170,12 @@
     <script src="../../widgets/pass-redeemer.js"></script>
     <script src="../../lib/money-format.js"></script>
     <script src="../../lib/money-input.js"></script>
+    <script src="../../lib/self-employment-expenses.js"></script>
+    <script src="../../lib/records-fill-rules.js"></script>
+    <script src="../../lib/uk-property-records.js"></script>
+    <script src="../../lib/long-date.js"></script>
+    <script src="../../widgets/books-import.js"></script>
+    <script src="../../widgets/handoff-arrival.js"></script>
     <script src="../../lib/hmrc-field-table.js"></script>
     <script src="../../lib/hmrc-sandbox-status.js"></script>
     <script src="../../lib/guard-once.js"></script>

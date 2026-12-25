@@ -23,11 +23,19 @@ function withoutEngineStamp(text) {
 describe("the DIYA-GL books the videos drop", () => {
   const written = videoBooks();
 
-  test.each(["brickwork-pro-ltd-vat", "brickwork-pro-se-vat", "brickwork-pro-se-vat-2026-27"])(
-    "%s is what the writer writes, in the current format",
-    (bookName) => {
-      const committed = fs.readFileSync(`videos/books/${bookName}.json`, "utf8");
-      expect(withoutEngineStamp(committed)).toEqual(withoutEngineStamp(written[bookName]));
-    },
-  );
+  test.each([
+    "brickwork-pro-ltd-vat",
+    "brickwork-pro-se-vat",
+    "brickwork-pro-se-vat-2026-27",
+    "brickwork-pro-se-vat-2024-25",
+    "brickwork-pro-se-vat-2026-27-corrected",
+    "brickwork-pro-se-vat-2026-27-year-end",
+    "hollis-lettings-2026-27",
+    "hollis-lettings-2026-27-corrected",
+    "hollis-lettings-2026-27-year-end",
+    "marlow-lettings-2025-26",
+  ])("%s is what the writer writes, in the current format", (bookName) => {
+    const committed = fs.readFileSync(`videos/books/${bookName}.json`, "utf8");
+    expect(withoutEngineStamp(committed)).toEqual(withoutEngineStamp(written[bookName]));
+  });
 });

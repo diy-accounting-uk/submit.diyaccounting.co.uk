@@ -45,6 +45,20 @@ describe("vat-period-choice", () => {
       expect(choice.findCloseObligation(open, "2017-07-01", "2017-09-30")).toBe(obligations[1]);
     });
 
+    it("gives figures that count from a day inside a month only to the obligation that starts then", () => {
+      const open = choice.openObligations(obligations);
+      const period = { periodStart: "2017-04-03", periodEnd: "2017-06-30" };
+      const found = (fillSource) => choice.findObligationOfFill(open, { fillSource, ...period });
+      expect(found({ route: "diya-gl-book", periodStart: "2017-04-03" })).toBeNull();
+      expect(found({ route: "own-spreadsheet", periodStart: "2017-04-03" })).toBe(obligations[2]);
+      expect(found({ route: "mcp-link", periodStart: "2017-04-01" })).toBe(obligations[2]);
+      expect(found(undefined)).toBe(obligations[2]);
+      const first = { ...obligations[2], start: "2017-04-03" };
+      expect(choice.findObligationOfFill([first], { fillSource: { route: "diya-gl-book", periodStart: first.start }, ...period })).toBe(
+        first,
+      );
+    });
+
     it("finds no obligation for dates that span a different period", () => {
       const oneDay = [{ periodKey: "26C3", start: "2026-07-01", end: "2026-07-01", status: "O" }];
       expect(choice.findCloseObligation(oneDay, "2026-07-01", "2026-09-30")).toBeNull();
@@ -174,6 +188,23 @@ describe("vat-period-choice", () => {
       choose("0");
       expect(startInput.value).toBe("2017-07-01");
       expect([...select.options]).toHaveLength(2);
+    });
+  });
+
+  describe("expectationOf", () => {
+    const searched = { from: "2025-10-03", to: "2026-10-02" };
+    const listed = [{ start: "2026-04-01", end: "2026-06-30", status: "O" }];
+    it.each([
+      ["a listed period", listed, "2026-04-01", "2026-06-30", "expected"],
+      ["dates within three days of a listed period", listed, "2026-04-03", "2026-07-02", "expected"],
+      ["a listed period older than the search", [{ start: "2024-01-01", end: "2024-03-31" }], "2024-01-01", "2024-03-31", "expected"],
+      ["another period inside the search", listed, "2026-01-01", "2026-03-31", "not-expected"],
+      ["a period inside the search with none open", [], "2026-01-01", "2026-03-31", "none-open"],
+      ["a period that starts before the search", [], "2025-10-01", "2025-12-31", "not-covered"],
+      ["a period that ends after the search", listed, "2026-07-08", "2026-10-07", "not-covered"],
+      ["no dates", listed, "", "", "not-covered"],
+    ])("%s", (_name, obligations, periodStart, periodEnd, answer) => {
+      expect(choice.expectationOf(obligations, searched, { periodStart, periodEnd })).toBe(answer);
     });
   });
 });

@@ -2,7 +2,7 @@
   "$schema": "./scene-script.schema.json",
   "name": "itsa-quarterly-from-books",
   "title": "Fill a quarterly update from a DIYA-GL book",
-  "description": "A signed-in walk through Making Tax Digital for Income Tax's quarterly update filled from a diya-gl book: drop the book on the form, check the quarter's figures it fills, and submit the update to HMRC's test service.",
+  "description": "A signed-in walk through Making Tax Digital for Income Tax's quarterly update filled from a DIYA-GL book: drop the book on the form, check the quarter's figures it fills, and submit the update to HMRC's test service.",
   "auth": "user",
   "pages": [
     "web/public/index.html",
@@ -142,7 +142,9 @@
           "keyWord": "quarterly",
           "instruction": "Choose Go to file a quarterly update on the Self Assessment dashboard."
         },
-        { "action": "callToAction" },
+        {
+          "action": "callToAction"
+        },
         {
           "action": "type",
           "target": "#nino",
@@ -188,10 +190,10 @@
           "action": "dropFile",
           "target": "#booksImportDrop",
           "file": "videos/books/brickwork-pro-se-vat.json",
-          "caption": "Drop your diya-gl book on the form.",
+          "caption": "Drop your DIYA-GL book on the form.",
           "headline": "Drop your book",
           "keyWord": "book",
-          "instruction": "Drop your diya-gl book on the box that says Drop a file here."
+          "instruction": "Drop your DIYA-GL book on the box that says Drop a file here."
         },
         {
           "scrollTo": "h1",
@@ -264,13 +266,55 @@
       "still": true,
       "steps": [
         {
-          "action": "click",
+          "action": "point",
           "target": "#submitBtn",
+          "dwellMs": 600,
+          "caption": "Press File quarterly update to check it first.",
+          "headline": "Check before you file",
+          "keyWord": "Check",
+          "instruction": "Choose File quarterly update. The check page opens."
+        },
+        {
+          "action": "click",
+          "target": "#submitBtn"
+        },
+        {
+          "scrollTo": "#checkPage",
+          "action": "await",
+          "until": "#itsaCheckHeading",
+          "label": "Opening the check page",
+          "caption": "The check page: nothing has gone to HMRC yet.",
+          "headline": "Nothing is sent yet",
+          "keyWord": "Nothing",
+          "instruction": "Read the check page. HMRC gets nothing until you file from it."
+        },
+        {
+          "scrollTo": "#checkPage .review-table",
+          "action": "point",
+          "target": "#checkPage .review-table",
+          "dwellMs": 900,
+          "caption": "Each figure, and the part of your records it came from.",
+          "headline": "Where each figure came from",
+          "keyWord": "figure",
+          "instruction": "Check each figure and where in your records it came from."
+        },
+        {
+          "scrollTo": "#checkPage .send-step",
+          "action": "click",
+          "target": "#itsaCheckConfirmation",
+          "caption": "Confirm that the figures match your records.",
+          "headline": "Confirm the figures",
+          "keyWord": "Confirm",
+          "instruction": "Tick the box to confirm that the figures match your records."
+        },
+        {
+          "action": "click",
+          "target": "#itsaCheckFileBtn",
           "expectsNavigation": true,
-          "caption": "Submitting sends you to HMRC to grant access.",
-          "headline": "Submit the update",
-          "keyWord": "Submit",
-          "instruction": "Choose File quarterly update; the first filing sends you to HMRC to give permission."
+          "caption": "File it. The first time, HMRC asks you to give permission.",
+          "headline": "File the quarter",
+          "keyWord": "File",
+          "instruction": "Choose File quarterly update on the check page. The first filing sends you to HMRC to give permission."
         },
         {
           "action": "hmrcAuthorise",
@@ -307,8 +351,13 @@
           "keyWord": "period",
           "instruction": "Check the period and note the HMRC reference on the result."
         },
-        { "action": "rest" },
-        { "action": "hold", "ms": 2500 },
+        {
+          "action": "rest"
+        },
+        {
+          "action": "hold",
+          "ms": 2500
+        },
         {
           "action": "still",
           "name": "quarterly-from-books-result"
@@ -333,7 +382,9 @@
           "keyWord": "record",
           "instruction": "Choose Go to view a period summary, then look up the tax year you filed."
         },
-        { "action": "nextVideo" },
+        {
+          "action": "nextVideo"
+        },
         {
           "action": "type",
           "target": "#nino",
@@ -393,7 +444,9 @@
           "dwellMs": 600,
           "instruction": "Check the income and expenses in the record against your book."
         },
-        { "action": "rest" },
+        {
+          "action": "rest"
+        },
         {
           "action": "hold",
           "ms": 2500
@@ -410,8 +463,12 @@
           "action": "hold",
           "ms": 1200
         },
-        { "action": "subscribeAsk" },
-        { "action": "endCard" }
+        {
+          "action": "subscribeAsk"
+        },
+        {
+          "action": "endCard"
+        }
       ]
     }
   ]

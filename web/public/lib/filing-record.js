@@ -278,7 +278,7 @@ export function ctReceiptRecord(receipt, dateText) {
     ...(receipt.irmark !== receipt.irmarkReceipt ? [textLine(siteText("ch.ct.record-irmark-sent", "IRmark we sent"), receipt.irmark)] : []),
     textLine(siteText("ch.ct.record-correlation", "Correlation ID"), receipt.correlationId),
     textLine(siteText("ch.ct.record-utr", "Tax reference"), receipt.utr),
-    textLine(siteText("ch.ct.record-hmrc-message", "HMRC's message"), receipt.successMessage),
+    ...(receipt.successMessage ? [textLine(siteText("ch.ct.record-hmrc-message", "HMRC's message"), receipt.successMessage)] : []),
   ].join("\n");
   return page(`${heading}<table class="statement">\n<tbody>\n${lines}\n</tbody>\n</table>`);
 }
@@ -321,7 +321,7 @@ export function ctFilingCopyHtml(receipt, { receiptName, linksTo = {} }) {
       heading: siteText("ch.ct.record-accounts-with-return", "The accounts filed with the return"),
       explanation: siteText(
         "ch.ct.record-accounts-explanation",
-        "HMRC takes the company's accounts with the return. They are the same figures you filed at Companies House.",
+        "HMRC takes the company's accounts with the return. These are the accounts it received.",
       ),
       recordHtml: filed?.accountsIxbrl
         ? documentFrame(

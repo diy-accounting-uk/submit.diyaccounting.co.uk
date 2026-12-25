@@ -111,6 +111,8 @@ describe("prepare_vat_payment for a return that HMRC repays", () => {
     vi.resetModules();
     vi.doMock("../lib/vat-tools.js", () => ({
       deriveVatReturn: async () => ({
+        notCovered: [],
+        sideUnclear: [],
         vatRegistrationNumber: "376543219",
         periodStart: "2025-04-01",
         periodEnd: "2025-06-30",

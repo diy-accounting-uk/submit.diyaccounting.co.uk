@@ -288,7 +288,8 @@ window.getGovClientHeaders = window.getGovClientHeaders || function(){ return Pr
     await expect(panel).toContainText("Tax year6 April 2024 to 5 April 2025");
     await expect(panel).toContainText("HMRC calculation ID717f3a7a-db8e-11e9-8a34-2a2ae2dbcce4");
     await expect(panel).toContainText("HMRC referencec75b2a3e-5d1f-4b8e-9e0c-2f3a9d7b1e42");
-    await expect(panel).toContainText("Turnover£1,500.50");
+    await expect(panel).toContainText("Turnover, change£1,500.50");
+    await expect(panel).toContainText("HMRC has the return when you make your final declaration");
     await expect(panel).not.toContainText("Cost of goods");
     await expect(page.locator("#adjustmentResults")).not.toContainText("HMRC has accepted the adjustment");
   });

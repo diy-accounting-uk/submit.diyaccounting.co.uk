@@ -10,6 +10,8 @@
 import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
+import { putRecordsFigures } from "./hmrcFieldTableAssets.js";
+import { fillFromLandlordBook } from "./ukPropertyBooks.js";
 
 const PUBLIC_ROOT = path.join(process.cwd(), "web/public");
 const GRANT_ID = "0a1b2c3d-0a1b-4a1b-8a1b-0a1b2c3d4e5f";
@@ -99,7 +101,7 @@ const PAGES = [
       await fillIdentifiers(page);
       await page.fill("#periodStartDate", "2024-04-06");
       await page.fill("#periodEndDate", "2024-07-05");
-      await page.fill("#turnover", "1000");
+      await putRecordsFigures(page, { turnover: "1000" });
     },
     pendingKey: "pendingSelfEmploymentPeriodRequest",
     pending: {
@@ -124,7 +126,7 @@ const PAGES = [
     async fill(page) {
       await fillIdentifiers(page);
       await page.fill("#periodId", "2024-04-06_2024-07-05");
-      await page.fill("#turnover", "1000");
+      await putRecordsFigures(page, { turnover: "1000" });
     },
     pendingKey: "pendingSelfEmploymentPeriodAmendRequest",
     pending: {
@@ -148,7 +150,7 @@ const PAGES = [
       await fillIdentifiers(page);
       await page.fill("#fromDate", "2024-04-06");
       await page.fill("#toDate", "2024-07-05");
-      await page.fill("#periodAmount", "1000");
+      await fillFromLandlordBook(page, { figures: { "income.periodAmount": 1000 }, day: "2024-05-01" });
     },
     pendingKey: "pendingUkPropertyPeriodRequest",
     pending: {
@@ -171,7 +173,9 @@ const PAGES = [
     async fill(page) {
       await fillIdentifiers(page);
       await page.fill("#submissionId", "4557ecb5-fd32-48cc-81f5-e6acd1099f3c");
-      await page.fill("#periodAmount", "1000");
+      await page.fill("#fromDate", "2024-04-06");
+      await page.fill("#toDate", "2024-07-05");
+      await fillFromLandlordBook(page, { figures: { "income.periodAmount": 1000 }, day: "2024-05-01" });
     },
     pendingKey: "pendingUkPropertyPeriodAmendRequest",
     pending: {

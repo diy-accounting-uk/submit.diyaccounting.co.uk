@@ -13,24 +13,24 @@
 // link that opens the book in the DIYA-GL app.
 
 import { mkdirSync, writeFileSync } from "node:fs";
-import { basename, dirname, resolve as resolvePath } from "node:path";
+import { dirname, resolve as resolvePath } from "node:path";
 
 import { z } from "zod";
 
-import { calculatedResultsFor } from "@diy-accounting-uk/diya-gl/dist/app/bin/export.js";
 import { canonicalBookToml, canonicalLinesJsonl } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-canonical.js";
 import { readBookSource } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
 import { encodeBookFragment, FRAGMENT_KEY } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-link.js";
 import { buildBookFromRegister } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-register-book.js";
 import { stampV4 } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-v4.js";
 import { packageVersion } from "@diy-accounting-uk/diya-gl/dist/app/lib/package-version.js";
-import { loadTaxDataForBook, productOf } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
+import { productOf } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
 import { PRODUCTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
 
+import { companyBookResults } from "../../app/services/companyBookResults.js";
 import { ct600FiguresFromResults } from "../../app/services/ct600Figures.js";
-import { loadedBookSummary } from "./book-tools.js";
+import { businessOf, loadedBookSummary } from "./book-tools.js";
 import { registerInput } from "./register-input.js";
-import { callSubmitApi, getConfirmationStatementData } from "./submit-tools.js";
+import { bookSourceName, callSubmitApi, getConfirmationStatementData } from "./submit-tools.js";
 import { READS_OUTSIDE } from "./tool-annotations.js";
 
 export {
@@ -48,29 +48,38 @@ export { deriveSmallCompanyAccounts } from "../../app/services/smallCompanyAccou
 /**
  * derive_company_tax_return: the figures the Company Tax Return form takes, from the session's
  * loaded Company book, wrapped as the file the web card's Company Tax Return kind reads:
- * { kind: "ct600", sourceFileName, packageVersion, period, figures }. The profit and loss account
+ * { kind: "ct600", sourceFileName, packageVersion, period, figures, workbookDifferences, sideUnclear }. The profit and loss account
  * is the book's published one; the balance sheet and the rest of the accounts stay with the form.
- * With a path, the answer is also written there as JSON.
+ * The answer names the business as entity. With a path, the file is also written there as JSON.
  * @param {Object} session
  * @param {{path?: string}} params
  */
 export async function deriveCompanyTaxReturn(session, { path } = {}) {
   if (!session.book || !session.lines) throw new Error("No book is loaded. Call open_book first.");
   const { book, lines } = session;
-  const taxData = await loadTaxDataForBook(book);
-  const results = calculatedResultsFor(book, lines, taxData);
-  const figures = ct600FiguresFromResults(results, { profitAndLoss: {} });
-  const answer = {
+  const { results, companyTax } = await companyBookResults(book, lines);
+  // The form fills for the company it is open on, so the figures say whose book they come from.
+  const companyNumber = book.entityInformation?.["diya-gl:companyNumber"];
+  const companyName = businessOf(book);
+  const figures = {
+    ...ct600FiguresFromResults(results, { profitAndLoss: {} }, companyTax),
+    ...(companyNumber ? { companyNumber } : {}),
+    ...(companyName ? { companyName } : {}),
+  };
+  const file = {
     kind: "ct600",
-    sourceFileName: session.sourcePath ? basename(session.sourcePath) : book.entityInformation?.organizationDescription || "book",
+    sourceFileName: bookSourceName(session),
     packageVersion: await packageVersion(),
     period: { periodStart: figures.periodStart, periodEnd: figures.periodEnd },
     figures,
+    workbookDifferences: companyTax.workbookDifferences,
+    sideUnclear: companyTax.sideUnclear,
   };
+  const answer = { entity: businessOf(book), ...file };
   if (path) {
     const resolved = resolvePath(path);
     mkdirSync(dirname(resolved), { recursive: true });
-    writeFileSync(resolved, JSON.stringify(answer, null, 2) + "\n");
+    writeFileSync(resolved, JSON.stringify(file, null, 2) + "\n");
     answer.path = resolved;
   }
   return answer;
@@ -81,7 +90,7 @@ export async function deriveCompanyTaxReturn(session, { path } = {}) {
 // public site, as it does for the guide.
 const DIYA_GL_SITE = "https://diya-gl.co.uk/";
 
-function diyaGlBaseUrl() {
+export function diyaGlBaseUrl() {
   const value = process.env.DIYA_GL_BASE_URL || DIYA_GL_SITE;
   return value.endsWith("/") ? value.slice(0, -1) : value;
 }
@@ -245,9 +254,9 @@ export const HOSTED_ACCOUNTS_OVERRIDES = {
     description:
       "Starts the DIYA-GL book of a company's next accounting period from what Companies House holds: the company, " +
       "its registered office, its directors and secretaries, and the roll forward of its newest filed accounts when " +
-      "Companies House holds them as iXBRL, so the opening balance sheet equals the filed closing one. With a " +
-      "codesEntryId from request_companies_house_codes (kind confirmation-statement-data) it also writes in the " +
-      "statement of capital and the shareholders by name. Answers its period, the opening balance sheet, the " +
+      "Companies House holds them as iXBRL, so the opening balance sheet equals the filed closing one. Where the " +
+      "connector lists request_companies_house_codes, the codesEntryId it answers (kind confirmation-statement-data) also " +
+      "writes in the statement of capital and the shareholders by name. Answers its period, the opening balance sheet, the " +
       "differences between the register and the DIYA-GL book, and a link that opens it in the DIYA-GL app, where the " +
       "person saves it or downloads it as a spreadsheet package. Use this when the person starts a company's records " +
       "for its next year. It does not file anything and does not save the DIYA-GL book in the person's account.",
@@ -258,7 +267,7 @@ export const HOSTED_ACCOUNTS_OVERRIDES = {
         .string()
         .optional()
         .describe(
-          "An entry request_companies_house_codes answered (kind confirmation-statement-data), to add the capital and the shareholders",
+          "An entry of request_companies_house_codes, where the connector lists it (kind confirmation-statement-data), to add the capital and the shareholders",
         ),
       madeUpDate: z.string().optional().describe("The date the shareholdings are read as at, YYYY-MM-DD; today by default"),
     },

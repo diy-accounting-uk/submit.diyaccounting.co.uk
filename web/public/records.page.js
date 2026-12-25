@@ -10,6 +10,7 @@
 // on a practice client's DIYA-GL books.
 
 import { readBookFile } from "./lib/book-store.js";
+import { laterFormatText, notReadReason } from "./lib/later-format.js";
 import { saysDiyaGlBook } from "./lib/diya-gl-book-name.js";
 import { fetchWithIdToken } from "./lib/services/api-client.js";
 
@@ -74,6 +75,8 @@ export function changeText(change) {
       return siteText("records.change-company", "The company's dividend or registers changed by an assistant");
     case "set_partners":
       return siteText("records.change-partners", "The partners or their profit shares changed by an assistant");
+    case "set_properties":
+      return siteText("records.change-properties", "The list of properties changed by an assistant");
     case "set_statement_balance":
       return siteText("records.change-statement", "A bank statement balance recorded by an assistant");
     case "import_statement":
@@ -144,7 +147,7 @@ async function uploadFile(file, clientId, onSaved) {
     result.textContent = uploadSavedText(upload.body.title, upload.lineCount);
     await onSaved();
   } catch (error) {
-    result.textContent = siteText("records.upload-failed", "The file was not saved: {reason}", { reason: error.message });
+    result.textContent = siteText("records.upload-failed", "The file was not saved: {reason}", { reason: notReadReason(error) });
     if (error.subscribeUrl) {
       const link = document.createElement("a");
       link.href = error.subscribeUrl;
@@ -175,6 +178,7 @@ export function downloadFailureText(error) {
       "These records use the VAT Flat Rate Scheme, and Submit cannot write their spreadsheet package yet. Use the workbook that you keep. The records still save as a DIYA-GL zip or as JSON.",
     );
   }
+  if (error.code === "later-format") return laterFormatText();
   return siteText("records.download-failed", "The download did not start: {reason}", { reason: error.message });
 }
 

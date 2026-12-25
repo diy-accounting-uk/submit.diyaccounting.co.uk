@@ -103,10 +103,7 @@ export function applyComparativesRule({ box, line, company, periodStart }) {
   box.disabled = true;
   line.textContent = dateOfIncorporation
     ? firstAccountsLine(dateOfIncorporation)
-    : siteText(
-        "ch.first-accounts.prior-year-shown",
-        "These are not the company's first accounts, so they show the prior year's figures beside this year's. Only first accounts, which start on the day the company was incorporated, leave them out.",
-      );
+    : siteText("ch.first-accounts.prior-year-shown", "These are not the company's first accounts, so this box stays ticked.");
   return Boolean(dateOfIncorporation);
 }
 

@@ -281,6 +281,27 @@ describe("the hosted write tools", () => {
     expect(session.lines.find((line) => line.entryNumber === "TXN-9001").sourceJournalID).toBe("sales");
   });
 
+  it("a sale on D or a purchase on C that is no credit note is refused with what to do, and saves nothing", async () => {
+    const session = await openSavedBook(store);
+    for (const [tool, debitCreditCode, words] of [
+      ["add_sale_line", "D", "This sale is on D"],
+      ["add_purchase_line", "C", "This purchase is on C"],
+    ]) {
+      const adding = HOSTED_WRITE_OVERRIDES[tool].handler(session, { ...SALE, debitCreditCode });
+      await expect(adding).rejects.toThrow(words);
+      await expect(adding).rejects.toThrow("A refund is a credit note: give documentType credit-note and leave debitCreditCode out.");
+      expect(store.calls).toHaveLength(0);
+    }
+  });
+
+  it("a sale that states its journal's own side is kept without it, and a credit note keeps the other side", async () => {
+    const session = await openSavedBook(store);
+    await addSale(session, { ...SALE, debitCreditCode: "C" });
+    expect(session.lines.at(-1)).not.toHaveProperty("debitCreditCode");
+    await addSale(session, { ...SALE, entryNumber: "TXN-9002", documentType: "credit-note", debitCreditCode: "D" });
+    expect(session.lines.at(-1)).toMatchObject({ documentType: "credit-note", debitCreditCode: "D" });
+  });
+
   it("change_line applies each named field to the line as one saved change, in order", async () => {
     const session = await openSavedBook(store);
     await addSale(session);
@@ -304,6 +325,27 @@ describe("the hosted write tools", () => {
       detailComment: "Acme Holdings Ltd",
       documentReference: "INV-9001A",
     });
+  });
+
+  it("change_line makes a sale entered as a debit a credit note, or an ordinary sale, as the person says", async () => {
+    const { change_line: tool } = HOSTED_WRITE_OVERRIDES;
+    const lineOf = (session, entryNumber) => session.lines.find((line) => line.entryNumber === entryNumber);
+    const session = await openSavedBook(store);
+    await addSale(session, { ...SALE, entryNumber: "TXN-9001" });
+    await addSale(session, { ...SALE, entryNumber: "TXN-9002" });
+    session.lines = session.lines.map((line) => (/^TXN-900[12]$/.test(line.entryNumber) ? { ...line, debitCreditCode: "D" } : line));
+
+    const refund = await tool.handler(session, { entryNumber: "TXN-9001", isRefund: true });
+    expect(lineOf(session, "TXN-9001")).toMatchObject({ documentType: "credit-note" });
+    expect(lineOf(session, "TXN-9001")).not.toHaveProperty("debitCreditCode");
+    expect(refund.movedFigures.length).toBeGreaterThan(0);
+    expect(session.book["diya-gl:history"].at(-1)).toMatchObject({ op: "settleLineSide", tool: "change_line" });
+
+    const sale = await tool.handler(session, { entryNumber: "TXN-9002", isRefund: false });
+    expect(lineOf(session, "TXN-9002").documentType).toBe(SALE.documentType);
+    expect(lineOf(session, "TXN-9002")).not.toHaveProperty("debitCreditCode");
+    expect(sale.movedFigures).toEqual([]);
+    await expect(tool.handler(session, { entryNumber: "TXN-9002", isRefund: true })).rejects.toThrow("no sale entered as a debit");
   });
 
   it("change_line refuses with no field to change, and makes no call", async () => {
@@ -723,7 +765,7 @@ describe("the hosted write tools", () => {
     expect(restored.lines).toHaveLength(original);
   });
 
-  it.each(["bst", "taxi"])("a new %s book that states no tax rates is saved, changed and taken back", async (product) => {
+  it.each(["bst", "se", "taxi"])("a new %s book that states no tax rates is saved, changed and taken back", async (product) => {
     const book = buildNewBook({ product, businessName: "Harbour Bakery", yearEnd: "2027-04-05" });
     const [account] = Object.keys(book.accounts.sales);
     const sale = (entryNumber, amount) => ({
@@ -750,7 +792,7 @@ describe("the hosted write tools", () => {
     for (const { book: kept } of [changed, saved]) expect(kept).not.toHaveProperty("tax");
 
     for (const [name, params] of [["report"], ["chart"], ["pack", { name: "accountant" }]])
-      await expect((BOOK_READ_TOOLS[name] ?? HOSTED_OVERRIDES[name]).handler(session, params ?? {}), name).resolves.toBeTruthy();
+      expect(await (BOOK_READ_TOOLS[name] ?? HOSTED_OVERRIDES[name]).handler(session, params ?? {}), name).toBeTruthy();
     expect(session.book).not.toHaveProperty("tax");
     const rolled = await HOSTED_WRITE_OVERRIDES.roll_forward.handler(session);
     expect(rolled.priorBookId).toBe(bookId);

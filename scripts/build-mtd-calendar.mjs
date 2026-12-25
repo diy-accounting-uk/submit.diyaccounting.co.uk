@@ -154,7 +154,14 @@ export const AVAILABILITY = [
     web: "hmrc/itsa/dashboard.html",
     activity: "self-employed",
     videoEntry: "itsa-quarterly-update",
-    cells: [["sandbox", "self-employment, UK and foreign property"], ["sandbox"], ["sandbox"], NOT_OFFERED, NOT_OFFERED, NOT_OFFERED],
+    cells: [
+      ["sandbox", "fills from your records, for self-employment, UK and foreign property"],
+      ["sandbox"],
+      ["sandbox", "self-employment"],
+      NOT_OFFERED,
+      NOT_OFFERED,
+      NOT_OFFERED,
+    ],
   },
   {
     filing: "HMRC Company Tax Return (CT600)",

@@ -9,6 +9,7 @@
 import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
+import { fileFromCheckPage, fillFromLandlordBook } from "./ukPropertyBooks.js";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
@@ -96,9 +97,7 @@ async function expectPanel(page, notSent) {
 }
 
 test.describe("the UK property pages' fields", () => {
-  test("each money field's label ends with its UK property box in brackets, with a note that links to the SA105 notes", async ({
-    page,
-  }) => {
+  test("each money field's label ends with its UK property box in brackets, and one note links to the SA105 notes", async ({ page }) => {
     await serveSite(page, {});
     await page.goto(`${SITE}/hmrc/itsa/ukPropertyPeriod.html`, { waitUntil: "domcontentloaded" });
 
@@ -107,10 +106,9 @@ test.describe("the UK property pages' fields", () => {
     await expect(page.locator('label[for="residentialFinancialCost"]')).toHaveText(
       "Residential property finance costs (UK property box 44)",
     );
-    const note = page.locator("#repairsAndMaintenance-term-hint a");
+    const note = page.locator("#ukPropertyBoxes-hint a");
     await expect(note).toHaveText("UK property notes (SA105)");
     await expect(note).toHaveAttribute("href", "https://www.gov.uk/government/publications/self-assessment-uk-property-sa105");
-    await expect(page.locator("#repairsAndMaintenance")).toHaveAttribute("aria-describedby", /repairsAndMaintenance-term-hint/);
     await page.locator("#moreExpenses summary").click();
     await page.screenshot({ path: "target/browser-test-results/ukPropertyFiling-period-fields.png", fullPage: true });
   });
@@ -142,9 +140,10 @@ test.describe("the UK property pages' writes to HMRC", () => {
     await fillIdentifiers(page);
     await page.locator("#fromDate").fill("2024-04-06");
     await page.locator("#toDate").fill("2024-07-05");
-    await page.locator("#periodAmount").fill("1200");
+    await fillFromLandlordBook(page, { figures: { "income.periodAmount": 1200 }, day: "2024-05-01" });
 
     await page.locator("#submitBtn").click();
+    await fileFromCheckPage(page);
 
     await expect(page.locator("#statusMessagesContainer")).toContainText("Sending the UK property update to HMRC...");
     await expectPanel(page, "HMRC has not got the UK property update.");
@@ -153,13 +152,19 @@ test.describe("the UK property pages' writes to HMRC", () => {
   });
 
   test("the amend says it is sending the amended update, then shows HMRC's refusal in the panel", async ({ page }) => {
-    await serveSite(page, { "PUT /api/v1/hmrc/itsa/uk-property/period": { status: 400, body: REFUSED } });
+    await serveSite(page, {
+      "GET /api/v1/hmrc/itsa/uk-property/period": { status: 200, body: { fromDate: "2024-04-06", toDate: "2024-07-05" } },
+      "PUT /api/v1/hmrc/itsa/uk-property/period": { status: 400, body: REFUSED },
+    });
     await page.goto(`${SITE}/hmrc/itsa/ukPropertyPeriodAmend.html`, { waitUntil: "domcontentloaded" });
     await fillIdentifiers(page);
     await page.locator("#submissionId").fill("4557ecb5-fd32-48cc-81f5-e6acd1099f3c");
-    await page.locator("#periodAmount").fill("1300");
+    await page.locator("#fromDate").fill("2024-04-06");
+    await page.locator("#toDate").fill("2024-07-05");
+    await fillFromLandlordBook(page, { figures: { "income.periodAmount": 1300 }, day: "2024-05-01" });
 
     await page.locator("form#itsaUkPropertyPeriodAmendForm [type=submit]").click();
+    await fileFromCheckPage(page);
 
     await expect(page.locator("#statusMessagesContainer")).toContainText("Sending the amended UK property update to HMRC...");
     await expectPanel(page, "HMRC has not got the amended UK property update.");
@@ -176,6 +181,7 @@ test.describe("the UK property pages' writes to HMRC", () => {
     await expect(page.locator("#annualEditForm")).toBeVisible({ timeout: 10_000 });
 
     await page.locator("#saveBtn").click();
+    await fileFromCheckPage(page);
 
     await expect(page.locator("#statusMessagesContainer")).toContainText("Sending the UK property annual submission to HMRC...");
     await expectPanel(page, "HMRC has not got the UK property annual submission.");

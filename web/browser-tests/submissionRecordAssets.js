@@ -40,7 +40,10 @@ export async function serveFilingResultAssets(page) {
     "filing-result-record.js",
     "ct600-fields.js",
     "balance-sheet-headings.js",
+    "micro-profit-and-loss.js",
     "company-size.js",
+    "company-tax-differences.js",
+    "pounds.js",
     "long-period.js",
   ]) {
     await serveFile(page, `**/lib/${library}`, `lib/${library}`, "application/javascript");

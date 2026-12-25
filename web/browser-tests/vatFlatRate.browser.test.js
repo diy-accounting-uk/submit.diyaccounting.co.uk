@@ -150,6 +150,7 @@ test.describe("records on the VAT Flat Rate Scheme", () => {
       await drop(page, "package.zip", packageBytes);
       await expect(page.locator("#vatDueSales")).toHaveValue("5,610.00");
       await expect(page.locator("#vatLoadedLine")).toHaveText("The boxes are filled from package.zip.");
+      await page.locator("#vatSchemes summary").click();
       await expect(page.locator("#vatRatesNote")).toBeVisible();
       await expect(page.locator("#vatRatesNote")).toContainText("If your business is on the VAT Flat Rate Scheme, do not send them");
       for (const words of ["“Change the source”", "“Your own spreadsheet?”", vatWorkbook, "G9"])
@@ -277,7 +278,6 @@ test.describe("records on the VAT Flat Rate Scheme", () => {
       const address = isLink ? handoffAddress({ ...link, figures: { ...figures, ...others } }) : "";
       await openVatForm(page, { language, address });
       const note = page.locator("#vatRatesNote");
-      await expect(note).toHaveAttribute("role", "status");
       if (!isLink) {
         await expect(note).toHaveText("");
         await enterPeriod(page, JUNE_QUARTER);
@@ -286,9 +286,11 @@ test.describe("records on the VAT Flat Rate Scheme", () => {
         await drop(page, "book.zip", await zip.generateAsync({ type: "nodebuffer" }));
       }
       await expect(page.locator("#vatDueSales")).not.toHaveValue("");
+      await page.locator("#vatSchemes summary").click();
       await expect(note).toBeVisible();
       await expect(note).toContainText(words);
       await page.fill("#periodEnd", "");
+      await expect(page.locator("#vatSchemes")).toBeHidden();
       await expect(note).toHaveText("");
     });
   }

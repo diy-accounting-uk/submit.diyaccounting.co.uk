@@ -7,7 +7,7 @@ creationDate = 2026-04-06
 periodCoveredStart = 2025-04-06
 periodCoveredEnd = 2026-04-05
 defaultCurrency = "GBP"
-entriesComment = "A landlord's book: A landlord's book: every UK property period income and itemised expense"
+entriesComment = "A landlord's book: every UK property period income and itemised expense"
 
 [entityInformation]
 organizationIdentifier = "Hollis Lettings"
@@ -18,54 +18,54 @@ taxAuthorityIdentifier = "HMRC"
 "diya-gl:basisOfAccounting" = "cash"
 "diya-gl:nino" = "EF112233B"
 
-[accounts.sales."4000"]
+[accounts.sales."4100"]
 accountMainDescription = "income.periodAmount"
 "diya-gl:ukPropertyField" = "income.periodAmount"
 
-[accounts.sales."4001"]
+[accounts.sales."4101"]
 accountMainDescription = "income.premiumsOfLeaseGrant"
 "diya-gl:ukPropertyField" = "income.premiumsOfLeaseGrant"
 
-[accounts.sales."4002"]
+[accounts.sales."4102"]
 accountMainDescription = "income.reversePremiums"
 "diya-gl:ukPropertyField" = "income.reversePremiums"
 
-[accounts.sales."4003"]
+[accounts.sales."4103"]
 accountMainDescription = "income.otherIncome"
 "diya-gl:ukPropertyField" = "income.otherIncome"
 
-[accounts.sales."4006"]
+[accounts.sales."4104"]
 accountMainDescription = "income.taxDeducted"
 "diya-gl:ukPropertyField" = "income.taxDeducted"
 
-[accounts.purchases."5400"]
+[accounts.purchases."6501"]
 accountMainDescription = "expenses.repairsAndMaintenance"
 "diya-gl:ukPropertyField" = "expenses.repairsAndMaintenance"
 
-[accounts.purchases."5002"]
+[accounts.purchases."6507"]
 accountMainDescription = "expenses.other"
 "diya-gl:ukPropertyField" = "expenses.other"
 
-[accounts.purchases."5100"]
+[accounts.purchases."6500"]
 accountMainDescription = "expenses.premisesRunningCosts"
 "diya-gl:ukPropertyField" = "expenses.premisesRunningCosts"
 
-[accounts.purchases."5101"]
+[accounts.purchases."6502"]
 accountMainDescription = "expenses.financialCosts"
 "diya-gl:ukPropertyField" = "expenses.financialCosts"
 
-[accounts.purchases."5800"]
+[accounts.purchases."6504"]
 accountMainDescription = "expenses.professionalFees"
 "diya-gl:ukPropertyField" = "expenses.professionalFees"
 
-[accounts.purchases."5102"]
+[accounts.purchases."6505"]
 accountMainDescription = "expenses.costOfServices"
 "diya-gl:ukPropertyField" = "expenses.costOfServices"
 
-[accounts.purchases."5103"]
+[accounts.purchases."6503"]
 accountMainDescription = "expenses.residentialFinancialCost"
 "diya-gl:ukPropertyField" = "expenses.residentialFinancialCost"
 
-[accounts.purchases."5104"]
+[accounts.purchases."6506"]
 accountMainDescription = "expenses.travelCosts"
 "diya-gl:ukPropertyField" = "expenses.travelCosts"

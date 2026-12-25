@@ -303,7 +303,6 @@ test("Click through: File a UK Property Quarterly Update with HMRC", async ({ pa
       propertyType: "ukNonFhlProperty",
       fromDate: "2024-04-06",
       toDate: "2024-07-05",
-      periodAmount: 1000,
       runFraudPreventionHeaderValidation,
     },
     screenshotPath,
@@ -329,9 +328,8 @@ test("Click through: File a UK Property Quarterly Update with HMRC", async ({ pa
       businessId,
       taxYear: "2024-25",
       propertyType: "ukNonFhlProperty",
-      fromDate: "2023-04-06",
-      toDate: "2023-07-05",
-      periodAmount: 500,
+      fromDate: "2024-04-06",
+      toDate: "2024-07-05",
       testScenario: "OVERLAPPING",
     });
     await requestAndVerifyPeriodFiling(page, {
@@ -339,9 +337,8 @@ test("Click through: File a UK Property Quarterly Update with HMRC", async ({ pa
       businessId,
       taxYear: "2024-25",
       propertyType: "ukNonFhlProperty",
-      fromDate: "2023-04-06",
-      toDate: "2023-07-05",
-      periodAmount: 500,
+      fromDate: "2024-04-06",
+      toDate: "2024-07-05",
       testScenario: "NOT_FOUND",
     });
 
@@ -354,9 +351,8 @@ test("Click through: File a UK Property Quarterly Update with HMRC", async ({ pa
         businessId,
         taxYear: "2024-25",
         propertyType: "ukNonFhlProperty",
-        fromDate: "2023-04-06",
-        toDate: "2023-07-05",
-        periodAmount: 500,
+        fromDate: "2024-04-06",
+        toDate: "2024-07-05",
         testScenario: "SUBMIT_API_HTTP_500",
       });
       await requestAndVerifyPeriodFiling(page, {
@@ -364,9 +360,8 @@ test("Click through: File a UK Property Quarterly Update with HMRC", async ({ pa
         businessId,
         taxYear: "2024-25",
         propertyType: "ukNonFhlProperty",
-        fromDate: "2023-04-06",
-        toDate: "2023-07-05",
-        periodAmount: 500,
+        fromDate: "2024-04-06",
+        toDate: "2024-07-05",
         testScenario: "SUBMIT_HMRC_API_HTTP_500",
       });
     }

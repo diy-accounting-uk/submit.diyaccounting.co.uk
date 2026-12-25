@@ -22,7 +22,7 @@ import { executeDynamoDbCommand } from "../lib/dynamoDbClient.js";
 import { calculateTtl } from "../lib/dateUtils.js";
 import { hashSub } from "../services/subHasher.js";
 import { COMPANIES_HOUSE_FORM_KINDS } from "../../web/public/lib/companies-house-forms.js";
-import { CT_RETURN_KIND, CT_NO_ANSWER_STATUS_CODE } from "../services/ctReturnKind.js";
+import { CT_RETURN_KIND, CT_NO_ANSWER_STATUS_CODE, CT_REFUSAL_KEPT_DAYS, CT_REFUSED_STATUS_CODE } from "../services/ctReturnKind.js";
 
 const logger = createLogger({ source: "app/data/dynamoDbCompaniesHouseFilingStateRepository.js" });
 
@@ -212,6 +212,18 @@ function laterOf(first, second) {
 const FORM_KIND_PLACEHOLDERS = COMPANIES_HOUSE_FORM_KINDS.map((_, index) => `:kind${index}`);
 const FORM_KIND_VALUES = Object.fromEntries(COMPANIES_HOUSE_FORM_KINDS.map((kind, index) => [`:kind${index}`, kind]));
 
+// The period or the date a filing is for, the activity that names its form, and whether it revises accepted accounts or went
+// with no reply; each only when the filing has it.
+function whatItWasFor({ periodEnd, madeUpDate, chargeActivityId, amended, outcomeUnknown } = {}) {
+  const forPeriod = periodEnd ?? madeUpDate;
+  return {
+    ...(forPeriod ? { periodEnd: forPeriod } : {}),
+    ...(chargeActivityId ? { activityId: chargeActivityId } : {}),
+    ...(amended === true ? { amended: true } : {}),
+    ...(outcomeUnknown === true ? { outcomeUnknown: true } : {}),
+  };
+}
+
 /**
  * The reader's Companies House filings that Companies House has not accepted yet: each one still
  * pending, and each rejection recorded in the last 100 days. An accepted filing is a receipt. As
@@ -222,7 +234,7 @@ const FORM_KIND_VALUES = Object.fromEntries(COMPANIES_HOUSE_FORM_KINDS.map((kind
  * since it was sent.
  * @param {string} userSub
  * @param {string} [clientId] - one of the practice's clients
- * @returns {Promise<Array<{submissionNumber: string, kind: string|undefined, companyNumber: string|undefined, status: "pending"|"rejected", submittedAt: string|undefined, rejections: Array, clientId: string|null, askedOnSchedule?: boolean, lastCheckedAt?: string}>>}
+ * @returns {Promise<Array<{submissionNumber: string, kind: string|undefined, companyNumber: string|undefined, status: "pending"|"rejected", submittedAt: string|undefined, rejections: Array, clientId: string|null, periodEnd?: string, activityId?: string, amended?: true, outcomeUnknown?: true, askedOnSchedule?: boolean, lastCheckedAt?: string}>>}
  */
 export async function listFilingsInProgress(userSub, clientId) {
   const hashedSub = hashSub(userSub);
@@ -241,7 +253,8 @@ export async function listFilingsInProgress(userSub, clientId) {
             "(#status = :pending OR (#status = :failed AND #data.#statusCode = :reject))",
           // The pending item carries the filed document; only the fields the list shows are read.
           ProjectionExpression:
-            "requestId, #status, createdAt, #data.#kind, #data.#companyNumber, #data.#statusCode, #data.#rejections, #data.#clientId, #data.#lastCheckedAt",
+            "requestId, #status, createdAt, #data.#kind, #data.#companyNumber, #data.#statusCode, #data.#rejections, #data.#clientId, #data.#lastCheckedAt, " +
+            "#data.#periodEnd, #data.#madeUpDate, #data.#chargeActivityId, #data.#amended, #data.#outcomeUnknown",
           ExpressionAttributeNames: {
             "#status": "status",
             "#data": "data",
@@ -249,6 +262,11 @@ export async function listFilingsInProgress(userSub, clientId) {
             "#companyNumber": "companyNumber",
             "#statusCode": "statusCode",
             "#rejections": "rejections",
+            "#periodEnd": "periodEnd",
+            "#madeUpDate": "madeUpDate",
+            "#chargeActivityId": "chargeActivityId",
+            "#amended": "amended",
+            "#outcomeUnknown": "outcomeUnknown",
             "#clientId": "clientId",
             "#lastCheckedAt": "lastCheckedAt",
           },
@@ -274,6 +292,7 @@ export async function listFilingsInProgress(userSub, clientId) {
         rejections: item.data?.rejections ?? [],
         clientId: filingClientId,
         lastCheckedAt: item.data?.lastCheckedAt,
+        ...whatItWasFor(item.data),
       });
     }
     startKey = response.LastEvaluatedKey;
@@ -296,17 +315,42 @@ export async function listFilingsInProgress(userSub, clientId) {
   return filings;
 }
 
+function ctReturnStatus({ status, data }) {
+  if (status === "pending") return "pending";
+  return data?.statusCode === CT_REFUSED_STATUS_CODE ? "rejected" : "no-answer";
+}
+
+// DynamoDB deletes an item some time after its time to live, so a refusal past its end can still be read.
+function isPastItsEnd({ data }, now) {
+  if (data?.statusCode !== CT_REFUSED_STATUS_CODE || !data.answeredAt) return false;
+  return now.getTime() >= Date.parse(data.answeredAt) + CT_REFUSAL_KEPT_DAYS * 24 * 60 * 60 * 1000;
+}
+
+// When HMRC refused a return, and its reasons.
+function refusalOf({ data }) {
+  if (data?.statusCode !== CT_REFUSED_STATUS_CODE) return {};
+  const { answeredAt, message, errors = [], businessErrors = [], deleteOwed } = data;
+  return {
+    ...(answeredAt ? { answeredAt } : {}),
+    ...(message ? { message } : {}),
+    errors,
+    businessErrors,
+    ...(deleteOwed ? { deleteOwed: true } : {}),
+  };
+}
+
 /**
- * The reader's Company Tax Returns that HMRC has not answered finally: the requests of the Company
- * Tax Return kind still pending, and those HMRC gave no answer to in the 30 days Submit waits
- * (status "no-answer"), read by a Query on the reader's own partition. As listFilingsInProgress
+ * The reader's Company Tax Returns that HMRC has not accepted: the requests of the Company Tax
+ * Return kind still pending, those HMRC gave no answer to in the 30 days Submit waits (status
+ * "no-answer"), and those HMRC refused in the last 30 days (status "rejected", with HMRC's errors
+ * and when it answered), read by a Query on the reader's own partition. As listFilingsInProgress
  * does, a practice client's returns answer for that client's id, and only the returns made for no
  * client otherwise. The filed documents are not read.
  * @param {string} userSub
  * @param {string} [clientId] - one of the practice's clients
- * @returns {Promise<Array<{correlationId: string, status: "pending"|"no-answer", submittedAt: string|undefined, lastCheckedAt: string|undefined, utr: string|undefined, companyName: string|undefined, companyNumber: string|undefined, periodStart: string|undefined, periodEnd: string|undefined, clientId: string|null}>>}
+ * @returns {Promise<Array<{correlationId: string, status: "pending"|"no-answer"|"rejected", submittedAt: string|undefined, lastCheckedAt: string|undefined, utr: string|undefined, companyName: string|undefined, companyNumber: string|undefined, periodStart: string|undefined, periodEnd: string|undefined, clientId: string|null, amended?: true, longPeriod?: {filingId: string, part: 1|2}, answeredAt?: string, message?: string, errors?: Array, businessErrors?: Array, deleteOwed?: true}>>}
  */
-export async function listCompanyTaxReturnsInProgress(userSub, clientId) {
+export async function listCompanyTaxReturnsInProgress(userSub, clientId, { now = new Date() } = {}) {
   const hashedSub = hashSub(userSub);
   const returns = [];
   let startKey;
@@ -317,9 +361,11 @@ export async function listCompanyTaxReturnsInProgress(userSub, clientId) {
         new module.QueryCommand({
           TableName: filingStateTableName(),
           KeyConditionExpression: "hashedSub = :hashedSub",
-          FilterExpression: "#data.#kind = :ctReturn AND (#status = :pending OR (#status = :failed AND #data.#statusCode = :noAnswer))",
+          FilterExpression:
+            "#data.#kind = :ctReturn AND (#status = :pending OR (#status = :failed AND #data.#statusCode IN (:noAnswer, :refused)))",
           ProjectionExpression:
             "requestId, #status, createdAt, #data.#clientId, #data.#utr, #data.#lastCheckedAt, #data.#statusCode, " +
+            "#data.#amended, #data.#longPeriod, #data.#answeredAt, #data.#message, #data.#errors, #data.#businessErrors, #data.#deleteOwed, " +
             "#data.#formRequest.#company.#companyName, #data.#formRequest.#company.#companyNumber, " +
             "#data.#filed.#boxes.#periodStart, #data.#filed.#boxes.#periodEnd",
           ExpressionAttributeNames: {
@@ -330,6 +376,13 @@ export async function listCompanyTaxReturnsInProgress(userSub, clientId) {
             "#utr": "utr",
             "#lastCheckedAt": "lastCheckedAt",
             "#statusCode": "statusCode",
+            "#amended": "amended",
+            "#longPeriod": "longPeriod",
+            "#answeredAt": "answeredAt",
+            "#message": "message",
+            "#errors": "errors",
+            "#businessErrors": "businessErrors",
+            "#deleteOwed": "deleteOwed",
             "#formRequest": "formRequest",
             "#company": "company",
             "#companyName": "companyName",
@@ -346,6 +399,7 @@ export async function listCompanyTaxReturnsInProgress(userSub, clientId) {
             ":pending": "pending",
             ":failed": "failed",
             ":noAnswer": CT_NO_ANSWER_STATUS_CODE,
+            ":refused": CT_REFUSED_STATUS_CODE,
           },
           ExclusiveStartKey: exclusiveStartKey,
         }),
@@ -353,11 +407,12 @@ export async function listCompanyTaxReturnsInProgress(userSub, clientId) {
     for (const item of response.Items ?? []) {
       const returnClientId = item.data?.clientId || null;
       if (clientId ? returnClientId !== clientId : returnClientId) continue;
+      if (isPastItsEnd(item, now)) continue;
       const company = item.data?.formRequest?.company;
       const boxes = item.data?.filed?.boxes;
       returns.push({
         correlationId: item.requestId,
-        status: item.status === "pending" ? "pending" : "no-answer",
+        status: ctReturnStatus(item),
         submittedAt: item.createdAt,
         lastCheckedAt: item.data?.lastCheckedAt,
         utr: item.data?.utr,
@@ -366,6 +421,9 @@ export async function listCompanyTaxReturnsInProgress(userSub, clientId) {
         periodStart: boxes?.["30"],
         periodEnd: boxes?.["35"],
         clientId: returnClientId,
+        ...(item.data?.amended === true ? { amended: true } : {}),
+        ...(item.data?.longPeriod ? { longPeriod: item.data.longPeriod } : {}),
+        ...refusalOf(item),
       });
     }
     startKey = response.LastEvaluatedKey;

@@ -70,12 +70,20 @@ const ANSWER_FIELDS = {
     ),
     ...["periodEnd", "purchasesNet", "purchasesVat", "salesNet", "salesVat"].map((field) => `months[].${field}`),
     ...["box1", "box2", "box3", "box4", "box5", "box6", "box7", "box8", "box9"].map((box) => `workbookBoxes.${box}`),
+    "countsByInvoiceDate",
+    "entity",
+    "leftOut",
+    "notCovered",
     "followsTaxCodes",
+    "leftOut",
+    "notCovered",
+    "sideUnclear",
     "workbookDifference",
     "notes[]",
     "periodEnd",
     "periodKey",
     "periodStart",
+    "paymentDatesNote",
     "ratesNote",
     "scheme",
     "vatRegistrationNumber",
@@ -90,9 +98,15 @@ const ANSWER_FIELDS = {
       "vatDueSales",
       "vatReclaimedCurrPeriod",
     ].map((field) => `figures.${field}`),
+    "entity",
+    "expiresAt",
     "instruction",
+    "paymentDatesNote",
     "ratesNote",
+    "leftOut",
     "link",
+    "notCovered",
+    "sideUnclear",
     "period.periodEnd",
     "period.periodStart",
   ],
@@ -157,6 +171,8 @@ const ANSWER_FIELDS = {
     "profitAndLoss.costs",
     "profitAndLoss.profit",
     "profitAndLoss.turnover",
+    "sideUnclear",
+    "workbookDifferences",
   ],
   derive_small_company_accounts: [
     ...RULE_SOURCE_FIELDS,
@@ -272,11 +288,17 @@ const ANSWER_FIELDS = {
     "profitAndLossFormat2.currentYear.staffCosts",
     "profitAndLossFormat2.currentYear.tax",
     "profitAndLossFormat2.currentYear.turnover",
+    "sideUnclear",
+    "workbookDifferences",
   ],
   derive_company_tax_return: [
     ...RULE_SOURCE_FIELDS,
+    "entity",
     "figures.amortisation",
     "figures.annualInvestmentAllowance",
+    "figures.associatedCompanies",
+    "figures.companyName",
+    "figures.companyNumber",
     "figures.depreciation",
     "figures.directorsLoanOpeningOverdrawn",
     "figures.directorsLoanOverdrawn",
@@ -284,6 +306,7 @@ const ANSWER_FIELDS = {
     "figures.entertaining",
     "figures.frankedInvestmentIncome",
     "figures.incomeTaxDeducted",
+    "figures.lossOnAssetsSold",
     "figures.mainPoolAllowances",
     "figures.mainPoolBalancingCharges",
     "figures.nonTradingLoanRelationshipCredits",
@@ -291,9 +314,12 @@ const ANSWER_FIELDS = {
     "figures.periodStart",
     "figures.profitAndLoss.current.administrativeExpenses",
     "figures.profitAndLoss.current.costOfSales",
+    "figures.profitAndLoss.current.distributionCosts",
     "figures.profitAndLoss.current.grossProfit",
+    "figures.profitAndLoss.current.interestPayable",
     "figures.profitAndLoss.current.interestReceivable",
     "figures.profitAndLoss.current.operatingProfit",
+    "figures.profitAndLoss.current.otherOperatingIncome",
     "figures.profitAndLoss.current.profit",
     "figures.profitAndLoss.current.profitBeforeTax",
     "figures.profitAndLoss.current.tax",
@@ -305,6 +331,8 @@ const ANSWER_FIELDS = {
     "period.periodEnd",
     "period.periodStart",
     "sourceFileName",
+    "sideUnclear",
+    "workbookDifferences",
   ],
   list_accounts_receipts: [
     "more",
@@ -429,6 +457,7 @@ const LINK_FRAGMENT_FIELDS = [
   "period.periodEnd",
   "period.periodStart",
   "route",
+  "scheme",
   "sourceFileName",
 ];
 
@@ -603,6 +632,7 @@ describe("the tools prod's hosted connector serves", () => {
           openUrl: "https://diya-gl.co.uk/ltd.html?book=https%3A%2F%2Fsubmit.diyaccounting.co.uk%2Fapi%2Fv1%2Fbook-links%2Fv1.a.b.c",
           expiresAt: "2026-12-14T10:15:00.000Z",
           version: 1,
+          etag: "etag-1",
           product: "ltd",
         });
       }
@@ -660,10 +690,13 @@ describe("the tools prod's hosted connector serves", () => {
     expect(sorted(fieldPaths(answer))).toEqual(sorted(ANSWER_FIELDS.derive_vat_return));
   });
 
-  it("prepare_vat_return answers the link, the period, the seven figures, the instruction and the line on VAT rates only", async () => {
-    const answer = await call("prepare_vat_return", { periodEnd: "2025-06-30" });
+  it("prepare_vat_return answers the link and when it ends, the period, the seven figures, the instruction and the line on VAT rates only", async () => {
+    const result = await client.callTool({ name: "prepare_vat_return", arguments: { periodEnd: "2025-06-30" } });
+    const answer = result.structuredContent;
     expect(sorted(fieldPaths(answer))).toEqual(sorted(ANSWER_FIELDS.prepare_vat_return));
-    const fragment = JSON.parse(Buffer.from(answer.link.split("#books=")[1], "base64url").toString("utf8"));
+    expect(new URL(answer.link).searchParams.get("book")).toMatch(/^https:\/\/submit\.diyaccounting\.co\.uk\/api\/v1\/book-links\//);
+    const formLink = result._meta["diyaccounting/formLink"];
+    const fragment = JSON.parse(Buffer.from(formLink.split("#books=")[1], "base64url").toString("utf8"));
     expect(sorted(fieldPaths(fragment))).toEqual(sorted(LINK_FRAGMENT_FIELDS));
   });
 

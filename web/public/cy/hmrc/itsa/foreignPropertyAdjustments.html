@@ -97,8 +97,7 @@
 
           <div class="form-group">
             <label data-i18n="itsa-fp-adjustments.tax-year-09a6de" for="taxYear">Blwyddyn dreth</label>
-            <p data-i18n="itsa-fp-adjustments.choose-the-tax-year-fae5ed" id="taxYear-hint" class="hint">Dewiswch y flwyddyn dreth.</p>
-            <select id="taxYear" name="taxYear" required aria-describedby="taxYear-hint"></select>
+            <select id="taxYear" name="taxYear" required></select>
           </div>
 
           <div class="form-group">
@@ -151,13 +150,16 @@
         <div id="summaryEntries"></div>
 
         <h3 data-i18n="itsa-fp-adjustments.submit-an-adjustment-16f39a">Cyflwyno addasiad</h3>
-        <p data-i18n="itsa-fp-adjustments.change-a-figure-if-hmrc-s-d0b1c1" class="hint">
-          Newidiwch ffigur os yw cyfrifiad CThEF yn anghywir, neu cadarnhewch nad oes angen newid. Mae’r ffigurau hyn yn addasu’r crynodeb
-          diwedd blwyddyn uchod, nid eich diweddariadau chwarterol. Mae’r symiau mewn punnoedd sterling; trosiwch ar gyfradd y dydd neu
-          gyfradd gyfartalog.
+        <p data-i18n="itsa-fp-adjustments.where-a-figure-in-hmrc-s-766911" class="hint">
+          Lle mae ffigur yng nghrynodeb CThEF yn anghywir, cywirwch ef yn eich llyfr DIYA-GL gyda dyddlyfr â dyddiad o fewn y cyfnod
+          cyfrifyddu, yna llwythwch y llyfr. Mae CThEF yn ychwanegu pob newid at ei ffigur ei hun: os oes gan CThEF £250 ac mai £200 y dylai
+          fod, mae’r dyddlyfr yn tynnu £50. Os yw pob ffigur yn gywir, dewiswch Dim byd i’w addasu. Mae hyn yn newid y crynodeb diwedd
+          blwyddyn uchod, nid eich diweddariadau chwarterol.
         </p>
+        <p id="adjustmentEnds" class="hint"></p>
+        <div id="booksImport"></div>
+        <div id="recordsStatement"></div>
         <div id="adjustEntries"></div>
-        <div id="adjustFhl"></div>
         <div class="button-group">
           <button data-i18n="itsa-fp-adjustments.submit-adjustment-22f47f" type="button" id="submitAdjustmentBtn" class="btn">
             Cyflwyno’r addasiad
@@ -167,6 +169,9 @@
           </button>
         </div>
       </div>
+
+      <!-- The check page, between the form and HMRC -->
+      <div id="checkPage" class="form-container" style="display: none"></div>
 
       <!-- Results Display -->
       <div id="adjustmentResults" class="results-container" style="display: none">
@@ -230,6 +235,11 @@
     <script src="../../../lib/money-format.js"></script>
     <script src="../../../lib/money-input.js"></script>
     <script src="../../../lib/hmrc-field-table.js"></script>
+    <script src="../../../lib/records-fill-rules.js"></script>
+    <script src="../../../lib/foreign-property-records.js"></script>
+    <script src="../../../lib/long-date.js"></script>
+    <script src="../../../widgets/books-import.js"></script>
+    <script src="../../../widgets/handoff-arrival.js"></script>
     <script src="../../../lib/hmrc-sandbox-status.js"></script>
     <script src="../../../lib/guard-once.js"></script>
     <script src="../../../hmrc/itsa/foreignPropertyAdjustments.page.js"></script>

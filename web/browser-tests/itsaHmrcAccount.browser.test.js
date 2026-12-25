@@ -11,6 +11,8 @@
 import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
+import { putRecordsFigures } from "./hmrcFieldTableAssets.js";
+import { fileFromCheckPage } from "./ukPropertyBooks.js";
 
 const PUBLIC_ROOT = path.join(process.cwd(), "web/public");
 const LIVE_HOST = "api.service.hmrc.gov.uk";
@@ -51,6 +53,9 @@ const PENDING_REQUEST = {
   taxYear: "2025-26",
   periodId: "2025-04-06_2025-07-05",
   submissionId: "4557ecb5-fd32-48cc-81f5-e6acd1099f3c",
+  fromDate: "2025-04-06",
+  toDate: "2025-07-05",
+  amendData: {},
 };
 
 // The bundle read answers after the page's own scripts have run, as on a deployed site, so a page
@@ -163,9 +168,18 @@ async function openItsaPage(
   return seen;
 }
 
+// These forms open a check page, and the button there sends the request.
+const FILED_FROM_A_CHECK_PAGE = [
+  "itsaSelfEmploymentPeriodForm",
+  "itsaSelfEmploymentPeriodAmendForm",
+  "itsaUkPropertyPeriodForm",
+  "itsaUkPropertyPeriodAmendForm",
+];
+
 // Sends the page's form, or presses its button, with no HMRC grant held, so the page starts the HMRC sign-in.
 async function startSignIn(page, formId, buttonId, request = PENDING_REQUEST) {
   await page.waitForFunction(() => window.formErrors && window.authUrlBuilder && window.hmrcScopeCheck);
+  if (await page.locator("#turnover[readonly]").count()) await putRecordsFigures(page, { turnover: "1000" });
   await page.evaluate(
     ({ formId, buttonId, request }) => {
       window.formErrors.requireFields = () => true;
@@ -176,6 +190,8 @@ async function startSignIn(page, formId, buttonId, request = PENDING_REQUEST) {
         if (field.tagName === "SELECT" && ![...field.options].some((option) => option.value === value)) field.add(new Option(value, value));
         field.value = value;
       }
+      // The UK property pages send only figures that were filled for them.
+      window.ukPropertyPeriodFields?.applyLoaded({ income: { periodAmount: 100 } }, request.taxYear, request);
       if (buttonId) document.getElementById(buttonId).click();
       else form.requestSubmit();
     },
@@ -197,6 +213,7 @@ test.describe("An Income Tax page holding a request uses the HMRC account the bu
     test(`a live account whose tab holds a synthetic account signs in to live HMRC from ${pageName}`, async ({ page }) => {
       const seen = await openItsaPage(page, pageName, { synthetic: false, storedAccount: "synthetic" });
       await startSignIn(page, form);
+      if (FILED_FROM_A_CHECK_PAGE.includes(form)) await fileFromCheckPage(page);
       await expect.poll(() => seen.signIns, { timeout: 10_000 }).toEqual([LIVE_HOST]);
       await expect(page.locator("#syntheticIndicator")).toBeHidden();
     });

@@ -92,6 +92,11 @@ let latestYearTotals = 0;
 let firstAccountsRule = null;
 // The terms of an advance to a director start from a common arrangement while the advance has an amount.
 import("../lib/advance-terms.js").then(({ followAdvanceTerms }) => followAdvanceTerms(document));
+// Notes that most companies have nothing to say in stay closed until they hold an answer.
+let updateNoteFolds = () => {};
+import("../lib/form-folds.js").then(({ foldAccountsNotes }) => {
+  updateNoteFolds = foldAccountsNotes(document.getElementById("accountsForm"));
+});
 // Boxes that most small companies fill with standard wording offer it as a button or a short choice.
 import("../lib/standard-wording.js").then(({ STANDARD_WORDING_FIELDS, offerStandardWordings }) =>
   offerStandardWordings(document, STANDARD_WORDING_FIELDS),
@@ -845,7 +850,7 @@ async function startRevision(receiptName) {
     const profile = await window.getCompanyProfile(read.source.companyNumber);
     const { companyFromProfile } = await import("../lib/first-accounts.js");
     company = companyFromProfile(profile);
-    openRevision(module, read.source, profile, restoreStatus);
+    await openRevision(module, read.source, profile, restoreStatus);
   } catch (error) {
     console.error("Failed to open the accounts to revise:", error);
     refuseRevision(
@@ -859,7 +864,7 @@ async function startRevision(receiptName) {
 
 // Fills the form from the accounts a revision replaces, read from a receipt or from the register, and
 // opens it. A set the register holds as a PDF fills nothing but its period end.
-function openRevision(module, source, profile, restoreStatus) {
+async function openRevision(module, source, profile, restoreStatus) {
   window.accountsFormSections.fillFiledRegisteredOffice(source.registeredOffice, profile.registeredOffice);
   document.getElementById("formCompanyName").textContent = company.companyName;
   document.getElementById("formCompanyNumber").textContent = company.companyNumber;
@@ -867,10 +872,11 @@ function openRevision(module, source, profile, restoreStatus) {
   // The accounts being revised are the only source of their prior year, not a lookup before them.
   const typedPriorYear = window.priorYearColumn.emptyPriorYear();
   if (source.mapped) {
-    window.booksImport.fillMicroEntityFormFromMapped(source.mapped);
+    await window.booksImport.fillMicroEntityFormFromMapped(source.mapped);
     module.fillCarriedOver(source);
   }
   window.priorYearColumn.showClearedPriorYear(typedPriorYear);
+  updateNoteFolds();
   applyFirstAccountsRule();
   revision = { module, source, restoreStatus };
   module.showRevisionSection(revisionElements(), source);
@@ -935,7 +941,7 @@ async function chooseRegisterSet(module, set, register, profile) {
     const statusLine = document.querySelector("[data-feature-status]");
     const restoreStatus = await module.showRevisionStatus(statusLine);
     statusLine.hidden = false;
-    openRevision(module, read.source, profile, restoreStatus);
+    await openRevision(module, read.source, profile, restoreStatus);
     module.showRegisterNotes(document.getElementById("revisionRegisterNote"), read.source, register.sets);
   } catch (error) {
     console.error("Failed to open the accounts on the register to revise:", error);

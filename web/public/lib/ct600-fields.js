@@ -9,9 +9,12 @@
 // The form, the review and the help read this one table, so a box has one label everywhere.
 
 import { accountingPeriodDates, longDateText } from "./long-period.js";
+import { microProfitAndLossFromSmall } from "./micro-profit-and-loss.js";
 import { dateOfIncorporationFor } from "./first-accounts.js";
 import { foldBalanceSheetHeadings } from "./balance-sheet-headings.js";
 import { sizeOfBookCompany } from "./company-size.js";
+import { claimInWords } from "./company-tax-differences.js";
+import { parsePounds } from "./pounds.js";
 
 // page-chrome.js gives the text in the chosen language; without it (under Node, or a test that stubs
 // the chrome) the English stands.
@@ -854,6 +857,7 @@ export const COMPUTATION_LINES = [
   { field: "depreciation", meaning: siteText("ch.ct.line-depreciation", "Adjustments, depreciation") },
   { field: "amortisation", meaning: siteText("ch.ct.line-amortisation", "Adjustments, amortisation") },
   { field: "entertaining", meaning: siteText("ch.ct.line-entertaining", "Adjustments, entertaining") },
+  { field: "lossOnAssetsSold", meaning: siteText("ch.ct.line-loss-on-assets-sold", "Adjustments, loss or profit on sale") },
   { field: "donations", meaning: siteText("ch.ct.line-donations", "Adjustments, donations") },
   {
     field: "adjustedProfitBeforeAccountingPeriodAdjustments",
@@ -920,7 +924,7 @@ export const CT600_FORM_FIELDS = [
     label: boxLabel(326),
     hint: siteText(
       "ch.ct600.associated-companies-hint",
-      "Companies under common control with this one. Enter 0 for none. A period that straddles 1 April files the same number in boxes 327 and 328.",
+      "Companies under common control with this one. Enter 0 for none. A period that spans 1 April 2023 files the same number in boxes 327 and 328.",
     ),
     default: "0",
   },
@@ -995,6 +999,15 @@ export const CT600_FORM_FIELDS = [
     hint: `${MONEY_HINT}. ${siteText("ch.ct600.entertaining-hint", "No more than the cost of sales plus administrative expenses.")}`,
     default: "0",
     source: { thisYear: sheetCell("CorporationTax!I9"), workbookLabel: "Add back business entertainment" },
+  },
+  {
+    id: "lossOnAssetsSold",
+    section: "computation",
+    figure: "lossOnAssetsSold",
+    type: WHOLE,
+    label: siteText("ch.ct600.loss-on-assets-sold", "Adjustments, loss or profit on sale"),
+    hint: `${MONEY_HINT}. ${siteText("ch.ct600.loss-on-assets-sold-hint", "The accounts' loss on the fixed assets the company sold, which is added back. Put a minus sign before a profit, which is taken out.")}`,
+    default: "0",
   },
   {
     id: "donations",
@@ -1504,10 +1517,8 @@ export const MICRO_PROFIT_AND_LOSS_FIELDS = [
   {
     id: "turnover",
     label: siteText("ch.ct600.micro-pl-turnover", "Turnover"),
-    hint: siteText(
-      "ch.ct600.micro-pl-turnover-hint",
-      "Sales of goods and services in the period, after trade discounts and before VAT. It also gives box 145.",
-    ),
+    hint: siteText("ch.ct600.micro-pl-turnover-hint", "Sales of goods and services in the period, after trade discounts and before VAT."),
+    boxHint: siteText("ch.ct600.pl-gives-box-145", "It also gives box 145."),
     reference: "μPL A; feeds box 145",
     termSource: REGULATIONS_URL,
     source: {
@@ -1707,10 +1718,8 @@ export const PROFIT_AND_LOSS_FIELDS = [
   {
     id: "turnover",
     label: siteText("ch.ct600.pl-turnover", "Turnover"),
-    hint: siteText(
-      "ch.ct600.pl-turnover-hint",
-      "Sales of goods and services in the period, after trade discounts and before VAT. It also gives box 145.",
-    ),
+    hint: siteText("ch.ct600.pl-turnover-hint", "Sales of goods and services in the period, after trade discounts and before VAT."),
+    boxHint: siteText("ch.ct600.pl-gives-box-145", "It also gives box 145."),
     reference: "PL1 1; feeds box 145",
     termSource: REGULATIONS_URL,
     source: {
@@ -1730,6 +1739,25 @@ export const PROFIT_AND_LOSS_FIELDS = [
     source: { thisYear: sheetCell("PubP&L!F16"), lastYear: sheetCell("PubP&L!B16"), workbookLabel: "Cost of Sales" },
   },
   {
+    id: "distributionCosts",
+    label: siteText("ch.ct600.pl-distribution-costs", "Distribution costs"),
+    hint: siteText(
+      "ch.ct600.pl-distribution-costs-hint",
+      "The costs of selling and delivering, when the company shows them apart from the administrative expenses.",
+    ),
+    reference: "PL1 4",
+    termSource: REGULATIONS_URL,
+    source: {
+      thisYear: sheetCell("PubP&L!F44"),
+      lastYear: sheetCell("PubP&L!B44"),
+      workbookLabel: "Administrative Expenses",
+      differenceNote: siteText(
+        "ch.ct600.pl-distribution-costs-source",
+        "The spreadsheet holds the selling and delivery costs in its administrative expenses, so Submit starts this at 0.",
+      ),
+    },
+  },
+  {
     id: "administrativeExpenses",
     label: siteText("ch.ct600.pl-administrative-expenses", "Administrative expenses"),
     hint: siteText(
@@ -1741,9 +1769,21 @@ export const PROFIT_AND_LOSS_FIELDS = [
     source: { thisYear: sheetCell("PubP&L!F44"), lastYear: sheetCell("PubP&L!B44"), workbookLabel: "Administrative Expenses" },
   },
   {
+    id: "otherOperatingIncome",
+    label: siteText("ch.ct600.pl-other-operating-income", "Other operating income"),
+    hint: siteText(
+      "ch.ct600.pl-other-operating-income-hint",
+      "Income of the business that is not sales, such as grants. With the turnover, it gives box 145.",
+    ),
+    reference: "PL1 6; feeds box 145",
+    termSource: REGULATIONS_URL,
+    source: { thisYear: sheetCell("PubP&L!F8"), lastYear: sheetCell("PubP&L!B8"), workbookLabel: "Investment Grants received" },
+  },
+  {
     id: "interestReceivable",
     label: siteText("ch.ct600.pl-interest-receivable", "Other interest receivable and similar income"),
-    hint: siteText("ch.ct600.pl-interest-receivable-hint", "Interest the company received, such as bank interest. It also gives box 170."),
+    hint: siteText("ch.ct600.pl-interest-receivable-hint", "Interest the company received, such as bank interest."),
+    boxHint: siteText("ch.ct600.pl-gives-box-170", "It also gives box 170."),
     reference: "PL1 10; feeds box 170",
     termSource: REGULATIONS_URL,
     source: {
@@ -1753,6 +1793,13 @@ export const PROFIT_AND_LOSS_FIELDS = [
       differenceNote:
         'The spreadsheet calls this "Other Income"; it is the interest received. The format calls it "Other interest receivable and similar income". Submit works it out as profit before tax (F49) less the operating profit, which gives F48.',
     },
+  },
+  {
+    id: "interestPayable",
+    label: siteText("ch.ct600.pl-interest-payable", "Interest payable and similar expenses"),
+    hint: siteText("ch.ct600.pl-interest-payable-hint", "Interest the company paid, such as on a bank overdraft or a loan."),
+    reference: "PL1 12",
+    termSource: REGULATIONS_URL,
   },
   {
     id: "tax",
@@ -2329,37 +2376,6 @@ export function accountAmountIds() {
 
 // --- Reading what the customer typed -------------------------------------------------------
 
-function digitsOf(whole) {
-  if (/^\d+$/.test(whole)) return whole;
-  const groups = whole.split(",");
-  const grouped = groups.length > 1 && /^\d{1,3}$/.test(groups[0]) && groups.slice(1).every((group) => /^\d{3}$/.test(group));
-  return grouped ? groups.join("") : null;
-}
-
-/**
- * Pounds typed into a box: "£1,200.50", "1200.5" or " 1,200 ". null for anything else.
- * @param {string} text
- * @param {boolean} [wholePounds]
- */
-export function parsePounds(text, wholePounds = false) {
-  let rest = String(text ?? "").trim();
-  let negative = false;
-  for (const mark of ["-", "£", "-"]) {
-    if (mark === "£" && rest.startsWith("£")) rest = rest.slice(1);
-    else if (mark === "-" && rest.startsWith("-")) {
-      if (negative) return null;
-      negative = true;
-      rest = rest.slice(1);
-    }
-  }
-  const [whole, pence, ...extra] = rest.split(".");
-  const digits = digitsOf(whole);
-  if (digits === null || extra.length > 0) return null;
-  if (pence !== undefined && (wholePounds || !/^\d{1,2}$/.test(pence))) return null;
-  const magnitude = Number(pence === undefined ? digits : `${digits}.${pence}`);
-  return negative ? -magnitude : magnitude;
-}
-
 function isBlank(text) {
   return String(text ?? "").trim() === "";
 }
@@ -2375,8 +2391,8 @@ function profitAndLossOf(values, year) {
   const figures = {};
   for (const { id: field } of PROFIT_AND_LOSS_FIELDS) figures[field] = amountOf(values, profitAndLossId(year, field), true);
   figures.grossProfit = figures.turnover - figures.costOfSales;
-  figures.operatingProfit = figures.grossProfit - figures.administrativeExpenses;
-  figures.profitBeforeTax = figures.operatingProfit + figures.interestReceivable;
+  figures.operatingProfit = figures.grossProfit - figures.distributionCosts - figures.administrativeExpenses + figures.otherOperatingIncome;
+  figures.profitBeforeTax = figures.operatingProfit + figures.interestReceivable - figures.interestPayable;
   figures.profit = figures.profitBeforeTax - figures.tax;
   return figures;
 }
@@ -2460,44 +2476,6 @@ function microBalanceSheetOf(values, year) {
 
 export function microNetAssetsOf(sheet) {
   return sheet.fixedAssets + sheet.currentAssets - sheet.creditorsWithinOneYear - sheet.creditorsAfterOneYear;
-}
-
-/**
- * The small company profit and loss lines in the shape the Company Tax Return's accounts section
- * holds: other operating income, such as grants, counts in turnover as trading income, and the
- * distribution costs and interest payable count in administrative expenses, so the profit before tax
- * is the same.
- * @param {object} year - the small company profit and loss lines
- */
-export function ct600ProfitAndLossFromSmall(year) {
-  const { distributionCosts = 0, otherOperatingIncome = 0, interestPayable = 0, ...lines } = year;
-  const turnover = year.turnover + otherOperatingIncome;
-  const administrativeExpenses = year.administrativeExpenses + distributionCosts + interestPayable;
-  const grossProfit = turnover - year.costOfSales;
-  return { ...lines, turnover, grossProfit, administrativeExpenses, operatingProfit: grossProfit - administrativeExpenses };
-}
-
-/**
- * A micro-entity's profit and loss account from a small company's: interest receivable is other
- * income, the cost of sales is the raw materials and consumables, and the administrative expenses
- * less the staff costs and the depreciation are other charges, after ct600ProfitAndLossFromSmall.
- * @param {object} smallYear - the small company profit and loss lines
- * @param {number} depreciation - the depreciation written off in the year
- * @param {number} staffCosts - the staff costs within the administrative expenses
- */
-export function microProfitAndLossFromSmall(smallYear, depreciation, staffCosts) {
-  const year = ct600ProfitAndLossFromSmall(smallYear);
-  return {
-    turnover: year.turnover,
-    otherIncome: year.interestReceivable,
-    rawMaterials: year.costOfSales,
-    staffCosts,
-    depreciation,
-    otherCharges: year.administrativeExpenses - staffCosts - depreciation,
-    profitBeforeTax: year.profitBeforeTax,
-    tax: year.tax,
-    profit: year.profit,
-  };
 }
 
 export function netAssetsOf(sheet) {
@@ -2631,7 +2609,7 @@ function accountingPeriodFigures(values, part) {
 /**
  * The figures model from the form's values. The company's name and number come from the lookup. A
  * period of account longer than 12 months carries the answers of its two accounting periods in
- * accountingPeriods, and no working sheet: a book covers 12 months.
+ * accountingPeriods, and no working sheet: that check is for one return.
  * @param {Record<string, string|boolean>} values
  * @param {{companyName: string, companyNumber: string}} company
  * @param {object} [workingSheet] - the book's own trading profit, when a book filled the form
@@ -3314,6 +3292,32 @@ function text(value) {
   return value === undefined || value === null ? "" : String(value);
 }
 
+// A period of account longer than 12 months asks for the number in each of its two accounting periods.
+function associatedCompaniesEntries({ associatedCompanies, accountingPeriods }) {
+  const count = associatedCompanies ?? accountingPeriods?.[0].associatedCompanies;
+  if (count === undefined) return [];
+  return [1, 2].map((part) => [periodFieldId("associatedCompanies", part), text(count)]);
+}
+
+// What the company can perhaps claim and the figures do not, beside the allowances.
+const couldClaimMoreEntry = ({ couldClaimMore = [] }) => ["allowancesBookNote", couldClaimMore.map(claimInWords).join(" ")];
+
+// The computation's fields from the figures: one column, or the two columns of a period of account over 12 months.
+function computationEntries({ accountingPeriods, ...figures }, amountText) {
+  const entries = [];
+  const add = (id, amount) => {
+    const shown = amountText(amount);
+    if (shown !== null) entries.push([id, shown]);
+  };
+  for (const field of CT600_FORM_FIELDS) {
+    if (!field.figure || field.optional || !(field.type === WHOLE || field.type === "pounds-and-pence")) continue;
+    if (!accountingPeriods || !PER_PERIOD_FIELD_IDS.includes(field.id)) add(field.id, figures[field.figure]);
+    else accountingPeriods.forEach((period, index) => add(periodFieldId(field.id, index + 1), period[field.figure]));
+  }
+  accountingPeriods?.forEach((period, index) => add(periodFieldId(DONATIONS_PAID_FIELD.id, index + 1), period.donationsPaid));
+  return entries;
+}
+
 function accountsEntries(accounts) {
   const entries = [];
   const sheetEntries = (prefix, sheet) => {
@@ -3359,14 +3363,14 @@ function accountsEntries(accounts) {
 
 /**
  * Every form value a book supplies, as [element id, value] pairs: the figures the model reads
- * from the book, the accounts, the trade name and the signer. The company's UTR, the number of
- * associated companies, the date the accounts were approved, and the statements and declaration
- * stay the customer's to give.
+ * from the book (the number of associated companies too, when the book states one), the accounts, the
+ * trade name and the signer. The company's UTR, the date the accounts were approved, and the
+ * statements and declaration stay the customer's to give.
  * The book's micro-entity accounts fill the micro fields too, and the size of the company picks the
  * regime the form opens on.
- * @param {object} figures - ct600FiguresFromBook output
- * @param {object} accounts - smallCompanyAccountsFromBook output
- * @param {object} [microAccounts] - microEntityAccountsFromBook output
+ * @param {object} figures - companyFormFiguresFromBook output, with its accounts and microAccounts
+ * @param {object} accounts
+ * @param {object} [microAccounts]
  */
 export function formEntriesFromBook(figures, accounts, microAccounts) {
   const entries = [
@@ -3374,11 +3378,8 @@ export function formEntriesFromBook(figures, accounts, microAccounts) {
     ["periodEnd", figures.periodEnd],
     ["tradeName", accounts.tradeName],
   ];
-  for (const field of CT600_FORM_FIELDS) {
-    if (!field.figure || !(field.type === WHOLE || field.type === "pounds-and-pence")) continue;
-    if (field.optional) continue;
-    entries.push([field.id, text(figures[field.figure] ?? 0)]);
-  }
+  entries.push(...computationEntries(figures, (amount) => text(amount ?? 0)), ...associatedCompaniesEntries(figures));
+  entries.push(couldClaimMoreEntry(figures));
   entries.push(
     ...accountsEntries({
       periodStart: accounts.periodStart,
@@ -3387,12 +3388,13 @@ export function formEntriesFromBook(figures, accounts, microAccounts) {
       // A book holds no approval date, so the field stays empty and the form's check asks for it.
       director: { name: accounts.directorName },
       smallCompany: {
-        principalActivity: accounts.tradeName,
+        // A book with no description of the business leaves this empty, and the form's check asks for it.
+        principalActivity: accounts.principalActivity,
         accountingPolicies: "The accounts are prepared under FRS 102 section 1A.",
         directors: accounts.directors?.length ? accounts.directors : [accounts.directorName].filter(Boolean),
         balanceSheet: accounts.balanceSheet,
         directorsAdvances: accounts.directorsAdvances,
-        profitAndLoss: { currentYear: ct600ProfitAndLossFromSmall(accounts.profitAndLoss.currentYear) },
+        profitAndLoss: { currentYear: accounts.profitAndLoss.currentYear },
         fixedAssetNote: Object.keys(accounts.fixedAssetNote ?? {}).length > 0 ? accounts.fixedAssetNote : undefined,
       },
     }),
@@ -3405,8 +3407,8 @@ export function formEntriesFromBook(figures, accounts, microAccounts) {
 
 // The book's director's loan account: lent in the period when it is more overdrawn at the end than at the start.
 function loanEntries(figures, accounts) {
-  const overdrawn = figures.directorsLoanOverdrawn ?? 0;
-  const opening = figures.directorsLoanOpeningOverdrawn ?? 0;
+  const { directorsLoanOverdrawn: overdrawn = 0, directorsLoanOpeningOverdrawn: opening = 0 } = figures.accountingPeriods?.[0] ?? figures;
+  if (overdrawn === 0 && opening === 0) return [];
   const entries = [
     [
       "loansBookNote",
@@ -3565,10 +3567,11 @@ export function formEntriesFromFigures(figures) {
     ["periodStart", text(figures.periodStart)],
     ["periodEnd", text(figures.periodEnd)],
   ];
-  for (const field of CT600_FORM_FIELDS) {
-    if (!field.figure || field.optional || !(field.type === WHOLE || field.type === "pounds-and-pence")) continue;
-    if (figures[field.figure] !== undefined) entries.push([field.id, text(figures[field.figure])]);
-  }
+  entries.push(
+    ...computationEntries(figures, (amount) => (amount === undefined ? null : text(amount))),
+    ...associatedCompaniesEntries(figures),
+    couldClaimMoreEntry(figures),
+  );
   const current = figures.profitAndLoss?.current;
   if (current) for (const { id: field } of PROFIT_AND_LOSS_FIELDS) entries.push([profitAndLossId("current", field), text(current[field])]);
   if (figures.utr) entries.push(["utr", figures.utr]);
@@ -3661,6 +3664,7 @@ export const COMPUTATION_SOURCE_FIELD = {
   depreciation: "depreciation",
   amortisation: "amortisation",
   entertaining: "entertaining",
+  lossOnAssetsSold: "lossOnAssetsSold",
   donations: "donations",
   adjustedProfitBeforeAccountingPeriodAdjustments: TURNOVER_FIELD,
   timeApportionment: "period",
@@ -3933,6 +3937,9 @@ function returnOneLabel(label) {
 
 export function reviewAnswers(values) {
   const long = Boolean(longPeriodOf(values));
+  // The form asks about a repayment only when the company lent, so the review answers it only then.
+  const asked = ({ id }) =>
+    !/^(releasedBeforeEnd|repaidSince)/.test(id) || values[id.endsWith(SECOND_PERIOD_SUFFIX) ? "loansMadeAp2" : "loansMade"] === "yes";
   return SECTIONS.map(({ id, title }) => {
     const rows = CT600_FORM_FIELDS.filter((field) => field.section === id).flatMap((field) => {
       if (field.type === "dates") return periodRows(values);
@@ -3976,6 +3983,6 @@ export function reviewAnswers(values) {
         })),
       );
     }
-    return { id, title, rows };
+    return { id, title, rows: rows.filter(asked) };
   });
 }

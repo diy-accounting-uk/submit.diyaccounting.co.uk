@@ -82,8 +82,7 @@
 
           <div class="form-group">
             <label for="taxYear">Tax year</label>
-            <p id="taxYear-hint" class="hint">Choose the tax year.</p>
-            <select id="taxYear" name="taxYear" required aria-describedby="taxYear-hint"></select>
+            <select id="taxYear" name="taxYear" required></select>
           </div>
 
           <div class="form-group">
@@ -126,16 +125,22 @@
 
         <h3>Submit an adjustment</h3>
         <p class="hint">
-          Change a figure if HMRC's calculation is wrong, or confirm no change is needed. These figures adjust the year-end summary above,
-          not your quarterly updates. Amounts are in pounds sterling; convert at the rate of the day or an average rate.
+          Where a figure in HMRC's summary is wrong, correct it in your DIYA-GL book with a journal dated in the accounting period, then
+          load the book. HMRC adds each change to its own figure: if HMRC has £250 and it should be £200, the journal takes off £50. If
+          every figure is right, choose Nothing to adjust. This changes the year-end summary above, not your quarterly updates.
         </p>
+        <p id="adjustmentEnds" class="hint"></p>
+        <div id="booksImport"></div>
+        <div id="recordsStatement"></div>
         <div id="adjustEntries"></div>
-        <div id="adjustFhl"></div>
         <div class="button-group">
           <button type="button" id="submitAdjustmentBtn" class="btn">Submit adjustment</button>
           <button type="button" id="zeroAdjustmentsBtn" class="secondary-button">Nothing to adjust</button>
         </div>
       </div>
+
+      <!-- The check page, between the form and HMRC -->
+      <div id="checkPage" class="form-container" style="display: none"></div>
 
       <!-- Results Display -->
       <div id="adjustmentResults" class="results-container" style="display: none">
@@ -171,6 +176,11 @@
     <script src="../../lib/money-format.js"></script>
     <script src="../../lib/money-input.js"></script>
     <script src="../../lib/hmrc-field-table.js"></script>
+    <script src="../../lib/records-fill-rules.js"></script>
+    <script src="../../lib/foreign-property-records.js"></script>
+    <script src="../../lib/long-date.js"></script>
+    <script src="../../widgets/books-import.js"></script>
+    <script src="../../widgets/handoff-arrival.js"></script>
     <script src="../../lib/hmrc-sandbox-status.js"></script>
     <script src="../../lib/guard-once.js"></script>
     <script src="foreignPropertyAdjustments.page.js"></script>

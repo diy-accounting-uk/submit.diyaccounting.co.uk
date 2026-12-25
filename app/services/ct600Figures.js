@@ -30,7 +30,6 @@ import { unbalancedPublishedBalanceSheet } from "./microEntityAccountsFromResult
 const EARLIEST_PERIOD_START = "2015-04-01";
 const WORKING_SHEET_TOLERANCE_POUNDS = 5;
 
-const EXCEL_EPOCH_MS = Date.UTC(1899, 11, 30);
 const DAY_MS = 86_400_000;
 
 export class Ct600RefusedError extends Error {
@@ -39,10 +38,6 @@ export class Ct600RefusedError extends Error {
     this.name = "Ct600RefusedError";
     this.field = field;
   }
-}
-
-function isoFromSerial(serial) {
-  return new Date(EXCEL_EPOCH_MS + serial * DAY_MS).toISOString().slice(0, 10);
 }
 
 function utcDate(isoDate) {
@@ -109,6 +104,7 @@ const COMPUTATION_ADJUSTMENTS = [
   ["depreciation", 1],
   ["amortisation", 1],
   ["entertaining", 1],
+  ["lossOnAssetsSold", 1],
   ["donations", 1],
 ];
 
@@ -143,6 +139,9 @@ const WHOLE_POUND_FIELDS = [
   ["lossCarriedBackFromLaterPeriod", "Trading loss carried back from the next accounting period (box 275)"],
 ];
 
+// Whole pounds of either sign: a loss on assets sold is above zero and a profit below it.
+const SIGNED_WHOLE_POUND_FIELDS = [["lossOnAssetsSold", "Adjustments, loss or profit on assets sold"]];
+
 const PENCE_FIELDS = [
   ["incomeTaxDeducted", "Income Tax deducted from gross income (box 515)"],
   ["taxAlreadyPaid", "Tax already paid and not repaid (box 595)"],
@@ -168,6 +167,16 @@ function otherPagesProblem(figures, problem) {
     "A supplementary page other than CT600A, or a claim, election or statement sent as a PDF, is not filed here",
     true,
   );
+}
+
+function wholePoundProblems(figures, problem) {
+  for (const [field, label] of WHOLE_POUND_FIELDS) {
+    const value = numberOrZero(figures[field]);
+    if (!Number.isInteger(value) || value < 0) problem(field, `${label} must be whole pounds, 0 or more`);
+  }
+  for (const [field, label] of SIGNED_WHOLE_POUND_FIELDS) {
+    if (!Number.isInteger(numberOrZero(figures[field]))) problem(field, `${label} must be whole pounds`);
+  }
 }
 
 /**
@@ -228,10 +237,7 @@ function figureProblems(figures, { today } = {}) {
     problem("profitAndLoss", "The prior year's profit and loss account needs turnover and profit before tax");
   }
 
-  for (const [field, label] of WHOLE_POUND_FIELDS) {
-    const value = numberOrZero(figures[field]);
-    if (!Number.isInteger(value) || value < 0) problem(field, `${label} must be whole pounds, 0 or more`);
-  }
+  wholePoundProblems(figures, problem);
   if (
     Number.isFinite(numberOrZero(figures.entertaining)) &&
     current &&
@@ -285,48 +291,112 @@ function figureProblems(figures, { today } = {}) {
 }
 
 /**
- * The full profit and loss account for the financial year, in whole pounds, from the engine's
- * published account. Turnover, cost of sales, administrative expenses, profit before tax and tax
- * are rounded; gross profit, operating profit and the interest line are derived from them so every
- * subtotal holds exactly.
- * @param {Object} sheet - results["PubP&L"]
+ * A Format 1 profit and loss account in whole pounds. The turnover, the cost of sales, the two interest lines, the other
+ * operating income, the profit before tax and the tax each round their own amount, so a line that holds nothing shows
+ * nothing. The administrative expenses, the line of many small costs, take the pound that rounding leaves, or the cost of
+ * sales or the turnover for a company with none, so every subtotal holds exactly.
+ * @param {{turnover: number, grants: number, costOfSales: number, administrativeExpenses: number, interestReceived: number, interestPaid: number, profitBeforeTax: number, tax: number}} account
+ *   - pounds and pence; turnover holds the grants and administrativeExpenses is without the interest paid
  */
-export function smallCompanyProfitAndLossFromPublishedAccount(sheet) {
-  if (!sheet)
-    throw new Error(
-      "The book's product carries no published profit and loss account; only a Company (ltd) book answers small company accounts",
-    );
-  const turnover = Math.round(sheet.F9 ?? 0);
-  const costOfSales = Math.round(sheet.F16 ?? 0);
-  const administrativeExpenses = Math.round(sheet.F44 ?? 0);
-  const profitBeforeTax = Math.round(sheet.F49 ?? 0);
-  const tax = Math.round(sheet.F50 ?? 0);
+function wholePoundFormat1(account) {
+  const otherOperatingIncome = Math.round(account.grants) || 0;
+  const interestReceivable = Math.round(account.interestReceived) || 0;
+  const interestPayable = Math.round(account.interestPaid) || 0;
+  const tax = Math.round(account.tax) || 0;
+  const profitBeforeTax = Math.round(account.profitBeforeTax) || 0;
+  const operatingProfit = profitBeforeTax - interestReceivable + interestPayable;
+  let turnover = Math.round(account.turnover) - otherOperatingIncome;
+  let costOfSales = Math.round(account.costOfSales) || 0;
+  if (account.administrativeExpenses === 0) {
+    if (account.costOfSales === 0) turnover = operatingProfit - otherOperatingIncome;
+    else costOfSales = turnover + otherOperatingIncome - operatingProfit;
+  }
   const grossProfit = turnover - costOfSales;
-  const operatingProfit = grossProfit - administrativeExpenses;
   return {
     turnover,
     costOfSales,
     grossProfit,
-    administrativeExpenses,
+    distributionCosts: 0,
+    administrativeExpenses: grossProfit + otherOperatingIncome - operatingProfit || 0,
+    otherOperatingIncome,
     operatingProfit,
-    interestReceivable: profitBeforeTax - operatingProfit,
+    interestReceivable,
+    interestPayable,
     profitBeforeTax,
     tax,
     profit: profitBeforeTax - tax,
   };
 }
 
+// The monthly profit and loss cell of the book's bank interest paid: bank code J's payments, which
+// the trial balance holds on row 82 and the published account counts in administrative expenses.
+const BANK_INTEREST_PAID_CELL = "B35";
+
 /**
- * The profit and loss account the Company Tax Return takes, in whole pounds: the published
- * account's lines with the current tax for the period (CorporationTax K35) as the tax line. The
- * published tax charge (PubP&L F50) adds deferred tax for an FRS 102 Section 1A book, and the
- * return files the current tax.
+ * The Format 1 profit and loss lines, in whole pounds, from the published account: its grants (PubP&L F8) are other
+ * operating income and leave turnover, and its bank interest paid (MnthP&L B35) is interest payable and leaves
+ * administrative expenses. The accounts for Companies House and the accounts in the Company Tax Return both take them. The
+ * book holds no distribution costs apart.
+ * @param {Object} results - calculatedResultsFor output with MnthP&L and PubP&L
+ */
+export function smallCompanyProfitAndLossFromResults(results) {
+  const sheet = results["PubP&L"];
+  if (!sheet)
+    throw new Error(
+      "The book's product carries no published profit and loss account; only a Company (ltd) book answers small company accounts",
+    );
+  const interestPaid = results["MnthP&L"]?.[BANK_INTEREST_PAID_CELL] ?? 0;
+  return wholePoundFormat1({
+    turnover: sheet.F9 ?? 0,
+    grants: sheet.F8 ?? 0,
+    costOfSales: sheet.F16 ?? 0,
+    administrativeExpenses: fromPence(toPence((sheet.F44 ?? 0) - interestPaid)),
+    interestReceived: (sheet.F49 ?? 0) - ((sheet.F9 ?? 0) - (sheet.F16 ?? 0) - (sheet.F44 ?? 0)),
+    interestPaid,
+    profitBeforeTax: sheet.F49 ?? 0,
+    tax: sheet.F50 ?? 0,
+  });
+}
+
+/**
+ * The prior year's Format 1 lines, in whole pounds, from the published account's column B, which a book stating its
+ * previous year fills. The column holds the grants inside turnover and the bank interest paid inside administrative
+ * expenses, and the book's previous year names both.
+ * @param {Object} sheet - results["PubP&L"]
+ * @param {{investmentGrants?: number, bankInterestPaid?: number}} [priorProfitAndLoss] - the book's previous year's lines
+ */
+export function smallCompanyPriorYearFromPublishedAccount(sheet, priorProfitAndLoss = {}) {
+  return wholePoundFormat1({
+    turnover: sheet.B9 ?? 0,
+    grants: priorProfitAndLoss.investmentGrants ?? 0,
+    costOfSales: sheet.B16 ?? 0,
+    administrativeExpenses: fromPence(toPence((sheet.B44 ?? 0) - (priorProfitAndLoss.bankInterestPaid ?? 0))),
+    interestReceived: (sheet.B49 ?? 0) - ((sheet.B9 ?? 0) - (sheet.B16 ?? 0) - (sheet.B44 ?? 0)),
+    interestPaid: priorProfitAndLoss.bankInterestPaid ?? 0,
+    profitBeforeTax: sheet.B49 ?? 0,
+    tax: sheet.B50 ?? 0,
+  });
+}
+
+/**
+ * Box 145, "the total trading turnover from any source" (the Company Tax Return guide): the turnover with the other
+ * operating income, such as grants, that the accounts show on a line of its own.
+ * @param {{turnover: number, otherOperatingIncome?: number}} profitAndLoss
+ */
+export function tradingTurnover({ turnover, otherOperatingIncome = 0 }) {
+  return turnover + otherOperatingIncome;
+}
+
+/**
+ * The profit and loss account the Company Tax Return takes: the accounts' own lines with the current tax for the period
+ * (CorporationTax K35) as the tax line. The published tax charge (PubP&L F50) adds deferred tax for an FRS 102 Section 1A
+ * book, and the return files the current tax.
  * @param {Object} results - calculatedResultsFor output with PubP&L and CorporationTax
  */
 export function ct600ProfitAndLossFromResults(results) {
-  const published = smallCompanyProfitAndLossFromPublishedAccount(results["PubP&L"]);
+  const accounts = smallCompanyProfitAndLossFromResults(results);
   const tax = Math.round(results.CorporationTax?.K35 ?? 0);
-  return { ...published, tax, profit: published.profitBeforeTax - tax };
+  return { ...accounts, tax, profit: accounts.profitBeforeTax - tax };
 }
 
 /**
@@ -354,7 +424,7 @@ function capitalAllowanceClassLines(figures) {
  * keeps the lines of the whole period of account down to adjustedProfitBeforeAccountingPeriodAdjustments,
  * then timeApportionment takes the profit to the accounting period's share of it.
  *
- * @returns {{profitLossPerAccounts: number, nonTradingLoanRelationshipCredits: number, depreciation: number, amortisation: number, entertaining: number, donations: number, adjustedProfitBeforeAccountingPeriodAdjustments?: number, timeApportionment?: number, adjustedProfitBeforeCapitalAllowances: number, totalCapitalAllowances: number, adjustedProfit: number}} a loss is a negative adjustedProfit
+ * @returns {{profitLossPerAccounts: number, nonTradingLoanRelationshipCredits: number, depreciation: number, amortisation: number, entertaining: number, lossOnAssetsSold: number, donations: number, adjustedProfitBeforeAccountingPeriodAdjustments?: number, timeApportionment?: number, adjustedProfitBeforeCapitalAllowances: number, totalCapitalAllowances: number, adjustedProfit: number}} a loss is a negative adjustedProfit
  */
 export function computationLinesFromFigures(figures) {
   const lines = {
@@ -363,6 +433,7 @@ export function computationLinesFromFigures(figures) {
     depreciation: numberOrZero(figures.depreciation),
     amortisation: numberOrZero(figures.amortisation),
     entertaining: numberOrZero(figures.entertaining),
+    lossOnAssetsSold: numberOrZero(figures.lossOnAssetsSold),
     donations: numberOrZero(figures.donations),
   };
   lines.adjustedProfitBeforeCapitalAllowances =
@@ -388,23 +459,45 @@ export function computationLinesFromFigures(figures) {
   return lines;
 }
 
+const sumOf = (periods, figureOf) => periods.reduce((total, period) => total + figureOf(period), 0);
+
+// The writing down and balancing allowances of a pool, without the annual investment allowance, which has a field of its own.
+const poolAllowances = ({ writingDownAllowance, balancingAllowance }) => wholePounds(writingDownAllowance + balancingAllowance);
+
+function capitalAllowanceFigures({ annualInvestmentAllowance, mainPool, specialRatePool }) {
+  const figures = {
+    annualInvestmentAllowance: wholePounds(annualInvestmentAllowance),
+    mainPoolAllowances: poolAllowances(mainPool),
+    mainPoolBalancingCharges: wholePounds(mainPool.balancingCharge),
+  };
+  const specialRate = {
+    specialRatePoolAllowances: poolAllowances(specialRatePool),
+    specialRatePoolAnnualInvestmentAllowance: wholePounds(specialRatePool.annualInvestmentAllowance),
+    specialRatePoolBalancingCharges: wholePounds(specialRatePool.balancingCharge),
+  };
+  for (const [field, amount] of Object.entries(specialRate)) if (amount > 0) figures[field] = amount;
+  return figures;
+}
+
 /**
- * The figures a Company book's calculated results give, in the model's shape. The typed company
- * facts (name, number, UTR, company type, declarant, tax already paid) are not in a book; the
- * caller adds them. The current year's profit and loss is the published account's; the book carries
- * no prior-year profit and loss account, so the prior year is the accounts' own when they supply one.
+ * The figures a Company book gives, in the model's shape, with the adjustments, the capital allowances and the reliefs of
+ * the diya-gl package's Corporation Tax computation, each rounded to whole pounds. The typed company facts (name, number,
+ * UTR, company type, declarant, tax already paid) are not in a book; the caller adds them. The current year's profit and
+ * loss is the published account's; the prior year is the accounts' own when they supply one. A book of more than twelve
+ * months gives accountingPeriods, with the figures of each of its two returns.
  *
- * @param {object} results - diya-gl calculatedResultsFor output for a Company book
+ * @param {object} results - companyBookResults' results for a Company book
  * @param {{profitAndLoss: {currentYear: object, priorYear?: object}}} smallCompanyAccounts - deriveSmallCompanyAccounts output
- * @returns {object} figures, with workingSheet for the £5 check
+ * @param {object} companyTax - companyBookResults' companyTax for the same book
+ * @returns {object} figures, with workingSheet for the £5 check of a return that covers the whole book
  */
-export function ct600FiguresFromResults(results, smallCompanyAccounts) {
-  const ct600 = results.CT600;
-  const workingSheet = results.CorporationTax;
-  if (!ct600 || !workingSheet) {
+export function ct600FiguresFromResults(results, smallCompanyAccounts, companyTax) {
+  if (!results.CT600 || !companyTax) {
     throw new Ct600RefusedError("The book carries no CT600 sheet; only a Company (ltd) book files a Company Tax Return");
   }
-  if (workingSheet.K24 < 0) {
+  const { accountingPeriods: periods } = companyTax;
+  const interestReceived = sumOf(periods, ({ profits }) => profits.interestReceived);
+  if (interestReceived < 0) {
     throw new Ct600RefusedError(
       "The book has net non-trading loan relationship debits; those boxes have no diya-gl cell yet",
       "nonTradingLoanRelationshipCredits",
@@ -413,36 +506,52 @@ export function ct600FiguresFromResults(results, smallCompanyAccounts) {
   const unbalanced = unbalancedPublishedBalanceSheet(results.PubBalSht);
   if (unbalanced) throw new Ct600RefusedError(unbalanced);
   const positive = (value) => (value > 0 ? Math.round(value) : 0);
-  const allowances = workingSheet;
-  // The return takes the published account's lines as the book publishes them, grants in turnover
-  // and bank interest in administrative expenses, whatever lines the accounts show apart, with the
-  // period's current tax.
+  const adjustment = (name) => sumOf(periods, ({ adjustments }) => adjustments[name]);
   const profitAndLoss = { current: ct600ProfitAndLossFromResults(results) };
   if (smallCompanyAccounts.profitAndLoss.priorYear) profitAndLoss.prior = smallCompanyAccounts.profitAndLoss.priorYear;
-  const figures = {
-    periodStart: isoFromSerial(ct600.B33),
-    periodEnd: isoFromSerial(ct600.M33),
-    profitAndLoss,
-    nonTradingLoanRelationshipCredits: positive(workingSheet.K24),
-    depreciation: positive(workingSheet.I8),
-    amortisation: positive(workingSheet.I7),
-    entertaining: positive(workingSheet.I9),
-    donations: positive(results["MnthP&L"]?.B37),
+  // Admin!P14 is 0 both for a book that states no associated companies and for one that says nothing of them, so only a
+  // number above 0 is the book's own.
+  const statedCompanies = results.Admin?.P14 ?? 0;
+  const associatedCompanies = statedCompanies > 0 ? { associatedCompanies: statedCompanies } : {};
+  const taxDeducted = results.CorporationTax.K37;
+  const directorsLoanAndTaxDeducted = {
     directorsLoanOverdrawn: positive(-(results.PubBalSht?.E29 ?? 0)),
     directorsLoanOpeningOverdrawn: positive(-(results.OpenAccounts?.E30 ?? 0)),
-    annualInvestmentAllowance: wholePounds(allowances.I15),
-    mainPoolAllowances: wholePounds((allowances.I16 ?? 0) + (allowances.I17 ?? 0) + Math.max(allowances.I18 ?? 0, 0)),
-    mainPoolBalancingCharges: wholePounds(Math.max(-(allowances.I18 ?? 0), 0)),
-    frankedInvestmentIncome: wholePounds(workingSheet.K29),
-    incomeTaxDeducted: workingSheet.K37 > 0 ? fromPence(toPence(workingSheet.K37)) : 0,
-    workingSheet: {
-      tradingProfit: workingSheet.K22 + positive(results["MnthP&L"]?.B37),
-      tradingLoss: Math.max((ct600.Q206 ?? 0) - positive(results["MnthP&L"]?.B37), 0),
-    },
+    incomeTaxDeducted: taxDeducted > 0 ? fromPence(toPence(taxDeducted)) : 0,
   };
-  const lossesBroughtForward = wholePounds(ct600.Z72);
+  const figures = {
+    periodStart: companyTax.periodStart,
+    periodEnd: companyTax.periodEnd,
+    profitAndLoss,
+    nonTradingLoanRelationshipCredits: positive(interestReceived),
+    depreciation: positive(adjustment("depreciation")),
+    amortisation: positive(adjustment("amortisationOfGoodwill")),
+    entertaining: positive(adjustment("entertaining")),
+    lossOnAssetsSold: wholePounds(adjustment("lossOnAssetsSold")),
+    donations: positive(adjustment("qualifyingDonations")),
+  };
+  if (companyTax.couldClaimMore.length > 0) figures.couldClaimMore = companyTax.couldClaimMore;
+  const lossesBroughtForward = wholePounds(periods[0].losses.broughtForward);
   if (lossesBroughtForward > 0) figures.lossesBroughtForward = lossesBroughtForward;
-  return figures;
+  if (periods.length > 1) {
+    figures.accountingPeriods = periods.map(({ capitalAllowances, profits }, index) => ({
+      ...capitalAllowanceFigures(capitalAllowances),
+      donationsPaid: wholePounds(profits.qualifyingDonations),
+      frankedInvestmentIncome: wholePounds(profits.frankedInvestmentIncome),
+      ...associatedCompanies,
+      ...(index === 0 ? directorsLoanAndTaxDeducted : {}),
+    }));
+    return figures;
+  }
+  const [{ capitalAllowances, profits, losses }] = periods;
+  return {
+    ...figures,
+    ...directorsLoanAndTaxDeducted,
+    ...capitalAllowanceFigures(capitalAllowances),
+    frankedInvestmentIncome: wholePounds(profits.frankedInvestmentIncome),
+    workingSheet: { tradingProfit: profits.tradingProfit, tradingLoss: losses.lossOfThePeriod },
+    ...associatedCompanies,
+  };
 }
 
 /**
@@ -1040,6 +1149,7 @@ function workProfitsAndReliefs(figures, computationLines, boxes, worked) {
         "depreciation",
         "amortisation",
         "entertaining",
+        "lossOnAssetsSold",
         "donations",
         "annualInvestmentAllowance",
         "mainPoolAllowances",
@@ -1141,7 +1251,7 @@ export function deriveCt600FromFigures(figures, taxDataByYear, { today } = {}) {
     4: numberOrZero(figures.companyType),
     30: periodStart,
     35: periodEnd,
-    145: figures.periodOfAccount ? figures.periodOfAccount.apportioned.turnover : figures.profitAndLoss.current.turnover,
+    145: figures.periodOfAccount ? figures.periodOfAccount.apportioned.turnover : tradingTurnover(figures.profitAndLoss.current),
     975: figures.declarantName.trim(),
     985: figures.declarantStatus.trim(),
   };
@@ -1183,11 +1293,8 @@ export function deriveCt600FromFigures(figures, taxDataByYear, { today } = {}) {
     const fileFinancialYear = financialYearNumber(utcDate(periodEnd));
     const taxData = taxDataByYear?.[fileFinancialYear];
     if (!taxData) throw new Ct600RefusedError(`No tax data is held for the financial year ${fileFinancialYear}`, "period");
-    const perYear = limitsScaledToPeriod(
-      years.map((year) => financialYearRatesFor(taxData, year.year, fileFinancialYear, year.days)),
-      years,
-      totalDays,
-    );
+    const yearRates = years.map((year) => financialYearRatesFor(taxData, year.year, fileFinancialYear, year.days));
+    const perYear = limitsScaledToPeriod(yearRates, years, totalDays);
     const charge = apportionCorporationTax(chargeableProfits, years, totalDays, { perYear, associatedCompanies, frankedInvestmentIncome });
     const firstShare = straddles ? Math.round((chargeableProfits * years[0].days) / totalDays) : chargeableProfits;
     const shares = [firstShare, chargeableProfits - firstShare];
@@ -1212,6 +1319,9 @@ export function deriveCt600FromFigures(figures, taxDataByYear, { today } = {}) {
       );
     });
     marginalReliefPence = toPence(charge.marginalRelief);
+    // By HMRC's guide to the return, boxes 327 and 328 take the place of 326 where the limits changed inside the period, as
+    // they did on 1 April 2023. The diya-gl computation answers the same boxes.
+    const limitsChange = straddles && ["lowerLimit", "upperLimit"].some((limit) => yearRates[0][limit] !== yearRates[1][limit]);
     const claimsSmallProfitsRateOrRelief =
       marginalReliefPence > 0 ||
       charge.rows.some(
@@ -1220,7 +1330,7 @@ export function deriveCt600FromFigures(figures, taxDataByYear, { today } = {}) {
           perYear[index].smallProfitsRatePercent < perYear[index].mainRatePercent &&
           row.ratePercent === perYear[index].smallProfitsRatePercent,
       );
-    if (straddles) {
+    if (limitsChange) {
       boxes[327] = associatedCompanies;
       boxes[328] = associatedCompanies;
     } else {

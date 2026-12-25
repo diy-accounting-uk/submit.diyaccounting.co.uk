@@ -106,9 +106,11 @@
               value=""
               maxlength="9"
               pattern="[0-9]{9}"
-              aria-describedby="vatNumber-hint"
+              aria-describedby="vatNumber-hint vatNumberNote"
               spellcheck="false"
             />
+            <p id="vatNumberNote" class="vat-number-note" role="status"></p>
+            <button type="button" id="useBookVatNumber" class="secondary-button" hidden></button>
           </div>
 
           <div class="form-group" role="group" aria-labelledby="vatPeriod-label">
@@ -164,7 +166,7 @@
               llyfr DIYA-GL ohonynt.
             </p>
             <div class="vat-loaded">
-              <p id="vatLoadedLine" class="vat-loaded__line" role="status"></p>
+              <p id="vatLoadedLine" class="vat-loaded__line" role="status" tabindex="-1"></p>
               <button
                 data-i18n="vat-submit.change-the-source-3afe4a"
                 type="button"
@@ -178,7 +180,14 @@
               </button>
             </div>
             <p id="vatPeriodNote" class="vat-note" role="status"></p>
-            <p id="vatRatesNote" class="vat-note" role="status"></p>
+            <div id="vatQuestion" class="records-question" role="region" aria-labelledby="recordsQuestionIntro" hidden></div>
+            <details id="vatSchemes" class="vat-schemes" hidden>
+              <summary data-i18n="vat-submit.on-the-vat-flat-rate-or-b87dce">
+                Ar Gynllun Cyfradd Unffurf neu Gynllun Cyfrifyddu Arian Parod TAW? Darllenwch hyn cyn i chi gyflwyno
+              </summary>
+              <p id="vatRatesNote"></p>
+              <p id="vatPaymentDatesNote"></p>
+            </details>
             <div id="vatRoutes" class="vat-routes">
               <section
                 class="vat-route-card vat-route-card--records"
@@ -460,6 +469,7 @@
                 </tr>
               </tbody>
             </table>
+            <div id="vatLeftOut" class="records-note" hidden></div>
             <div id="vatFillSourceDetail" class="vat-source" hidden></div>
           </section>
 
@@ -527,7 +537,15 @@
           <div id="hmrcAssistCheck"></div>
 
           <p id="tokenCostInfo" class="hint" style="display: none"></p>
-          <button data-i18n="vat-submit.submit-vat-return-734379" type="submit" class="btn" id="submitBtn" data-activity-start="submit-vat">
+          <p id="submitOffReason" class="vat-note" role="status"></p>
+          <button
+            data-i18n="vat-submit.submit-vat-return-734379"
+            type="submit"
+            class="btn"
+            id="submitBtn"
+            aria-describedby="submitOffReason"
+            data-activity-start="submit-vat"
+          >
             Cyflwyno Ffurflen TAW
           </button>
         </form>
@@ -578,9 +596,19 @@
             <span id="filedPeriod"></span>
           </div>
           <div id="filedFigures"></div>
-          <div class="receipt-item" id="filedFillSourceItem" style="display: none">
+          <div class="receipt-item receipt-item--words" id="filedFillSourceItem" style="display: none">
             <span data-i18n="vat-submit.figures-from-24b363"><strong>Ffigurau o</strong></span>
             <span id="filedFillSource"></span>
+          </div>
+          <div class="receipt-item receipt-item--words" id="filedDaysOutsideItem" style="display: none">
+            <span data-i18n="vat-submit.days-outside-your-records-year-1019a7"
+              ><strong>Dyddiau y tu allan i flwyddyn eich cofnodion</strong></span
+            >
+            <span id="filedDaysOutside"></span>
+          </div>
+          <div class="receipt-item receipt-item--words" id="filedNotRefundsItem" style="display: none">
+            <span data-i18n="vat-submit.entries-you-checked-c491a9"><strong>Cofnodion y gwnaethoch eu gwirio</strong></span>
+            <span id="filedNotRefunds"></span>
           </div>
           <nav
             id="filedRecordsLinks"

@@ -52,6 +52,9 @@ async function serveFieldDetailAndFailurePanel(page) {
     "bundles-href.js",
     "filing-fee-gate.js",
     "companies-house-held-filing.js",
+    "services/catalog-service.js",
+    "services/catalogue-aggregates.js",
+    "toml-parser.js",
   ]) {
     await page.route(`**/lib/${library}`, async (route) => {
       await route.fulfill({
@@ -61,6 +64,11 @@ async function serveFieldDetailAndFailurePanel(page) {
       });
     });
   }
+}
+
+// The fee on the preview comes from the activity's price row.
+async function serveCatalogue(page, text = fs.readFileSync(path.join(process.cwd(), "web/public/submit.catalogue.toml"), "utf-8")) {
+  await page.route("**/submit.catalogue.toml", (route) => route.fulfill({ status: 200, contentType: "text/x-toml", body: text }));
 }
 
 const FILING_DATA = {
@@ -265,6 +273,7 @@ test.describe("File Confirmation Statement page", () => {
     await serveSiteStyles(page);
     await serveFilingResultAssets(page);
     await serveFieldDetailAndFailurePanel(page);
+    await serveCatalogue(page);
 
     // Stands in for the real Stripe/simulator checkout page: records the redirect's query params
     // on the Node side (the browser context that recorded __submitCalls etc. is gone once the
@@ -670,6 +679,30 @@ test.describe("File Confirmation Statement page", () => {
     await expect(page.locator("#previewFeeMessage")).toBeVisible();
     await expect(page.locator("#previewFeeMessage")).toContainText("£61.35");
     await expect(page.locator("#submitFilingBtn")).toHaveText("Pay and submit");
+  });
+
+  test("the fee on the preview follows the catalogue's price", async ({ page }) => {
+    const catalogue = fs.readFileSync(path.join(process.cwd(), "web/public/submit.catalogue.toml"), "utf-8");
+    setupPage(page);
+    await setupRoutes(page, { filingData: { ...FILING_DATA, paymentPeriodPaid: false } });
+    await serveCatalogue(page, catalogue.replace("amount = 6135", "amount = 7250"));
+    await loadPage(page);
+    await reachPreview(page);
+
+    await expect(page.locator("#previewFeeMessage")).toContainText("£72.50");
+  });
+
+  test("a catalogue that cannot be read stops the preview, so no pay button shows with no amount", async ({ page }) => {
+    setupPage(page);
+    await setupRoutes(page, { filingData: { ...FILING_DATA, paymentPeriodPaid: false } });
+    await page.route("**/submit.catalogue.toml", (route) => route.fulfill({ status: 500, body: "" }));
+    await loadPage(page);
+    await reachPreview(page);
+
+    await expect(page.locator("#previewView")).toBeHidden();
+    await expect
+      .poll(() => page.evaluate(() => window.__statusMessages.filter((entry) => entry.type === "error").length))
+      .toBeGreaterThan(0);
   });
 
   test("shows no fee message and the normal submit label on the preview when the payment period is already paid", async ({ page }) => {

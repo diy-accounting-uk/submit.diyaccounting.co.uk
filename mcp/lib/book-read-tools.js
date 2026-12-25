@@ -12,7 +12,6 @@ import { z } from "zod";
 import { checksWithEntries, LINE_GROUPINGS } from "@diy-accounting-uk/diya-gl/dist/app/lib/book-queries.js";
 import { TOOLS as DIYA_GL_TOOLS } from "@diy-accounting-uk/diya-gl/dist/app/lib/mcp/diya-gl-tools.js";
 
-import { bookWithRates } from "../../app/services/bookReport.js";
 import { bookAnalysis, complianceFields } from "./book-tools.js";
 import { READS } from "./tool-annotations.js";
 
@@ -24,14 +23,6 @@ function openBookOnly(session) {
 
 function diyaGlRead(name) {
   return (session, params = {}) => DIYA_GL_TOOLS[name].handler(openBookOnly(session), params);
-}
-
-// A read that works out the book's figures, so the engine needs the tax rates of its year.
-function diyaGlFigures(name) {
-  return async (session, params = {}) => {
-    const { book, lines } = openBookOnly(session);
-    return DIYA_GL_TOOLS[name].handler({ book: await bookWithRates(book), lines }, params);
-  };
 }
 
 const oneOrMany = (description) =>
@@ -71,7 +62,7 @@ export const BOOK_READ_TOOLS = {
             "lines among them (bank lines expected after the last statement) counted and marked",
         ),
     },
-    handler: diyaGlFigures("report"),
+    handler: diyaGlRead("report"),
   },
   trial_balance: {
     title: "Trial balance of a DIYA-GL book",
@@ -150,7 +141,7 @@ export const BOOK_READ_TOOLS = {
       "total in pence, and the report rows it reaches. Use this when the person asks which account to use for " +
       "something, where a cost shows in their accounts, or which accounts have no activity. It does not change the book.",
     inputSchema: {},
-    handler: diyaGlFigures("chart"),
+    handler: diyaGlRead("chart"),
   },
   book: {
     title: "Profile of a DIYA-GL book",

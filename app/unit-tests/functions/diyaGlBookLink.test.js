@@ -46,7 +46,11 @@ function metadata(overrides = {}) {
     createdAt: "2026-01-01T00:00:00.000Z",
     product: "ltd",
     latestVersion: 2,
-    versions: [{ version: 1 }, { version: 2 }],
+    versions: [
+      { version: 1, etag: "etag-1" },
+      { version: 2, etag: "etag-2" },
+    ],
+    latestETag: "etag-2",
     retention: "resident",
     expiresAt: null,
     ...overrides,
@@ -121,6 +125,12 @@ describe("book links", () => {
     expect(page.searchParams.get("book")).toBe(body.url);
     expect(Date.parse(body.expiresAt) - Date.now()).toBeGreaterThan(14 * 60 * 1000);
     expect(mockPublishActivityEvent).toHaveBeenCalledWith(expect.objectContaining({ event: "book-link-made" }));
+  });
+
+  test("names the etag of the version the link opens", async () => {
+    storeHolding(metadata());
+    expect(JSON.parse((await linkPost.ingestHandler(linkEvent())).body).etag).toBe("etag-2");
+    expect(JSON.parse((await linkPost.ingestHandler(linkEvent({ version: "1" }))).body).etag).toBe("etag-1");
   });
 
   test("the link answers the stored zip of the version it was made for, with CORS for the diya-gl.co.uk page", async () => {

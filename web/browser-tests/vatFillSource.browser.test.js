@@ -189,7 +189,7 @@ test.describe("the source of a VAT return's figures, from the fill to the receip
     const source = await readInTestProcess("brickwork.diya-gl.zip", await zippedBook("brickwork-pro-ltd-vat"));
     const { zip, filename } = await savePackageZip(source.book, source.lines, {});
     const sent = await openFilingPage(page);
-    await page.fill("#vatNumber", "123456789");
+    await page.fill("#vatNumber", "376543219");
     await page.fill("#periodEnd", "2026-03-31");
 
     await chooseFile(page, filename, Buffer.from(zip));
@@ -213,7 +213,7 @@ test.describe("the source of a VAT return's figures, from the fill to the receip
 
   test("the boxes refuse typing before and after a fill, and the return goes with the fill's route", async ({ page }) => {
     const sent = await openFilingPage(page);
-    await page.fill("#vatNumber", "123456789");
+    await page.fill("#vatNumber", "376543219");
     await page.fill("#periodEnd", "2026-03-31");
     for (const id of ["vatDueSales", "vatReclaimedCurrPeriod", "totalValueSalesExVAT", "totalAcquisitionsExVAT"]) {
       await expect(page.locator(`#${id}`)).not.toBeEditable();
@@ -370,7 +370,7 @@ test.describe("the person's own spreadsheet on the VAT card", () => {
     await expect(page.locator("#ownSpreadsheetCells li").last()).toHaveText("Box 9 from My VAT!C12: £0");
     await expectStatementFilled(page, "my-vat.xlsx");
 
-    await page.fill("#vatNumber", "123456789");
+    await page.fill("#vatNumber", "376543219");
     await page.check("#declaration");
     await page.locator("#submitBtn").click();
     await expect(page.locator("#receiptDisplay")).toBeVisible();

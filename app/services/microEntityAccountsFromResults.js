@@ -34,6 +34,11 @@ export const OPTIONAL_HEADINGS = [
   "accrualsDeferredIncome",
 ];
 
+const NET_ASSET_LINES = {
+  assets: ["calledUpShareCapitalNotPaid", "fixedAssets", "currentAssets", "prepaymentsAccruedIncome"],
+  liabilities: ["creditorsWithinOneYear", "creditorsAfterOneYear", "provisionsForLiabilities", "accrualsDeferredIncome"],
+};
+
 const BALANCE_TOLERANCE = 0.005;
 
 function isoDate(value) {
@@ -275,6 +280,51 @@ export function roundForFiling(lines) {
 }
 
 /**
+ * The reserve that a year's whole-pound accounts end on: last year's reserve, plus the profit that the profit and loss
+ * account shows, plus what else moved the reserve, such as a dividend.
+ * @param {{opening: {exact: number, rounded: number}, closing: number, profit: {exact: number, rounded: number}}} year
+ */
+function closingReserveOf({ opening, closing, profit }) {
+  return opening.rounded + profit.rounded + Math.round(closing - opening.exact - profit.exact);
+}
+
+/**
+ * closingReserveOf for a book's year: the published account's profit, and the reserve lines of the two balance sheets.
+ * @param {Object} results - calculatedResultsFor output with PubP&L
+ */
+export function reserveFromResults(results, current, prior, priorRounded) {
+  const { F49: profitBeforeTax = 0, F50: tax = 0 } = results["PubP&L"];
+  return closingReserveOf({
+    opening: { exact: prior.profitAndLossAccount, rounded: priorRounded.profitAndLossAccount },
+    closing: current.profitAndLossAccount,
+    profit: { exact: profitBeforeTax - tax, rounded: Math.round(profitBeforeTax) - Math.round(tax) },
+  });
+}
+
+/**
+ * A rounded balance sheet whose profit and loss reserve is the one its profit and loss account leads to. Rounding each line
+ * alone can leave the reserve a pound or two away, so the lines whose pence stand nearest to the other pound go there. A
+ * line moves once and only when it has pence, so none ends more than a pound from its amount.
+ * @param {Object<string, number>} lines - unrounded
+ * @param {(lines: Object<string, number>) => Object<string, number>} round
+ * @param {{assets: string[], liabilities: string[]}} names - the lines that net assets add and take
+ * @param {number} reserve
+ */
+export function roundToReserve(lines, round, { assets, liabilities }, reserve) {
+  const pence = (name) => (lines[name] ?? 0) - Math.round(lines[name] ?? 0);
+  const candidates = [...assets.map((name) => [name, 1]), ...liabilities.map((name) => [name, -1])].filter(([name]) => pence(name) !== 0);
+  const direction = Math.sign(reserve - round(lines).profitAndLossAccount);
+  candidates.sort(([a, signA], [b, signB]) => direction * (signB * pence(b) - signA * pence(a)));
+  const moved = { ...lines };
+  for (const [name, sign] of candidates) {
+    if (round(moved).profitAndLossAccount === reserve) break;
+    moved[name] = Math.round(lines[name]) + sign * direction;
+  }
+  const sheet = round(moved);
+  return sheet.profitAndLossAccount === reserve ? sheet : round(lines);
+}
+
+/**
  * The two years' rounded lines, keeping an optional heading in both years when either year carries
  * it and dropping it from both when neither does.
  */
@@ -347,8 +397,12 @@ export function microEntityAccountsFromResults(book, results, scenario, { requir
 
   const current = linesFromPublishedBalanceSheet(results.PubBalSht);
   const prior = linesFromOpeningBalance(scenario.opening_balance);
-  const { currentYear, priorYear } = withHeadingsBothYearsShow(roundForFiling(current), roundForFiling(prior));
   const profitAndLoss = profitAndLossFromPublishedAccount(results["PubP&L"]);
+  const priorRounded = roundToReserve(prior, roundForFiling, NET_ASSET_LINES, Math.round(prior.profitAndLossAccount));
+  const { currentYear, priorYear } = withHeadingsBothYearsShow(
+    roundToReserve(current, roundForFiling, NET_ASSET_LINES, reserveFromResults(results, current, prior, priorRounded)),
+    priorRounded,
+  );
   const priorYearProfitAndLoss = priorYearProfitAndLossFromResults(results);
 
   const capitalReserve = scenario.opening_balance?.capital_reserves || 0;

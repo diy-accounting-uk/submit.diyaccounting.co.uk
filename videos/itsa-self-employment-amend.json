@@ -2,7 +2,7 @@
   "$schema": "./scene-script.schema.json",
   "name": "itsa-self-employment-amend",
   "title": "Amend a filed self-employment quarter",
-  "description": "A signed-in walk through Making Tax Digital for Income Tax: see what a self-employment business has filed so far this tax year, open it, and correct a figure with HMRC.",
+  "description": "A signed-in walk through Making Tax Digital for Income Tax: see what a self-employment business has filed so far this tax year, correct the DIYA-GL book, and send the update again.",
   "auth": "user",
   "pages": [
     "web/public/index.html",
@@ -156,31 +156,48 @@
         {
           "action": "select",
           "target": "#taxYear",
-          "value": "2024-25"
+          "value": "2026-27"
         },
         {
           "action": "fill",
           "target": "#periodStartDate",
-          "value": "2024-04-06"
+          "value": "2026-04-06"
         },
         {
           "action": "fill",
           "target": "#periodEndDate",
-          "value": "2024-07-05"
+          "value": "2026-07-05"
         },
         {
-          "action": "fill",
-          "target": "#turnover",
-          "value": "1000"
+          "scrollTo": "#booksImport",
+          "action": "dropFile",
+          "target": "#booksImportDrop",
+          "file": "videos/books/brickwork-pro-se-vat-2026-27.json"
         },
         {
-          "action": "fill",
-          "target": "#costOfGoods",
-          "value": "150"
+          "action": "await",
+          "until": "#booksImportStatus:has-text('brickwork-pro-se-vat-2026-27.json'):not(:has-text('Reading'))",
+          "label": "Reading the book",
+          "timeoutMs": 30000
         },
         {
           "action": "click",
-          "target": "#submitBtn",
+          "target": "#submitBtn"
+        },
+        {
+          "scrollTo": "#checkPage",
+          "action": "await",
+          "until": "#itsaCheckHeading",
+          "label": "Opening the check page"
+        },
+        {
+          "scrollTo": "#checkPage .send-step",
+          "action": "click",
+          "target": "#itsaCheckConfirmation"
+        },
+        {
+          "action": "click",
+          "target": "#itsaCheckFileBtn",
           "expectsNavigation": true
         },
         {
@@ -209,7 +226,9 @@
           "keyWord": "filed",
           "instruction": "Choose Go to period summaries to list the quarters filed for a business."
         },
-        { "action": "callToAction" },
+        {
+          "action": "callToAction"
+        },
         {
           "action": "type",
           "target": "#nino",
@@ -233,11 +252,11 @@
         {
           "action": "select",
           "target": "#taxYear",
-          "value": "2024-25",
-          "caption": "The tax year this business filed quarters in.",
-          "headline": "Choose the tax year",
-          "keyWord": "year",
-          "instruction": "Choose the Tax year to list."
+          "value": "2026-27",
+          "caption": "This tax year reports one running total, not a list of quarters.",
+          "headline": "One running total",
+          "keyWord": "total",
+          "instruction": "Read the hint that this tax year has one running total, not a list of quarters."
         },
         {
           "action": "hold",
@@ -246,10 +265,10 @@
         {
           "action": "click",
           "target": "#retrieveBtn",
-          "caption": "Ask HMRC for the quarters on file.",
-          "headline": "Ask HMRC for the list",
-          "keyWord": "list",
-          "instruction": "Choose List period summaries to ask HMRC for the quarters it holds."
+          "caption": "Ask HMRC for the current total.",
+          "headline": "Ask HMRC for the total",
+          "keyWord": "Ask",
+          "instruction": "Choose Show current total."
         },
         {
           "scrollTo": "#periodsResults",
@@ -257,17 +276,19 @@
           "until": "#periodsResults",
           "label": "Waiting for HMRC",
           "timeoutMs": 60000,
-          "caption": "HMRC answers with each quarter and its period ID.",
-          "headline": "Each quarter and its ID",
-          "keyWord": "ID",
-          "instruction": "Read each quarter and its period ID in the results table."
+          "caption": "HMRC answers with the year-to-date total.",
+          "headline": "The year-to-date total",
+          "keyWord": "total",
+          "instruction": "Read the year-to-date total in the results table."
         },
         {
           "action": "point",
           "target": "#periodsTable",
           "dwellMs": 500
         },
-        { "action": "rest" },
+        {
+          "action": "rest"
+        },
         {
           "action": "still",
           "name": "self-employment-periods"
@@ -287,9 +308,10 @@
           "action": "goto",
           "url": "/hmrc/itsa/selfEmploymentPeriodView.html",
           "waitFor": "#itsaSelfEmploymentPeriodViewForm",
-          "caption": "Open one quarter and see the figures behind it.",
-          "headline": "Open one quarter",
-          "keyWord": "Open"
+          "caption": "Open the total and see the figures behind it.",
+          "headline": "Open the total",
+          "keyWord": "Open",
+          "instruction": "Choose Go to view a period summary."
         },
         {
           "action": "type",
@@ -306,12 +328,7 @@
         {
           "action": "select",
           "target": "#taxYear",
-          "value": "2024-25"
-        },
-        {
-          "action": "fill",
-          "target": "#periodId",
-          "value": "2024-04-06_2024-07-05"
+          "value": "2026-27"
         },
         {
           "action": "hold",
@@ -329,17 +346,19 @@
           "until": "#periodViewResults",
           "label": "Waiting for HMRC",
           "timeoutMs": 60000,
-          "caption": "Turnover, other income and cost of goods for that quarter.",
+          "caption": "Turnover, other income and expenses, year to date.",
           "headline": "Turnover and expenses",
           "keyWord": "Turnover",
-          "instruction": "Choose Retrieve period summary, then read the turnover, other income and cost of goods for the quarter."
+          "instruction": "Read the turnover, other income and expenses for the year to date."
         },
         {
           "action": "point",
           "target": "#periodDetails",
           "dwellMs": 500
         },
-        { "action": "rest" },
+        {
+          "action": "rest"
+        },
         {
           "action": "still",
           "name": "self-employment-period-view"
@@ -359,10 +378,10 @@
           "action": "goto",
           "url": "/hmrc/itsa/selfEmploymentPeriodAmend.html",
           "waitFor": "#itsaSelfEmploymentPeriodAmendForm",
-          "caption": "Filed the wrong figure? Correct it here.",
-          "headline": "Correct a filed figure",
-          "keyWord": "Correct",
-          "instruction": "Choose Go to amend a period summary to correct a quarter you have filed."
+          "caption": "A bill was left out. Correct your DIYA-GL book first, then send the update again.",
+          "headline": "Correct your records first",
+          "keyWord": "records",
+          "instruction": "Add the missing cost to your DIYA-GL book, then choose Go to amend a period summary."
         },
         {
           "action": "type",
@@ -379,56 +398,92 @@
         {
           "action": "select",
           "target": "#taxYear",
-          "value": "2024-25",
-          "caption": "The tax year the quarter was filed in.",
-          "headline": "The tax year",
-          "keyWord": "year",
-          "instruction": "Choose the Tax year in which you filed the quarter."
+          "value": "2026-27"
         },
         {
           "action": "fill",
-          "target": "#periodId",
-          "value": "2024-04-06_2024-07-05"
+          "target": "#periodEndDate",
+          "value": "2026-07-05",
+          "caption": "The end of the period you are correcting.",
+          "headline": "The period to correct",
+          "keyWord": "period",
+          "instruction": "Enter the period end date of the update you are correcting."
         },
         {
-          "action": "hold",
-          "ms": 400
+          "scrollTo": "#booksImport",
+          "action": "dropFile",
+          "target": "#booksImportDrop",
+          "file": "videos/books/brickwork-pro-se-vat-2026-27-corrected.json",
+          "caption": "Drop the corrected book on the form.",
+          "headline": "Load the corrected book",
+          "keyWord": "corrected",
+          "instruction": "Drop the corrected DIYA-GL book on the box that says Drop a file here."
         },
         {
-          "action": "fill",
-          "target": "#turnover",
-          "value": "1200",
-          "caption": "Enter the corrected figures for that quarter.",
-          "headline": "Enter the new figures",
-          "keyWord": "figures",
-          "instruction": "Enter the corrected Turnover, Other income, Cost of goods and Other expenses."
+          "action": "await",
+          "until": "#booksImportStatus:has-text('brickwork-pro-se-vat-2026-27-corrected.json'):not(:has-text('Reading'))",
+          "label": "Reading the book",
+          "timeoutMs": 30000
         },
         {
-          "action": "fill",
-          "target": "#otherIncome",
-          "value": "50"
-        },
-        {
-          "action": "fill",
+          "scrollTo": "#costOfGoods",
+          "action": "point",
           "target": "#costOfGoods",
-          "value": "180"
+          "dwellMs": 700,
+          "caption": "Materials now hold the £200 of bricks, £7,025 for the year so far.",
+          "headline": "The bricks are in",
+          "keyWord": "bricks",
+          "instruction": "Check that the figure you corrected is right for the year so far."
         },
         {
-          "action": "fill",
-          "target": "#otherExpenses",
-          "value": "40"
-        },
-        {
-          "action": "hold",
-          "ms": 500
+          "action": "point",
+          "target": "#submitBtn",
+          "dwellMs": 600,
+          "caption": "Press Amend period summary to check the change.",
+          "headline": "Check the change",
+          "keyWord": "change",
+          "instruction": "Choose Amend period summary. The check page opens."
         },
         {
           "action": "click",
-          "target": "#submitBtn",
+          "target": "#submitBtn"
+        },
+        {
+          "scrollTo": "#checkPage",
+          "action": "await",
+          "until": "#itsaCheckHeading",
+          "label": "Opening the check page",
+          "caption": "The check page: nothing has gone to HMRC yet.",
+          "headline": "Nothing is sent yet",
+          "keyWord": "Nothing",
+          "instruction": "Read the check page. HMRC gets nothing until you file from it."
+        },
+        {
+          "scrollTo": "#checkPage .review-table",
+          "action": "point",
+          "target": "#checkPage .review-table",
+          "dwellMs": 900,
+          "caption": "The corrected figures, and where in your records each came from.",
+          "headline": "The corrected figures",
+          "keyWord": "corrected",
+          "instruction": "Check each corrected figure."
+        },
+        {
+          "scrollTo": "#checkPage .send-step",
+          "action": "click",
+          "target": "#itsaCheckConfirmation",
+          "caption": "Confirm that these replace the figures you sent before.",
+          "headline": "Confirm the change",
+          "keyWord": "Confirm",
+          "instruction": "Tick the box to confirm that the corrected figures replace the ones you sent before."
+        },
+        {
+          "action": "click",
+          "target": "#itsaCheckFileBtn",
           "caption": "Send the correction to HMRC.",
           "headline": "Send the correction",
           "keyWord": "correction",
-          "instruction": "Choose Amend period summary."
+          "instruction": "Choose File amendment."
         },
         {
           "action": "await",
@@ -480,12 +535,14 @@
           "action": "goto",
           "url": "/hmrc/itsa/selfEmploymentPeriodView.html",
           "waitFor": "#itsaSelfEmploymentPeriodViewForm",
-          "caption": "Open the quarter again to read the amended record.",
+          "caption": "Open the total again to read the amended record.",
           "headline": "Read the amended record",
           "keyWord": "amended",
-          "instruction": "Choose Go to view a period summary, then look up the quarter you amended."
+          "instruction": "Choose Go to view a period summary, then look up the tax year."
         },
-        { "action": "nextVideo" },
+        {
+          "action": "nextVideo"
+        },
         {
           "action": "type",
           "target": "#nino",
@@ -501,12 +558,7 @@
         {
           "action": "select",
           "target": "#taxYear",
-          "value": "2024-25"
-        },
-        {
-          "action": "fill",
-          "target": "#periodId",
-          "value": "2024-04-06_2024-07-05"
+          "value": "2026-27"
         },
         {
           "action": "hold",
@@ -515,7 +567,7 @@
         {
           "action": "click",
           "target": "#retrieveBtn",
-          "caption": "Retrieve the quarter from HMRC.",
+          "caption": "Retrieve the total from HMRC.",
           "headline": "Retrieve the record",
           "keyWord": "Retrieve",
           "instruction": "Choose Retrieve period summary."
@@ -530,11 +582,11 @@
           "action": "point",
           "scrollTo": "#periodDetails .customer-copy-header",
           "target": "#periodDetails .customer-copy-header",
-          "caption": "The record shows its period ID, its status and the date it was retrieved.",
+          "caption": "The record shows its status and the date it was retrieved.",
           "headline": "Number, status and date",
           "keyWord": "status",
           "dwellMs": 600,
-          "instruction": "Read the period ID, status and date retrieved at the top of the record."
+          "instruction": "Read the status and the date retrieved at the top of the record."
         },
         {
           "action": "hold",
@@ -550,7 +602,9 @@
           "dwellMs": 600,
           "instruction": "Check the corrected income and expenses in the record below its heading."
         },
-        { "action": "rest" },
+        {
+          "action": "rest"
+        },
         {
           "action": "hold",
           "ms": 2500
@@ -567,8 +621,12 @@
           "action": "hold",
           "ms": 1200
         },
-        { "action": "subscribeAsk" },
-        { "action": "endCard" }
+        {
+          "action": "subscribeAsk"
+        },
+        {
+          "action": "endCard"
+        }
       ]
     }
   ]

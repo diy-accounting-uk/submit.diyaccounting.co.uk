@@ -42,10 +42,16 @@ import {
 } from "../../services/hmrcApi.js";
 import { enforceBundles } from "../../services/bundleManagement.js";
 import { isValidNino, isValidIsoDate, isValidTaxYear, resolveItsaSubmissionModel } from "../../lib/hmrcValidation.js";
-import { buildForeignPropertyEntries, buildForeignFhlEeaSection, ForeignPropertyValidationError } from "../../lib/foreignPropertyBody.js";
+import {
+  buildForeignPropertyEntries,
+  buildForeignFhlEeaSection,
+  checkOneKindOfExpenses,
+  ForeignPropertyValidationError,
+} from "../../lib/foreignPropertyBody.js";
 import * as asyncApiServices from "../../services/asyncApiServices.js";
 import { filingAcceptedAt, filingMayBeWithHmrc, oncePerFiling } from "../../services/hmrcFiling.js";
 import { polledFiling } from "../../services/hmrcFilingOutcome.js";
+import { quarterlyReceipt } from "../../services/quarterlyReceipt.js";
 import { processFiling, sendFiling } from "../../services/hmrcFilingSend.js";
 import { getAsyncRequest } from "../../data/dynamoDbAsyncRequestRepository.js";
 import { filedAnswer } from "../../services/filedAnswer.js";
@@ -150,6 +156,7 @@ export function buildForeignPropertyCumulativeRequestBody(taxYear, periodDetails
     hmrcRequestBody.toDate = periodDetails.toDate;
   }
   const foreignProperty = buildForeignPropertyEntries(taxYear, periodDetails.foreignProperty);
+  checkOneKindOfExpenses(foreignProperty);
   if (foreignProperty.length > 0) hmrcRequestBody.foreignProperty = foreignProperty;
   return hmrcRequestBody;
 }
@@ -299,7 +306,7 @@ export function extractAndValidateParameters(event, errorMessages) {
 
 // The send of one filing to HMRC, and the receipt that it keeps when HMRC accepts it.
 async function sendToHmrc(payload) {
-  const { periodSummary, hmrcResponse, hmrcResponseBody } = await createForeignPropertyPeriod(
+  const { periodSummary, hmrcResponse, hmrcResponseBody, sent } = await createForeignPropertyPeriod(
     payload.nino,
     payload.businessId,
     payload.taxYear,
@@ -337,7 +344,7 @@ async function sendToHmrc(payload) {
     receiptKind: "itsa-period-foreign-property",
     receipt: {
       receiptId: `${filingAcceptedAt() ?? new Date().toISOString()}-${receiptKey}`,
-      receipt: periodSummary,
+      ...quarterlyReceipt({ payload, periodSummary, sent, headers: serializableHmrcResponse.headers }),
       actor: resolveActorClass(),
       synthetic: payload.hmrcAccount === "synthetic",
     },
@@ -740,5 +747,5 @@ export async function createForeignPropertyPeriod(
     model: submissionModel,
     ...(hmrcResponseBody?.submissionId ? { submissionId: hmrcResponseBody.submissionId } : {}),
   };
-  return { hmrcResponse, hmrcResponseBody, periodSummary, hmrcRequestUrl };
+  return { hmrcResponse, hmrcResponseBody, periodSummary, sent: hmrcRequestBody, hmrcRequestUrl };
 }

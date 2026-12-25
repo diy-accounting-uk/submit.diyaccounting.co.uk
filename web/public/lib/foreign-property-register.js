@@ -71,7 +71,7 @@ export function labelOf(key, field) {
   return labelWithReference(registeredField(key, field));
 }
 
-/** The note under the label: the part-of-a-total line, if any, and the link to the SA106 notes. */
+// The note under the label: the part-of-a-total line, if any, and the link to the SA106 notes.
 export function noteFor(key, field) {
   return noteOf(registeredField(key, field), field.id);
 }
@@ -81,18 +81,45 @@ function describedBy(input, id) {
   input.setAttribute("aria-describedby", [...ids, id].join(" "));
 }
 
+/** The line above a page's figures that says whose the box numbers are, once for all of them, and links the notes. */
+export function boxesLine() {
+  const hint = siteText(
+    "itsa.fp-boxes-line",
+    "The boxes are on HMRC's Foreign pages (SA106). Figures with the same box add up to that box.",
+  );
+  return noteOf({ id: "sa106Boxes", termSource: SA106_NOTES, hint });
+}
+
 /**
- * A money field of self-employment-expenses.js with its label led by the SA106 place and the note
- * under the money hint.
+ * A money field of self-employment-expenses.js with its label led by the SA106 place.
  * @param {string} key - HMRC's name for the figure
  * @param {{id: string, label: string, min?: number}} field - the field with its page id
  * @param {string} moneyHint - the hint on how to write the amount
  */
 export function moneyGroup(key, field, moneyHint) {
-  const group = window.selfEmploymentExpenses.moneyGroup({ ...field, label: labelOf(key, field) }, moneyHint);
-  const note = noteFor(key, field);
-  group.querySelector(`#${CSS.escape(field.id)}-money-hint`).after(note);
-  describedBy(group.querySelector(`#${CSS.escape(field.id)}`), note.id);
+  return window.selfEmploymentExpenses.moneyGroup({ ...field, label: labelOf(key, field) }, moneyHint);
+}
+
+/**
+ * A figure that takes no typing, as one line: its label with the SA106 place, the amount, then its notes.
+ * @param {string} key - HMRC's name for the figure
+ * @param {{id: string, label: string, amount?: number}} field - the field with its page id; no amount leaves it empty
+ * @param {HTMLElement[]} [notes] - each with an id
+ */
+export function recordFigure(key, { id, label, amount }, notes = []) {
+  const group = document.createElement("div");
+  group.className = "form-group record-figure";
+  const name = document.createElement("label");
+  name.htmlFor = id;
+  name.textContent = labelOf(key, { id, label });
+  const input = document.createElement("input");
+  Object.assign(input, { type: "text", id, name: id, readOnly: true, autocomplete: "off", size: 12 });
+  input.value = amount === undefined ? "" : window.formatGbp(amount);
+  notes.forEach((note) => describedBy(input, note.id));
+  const box = document.createElement("div");
+  box.className = "record-figure__amount";
+  box.append(input);
+  group.append(name, box, ...notes);
   return group;
 }
 
@@ -118,5 +145,5 @@ export function registerLabel(key, label) {
 }
 
 if (typeof window !== "undefined") {
-  window.foreignPropertyRegister = { registeredField, labelOf, noteFor, moneyGroup, registerLabel };
+  window.foreignPropertyRegister = { registeredField, labelOf, boxesLine, moneyGroup, recordFigure, registerLabel };
 }

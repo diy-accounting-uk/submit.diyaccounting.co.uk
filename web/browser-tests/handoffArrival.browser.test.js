@@ -8,7 +8,13 @@
 import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
+import { deflateRawSync } from "node:zlib";
+import { deriveVatReturn } from "@diy-accounting-uk/diya-gl";
+import { readBookSource, writeBookJson } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
+import { PRODUCTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
+import JSZip from "jszip";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
+import { foreignBook, posting } from "./foreignPropertyBooks.js";
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
 
@@ -51,7 +57,7 @@ const KINDS = [
     handoff: handoffOf("vat", { periodStart: "2025-04-01", periodEnd: "2025-06-30" }, VAT_FIGURES),
     summary: "VAT return for 1 April to 30 June 2025, £1,821.00 to pay.",
     signedOut: "Sign in to check and file it.",
-    signedIn: "Check it in the form below, then file it.",
+    signedIn: "You need a pass to submit it. Get a day pass or a bundle, and this page comes back with your figures.",
   },
   {
     name: "Income Tax quarterly update",
@@ -74,6 +80,21 @@ const KINDS = [
     page: "/hmrc/itsa/annualSubmission.html",
     handoff: handoffOf("itsa-annual", { taxYear: "2025-26" }, { allowances: { annualInvestmentAllowance: 1500 }, adjustments: {} }),
     summary: "Income Tax annual figures for the 2025\u201126 tax year.",
+    signedOut: "Sign in to check and file it.",
+    signedIn: "Check it in the form below, then file it.",
+  },
+  {
+    name: "foreign property quarterly update",
+    page: "/hmrc/itsa/foreignPropertyPeriod.html",
+    handoff: {
+      kind: "foreign-property",
+      sourceFileName: "marlow.json",
+      packageVersion: "1.0.0",
+      period: { taxYear: "2025-26", periodStart: "2025-04-06", periodEnd: "2025-07-05" },
+      product: "bst",
+      bookDeflated: deflateRawSync(foreignBook({ lines: [posting("4150", 1000, "NICE")] })).toString("base64url"),
+    },
+    summary: "Foreign property quarterly update for 6 April to 5 July 2025.",
     signedOut: "Sign in to check and file it.",
     signedIn: "Check it in the form below, then file it.",
   },
@@ -114,6 +135,8 @@ const KINDS = [
   },
 ];
 
+const FILED = { formBundleNumber: "123456789012", processingDate: "2025-10-14T10:00:01.000Z", paymentIndicator: "BANK" };
+
 function fragmentOf(handoff) {
   return "#books=" + Buffer.from(JSON.stringify(handoff), "utf8").toString("base64url");
 }
@@ -122,7 +145,7 @@ function fragmentOf(handoff) {
 const SANDBOX_ENV = "HMRC_BASE_URI=https://test-api.service.hmrc.gov.uk\nHMRC_SANDBOX_BASE_URI=https://test-api.service.hmrc.gov.uk\n";
 
 // The site from web/public, with every API call answered empty; a stored token marks a signed-in visitor.
-async function serveSite(page, { env } = {}) {
+async function serveSite(page, { env, bundles = () => [], obligation = () => ({ body: {} }) } = {}) {
   await page.addInitScript(() => localStorage.setItem("consent.analytics", "declined"));
   await page.route("**/*", async (route) => {
     const url = new URL(route.request().url());
@@ -131,8 +154,14 @@ async function serveSite(page, { env } = {}) {
       return;
     }
     if (url.pathname.startsWith("/api/")) {
-      const body = url.pathname === "/api/v1/bundle" ? { bundles: [], tokensRemaining: 0 } : {};
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
+      let answer = { body: {} };
+      if (url.pathname === "/api/v1/bundle") {
+        const held = bundles();
+        answer = { body: { bundles: held, tokensRemaining: held.reduce((sum, bundle) => sum + bundle.tokensRemaining, 0) } };
+      }
+      if (url.pathname === "/api/v1/hmrc/vat/obligation") answer = await obligation(url);
+      if (url.pathname === "/api/v1/hmrc/vat/return") answer = { body: { receipt: FILED } };
+      await route.fulfill({ status: answer.status ?? 200, contentType: "application/json", body: JSON.stringify(answer.body) });
       return;
     }
     if (env && url.pathname === "/submit.env") {
@@ -478,6 +507,439 @@ test.describe("the figures a page received, named at the top", () => {
             const state = signedIn ? "signed-in" : "signed-out";
             await page.screenshot({ path: `${SCREENSHOT_DIR}/${label}-sample-sandbox-${state}-${width}-${scheme}.png`, fullPage: false });
           }
+        });
+      }
+    }
+  }
+});
+
+// The one next step of a VAT return whose figures arrived: the sign-in, a pass, HMRC's grant, then the check against
+// HMRC's open periods, each named at the top of the page.
+test.describe("the next step for a VAT return that arrived with its DIYA-GL book", () => {
+  const FORM = "/hmrc/vat/submitVat.html";
+  const BOOK_DIR = path.join(process.cwd(), "mcp/test/fixtures/brickwork-pro-ltd-vat");
+  const FILE_NAME = "BrickWork Pro Ltd.diya-gl.zip";
+  const BOOK_NUMBER = "376543219";
+  const OTHER_NUMBER = "239849510";
+  const DAY_PASS = { bundleId: "day-guest", allocated: true, tokensGranted: 3, tokensRemaining: 3 };
+  const QUARTER = { periodKey: "25C3", start: "2025-07-01", end: "2025-09-30", due: "2025-11-07", status: "O" };
+  const OTHER_QUARTER = { periodKey: "25D1", start: "2025-08-01", end: "2025-10-31", due: "2025-12-07", status: "O" };
+  const SUMMARY = "VAT return for 1 July to 30 September 2025,";
+  const EXPECTED = "HMRC expects this return. Check it in the form below, then file it.";
+  const NEXT = "#handoffArrival .handoff-arrival-next";
+
+  let arrived;
+  test.beforeAll(async () => {
+    const zip = new JSZip();
+    for (const name of ["book.toml", "lines.jsonl"]) zip.file(name, fs.readFileSync(path.join(BOOK_DIR, name)));
+    const source = await readBookSource(await zip.generateAsync({ type: "uint8array" }), FILE_NAME, { products: PRODUCTS });
+    const derived = await deriveVatReturn(source.book, source.lines, { periodEnd: QUARTER.end });
+    const figures = Object.fromEntries(Object.keys(VAT_FIGURES).map((name) => [name, derived.hmrc[name]]));
+    const document = JSON.parse(writeBookJson(source.book, source.lines));
+    arrived = {
+      ...handoffOf("vat", { periodStart: derived.periodStart, periodEnd: derived.periodEnd }, figures),
+      sourceFileName: FILE_NAME,
+      bookId: "0b8f7f0e-6f1e-4b7c-9d2a-5a4c3b2a1908",
+      product: "ltd",
+      document,
+    };
+  });
+
+  function linkFor({ withBook = true, vatNumber, ...rest } = {}) {
+    const { document, bookId, product, ...figures } = arrived;
+    if (!withBook) return fragmentOf({ ...figures, ...rest });
+    const carried = structuredClone(document);
+    if (vatNumber === null) delete carried.book.entityInformation["diya-gl:vatNumber"];
+    else if (vatNumber) carried.book.entityInformation["diya-gl:vatNumber"] = vatNumber;
+    const bookDeflated = deflateRawSync(JSON.stringify(carried)).toString("base64url");
+    return fragmentOf({ ...figures, bookId, product, bookDeflated, ...rest });
+  }
+
+  const listed = (...obligations) => ({ body: { obligations } });
+
+  // The day on the page's clock. Playwright's own clock replaces the Date class, which the reader of DIYA-GL books extends.
+  function setToday(page, today) {
+    return page.addInitScript((time) => {
+      Date.now = () => time;
+    }, Date.parse(today));
+  }
+
+  // The account and HMRC as the person meets them. Nobody is connected to HMRC until connected is given.
+  async function arrive(
+    page,
+    { bundles = () => [DAY_PASS], obligation = () => listed(QUARTER), connected = true, language = "en", catalogueWaits, ...link } = {},
+  ) {
+    const read = [];
+    await setToday(page, "2025-10-14T10:00:00Z");
+    await serveSite(page, {
+      bundles,
+      obligation: (url) => {
+        read.push(url.searchParams.get("vrn"));
+        return obligation();
+      },
+    });
+    if (catalogueWaits) {
+      await page.route("**/submit.catalogue.toml", async (route) => {
+        await catalogueWaits;
+        await route.fallback();
+      });
+    }
+    await page.addInitScript(
+      ({ siteLanguage, grant }) => {
+        localStorage.setItem("siteLanguage", siteLanguage);
+        localStorage.setItem("cognitoIdToken", "mock-id-token");
+        localStorage.setItem("userInfo", JSON.stringify({ sub: "user1", email: "owen@example.com" }));
+        if (grant) {
+          sessionStorage.setItem("hmrcGrantId", "0a1b2c3d-0a1b-4a1b-8a1b-0a1b2c3d4e5f");
+          sessionStorage.setItem("hmrcTokenScope", "write:vat read:vat");
+        }
+      },
+      { siteLanguage: language, grant: connected },
+    );
+    await page.goto(`${SITE}${language === "cy" ? "/cy" : ""}${FORM}${linkFor(link)}`, { waitUntil: "load" });
+    await expect(page.locator("#vatDueSales")).not.toHaveValue("");
+    return read;
+  }
+
+  test("a signed-out reader learns that the figures wait in the tab", async ({ page }) => {
+    await serveSite(page);
+    await page.goto(SITE + FORM + linkFor(), { waitUntil: "load" });
+    const panel = page.locator("#handoffArrival");
+    await expect(panel).toContainText(SUMMARY);
+    await expect(panel).toContainText("Your figures wait in this tab while you sign in.");
+    await expect(panel).not.toContainText("diya-gl.co.uk");
+  });
+
+  test("with no bundle and no HMRC grant the pass comes first, and a pass from another tab moves the page on", async ({ page }) => {
+    const held = [];
+    const read = await arrive(page, { bundles: () => held, connected: false });
+    const next = page.locator(NEXT);
+    await expect(next).toHaveText(KINDS[0].signedIn);
+    await expect(page.locator("#handoffArrivalPass")).toHaveText("Get a pass");
+    await expect(page.locator("#handoffArrivalPass")).toHaveAttribute("href", "/bundles.html?next=%2Fhmrc%2Fvat%2FsubmitVat.html");
+    await expect(page.locator("#handoffArrivalConnect")).toHaveCount(0);
+    await expect(page.locator("#obligationStatus")).toHaveText("");
+    await expect(page.locator("#connectHmrcBtn")).toBeHidden();
+
+    held.push(DAY_PASS);
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    await expect(next).toHaveText("Next, connect to HMRC to check that it expects this return. You come back to this page.");
+    await expect(page.locator("#handoffArrivalConnect")).toBeVisible();
+    await expect(page.locator("#connectHmrcBtn")).toBeHidden();
+    expect(read).toEqual([]);
+  });
+
+  test("while HMRC answers, the panel does not ask for a number that the form has", async ({ page }) => {
+    await page.addInitScript(() => {
+      window.__steps = [];
+      new MutationObserver(() => {
+        const next = document.querySelector("#handoffArrival .handoff-arrival-next")?.textContent;
+        if (next && window.__steps.at(-1) !== next) window.__steps.push(next);
+      }).observe(document, { childList: true, subtree: true, characterData: true });
+    });
+    await arrive(page);
+    await expect(page.locator(NEXT)).toHaveText(EXPECTED);
+    expect(await page.evaluate(() => window.__steps)).toEqual(["Checking what this return needs next.", EXPECTED]);
+  });
+
+  test("the VAT registration number comes from the DIYA-GL book, and HMRC is asked about it", async ({ page }) => {
+    const read = await arrive(page);
+    await expect(page.locator("#vatNumber")).toHaveValue(BOOK_NUMBER);
+    await expect(page.locator("#vatNumberNote")).toHaveText("From your DIYA-GL book.");
+    await expect(page.locator(NEXT)).toHaveText(EXPECTED);
+    await expect(page.locator("#submitBtn")).toBeEnabled();
+    expect(read).toEqual([BOOK_NUMBER]);
+  });
+
+  test("a number written with GB and spaces fills as its 9 digits", async ({ page }) => {
+    await arrive(page, { vatNumber: "GB 376 5432 19" });
+    await expect(page.locator("#vatNumber")).toHaveValue(BOOK_NUMBER);
+  });
+
+  test("a DIYA-GL book with no number leaves the field to the person, and the page then asks HMRC", async ({ page }) => {
+    const read = await arrive(page, { vatNumber: null });
+    await expect(page.locator("#vatNumber")).toHaveValue("");
+    await expect(page.locator(NEXT)).toHaveText(
+      "Enter your VAT registration number in the form below. This page then checks that HMRC expects this return.",
+    );
+    expect(read).toEqual([]);
+    await page.locator("#vatNumber").pressSequentially(BOOK_NUMBER);
+    await expect(page.locator(NEXT)).toHaveText(EXPECTED);
+    await expect(page.locator("#vatNumberNote")).toHaveText("");
+    expect(read).toEqual([BOOK_NUMBER]);
+  });
+
+  test("a form that already has another business's number says so beside the number", async ({ page }) => {
+    await page.addInitScript((number) => sessionStorage.setItem("vat_form_draft", JSON.stringify({ vatNumber: number })), OTHER_NUMBER);
+    await arrive(page);
+    await page.fill("#vatNumber", OTHER_NUMBER);
+    await expect(page.locator("#vatNumberNote")).toHaveText(
+      "Your DIYA-GL book has VAT registration number 376543219, and this form has 239849510. Check which business this return is for.",
+    );
+    await expect(page.locator(NEXT)).toContainText("Check which business this return is for.");
+    await expect(page.locator("#submitBtn")).toBeDisabled();
+    await expect(page.locator("#submitOffReason")).toHaveText(
+      "You cannot submit: these figures are from the DIYA-GL book of VAT registration number 376543219, and this form has 239849510. Enter 376543219, or open the DIYA-GL book of 239849510.",
+    );
+    await expect(page.locator("#vatPayBy")).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Use 376543219" }).click();
+    await expect(page.locator("#vatNumber")).toHaveValue(BOOK_NUMBER);
+    await expect(page.locator("#vatNumber")).toBeFocused();
+    await expect(page.locator("#useBookVatNumber")).toBeHidden();
+    await expect(page.locator("#vatNumberNote")).toHaveText("From your DIYA-GL book.");
+    await expect(page.locator(NEXT)).toHaveText(EXPECTED);
+    await expect(page.locator("#submitBtn")).toBeEnabled();
+    await expect(page.locator("#submitOffReason")).toHaveText("");
+    await expect(page.locator("#vatPayBy")).toHaveText("Pay HMRC by 7 November 2025");
+  });
+
+  test("the reason that Submit is off for two VAT numbers is in Welsh on the Welsh page", async ({ page }) => {
+    await arrive(page, { language: "cy" });
+    await page.fill("#vatNumber", OTHER_NUMBER);
+    await expect(page.locator("#submitOffReason")).toHaveText(
+      "Ni allwch gyflwyno: daw’r ffigurau hyn o lyfr DIYA-GL y rhif cofrestru TAW 376543219, ac mae gan y ffurflen hon 239849510. Rhowch 376543219, neu agorwch lyfr DIYA-GL 239849510.",
+    );
+  });
+
+  test("another business's DIYA-GL book replaces the number that the book before it filled, also after a reload", async ({ page }) => {
+    await arrive(page);
+    await expect(page.locator("#vatNumber")).toHaveValue(BOOK_NUMBER);
+    for (const number of [OTHER_NUMBER, BOOK_NUMBER]) {
+      await page.goto("about:blank");
+      await page.goto(SITE + FORM + linkFor({ vatNumber: number }), { waitUntil: "load" });
+      await expect(page.locator("#vatNumber")).toHaveValue(number);
+      await expect(page.locator("#vatNumberNote")).toHaveText("From your DIYA-GL book.");
+      await expect(page.locator("#submitBtn")).toBeEnabled();
+    }
+  });
+
+  test("figures that are not those of the link's DIYA-GL book give way to the book's, and the form says which, also after a reload", async ({
+    page,
+  }) => {
+    const figures = { ...arrived.figures, vatDueSales: 55.8, totalValueSalesExVAT: 279 };
+    await arrive(page, { figures });
+    const note = page.locator("#vatPeriodNote");
+    const words =
+      "The link's figures were not those of the DIYA-GL book that came with it, so the boxes hold the book's: " +
+      "box 1 is £5,580.00 in the book and was £55.80 in the link; box 6 is £27,900 in the book and was £279 in the link.";
+    for (const again of [false, true]) {
+      if (again) await page.goto(SITE + FORM, { waitUntil: "load" });
+      await expect(page.locator("#vatDueSales")).toHaveValue("5,580.00");
+      await expect(page.locator("#totalValueSalesExVAT")).toHaveValue("27,900");
+      await expect(page.locator("#netVatDue")).toHaveValue("216.00");
+      await expect(note).toHaveText(words);
+      await expect(page.locator("#handoffArrival .handoff-arrival-summary")).toHaveText(`${SUMMARY} £216.00 to pay.`);
+      await expect(page.locator(NEXT)).toHaveText(EXPECTED);
+    }
+  });
+
+  test("figures that are the book's are filled with no note, and ones that the book cannot give are said to be the link's", async ({
+    page,
+  }) => {
+    await arrive(page);
+    await expect(page.locator(NEXT)).toHaveText(EXPECTED);
+    await expect(page.locator("#vatPeriodNote")).toHaveText("");
+    const { figures, document: whole, product, bookId, ...rest } = arrived;
+    const unregistered = structuredClone(whole);
+    unregistered.book.entityInformation["diya-gl:vatRegistered"] = false;
+    const bookDeflated = deflateRawSync(JSON.stringify(unregistered)).toString("base64url");
+    await page.goto("about:blank");
+    await page.goto(SITE + FORM + fragmentOf({ ...rest, figures, product, bookId, bookDeflated }), { waitUntil: "load" });
+    await expect(page.locator("#vatPeriodNote")).toContainText("The figures are the link's. They could not be worked out");
+    await expect(page.locator("#vatDueSales")).toHaveValue("5,580.00");
+  });
+
+  test("a period changed and changed back keeps the book's number, so another number still turns Submit off", async ({ page }) => {
+    await arrive(page);
+    await expect(page.locator(NEXT)).toHaveText(EXPECTED);
+    await page.selectOption("#obligationChoice", "another");
+    await page.fill("#periodEnd", "2025-10-31");
+    await expect(page.locator("#vatDueSales")).toHaveValue("");
+    await page.fill("#periodEnd", QUARTER.end);
+    await expect(page.locator("#vatDueSales")).toHaveValue("5,580.00");
+    await expect(page.locator("#vatNumberNote")).toHaveText("From your DIYA-GL book.");
+    await page.fill("#vatNumber", OTHER_NUMBER);
+    await expect(page.locator("#submitBtn")).toBeDisabled();
+    await expect(page.locator("#submitOffReason")).toContainText("Enter 376543219");
+  });
+
+  test("Submit waits for HMRC's list of periods, and an answer of 500 is named in the panel", async ({ page }) => {
+    let answer;
+    const waits = new Promise((resolve) => (answer = resolve));
+    await arrive(page, { obligation: () => waits });
+    await expect(page.locator("#submitBtn")).toBeDisabled();
+    await expect(page.locator("#submitOffReason")).toHaveText("Checking what this return needs next.");
+    answer({ status: 500, body: {} });
+    await expect(page.locator(NEXT)).toContainText("HMRC gave no answer about this period.");
+    await expect(page.locator("#submitBtn")).toBeEnabled();
+    await expect(page.locator("#submitOffReason")).toHaveText("");
+  });
+
+  test("a period HMRC does not expect turns the button off and lists the open ones as links to the DIYA-GL book", async ({ page }) => {
+    await arrive(page, { obligation: () => listed(OTHER_QUARTER) });
+    await expect(page.locator(NEXT)).toHaveText(
+      "HMRC is not expecting a return for 1 July to 30 September 2025. It expects these. Choose one to see its figures from your DIYA-GL book:",
+    );
+    const link = page.locator("#handoffArrival li a");
+    await expect(link).toHaveText(["1 August to 31 October 2025"]);
+    const address = new URL(await link.getAttribute("href"), SITE);
+    expect(address.pathname).toBe("/accounting/ltd.html");
+    expect(Object.fromEntries(address.searchParams)).toEqual({ return: "vat", from: "2025-08-01", to: "2025-10-31" });
+    expect(address.hash).toMatch(/^#book=./);
+    await expect(page.locator("#submitBtn")).toBeDisabled();
+    await expect(page.locator("#submitOffReason")).toHaveText("You cannot submit: HMRC is not expecting a return for this period.");
+    await expect(page.locator("#vatPayBy")).toHaveCount(0);
+  });
+
+  test("figures that came with no DIYA-GL book list the open periods as text", async ({ page }) => {
+    await arrive(page, { withBook: false, route: "mcp-link", obligation: () => listed(OTHER_QUARTER) });
+    const panel = page.locator("#handoffArrival");
+    await expect(panel).toContainText(
+      "To see the lines behind these figures, open your DIYA-GL book or your spreadsheet on diya-gl.co.uk.",
+    );
+    await page.fill("#vatNumber", BOOK_NUMBER);
+    await expect(page.locator(NEXT)).toContainText("It expects these. Load your records for one of them:");
+    await expect(panel.locator("li")).toHaveText(["1 August to 31 October 2025"]);
+    await expect(panel.locator("li a")).toHaveCount(0);
+    await expect(page.locator("#submitBtn")).toBeDisabled();
+  });
+
+  test("a number with no open periods cannot be filed for now, and the way on is the VAT returns", async ({ page }) => {
+    await arrive(page, { obligation: () => listed() });
+    await expect(page.locator(NEXT)).toHaveText(
+      "HMRC lists no open VAT periods for this number, so this return cannot be filed now. It may be filed already.",
+    );
+    await expect(page.getByRole("link", { name: "See your VAT returns" })).toHaveAttribute("href", "vatObligations.html");
+    await expect(page.locator("#submitBtn")).toBeDisabled();
+  });
+
+  test("a period older than the dates HMRC was asked about keeps the button on", async ({ page }) => {
+    await arrive(page, { obligation: () => listed() });
+    await setToday(page, "2027-01-10T10:00:00Z");
+    await page.reload({ waitUntil: "load" });
+    await expect(page.locator("#obligationStatus")).toHaveText("HMRC lists no open VAT periods for this number. Enter the dates below.");
+    await expect(page.locator("#submitBtn")).toBeEnabled();
+  });
+
+  test("a number that HMRC's sign-in does not hold is named before the declaration", async ({ page }) => {
+    await arrive(page, {
+      obligation: () => ({
+        status: 403,
+        body: { message: "m", hmrcResponseCode: 403, responseBody: { code: "CLIENT_OR_AGENT_NOT_AUTHORISED" }, vatNumber: BOOK_NUMBER },
+      }),
+    });
+    await expect(page.locator(NEXT)).toContainText("The HMRC sign-in you used does not hold VAT number 376543219.");
+    await expect(page.locator("#handoffArrivalConnect")).toBeVisible();
+    await expect(page.locator("#obligationStatus")).toHaveText("");
+  });
+
+  test("figures that fill the boxes before the page has started are kept for the way back too", async ({ page }) => {
+    let letCatalogueAnswer;
+    const catalogueWaits = new Promise((resolve) => (letCatalogueAnswer = resolve));
+    await arrive(page, { connected: false, catalogueWaits });
+    letCatalogueAnswer();
+    await expect(page.locator("#handoffArrivalConnect")).toBeVisible();
+    await page.goto(SITE + FORM, { waitUntil: "load" });
+    await expect(page.locator("#handoffArrival .handoff-arrival-summary")).toContainText(SUMMARY);
+    await expect(page.locator("#vatDueSales")).toHaveValue("5,580.00");
+  });
+
+  test("the page that comes back keeps the return's line, the boxes and the next step", async ({ page }) => {
+    await arrive(page, { connected: false });
+    await expect(page.locator("#handoffArrivalConnect")).toBeVisible();
+    const sales = await page.locator("#vatDueSales").inputValue();
+    await page.evaluate(() => {
+      sessionStorage.setItem("hmrcGrantId", "0a1b2c3d-0a1b-4a1b-8a1b-0a1b2c3d4e5f");
+      sessionStorage.setItem("hmrcTokenScope", "write:vat read:vat");
+    });
+    await page.goto(SITE + FORM, { waitUntil: "load" });
+    await expect(page.locator("#handoffArrival .handoff-arrival-summary")).toContainText(SUMMARY);
+    await expect(page.locator(NEXT)).toHaveText(EXPECTED);
+    await expect(page.locator("#vatDueSales")).toHaveValue(sales);
+    await expect(page.locator("#vatNumberNote")).toHaveText("From your DIYA-GL book.");
+    await expect(page.locator("#vatOpenFilledBookLink")).toBeVisible();
+  });
+
+  for (const [language, whole] of [
+    ["en", "1 July 2025 to 30 September 2025, due 7 November 2025"],
+    ["cy", "7 Tachwedd 2025"],
+  ]) {
+    for (const width of [1280, 390, 320]) {
+      test(`the chosen period and its whole due date can be read at ${width} px, ${language}`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await arrive(page, { language, obligation: () => listed(QUARTER, OTHER_QUARTER) });
+        const select = page.locator("#obligationChoice");
+        const line = page.locator(".period-chosen");
+        await expect(line).toContainText(whole);
+        const fits = (element) => element.evaluate((box) => box.scrollWidth <= box.clientWidth);
+        if (width === 1280) {
+          await expect(line).toBeHidden();
+          return;
+        }
+        await expect(line).toBeVisible();
+        expect(await fits(line)).toBe(true);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+        await select.scrollIntoViewIfNeeded();
+        await page.screenshot({ path: `${SCREENSHOT_DIR}/steps/period-${language}-${width}.png` });
+
+        await select.selectOption("1");
+        await expect(line).toContainText(language === "en" ? "due 7 December 2025" : "7 Rhagfyr 2025");
+        await select.selectOption("another");
+        await expect(line).toBeHidden();
+      });
+    }
+  }
+
+  const STATES = {
+    "v5-no-pass": { setUp: { bundles: () => [], connected: false }, shows: "#handoffArrivalPass" },
+    "v7-connect": { setUp: { connected: false }, shows: "#handoffArrivalConnect" },
+    "v9-ready": { setUp: {}, shows: "#vatOpenFilledBookLink", expected: true },
+    "v9-not-expected": {
+      setUp: { obligation: () => listed(OTHER_QUARTER, { ...OTHER_QUARTER, start: "2025-05-01", end: "2025-07-31" }) },
+      shows: "#handoffArrival li",
+    },
+    "v9-none-open": { setUp: { obligation: () => listed() }, shows: "#handoffArrival li" },
+    "v9-other-number": { setUp: {}, shows: "#vatNumberNote.vat-note", number: OTHER_NUMBER },
+  };
+
+  for (const language of ["en", "cy"]) {
+    for (const width of [1280, 390, 320]) {
+      test(`the signed-out page and the receipt fit at ${width} px, ${language}`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await serveSite(page);
+        await page.addInitScript((siteLanguage) => localStorage.setItem("siteLanguage", siteLanguage), language);
+        await page.goto(`${SITE}${language === "cy" ? "/cy" : ""}${FORM}${linkFor()}`, { waitUntil: "load" });
+        await expect(page.locator(".handoff-arrival-wait")).toBeVisible();
+        expect(await axeViolationsOfPanel(page)).toEqual([]);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+        await page.screenshot({ path: `${SCREENSHOT_DIR}/steps/v3-signed-out-${language}-${width}.png`, fullPage: true });
+
+        await page.goto("about:blank");
+        await arrive(page, { language });
+        await expect(page.locator("#submitBtn")).toBeEnabled();
+        await page.locator("#declaration").check();
+        await page.locator("#submitBtn").click();
+        await expect(page.locator("#receiptDisplay")).toBeVisible();
+        await expect(page.locator("#filedOpenBookLink")).toBeVisible();
+        await expect(page.locator("#handoffArrival")).toHaveCount(0);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+        await page.screenshot({ path: `${SCREENSHOT_DIR}/steps/v10-receipt-${language}-${width}.png`, fullPage: true });
+      });
+
+      for (const [name, { setUp, shows, number, expected }] of Object.entries(STATES)) {
+        test(`${name} passes axe and fits at ${width} px, ${language}`, async ({ page }) => {
+          await page.setViewportSize({ width, height: 900 });
+          await arrive(page, { ...setUp, language });
+          if (number) await page.fill("#vatNumber", number);
+          await expect(page.locator(shows).first()).toBeVisible();
+          await expect(page.locator(NEXT)).not.toHaveText(/Checking what|Yn gwirio beth/);
+          if (number) await expect(page.locator(NEXT)).toContainText(number);
+          if (expected) await expect(page.locator(NEXT)).toHaveText(/^(HMRC expects this return|Mae CThEF yn disgwyl)/);
+          if (language === "cy") await expect(page.locator("#handoffArrival")).not.toContainText(/\b(the|return|HMRC|period|pass)\b/);
+          expect(await axeViolationsOfPanel(page)).toEqual([]);
+          expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+          await page.screenshot({ path: `${SCREENSHOT_DIR}/steps/${name}-${language}-${width}.png`, fullPage: true });
         });
       }
     }

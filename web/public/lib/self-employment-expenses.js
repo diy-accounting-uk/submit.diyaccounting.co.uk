@@ -124,9 +124,13 @@
     input.id = field.id;
     input.name = field.id;
     input.value = field.defaultValue ?? "";
-    input.setAttribute("aria-describedby", hintId);
+    if (hintId) input.setAttribute("aria-describedby", hintId);
     input.setAttribute("inputmode", "decimal");
     input.setAttribute("data-money", "pounds-and-pence");
+    if (field.fromRecords) {
+      input.readOnly = true;
+      input.autocomplete = "off";
+    }
     if (field.min !== undefined) input.setAttribute("data-money-min", String(field.min));
     if (field.required) input.required = true;
     prefixed.append(prefix, input);
@@ -145,6 +149,21 @@
     hintLine.textContent = hint;
     group.append(label, hintLine, moneyInput(field, hintLine.id));
     return group;
+  }
+
+  function ledgerRow(field, hintId) {
+    const row = document.createElement("tr");
+    const header = document.createElement("th");
+    header.scope = "row";
+    const label = document.createElement("label");
+    label.setAttribute("for", field.id);
+    label.textContent = field.label;
+    header.append(label);
+    const cell = document.createElement("td");
+    cell.className = "ledger__figure";
+    cell.append(moneyInput(field, hintId));
+    row.append(header, cell);
+    return row;
   }
 
   // A collapsible section holding one ledger row per field, with one hint for the whole section.
@@ -173,65 +192,34 @@
     headRow.append(nameHead, amountHead);
     head.append(headRow);
     const body = document.createElement("tbody");
-    fields.forEach((field) => {
-      const row = document.createElement("tr");
-      const header = document.createElement("th");
-      header.scope = "row";
-      const label = document.createElement("label");
-      label.setAttribute("for", field.id);
-      label.textContent = field.label;
-      header.append(label);
-      const cell = document.createElement("td");
-      cell.className = "ledger__figure";
-      cell.append(moneyInput(field, hintLine.id));
-      row.append(header, cell);
-      body.append(row);
-    });
+    body.append(...fields.map((field) => ledgerRow(field, hintLine.id)));
     table.append(head, body);
     section.append(summary, hintLine, table);
     return section;
   }
 
-  function holdsFigure(section) {
-    return Array.from(section.querySelectorAll("input")).some((input) => isFilled(input.value) && input.value.trim() !== "0");
-  }
+  const fromRecords = (field) => ({ ...field, fromRecords: true });
 
-  // Shows and opens each section that holds a figure, so a figure set by a load or an import is not hidden.
-  function revealFilledSections() {
-    document.querySelectorAll("details.field-group").forEach((section) => {
-      if (holdsFigure(section)) {
-        section.hidden = false;
-        section.open = true;
-      }
-    });
-  }
-
-  // After an import with no disallowable figure the section's heading would stand over nothing, so it is
-  // hidden until the customer changes an itemised expense.
-  function hideEmptyDisallowable() {
-    const section = document.getElementById("disallowableExpenses");
-    if (section && !holdsFigure(section)) section.hidden = true;
-  }
-
-  // Fills the container with the total-expenses field, a section of itemised expenses and a
+  // Fills the container with read-only fields, which take the figures of the person's records: the total-expenses field, a section of itemised expenses and a
   // section of disallowable expenses.
   function mountFields(container) {
-    const total = { id: CONSOLIDATED_FIELD, label: siteText("itsa.se-total-expenses-instead", "Total expenses (instead of itemising)") };
+    const total = fromRecords({
+      id: CONSOLIDATED_FIELD,
+      label: siteText("itsa.field-total-expenses", "Total expenses"),
+    });
     const totalGroup = moneyGroup(
       total,
-      siteText("itsa.se-total-expenses-hint", "Leave blank if you itemise the expenses below. Cannot be used with the itemised expenses."),
+      siteText(
+        "itsa.se-total-expenses-hint",
+        "The allowable expenses in your records, added up. HMRC gets this total and no single expense.",
+      ),
     );
-    const exampleHint = siteText("itsa.money-example-hint", "For example, £600 or £193.54. Amounts are in pounds and pence.");
     const itemised = fieldSection({
       id: "itemisedExpenses",
       title: siteText("itsa.se-itemised-expenses", "Itemised expenses"),
-      intro: `${exampleHint} ${siteText("itsa.se-itemised-hint", "Cost of goods and other expenses are sent even when they are 0.")}`,
-      fields: ITEMISED_FIELDS.map((field) => ({ ...field, defaultValue: ALWAYS_SENT.includes(field.id) ? "0" : "" })),
+      intro: siteText("itsa.se-itemised-hint", "Cost of goods and other expenses are sent even when they are 0."),
+      fields: ITEMISED_FIELDS.map(fromRecords),
       open: true,
-    });
-    itemised.addEventListener("input", () => {
-      const disallowable = document.getElementById("disallowableExpenses");
-      if (disallowable) disallowable.hidden = false;
     });
     container.replaceChildren(
       totalGroup,
@@ -239,12 +227,9 @@
       fieldSection({
         id: "disallowableExpenses",
         title: siteText("itsa.se-disallowable-expenses", "Disallowable expenses"),
-        intro: `${exampleHint} ${siteText(
-          "itsa.se-disallowable-hint",
-          "The part of each itemised expense that cannot be claimed for tax. Leave blank if none. Cannot be used with the total expenses.",
-        )}`,
-        fields: DISALLOWABLE_FIELDS,
-        open: false,
+        intro: siteText("itsa.se-disallowable-records-hint", "The part of each itemised expense that cannot be claimed for tax."),
+        fields: DISALLOWABLE_FIELDS.map(fromRecords),
+        open: true,
       }),
     );
   }
@@ -258,7 +243,6 @@
     buildPeriodExpenses,
     mountFields,
     moneyGroup,
-    revealFilledSections,
-    hideEmptyDisallowable,
+    ledgerRow,
   };
 })();

@@ -124,44 +124,45 @@
         <div id="summaryDetails"></div>
 
         <h3>Submit an adjustment</h3>
-        <p class="hint">Change a figure if HMRC's calculation is wrong, or confirm no change is needed.</p>
-        <div class="form-group">
-          <label for="adjustTurnover">Turnover</label>
-          <p id="adjustTurnover-money-hint" class="hint">For example, £600 or £193.54</p>
-          <div class="input-prefix input-prefix--amount">
-            <span class="prefix">£</span>
-            <input
-              type="text"
-              id="adjustTurnover"
-              name="adjustTurnover"
-              data-hmrc-field="income.turnover"
-              aria-describedby="adjustTurnover-money-hint"
-              inputmode="decimal"
-              data-money="pounds-and-pence"
-            />
+        <section id="adjustmentRecords" class="vat-boxes vat-boxes--empty" aria-label="Adjustments from your records">
+          <p class="hint vat-hmrc-notice">
+            If HMRC's figures are not right for the year,
+            <a
+              href="https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/adjust-your-self-employment-and-property-income"
+              rel="noopener"
+              >change your records first</a
+            >. Enter each change as a journal in your DIYA-GL book (one business's sales, purchases and bank lines), then load the book
+            here. If the figures are right, press “Nothing to adjust”.
+          </p>
+          <div id="booksImport"></div>
+          <p data-records-line class="vat-loaded__line" role="status"></p>
+          <div data-records-figures hidden>
+            <p class="hint">
+              HMRC gets the change, not the corrected figure. A change above 0 adds to HMRC's figure, and one below 0 takes from it: for
+              advertising of £250 that should be £200, the change is -£50.
+            </p>
+            <table class="ledger ledger--change">
+              <thead>
+                <tr>
+                  <th scope="col">Income or expense</th>
+                  <th scope="col" class="ledger__figure">HMRC has</th>
+                  <th scope="col" class="ledger__figure">Change (£)</th>
+                  <th scope="col" class="ledger__figure">Corrected</th>
+                </tr>
+              </thead>
+              <tbody id="adjustmentFields"></tbody>
+            </table>
           </div>
-        </div>
-        <div class="form-group">
-          <label for="adjustCostOfGoods">Cost of goods</label>
-          <p id="adjustCostOfGoods-money-hint" class="hint">For example, £600 or £193.54</p>
-          <div class="input-prefix input-prefix--amount">
-            <span class="prefix">£</span>
-            <input
-              type="text"
-              id="adjustCostOfGoods"
-              name="adjustCostOfGoods"
-              data-hmrc-field="expenses.costOfGoods"
-              aria-describedby="adjustCostOfGoods-money-hint"
-              inputmode="decimal"
-              data-money="pounds-and-pence"
-            />
-          </div>
-        </div>
+          <div data-records-source hidden></div>
+        </section>
+        <p id="adjustmentEnds" class="hint"></p>
         <div class="button-group">
           <button type="button" id="submitAdjustmentBtn" class="btn">Submit adjustment</button>
           <button type="button" id="zeroAdjustmentsBtn" class="secondary-button">Nothing to adjust</button>
         </div>
       </div>
+
+      <div id="checkPage" class="results-container" style="display: none"></div>
 
       <!-- Results Display -->
       <div id="adjustmentResults" class="results-container" style="display: none">
@@ -184,6 +185,7 @@
     <script src="../../lib/form-errors.js"></script>
     <script src="../../lib/hmrc-scope-check.js"></script>
     <script type="module" src="../../lib/services/hmrc-service.js"></script>
+    <script src="../../lib/self-employment-expenses.js"></script>
     <script type="module" src="../../lib/self-employment-field-detail.js" data-field-set="adjustments"></script>
     <script src="../../widgets/entitlement-status.js"></script>
     <script src="../../widgets/auth-status.js"></script>
@@ -193,6 +195,9 @@
     <script src="../../lib/money-format.js"></script>
     <script src="../../lib/money-input.js"></script>
     <script src="../../lib/hmrc-field-table.js"></script>
+    <script src="../../lib/long-date.js"></script>
+    <script src="../../widgets/books-import.js"></script>
+    <script src="../../widgets/handoff-arrival.js"></script>
     <script src="../../lib/hmrc-sandbox-status.js"></script>
     <script src="../../lib/guard-once.js"></script>
     <script src="adjustments.page.js"></script>

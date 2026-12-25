@@ -12,10 +12,10 @@
       "defaultCurrency": "GBP",
       "entriesComment": "Subset: ltd-vat — extracted from BrickWork Pro Ltd master data",
       "diya-gl:formatVersion": "diya-gl/4",
-      "diya-gl:engineVersion": "1.2.119+4426fe073",
-      "diya-gl:taxDataHash": "0177a5a0eebc",
-      "diya-gl:templateHash": "58c295ca6124",
-      "diya-gl:templateScorecard": "105683 passed, 0 warnings, 0 failed",
+      "diya-gl:engineVersion": "1.2.123+552c75cf7",
+      "diya-gl:taxDataHash": "979e9d75bb52",
+      "diya-gl:templateHash": "8c3a997c31e7",
+      "diya-gl:templateScorecard": "106813 passed, 0 warnings, 0 failed",
       "diya-gl:reconciledCommit": "5be3f83c0e69ed4cb25bf57d63cf5a384492765f"
     },
     "entityInformation": {

@@ -6,12 +6,11 @@
 import { describe, test, expect, beforeAll } from "vitest";
 import { join } from "node:path";
 import { loadDiyaGlData } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-loader.js";
-import { calculatedResultsFor } from "@diy-accounting-uk/diya-gl/dist/app/bin/export.js";
-import { loadTaxDataForBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
+import { companyBookResults } from "@app/services/companyBookResults.js";
 import {
   computationLinesFromFigures,
   ct600FiguresFromResults,
-  smallCompanyProfitAndLossFromPublishedAccount,
+  smallCompanyProfitAndLossFromResults,
   deriveCt600FromFigures,
   validateCt600Figures,
   Ct600RefusedError,
@@ -47,15 +46,18 @@ const PROFIT_AND_LOSS = {
 
 // The precision-code-ltd book's own profit and loss account, in whole pounds.
 const BOOK_PROFIT_AND_LOSS = {
-  turnover: 341283,
+  turnover: 339200,
   costOfSales: 18787,
-  grossProfit: 322496,
-  administrativeExpenses: 151848,
-  operatingProfit: 170648,
-  interestReceivable: 276,
-  profitBeforeTax: 170924,
-  tax: 28966,
-  profit: 141958,
+  grossProfit: 320413,
+  distributionCosts: 0,
+  otherOperatingIncome: 2500,
+  interestPayable: 0,
+  administrativeExpenses: 153625,
+  operatingProfit: 169288,
+  interestReceivable: 275,
+  profitBeforeTax: 169563,
+  tax: 31282,
+  profit: 138281,
 };
 
 // A typed return with no book: one 12-month period in the marginal relief band.
@@ -74,6 +76,7 @@ const TYPED = {
 };
 
 let results;
+let companyTax;
 let figuresFromBook;
 
 function catchError(action) {
@@ -91,9 +94,9 @@ function derive(figures) {
 
 beforeAll(async () => {
   const { book, lines } = loadDiyaGlData(BOOK_DIRECTORY);
-  results = calculatedResultsFor(book, lines, await loadTaxDataForBook(book));
+  ({ results, companyTax } = await companyBookResults(book, lines));
   const accounts = await deriveSmallCompanyAccounts({ book, lines });
-  figuresFromBook = { ...ct600FiguresFromResults(results, accounts), ...COMPANY };
+  figuresFromBook = { ...ct600FiguresFromResults(results, accounts, companyTax), ...COMPANY };
 });
 
 describe("deriveCt600FromFigures worked from the precision-code-ltd book", () => {
@@ -101,47 +104,48 @@ describe("deriveCt600FromFigures worked from the precision-code-ltd book", () =>
     const { boxes, computationLines } = derive(figuresFromBook);
     expect(boxes).toMatchObject({
       4: 0,
-      145: 341283,
-      155: 123598,
-      165: 123598,
+      145: 341700,
+      155: 132422,
+      165: 132422,
       170: 275,
-      235: 123873,
-      300: 123873,
-      305: 417,
-      315: 123456,
+      235: 132697,
+      300: 132697,
+      305: 500,
+      315: 132197,
       326: 0,
       329: "yes",
       330: 2025,
-      335: 123456,
+      335: 132197,
       340: 25,
-      345: 30864,
-      430: 30864,
-      435: 1898.16,
-      440: 28965.84,
-      475: 28965.84,
-      510: 28965.84,
-      525: 28965.84,
-      528: 28965.84,
-      600: 28965.84,
+      345: 33049.25,
+      430: 33049.25,
+      435: 1767.04,
+      440: 31282.21,
+      475: 31282.21,
+      510: 31282.21,
+      525: 31282.21,
+      528: 31282.21,
+      600: 31282.21,
       690: 52500,
-      705: 64000,
+      705: 54570,
     });
     expect(computationLines).toEqual({
-      profitLossPerAccounts: 170924,
+      profitLossPerAccounts: 169563,
       nonTradingLoanRelationshipCredits: 275,
       depreciation: 13740,
-      amortisation: 2500,
+      amortisation: 3000,
       entertaining: 292,
-      donations: 417,
-      adjustedProfitBeforeCapitalAllowances: 187598,
+      lossOnAssetsSold: 172,
+      donations: 500,
+      adjustedProfitBeforeCapitalAllowances: 186992,
       fullExpensingAllowances: 0,
       fullExpensingBalancingCharges: 0,
       specialRateAllowances: 0,
       specialRateBalancingCharges: 0,
       specialRatePoolAllowances: 0,
       specialRatePoolBalancingCharges: 0,
-      totalCapitalAllowances: 64000,
-      adjustedProfit: 123598,
+      totalCapitalAllowances: 54570,
+      adjustedProfit: 132422,
     });
   });
 
@@ -154,7 +158,7 @@ describe("deriveCt600FromFigures worked from the precision-code-ltd book", () =>
     expect(worked[705].sources).toEqual(["annualInvestmentAllowance", "mainPoolAllowances", "specialRatePoolAnnualInvestmentAllowance"]);
   });
 
-  test("agrees with the working sheet's trading profit to within five pounds", () => {
+  test("agrees with the computation's own trading profit to within five pounds", () => {
     const { boxes } = derive(figuresFromBook);
     expect(Math.abs(boxes[155] - figuresFromBook.workingSheet.tradingProfit)).toBeLessThan(5);
   });
@@ -176,7 +180,7 @@ describe("a Company Tax Return from a book with deferred tax", () => {
 
   test("takes the tax line from the current tax (CorporationTax K35), not the published charge with deferred tax (PubP&L F50)", async () => {
     const session = bookWithDeferredTax();
-    const bookResults = calculatedResultsFor(session.book, session.lines, await loadTaxDataForBook(session.book));
+    const { results: bookResults } = await companyBookResults(session.book, session.lines);
     expect(bookResults["PubP&L"].F50).toBeGreaterThan(bookResults.CorporationTax.K35);
     const { figures } = await deriveCompanyTaxReturn(session, COMPANY);
     const currentTax = Math.round(bookResults.CorporationTax.K35);
@@ -186,28 +190,28 @@ describe("a Company Tax Return from a book with deferred tax", () => {
 
   test("the return's tax charge agrees with the current tax", async () => {
     const session = bookWithDeferredTax();
-    const bookResults = calculatedResultsFor(session.book, session.lines, await loadTaxDataForBook(session.book));
+    const { results: bookResults } = await companyBookResults(session.book, session.lines);
     const { boxes } = await deriveCompanyTaxReturn(session, COMPANY);
     expect(Math.abs(boxes[440] - bookResults.CorporationTax.K35)).toBeLessThan(5);
   });
 
   test("files the return although the accounts carry provisions for liabilities", async () => {
     const session = bookWithDeferredTax();
-    const bookResults = calculatedResultsFor(session.book, session.lines, await loadTaxDataForBook(session.book));
+    const { results: bookResults, companyTax: bookTax } = await companyBookResults(session.book, session.lines);
     expect(bookResults.PubBalSht.F27).toBeGreaterThan(0);
-    expect(() => ct600FiguresFromResults(bookResults, { profitAndLoss: {} })).not.toThrow();
+    expect(() => ct600FiguresFromResults(bookResults, { profitAndLoss: {} }, bookTax)).not.toThrow();
   });
 });
 
 describe("a Company Tax Return from results whose published balance sheet does not balance", () => {
   test("is refused, naming net assets, shareholders' funds and the difference", async () => {
     const session = loadDiyaGlData(BOOK_DIRECTORY);
-    const results = calculatedResultsFor(session.book, session.lines, await loadTaxDataForBook(session.book));
+    const { results, companyTax } = await companyBookResults(session.book, session.lines);
     const shareholdersFunds = results.PubBalSht.F39;
     const unbalanced = { ...results, PubBalSht: { ...results.PubBalSht, F39: shareholdersFunds + 2000 } };
     const refusal = (() => {
       try {
-        ct600FiguresFromResults(unbalanced, { profitAndLoss: {} });
+        ct600FiguresFromResults(unbalanced, { profitAndLoss: {} }, companyTax);
       } catch (error) {
         return error;
       }
@@ -323,9 +327,8 @@ describe("deriveCt600FromFigures on a period that straddles 1 April", () => {
     expect(boxes[380]).toBe(2025);
     expect(boxes[385]).toBe(123820 - firstShare);
     expect(boxes[335] + boxes[385]).toBe(boxes[315]);
-    expect(boxes[326]).toBeUndefined();
-    expect(boxes[327]).toBe(0);
-    expect(boxes[328]).toBe(0);
+    expect(boxes[326]).toBe(0);
+    expect(boxes[327]).toBeUndefined();
   });
 
   test("charges each share at its year's rate to the penny (rules 9204 and 9213)", () => {
@@ -339,22 +342,22 @@ describe("deriveCt600FromFigures on a period that straddles 1 April", () => {
 
 describe("a trading loss from the book", () => {
   let lossFigures;
-  let lossResults;
 
   beforeAll(async () => {
     const { book, lines } = loadDiyaGlData(BOOK_DIRECTORY);
     const lossLines = lines.map((line) => (/^400\d$/.test(line.accountMainID) ? { ...line, amount: line.amount * 0.2 } : line));
-    lossResults = calculatedResultsFor(book, lossLines, await loadTaxDataForBook(book));
+    const loss = await companyBookResults(book, lossLines);
     const accounts = await deriveSmallCompanyAccounts({ book, lines: lossLines });
-    lossFigures = { ...ct600FiguresFromResults(lossResults, accounts), ...COMPANY, incomeTaxDeducted: 0 };
+    lossFigures = { ...ct600FiguresFromResults(loss.results, accounts, loss.companyTax), ...COMPANY, incomeTaxDeducted: 0 };
   });
 
   test("carries the book's trading loss arising and files it in box 780", () => {
     expect(lossFigures.workingSheet.tradingLoss).toBeGreaterThan(0);
     const { boxes, losses } = derive(lossFigures);
-    expect(boxes[780]).toBeCloseTo(lossFigures.workingSheet.tradingLoss, 0);
+    // Each line of the computation is rounded alone, so its loss can stand a pound from the loss to the penny.
+    expect(Math.abs(boxes[780] - lossFigures.workingSheet.tradingLoss)).toBeLessThan(2);
     expect(boxes).not.toHaveProperty("155");
-    expect(losses.arising).toBeCloseTo(lossFigures.workingSheet.tradingLoss, 0);
+    expect(losses.arising).toBe(boxes[780]);
     expect(losses.carriedForwardFromPeriod).toBe(losses.arising);
   });
 
@@ -586,17 +589,17 @@ describe("the prior year's profit and loss", () => {
   const accounts = (priorYear) => ({ profitAndLoss: { currentYear: PROFIT_AND_LOSS, ...(priorYear ? { priorYear } : {}) } });
 
   test("is in the figures when the accounts carry a prior year", () => {
-    const figures = ct600FiguresFromResults(results, accounts({ ...PROFIT_AND_LOSS, turnover: 300000 }));
+    const figures = ct600FiguresFromResults(results, accounts({ ...PROFIT_AND_LOSS, turnover: 300000 }), companyTax);
     expect(figures.profitAndLoss.prior.turnover).toBe(300000);
     expect(figures.profitAndLoss.current).toEqual(BOOK_PROFIT_AND_LOSS);
   });
 
   test("is absent when the accounts carry none", () => {
-    expect(ct600FiguresFromResults(results, accounts()).profitAndLoss).not.toHaveProperty("prior");
+    expect(ct600FiguresFromResults(results, accounts(), companyTax).profitAndLoss).not.toHaveProperty("prior");
   });
 
   test("the book's own profit and loss gives the current year only", () => {
-    expect(smallCompanyProfitAndLossFromPublishedAccount(results["PubP&L"]).profitBeforeTax).toBe(170924);
+    expect(smallCompanyProfitAndLossFromResults(results).profitBeforeTax).toBe(169563);
   });
 
   test("a prior year without turnover and profit before tax is a problem", () => {
@@ -815,9 +818,9 @@ describe("donations", () => {
     expect(problems.find((entry) => entry.field === "donations")?.message).toMatch(/more than the cost of sales/);
   });
 
-  test("the book's donations cell is added back and agrees with the working sheet", () => {
-    expect(figuresFromBook.donations).toBe(417);
-    expect(figuresFromBook.workingSheet.tradingProfit).toBeCloseTo(123597.39, 1);
+  test("the book's donations are added back and agree with the computation's own trading profit", () => {
+    expect(figuresFromBook.donations).toBe(500);
+    expect(figuresFromBook.workingSheet.tradingProfit).toBeCloseTo(132421.68, 1);
   });
 });
 
@@ -1048,7 +1051,7 @@ describe("loans to participators (supplementary page CT600A)", () => {
       PubBalSht: { ...results.PubBalSht, E29: -12000 },
       OpenAccounts: { ...results.OpenAccounts, E30: -3000 },
     };
-    const figures = ct600FiguresFromResults(overdrawn, { profitAndLoss: { currentYear: PROFIT_AND_LOSS } });
+    const figures = ct600FiguresFromResults(overdrawn, { profitAndLoss: { currentYear: PROFIT_AND_LOSS } }, companyTax);
     expect(figures).toMatchObject({ directorsLoanOverdrawn: 12000, directorsLoanOpeningOverdrawn: 3000 });
     expect(figuresFromBook).toMatchObject({ directorsLoanOverdrawn: 0, directorsLoanOpeningOverdrawn: 0 });
   });

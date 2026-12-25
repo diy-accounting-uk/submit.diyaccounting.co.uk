@@ -10,7 +10,8 @@
 import { createLogger } from "../lib/logger.js";
 import { requestCustomerEmail } from "../lib/customerEmailRequest.js";
 import { getAsyncRequest } from "../data/dynamoDbAsyncRequestRepository.js";
-import { hasLaterAcceptedFiling } from "../data/dynamoDbReceiptRepository.js";
+import { hasAcceptedCompanyTaxReturn, listAcceptedFilings } from "../data/dynamoDbReceiptRepository.js";
+import { standsFor } from "../../web/public/lib/refused-companies-house-filing.js";
 import { FILING_EMAIL_MARKS, claimFilingEmail, releaseFilingEmail } from "../data/dynamoDbFilingEmailRepository.js";
 
 const logger = createLogger({ source: "app/services/filingEmails.js" });
@@ -81,14 +82,30 @@ export function withoutOutcomeEmail(data) {
 }
 
 /**
- * Whether the person filed the same form for the same company and period again, and that one was accepted: no email about the
- * earlier filing goes, whether it waits, was refused or got no answer. A form with no period cannot tell: two changes of
- * officer can both be meant. Nor can a Company Tax Return: its receipt id starts with the time HMRC accepted it, so a return
- * accepted after this one was sent can be the one sent before it, and the person must hear that this one was refused.
+ * What Companies House has accepted from the person in the place of a filing. "replaced" ends every email about it: the same
+ * filing, sent again since and accepted. A refusal beside any other accepted one still goes, in words that ask for nothing
+ * that Companies House holds. A Company Tax Return is never "replaced": its receipt id starts with the time HMRC accepted
+ * it, so a return accepted after this one was sent can be the one sent before it, and the person must hear of the refusal.
+ * @returns {Promise<{replaced?: true, acceptedForThePeriod?: true, acceptedSince?: true}>}
  */
-async function wasReplaced(userSub, { regulator, filingKind, companyNumber, periodEnd, amended, sentAt }) {
-  if (regulator !== "companies-house" || !companyNumber || !periodEnd) return false;
-  return hasLaterAcceptedFiling(userSub, { kind: filingKind, companyNumber, periodEnd, amended: amended === true, sentAt });
+async function acceptedInItsPlace(userSub, data) {
+  if (data.regulator !== "companies-house" || !data.companyNumber) return {};
+  const filing = { ...data, kind: data.filingKind };
+  const accepted = await listAcceptedFilings(userSub, { kind: data.filingKind, clientId: data.clientId });
+  const same = accepted.filter((other) => standsFor(filing, other) === "same");
+  if (same.some((other) => other.sentAt > data.sentAt && other.amended === (data.amended === true))) return { replaced: true };
+  if (same.length) return { acceptedForThePeriod: true };
+  return accepted.some((other) => standsFor(filing, other) === "later") ? { acceptedSince: true } : {};
+}
+
+// A refused Company Tax Return's email never asks for the return again when HMRC has accepted one for the company and period,
+// sent before or after it. An amendment has such a return always, and its own words.
+async function acceptedForThePeriodField({ userSub, request, kind, data }) {
+  const boxes = request.data.filed?.boxes;
+  if (kind !== "filing-refused" || data.regulator !== "hmrc" || data.amended) return {};
+  if (!data.companyNumber || !boxes?.[30] || !boxes?.[35]) return {};
+  const taxReturn = { companyNumber: data.companyNumber, periodStart: boxes[30], periodEnd: boxes[35], clientId: data.clientId };
+  return (await hasAcceptedCompanyTaxReturn(userSub, taxReturn)) ? { acceptedForThePeriod: true } : {};
 }
 
 async function askOnce({ userSub, requestId, tableName, kind, synthetic, data, now, whilePending }) {
@@ -110,7 +127,7 @@ async function askOnce({ userSub, requestId, tableName, kind, synthetic, data, n
  */
 export async function askForWaitEmail({ request, kind, ...input }) {
   if (request.status !== "pending" || request[FILING_EMAIL_MARKS[kind]]) return "waiting";
-  if (await wasReplaced(input.userSub, input.data)) return "replaced";
+  if ((await acceptedInItsPlace(input.userSub, input.data)).replaced) return "replaced";
   return (await askOnce({ ...input, kind, whilePending: true })) ? "asked" : "waiting";
 }
 
@@ -125,8 +142,10 @@ export async function askForOutcomeEmail({ userSub, requestId, tableName, now })
   if (!email || request[FILING_EMAIL_MARKS[email.kind]]) return true;
   if (email.holdUntil && now.toISOString() < email.holdUntil) return false;
   const { kind, synthetic, data } = email;
-  if (await wasReplaced(userSub, data)) return true;
-  return askOnce({ userSub, requestId, tableName, kind, synthetic, data, now });
+  const { replaced, ...held } = await acceptedInItsPlace(userSub, data);
+  if (replaced) return true;
+  const accepted = { ...held, ...(await acceptedForThePeriodField({ userSub, request, kind, data })) };
+  return askOnce({ userSub, requestId, tableName, kind, synthetic, data: { ...data, ...accepted }, now });
 }
 
 /**

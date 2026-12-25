@@ -9,6 +9,7 @@
 import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
+import { randomBytes } from "node:crypto";
 import { inflateRawSync } from "node:zlib";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
 
@@ -29,6 +30,14 @@ const KEPT_BOOK = {
   product: "ltd",
   book: { entityInformation: { name: "Harbour Café Ltd" } },
   lines: [{ entryNumber: "TXN-0001", postingDate: "2026-01-05", amount: 1200 }],
+};
+// Lines whose words do not repeat, so that the link holds well over 32,768 characters.
+const LONG_BOOK = {
+  ...KEPT_BOOK,
+  lines: Array.from({ length: 300 }, (_, index) => ({
+    ...KEPT_BOOK.lines[0],
+    detailComment: `${index} ${randomBytes(100).toString("hex")}`,
+  })),
 };
 const RECEIPT_NAME = "2026-04-20T12:00:01.000Z-123456789012.json";
 const VAT_RECEIPT = {
@@ -108,11 +117,11 @@ async function serveSite(page, { receipts = LISTED, signedIn = true } = {}) {
 }
 
 // Keeps the book in this browser, as the VAT form does when the return is filled from it.
-async function keepBook(page) {
+async function keepBook(page, book = KEPT_BOOK) {
   await page.goto(`${SITE}/diya-gl-book.html`, { waitUntil: "domcontentloaded" });
   await page.evaluate(
     async ({ bookId, book }) => (await import("/lib/book-store.js")).saveBook({ bookId, product: "ltd", book, source: "handoff" }),
-    { bookId: BOOK_ID, book: KEPT_BOOK },
+    { bookId: BOOK_ID, book },
   );
 }
 
@@ -270,6 +279,28 @@ test.describe("the receipts list and a receipt link the DIYA-GL book", () => {
     await expect(page.locator("#bookMissingOpenFile")).toHaveAttribute("href", "https://diya-gl.co.uk/se.html");
     await expect(page.locator("#bookMissingOpenInAccounting")).toBeHidden();
   });
+
+  for (const [reader, signedIn, site] of [
+    ["signed in", true, "/accounting/"],
+    ["signed out", false, "https://diya-gl.co.uk/"],
+  ])
+    test(`${reader}, the links of a filed return carry a DIYA-GL book of more than 32,768 characters whole`, async ({ page }) => {
+      await serveSite(page, { signedIn });
+      await keepBook(page, LONG_BOOK);
+      // The receipts page needs a sign-in; the book page that a receipt links is for either reader.
+      if (signedIn) await openReceipt(page);
+      else await page.goto(`${SITE}/diya-gl-book.html?bookId=${BOOK_ID}&product=ltd`, { waitUntil: "domcontentloaded" });
+      const prefix = signedIn ? "receiptBook" : "keptBook";
+      for (const [link, query] of [
+        ["Open", ""],
+        ["Spreadsheet", "?download=package"],
+      ]) {
+        const href = await page.locator(`#${prefix}${link}`).getAttribute("href");
+        expect(href.split("#book=")[0]).toBe(`${site}ltd.html${query}`);
+        expect(href.split("#book=")[1].length).toBeGreaterThan(32768);
+        expect(carried(href)).toEqual({ bookId: BOOK_ID, product: "ltd", book: LONG_BOOK });
+      }
+    });
 
   test("signed out, the receipts page shows the sign-in panel and no book link", async ({ page }) => {
     await serveSite(page, { signedIn: false });

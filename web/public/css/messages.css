@@ -305,6 +305,25 @@
   margin-top: var(--space-2);
 }
 
+.handoff-arrival .handoff-arrival-wait,
+.handoff-arrival .handoff-arrival-lines {
+  margin-top: var(--space-2);
+}
+
+.handoff-arrival-more ul {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-5);
+}
+
+.handoff-arrival-more li {
+  margin: var(--space-1) 0;
+}
+
+.handoff-arrival-more .btn {
+  width: auto;
+  margin-top: var(--space-3);
+}
+
 /* A sample DIYA-GL book's figures, which this account cannot file. The sandbox status line above
    the panel is amber, so the panel stays in the records colour, boxed all round, and the sample
    line carries the warning triangle in amber with the text in ink. */

@@ -11,7 +11,7 @@ import { buildNewBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-ne
 import { versionOf, writeHistoryFile } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-portable-history.js";
 import { loadTaxDataForBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
 import { PRODUCTS, productModule } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
-import { bookWithRates, reportOfBook, withoutAddedRates } from "@app/services/bookReport.js";
+import { reportOfBook } from "@app/services/bookReport.js";
 import { storedVersionsOf } from "@app/lib/bookHistory.js";
 
 const startOf = (product) => ({ product, businessName: "Harbour Bakery", yearEnd: product === "ltd" ? "2027-03-31" : "2027-04-05" });
@@ -29,40 +29,22 @@ describe("the report of a DIYA-GL book", () => {
       const lines = [saleIn(book, 40000)];
       const withRates = buildNewBook(startOf(product), await loadTaxDataForBook(book));
 
-      const report = await reportOfBook(book, lines);
+      const report = reportOfBook(book, lines);
       expect(report.values).toEqual(buildFileReportDocument(withRates, lines, product, productModule(product)).values);
       expect(book).toEqual(before);
     },
   );
 
-  test("a rate that the book states stands, with the year's beside it", async () => {
-    const book = { ...buildNewBook(startOf("se")), tax: { nationalInsurance: { class4MainRate: 0.5 } } };
-    const { tax } = await bookWithRates(book);
-    expect([tax.nationalInsurance.class4MainRate, tax.nationalInsurance.class2WeeklyRate]).toEqual([0.5, 3.65]);
+  test.each(["bst", "taxi", "se"])("a rate that a %s book states stands, with its own year's for the rest", async (product) => {
+    const book = { ...buildNewBook(startOf(product)), tax: { nationalInsurance: { class4MainRate: 0.5 } } };
     const lines = [saleIn(book, 40000)];
+    const stated = buildNewBook(startOf(product), await loadTaxDataForBook(book));
+    stated.tax.nationalInsurance.class4MainRate = 0.5;
+
+    const { values } = reportOfBook(book, lines);
+    expect(values).toEqual(buildFileReportDocument(stated, lines, product, productModule(product)).values);
     const { tax: _stated, ...unstated } = book;
-    expect((await reportOfBook(book, lines)).values).not.toEqual((await reportOfBook(unstated, lines)).values);
-  });
-
-  test("a book that states what the engine asks for is taken as it is", async () => {
-    const book = { ...buildNewBook(startOf("se")), tax: { nationalInsurance: { class2WeeklyRate: 3 } } };
-    expect(await bookWithRates(book)).toBe(book);
-    const company = buildNewBook(startOf("ltd"));
-    expect(await bookWithRates(company)).toBe(company);
-  });
-
-  test("an edited book keeps what the person states and what the edit states, and no rate that was added", async () => {
-    const book = buildNewBook(startOf("se"));
-    const rated = await bookWithRates(book);
-    expect(withoutAddedRates({ ...rated, notes: "x" }, rated, book)).toEqual({ ...book, notes: "x" });
-
-    const stated = { ...book, tax: { vat: { flatRateScheme: true } } };
-    const ratedVat = await bookWithRates(stated);
-    const edited = { ...ratedVat, tax: { ...ratedVat.tax, selfEmployment: { lossesBroughtForward: 100 } } };
-    expect(withoutAddedRates(edited, ratedVat, stated).tax).toEqual({
-      vat: { flatRateScheme: true },
-      selfEmployment: { lossesBroughtForward: 100 },
-    });
+    expect(values).not.toEqual(reportOfBook(unstated, lines).values);
   });
 });
 

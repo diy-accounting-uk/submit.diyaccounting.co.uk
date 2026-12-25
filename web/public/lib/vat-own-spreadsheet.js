@@ -229,7 +229,7 @@ function element(tag, attributes = {}, text) {
 /**
  * The "own spreadsheet" part of the VAT card.
  * @param {HTMLElement} container
- * @param {{fieldValue: Function, setField: Function, figureText: Function, loadBundle: () => Promise<object>, recordFill: (fillSource: object, cells: object) => void}} page - recordFill takes the cell of each box by field id
+ * @param {{fieldValue: Function, setField: Function, figureText: Function, loadBundle: () => Promise<object>, recordFill: (fillSource: object, cells: object) => void, onRefused: (fileName: string) => void}} page - recordFill takes the cell of each box by field id; onRefused runs before the part says why a file filled nothing
  */
 export function mountOwnSpreadsheet(container, page) {
   const section = element("details", { id: "ownSpreadsheet", class: "own-spreadsheet" });
@@ -318,6 +318,7 @@ export function mountOwnSpreadsheet(container, page) {
       work();
     } catch (error) {
       if (!(error instanceof OwnSpreadsheetRefusal)) throw error;
+      page.onRefused(file.name);
       cells.replaceChildren();
       status.textContent = error.message;
     }
@@ -340,6 +341,7 @@ export function mountOwnSpreadsheet(container, page) {
     try {
       workbook = await (await page.loadBundle()).readWorkbookCells(bytes);
     } catch {
+      page.onRefused(chosen.name);
       status.textContent = siteText("vat.own-not-workbook", "{file} is not an .xlsx workbook or a CSV. Nothing filled.", {
         file: chosen.name,
       });

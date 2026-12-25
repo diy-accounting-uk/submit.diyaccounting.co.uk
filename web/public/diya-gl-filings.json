@@ -1,1 +1,1 @@
-{ "formatVersion": 1, "kinds": ["vat", "micro-entity-accounts", "ct600"], "accountSavesItself": true }
+{ "formatVersion": 1, "kinds": ["vat", "micro-entity-accounts", "ct600"], "accountSavesItself": true, "handoffMaxCharacters": 1000000 }

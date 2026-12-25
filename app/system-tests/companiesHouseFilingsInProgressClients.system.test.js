@@ -13,6 +13,7 @@ const tableName = "companies-house-filings-in-progress-clients-system-test";
 let stopDynalite;
 let putAsyncRequest;
 let listFilingsInProgress;
+let listCompanyTaxReturnsInProgress;
 let receiptsRoute;
 let ownClientId;
 let anotherPracticesClientId;
@@ -55,7 +56,7 @@ beforeAll(async () => {
   await ensurePracticeClientsTableExists(process.env.PRACTICE_CLIENTS_DYNAMODB_TABLE_NAME, endpoint);
 
   ({ putAsyncRequest } = await import("../data/dynamoDbAsyncRequestRepository.js"));
-  ({ listFilingsInProgress } = await import("../data/dynamoDbCompaniesHouseFilingStateRepository.js"));
+  ({ listFilingsInProgress, listCompanyTaxReturnsInProgress } = await import("../data/dynamoDbCompaniesHouseFilingStateRepository.js"));
 
   const retention = { days: 1 };
   await putAsyncRequest("practice-sub", "PRC001", "pending", { kind: "accounts" }, tableName, retention);
@@ -107,6 +108,37 @@ describe("a practice's Companies House filings in progress against DynamoDB", ()
   test("a client id holds none of another user's filings", async () => {
     expect(await listFilingsInProgress("another-sub", "client-1")).toEqual([]);
     expect(numbersOf(await listFilingsInProgress("another-sub"))).toEqual(["PRC004"]);
+  });
+});
+
+describe("Company Tax Returns HMRC has not accepted against DynamoDB", () => {
+  const returned = async (sub, clientId) =>
+    (await listCompanyTaxReturnsInProgress(sub, clientId)).map(({ correlationId, status }) => ({ correlationId, status }));
+
+  beforeAll(async () => {
+    const put = (correlationId, status, data, sub = "ct-practice") =>
+      putAsyncRequest(sub, correlationId, status, { kind: "company-tax-return", ...data }, tableName, { days: 1 });
+    await put("AA01", "pending", {});
+    await put("AA02", "failed", { statusCode: "NO_ANSWER" });
+    await put("AA03", "failed", { statusCode: "REJECT", errors: [{ number: "3001", text: "No" }], businessErrors: [] });
+    await put("AA04", "completed", { statusCode: "ACCEPT" });
+    await put("AA05", "sending", {});
+    await put("AA06", "failed", { statusCode: "REJECT", errors: [], businessErrors: [], clientId: "client-1" });
+    await put("AA07", "failed", { statusCode: "REJECT", errors: [], businessErrors: [] }, "ct-other");
+  });
+
+  test("the list holds a pending, an unanswered and a refused return, and no accepted or unsent one", async () => {
+    expect(await returned("ct-practice")).toEqual([
+      { correlationId: "AA01", status: "pending" },
+      { correlationId: "AA02", status: "no-answer" },
+      { correlationId: "AA03", status: "rejected" },
+    ]);
+  });
+
+  test("a client's refused return is on that client's list alone, and no user sees another's", async () => {
+    expect(await returned("ct-practice", "client-1")).toEqual([{ correlationId: "AA06", status: "rejected" }]);
+    expect(await returned("ct-other", "client-1")).toEqual([]);
+    expect(await returned("ct-other")).toEqual([{ correlationId: "AA07", status: "rejected" }]);
   });
 });
 

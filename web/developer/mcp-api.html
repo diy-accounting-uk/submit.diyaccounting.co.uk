@@ -34,7 +34,7 @@
         </p>
       </section>
       <section class="panel">
-        <h2>Tools (62)</h2>
+        <h2>Tools (64)</h2>
       <details class="tool" id="tool-add_client">
         <summary><code>add_client</code></summary>
         <p>Adds one client to the practice's list, over the deployed API. Every identifier is optional, but a given one must match its HMRC or Companies House format.</p>
@@ -237,6 +237,81 @@
 }</code></pre>
         </details>
       </details>
+      <details class="tool" id="tool-derive_foreign_property_annual">
+        <summary><code>derive_foreign_property_annual</code></summary>
+        <p>The year's allowances for HMRC's foreign property annual submission from the open DIYA-GL book's account for replacing domestic items (6560; a sole trader's book started with foreign property has it), for each country up to 2025-26 and for each property from 2026-27. The elections and the other figures that the book does not hold are left to the annual submission page and named in leftToPage. It does not change the book or file anything.</p>
+        <table>
+          <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>taxYear</code></td><td>string</td><td>yes</td><td>The tax year, as 2025-26</td></tr>
+          </tbody>
+        </table>
+        <details>
+          <summary>Input schema (JSON Schema)</summary>
+          <pre><code>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;taxYear&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;description&quot;: &quot;The tax year, as 2025-26&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;taxYear&quot;
+  ],
+  &quot;$schema&quot;: &quot;http://json-schema.org/draft-07/schema#&quot;
+}</code></pre>
+        </details>
+      </details>
+      <details class="tool" id="tool-derive_foreign_property_period">
+        <summary><code>derive_foreign_property_period</code></summary>
+        <p>One period of HMRC's foreign property income and expenses from the open DIYA-GL book's foreign property accounts (rents on 4150 to 4154, costs on 6550 to 6558; a sole trader's book started with property has them): the period's own figures, both ends inclusive; a running total is the same call with the period starting on 6 April. Answers an entry for each country up to 2025-26, and for each property by its HMRC property ID from 2026-27; oneTotal, whether the landlord can send one total of expenses (offered), at any income; the slots the book did not fill; what is left to the page; and the lines behind each figure. Each line names its property, and the book lists each property with its country. A warning names the expenses of a jointly let property that wait for the year's last update. It does not change the book or file anything.</p>
+        <table>
+          <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>periodStartDate</code></td><td>string</td><td>yes</td><td>The period's first day, YYYY-MM-DD</td></tr>
+            <tr><td><code>periodEndDate</code></td><td>string</td><td>yes</td><td>The period's last day, YYYY-MM-DD</td></tr>
+            <tr><td><code>oneTotalOfExpenses</code></td><td>boolean</td><td>no</td><td>true to add each entry's expenses up to one total, at any foreign property income</td></tr>
+            <tr><td><code>residentialFinancialCostsBroughtForward</code></td><td>object</td><td>no</td><td>Last year's unused residential finance costs in pounds, which the person gives: by country code (FRA) up to 2025-26, by HMRC property ID from 2026-27</td></tr>
+          </tbody>
+        </table>
+        <details>
+          <summary>Input schema (JSON Schema)</summary>
+          <pre><code>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;periodStartDate&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;description&quot;: &quot;The period's first day, YYYY-MM-DD&quot;
+    },
+    &quot;periodEndDate&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;description&quot;: &quot;The period's last day, YYYY-MM-DD&quot;
+    },
+    &quot;oneTotalOfExpenses&quot;: {
+      &quot;description&quot;: &quot;true to add each entry's expenses up to one total, at any foreign property income&quot;,
+      &quot;type&quot;: &quot;boolean&quot;
+    },
+    &quot;residentialFinancialCostsBroughtForward&quot;: {
+      &quot;description&quot;: &quot;Last year's unused residential finance costs in pounds, which the person gives: by country code (FRA) up to 2025-26, by HMRC property ID from 2026-27&quot;,
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;propertyNames&quot;: {
+        &quot;type&quot;: &quot;string&quot;
+      },
+      &quot;additionalProperties&quot;: {
+        &quot;type&quot;: &quot;number&quot;,
+        &quot;minimum&quot;: 0
+      }
+    }
+  },
+  &quot;required&quot;: [
+    &quot;periodStartDate&quot;,
+    &quot;periodEndDate&quot;
+  ],
+  &quot;$schema&quot;: &quot;http://json-schema.org/draft-07/schema#&quot;
+}</code></pre>
+        </details>
+      </details>
       <details class="tool" id="tool-derive_itsa_annual_submission">
         <summary><code>derive_itsa_annual_submission</code></summary>
         <p>The year's allowances and adjustments for HMRC's Self Employment Business API annual submission from the loaded self-employed book, restricted to the fields HMRC accepts for that tax year. With a path, also writes the answer as the JSON file hmrc/itsa/annualSubmission.html imports.</p>
@@ -267,7 +342,7 @@
       </details>
       <details class="tool" id="tool-derive_itsa_quarterly_update">
         <summary><code>derive_itsa_quarterly_update</code></summary>
-        <p>One period of HMRC's Self Employment Business API from the loaded self-employed book: the period's own figures in a tax year filed as dated period summaries, a running total from 6 April in a year filed as cumulative period summaries (2025-26 on). Picks the period by periodEndDate among the year's four (standard quarters by default); with no periodEndDate answers every period. A field the book cannot source is omitted, never sent as zero.</p>
+        <p>One period of HMRC's Self Employment Business API from the loaded self-employed book: the period's own figures in a tax year filed as dated period summaries, a running total from 6 April in a year filed as cumulative period summaries (2025-26 on). Picks the period by periodEndDate among the year's four (standard quarters by default); with no periodEndDate answers every period that the book's dates cover in full, and notAnswered gives the reason for each of the others. A field the book cannot source is omitted, never sent as zero.</p>
         <table>
           <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Meaning</th></tr></thead>
           <tbody>
@@ -330,7 +405,7 @@
       </details>
       <details class="tool" id="tool-derive_uk_property_annual">
         <summary><code>derive_uk_property_annual</code></summary>
-        <p>The year's adjustments and allowances for HMRC's UK property annual submission from the loaded landlord book whose chart names the property accounts. The elections and the landlord facts are left to the annual submission page and named in leftToPage.</p>
+        <p>The year's adjustments and allowances for HMRC's UK property annual submission from the open DIYA-GL book's property accounts (4106, 4107 and 6510 to 6512; a sole trader's book started with property has them). The elections and the facts about the landlord are left to the annual submission page and named in leftToPage. It does not change the book or file anything.</p>
         <table>
           <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Meaning</th></tr></thead>
           <tbody>
@@ -356,12 +431,13 @@
       </details>
       <details class="tool" id="tool-derive_uk_property_period">
         <summary><code>derive_uk_property_period</code></summary>
-        <p>One period of HMRC's UK property income and expenses from the loaded landlord book whose chart names the property accounts: the period's own figures, both ends inclusive; a cumulative year's running total is the same call with the period starting on 6 April. Answers the income, the expenses, the slots the book did not fill and the postings behind each figure. Refuses a period carrying both consolidated and itemised expenses.</p>
+        <p>One period of HMRC's UK property income and expenses from the open DIYA-GL book's property accounts (rents on 4100 to 4105, costs on 6500 to 6508; a sole trader's book started with property has them): the period's own figures, both ends inclusive; a cumulative year's running total is the same call with the period starting on 6 April. Answers the income, with the rents of rent a room apart as income.rentARoom.rentsReceived; the expenses; heldToYearEnd, the expense lines of a jointly let property that wait for the year's last update; oneTotal, whether the year's income is low enough to send one total of expenses (offered); the slots the book did not fill; and the lines behind each figure. Refuses one total of expenses beside any other expense but the residential finance costs. It does not change the book or file anything.</p>
         <table>
           <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Meaning</th></tr></thead>
           <tbody>
             <tr><td><code>periodStartDate</code></td><td>string</td><td>yes</td><td>The period's first day, YYYY-MM-DD</td></tr>
             <tr><td><code>periodEndDate</code></td><td>string</td><td>yes</td><td>The period's last day, YYYY-MM-DD</td></tr>
+            <tr><td><code>residentialFinancialCostsCarriedForward</code></td><td>number</td><td>no</td><td>Last year's unused residential finance costs in pounds, which the person gives; the book does not hold them</td></tr>
           </tbody>
         </table>
         <details>
@@ -376,6 +452,11 @@
     &quot;periodEndDate&quot;: {
       &quot;type&quot;: &quot;string&quot;,
       &quot;description&quot;: &quot;The period's last day, YYYY-MM-DD&quot;
+    },
+    &quot;residentialFinancialCostsCarriedForward&quot;: {
+      &quot;description&quot;: &quot;Last year's unused residential finance costs in pounds, which the person gives; the book does not hold them&quot;,
+      &quot;type&quot;: &quot;number&quot;,
+      &quot;minimum&quot;: 0
     }
   },
   &quot;required&quot;: [
@@ -388,13 +469,13 @@
       </details>
       <details class="tool" id="tool-derive_vat_return">
         <summary><code>derive_vat_return</code> <span class="tag">hosted, production</span></summary>
-        <p>Works out the nine VAT return boxes for one quarter from the open DIYA-GL book: the quarter ending on periodEnd, with HMRC's box names and rounding, each month's figures, and the sales and purchases lines behind boxes 1, 4, 6 and 7. Use this when the person asks what their VAT return comes to, for their MTD VAT figures or the quarter's VAT, what the nine boxes are, or why a box has its figure. It refuses a book that is not VAT registered, a quarter the book does not hold, and a quarter whose lines do not agree with the book's VAT figures. It does not file the return or contact HMRC; prepare_vat_return gives the link to file it.</p>
+        <p>Works out the nine VAT return boxes for one quarter from the open DIYA-GL book: the quarter ending on periodEnd, with HMRC's box names and rounding, each month's figures, and the lines behind boxes 1, 4, 6 and 7. Use this when the person asks what their VAT return comes to, for their MTD VAT figures or the quarter's VAT, what the nine boxes are, or why a box has its figure. It refuses a book that is not VAT registered and a quarter whose lines do not agree with the book's VAT figures. notCovered names the days of the quarter that the book does not hold: ask the person about them before a link, and never answer for them. leftOut names each line in no box, with the reason: tell the person. It does not file the return or contact HMRC; prepare_vat_return gives the link to file it.</p>
         <table>
           <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Meaning</th></tr></thead>
           <tbody>
             <tr><td><code>periodEnd</code></td><td>string</td><td>yes</td><td>The obligation's period end, YYYY-MM-DD; must be a month end the book's VAT interface carries</td></tr>
-            <tr><td><code>periodStart</code></td><td>string</td><td>no</td><td>The obligation's period start, YYYY-MM-DD; refused unless it opens the quarter ending periodEnd</td></tr>
-            <tr><td><code>periodKey</code></td><td>string</td><td>no</td><td>The obligation's period key, echoed back for the submit call</td></tr>
+            <tr><td><code>periodStart</code></td><td>string</td><td>no</td><td>The obligation's period start, YYYY-MM-DD, in the quarter ending periodEnd. Give it for a first VAT period, which starts on the day the business registered: no line dated before it counts</td></tr>
+            <tr><td><code>periodKey</code></td><td>string</td><td>no</td><td>The obligation's period key, echoed back in the answer</td></tr>
           </tbody>
         </table>
         <details>
@@ -407,11 +488,11 @@
       &quot;description&quot;: &quot;The obligation's period end, YYYY-MM-DD; must be a month end the book's VAT interface carries&quot;
     },
     &quot;periodStart&quot;: {
-      &quot;description&quot;: &quot;The obligation's period start, YYYY-MM-DD; refused unless it opens the quarter ending periodEnd&quot;,
+      &quot;description&quot;: &quot;The obligation's period start, YYYY-MM-DD, in the quarter ending periodEnd. Give it for a first VAT period, which starts on the day the business registered: no line dated before it counts&quot;,
       &quot;type&quot;: &quot;string&quot;
     },
     &quot;periodKey&quot;: {
-      &quot;description&quot;: &quot;The obligation's period key, echoed back for the submit call&quot;,
+      &quot;description&quot;: &quot;The obligation's period key, echoed back in the answer&quot;,
       &quot;type&quot;: &quot;string&quot;
     }
   },
@@ -573,7 +654,7 @@
         <table>
           <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Meaning</th></tr></thead>
           <tbody>
-            <tr><td><code>name</code></td><td>string</td><td>yes</td><td>The receipt file name, including .json (submit_vat_return answers receiptId without the suffix)</td></tr>
+            <tr><td><code>name</code></td><td>string</td><td>yes</td><td>The receipt file name, including .json, which list_vat_receipts gives</td></tr>
             <tr><td><code>clientId</code></td><td>string</td><td>no</td><td>A practice client's id, to check the receipt belongs to that client</td></tr>
           </tbody>
         </table>
@@ -584,7 +665,7 @@
   &quot;properties&quot;: {
     &quot;name&quot;: {
       &quot;type&quot;: &quot;string&quot;,
-      &quot;description&quot;: &quot;The receipt file name, including .json (submit_vat_return answers receiptId without the suffix)&quot;
+      &quot;description&quot;: &quot;The receipt file name, including .json, which list_vat_receipts gives&quot;
     },
     &quot;clientId&quot;: {
       &quot;description&quot;: &quot;A practice client's id, to check the receipt belongs to that client&quot;,
@@ -895,7 +976,7 @@
       </details>
       <details class="tool" id="tool-list_accounts_receipts">
         <summary><code>list_accounts_receipts</code> <span class="tag">hosted, production</span></summary>
-        <p>Lists the accounts filings of the signed-in account, newest first. Each accepted filing gives the receipt name that revision.revisesReceipt takes, the company number, the period, the type of accounts, whether it is itself revised accounts, whether it went with a Company Tax Return, and revisable. A rejected filing gives its submission number and Companies House's reasons. A receipt that cannot be read gives problem with the reason. It lists the newest 25 filings and answers more true when there are older ones. clientId narrows the list to one of a practice's clients. Use this when the person asks which accounts they have filed, whether Companies House accepted or rejected them, or before revising accounts already filed. It does not file, change or revise anything.</p>
+        <p>Lists the accounts filings of the signed-in account, newest first. Each accepted filing gives the receipt name (a tool that files revised accounts takes it as revision.revisesReceipt), the company number, the period, the type of accounts, whether it is itself revised accounts, whether it went with a Company Tax Return, and revisable. A rejected filing gives its submission number and Companies House's reasons. A receipt that cannot be read gives problem with the reason. It lists the newest 25 filings and answers more true when there are older ones. clientId narrows the list to one of a practice's clients. Use this when the person asks which accounts they have filed, whether Companies House accepted or rejected them, or before revising accounts already filed. It does not file, change or revise anything.</p>
         <table>
           <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Meaning</th></tr></thead>
           <tbody>
@@ -1295,13 +1376,13 @@
       </details>
       <details class="tool" id="tool-new_book_from_companies_house">
         <summary><code>new_book_from_companies_house</code> <span class="tag">hosted, production</span></summary>
-        <p>Starts the DIYA-GL book of a company's next accounting period from what Companies House holds: the company, its registered office, its directors and secretaries, and the roll forward of its newest filed accounts when Companies House holds them as iXBRL, so the opening balance sheet equals the filed closing one. With a codesEntryId from request_companies_house_codes (kind confirmation-statement-data) it also writes in the statement of capital and the shareholders by name. Loads the DIYA-GL book as the session's book and answers its period, the opening balance sheet, the differences between the register and the DIYA-GL book, and a link that opens it in the DIYA-GL app; save_book then writes the DIYA-GL zip, the JSON, the workbook or the package to a path. Use this when the person starts a company's records for its next year. It does not file anything and does not save the DIYA-GL book in the person's account.</p>
+        <p>Starts the DIYA-GL book of a company's next accounting period from what Companies House holds: the company, its registered office, its directors and secretaries, and the roll forward of its newest filed accounts when Companies House holds them as iXBRL, so the opening balance sheet equals the filed closing one. Where the connector lists request_companies_house_codes, the codesEntryId it answers (kind confirmation-statement-data) also writes in the statement of capital and the shareholders by name. Loads the DIYA-GL book as the session's book and answers its period, the opening balance sheet, the differences between the register and the DIYA-GL book, and a link that opens it in the DIYA-GL app; save_book then writes the DIYA-GL zip, the JSON, the workbook or the package to a path. Use this when the person starts a company's records for its next year. It does not file anything and does not save the DIYA-GL book in the person's account.</p>
         <table>
           <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Meaning</th></tr></thead>
           <tbody>
             <tr><td><code>companyNumber</code></td><td>string</td><td>yes</td><td>The company number, 8 characters, such as 00006400 or SC123456</td></tr>
             <tr><td><code>periodEnd</code></td><td>string</td><td>no</td><td>The year end chosen, YYYY-MM-DD, on or after the register's next period end</td></tr>
-            <tr><td><code>codesEntryId</code></td><td>string</td><td>no</td><td>An entry request_companies_house_codes answered (kind confirmation-statement-data), to add the capital and the shareholders</td></tr>
+            <tr><td><code>codesEntryId</code></td><td>string</td><td>no</td><td>An entry of request_companies_house_codes, where the connector lists it (kind confirmation-statement-data), to add the capital and the shareholders</td></tr>
             <tr><td><code>madeUpDate</code></td><td>string</td><td>no</td><td>The date the shareholdings are read as at, YYYY-MM-DD; today by default</td></tr>
           </tbody>
         </table>
@@ -1319,7 +1400,7 @@
       &quot;type&quot;: &quot;string&quot;
     },
     &quot;codesEntryId&quot;: {
-      &quot;description&quot;: &quot;An entry request_companies_house_codes answered (kind confirmation-statement-data), to add the capital and the shareholders&quot;,
+      &quot;description&quot;: &quot;An entry of request_companies_house_codes, where the connector lists it (kind confirmation-statement-data), to add the capital and the shareholders&quot;,
       &quot;type&quot;: &quot;string&quot;
     },
     &quot;madeUpDate&quot;: {
@@ -1453,8 +1534,10 @@
         <table>
           <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Meaning</th></tr></thead>
           <tbody>
+            <tr><td><code>nothingOnDaysNotCovered</code></td><td>boolean</td><td>no</td><td>True only after the person has said, in this conversation, that the business sold and bought nothing on the days in notCovered. Leave it out until then: never set it for them</td></tr>
+            <tr><td><code>noneIsARefund</code></td><td>boolean</td><td>no</td><td>True only after the person has said, in this conversation, that no entry in sideUnclear is a refund. Leave it out until then: never set it for them</td></tr>
             <tr><td><code>periodEnd</code></td><td>string</td><td>no</td><td>The return's period end, YYYY-MM-DD; must be a month end the book's VAT interface carries</td></tr>
-            <tr><td><code>periodStart</code></td><td>string</td><td>no</td><td>The return's period start, YYYY-MM-DD; refused unless it opens the quarter ending periodEnd</td></tr>
+            <tr><td><code>periodStart</code></td><td>string</td><td>no</td><td>The return's period start, YYYY-MM-DD, in the quarter ending periodEnd. Give it for a first VAT period, which starts on the day the business registered: no line dated before it counts</td></tr>
             <tr><td><code>amount</code></td><td>number</td><td>no</td><td>The amount to pay in pounds, when no periodEnd is given</td></tr>
             <tr><td><code>vrn</code></td><td>string</td><td>no</td><td>The 9-digit VAT registration number, the payment reference; the book's own by default</td></tr>
           </tbody>
@@ -1464,12 +1547,20 @@
           <pre><code>{
   &quot;type&quot;: &quot;object&quot;,
   &quot;properties&quot;: {
+    &quot;nothingOnDaysNotCovered&quot;: {
+      &quot;description&quot;: &quot;True only after the person has said, in this conversation, that the business sold and bought nothing on the days in notCovered. Leave it out until then: never set it for them&quot;,
+      &quot;type&quot;: &quot;boolean&quot;
+    },
+    &quot;noneIsARefund&quot;: {
+      &quot;description&quot;: &quot;True only after the person has said, in this conversation, that no entry in sideUnclear is a refund. Leave it out until then: never set it for them&quot;,
+      &quot;type&quot;: &quot;boolean&quot;
+    },
     &quot;periodEnd&quot;: {
       &quot;description&quot;: &quot;The return's period end, YYYY-MM-DD; must be a month end the book's VAT interface carries&quot;,
       &quot;type&quot;: &quot;string&quot;
     },
     &quot;periodStart&quot;: {
-      &quot;description&quot;: &quot;The return's period start, YYYY-MM-DD; refused unless it opens the quarter ending periodEnd&quot;,
+      &quot;description&quot;: &quot;The return's period start, YYYY-MM-DD, in the quarter ending periodEnd. Give it for a first VAT period, which starts on the day the business registered: no line dated before it counts&quot;,
       &quot;type&quot;: &quot;string&quot;
     },
     &quot;amount&quot;: {
@@ -1488,13 +1579,15 @@
       </details>
       <details class="tool" id="tool-prepare_vat_return">
         <summary><code>prepare_vat_return</code> <span class="tag">hosted, production</span></summary>
-        <p>Works out the VAT return for the quarter ending on periodEnd from the open DIYA-GL book, as derive_vat_return does, and answers a link to the VAT return form on DIY Accounting Submit with the seven figures filled in (the form works out boxes 3 and 5). The person opens the link, checks the figures on the page, ticks the declaration and files there. Use this when the person asks to file, submit or send their VAT return or their MTD VAT for a quarter. It never files anything and contacts no outside service: the figures filed are the ones the person sees on the page.</p>
+        <p>Works out the VAT return for the quarter ending on periodEnd from the open DIYA-GL book, as derive_vat_return does, and answers a link to the VAT return form on DIY Accounting Submit with the seven figures filled in (the form works out boxes 3 and 5). The person opens the link, checks the figures on the page, ticks the declaration and files there. Use this when the person asks to file, submit or send their VAT return or their MTD VAT for a quarter. When the book does not hold every day of the quarter, it asks the person about the days in notCovered and gives no link until they have answered: never answer for them. It never files anything and contacts no outside service: the figures filed are the ones the person sees on the page.</p>
         <table>
           <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Meaning</th></tr></thead>
           <tbody>
             <tr><td><code>periodEnd</code></td><td>string</td><td>yes</td><td>The obligation's period end, YYYY-MM-DD; must be a month end the book's VAT interface carries</td></tr>
-            <tr><td><code>periodStart</code></td><td>string</td><td>no</td><td>The obligation's period start, YYYY-MM-DD; refused unless it opens the quarter ending periodEnd</td></tr>
+            <tr><td><code>periodStart</code></td><td>string</td><td>no</td><td>The obligation's period start, YYYY-MM-DD, in the quarter ending periodEnd. Give it for a first VAT period, which starts on the day the business registered: no line dated before it counts</td></tr>
             <tr><td><code>periodKey</code></td><td>string</td><td>no</td><td>The obligation's period key</td></tr>
+            <tr><td><code>nothingOnDaysNotCovered</code></td><td>boolean</td><td>no</td><td>True only after the person has said, in this conversation, that the business sold and bought nothing on the days in notCovered. Leave it out until then: never set it for them</td></tr>
+            <tr><td><code>noneIsARefund</code></td><td>boolean</td><td>no</td><td>True only after the person has said, in this conversation, that no entry in sideUnclear is a refund. Leave it out until then: never set it for them</td></tr>
           </tbody>
         </table>
         <details>
@@ -1507,12 +1600,20 @@
       &quot;description&quot;: &quot;The obligation's period end, YYYY-MM-DD; must be a month end the book's VAT interface carries&quot;
     },
     &quot;periodStart&quot;: {
-      &quot;description&quot;: &quot;The obligation's period start, YYYY-MM-DD; refused unless it opens the quarter ending periodEnd&quot;,
+      &quot;description&quot;: &quot;The obligation's period start, YYYY-MM-DD, in the quarter ending periodEnd. Give it for a first VAT period, which starts on the day the business registered: no line dated before it counts&quot;,
       &quot;type&quot;: &quot;string&quot;
     },
     &quot;periodKey&quot;: {
       &quot;description&quot;: &quot;The obligation's period key&quot;,
       &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;nothingOnDaysNotCovered&quot;: {
+      &quot;description&quot;: &quot;True only after the person has said, in this conversation, that the business sold and bought nothing on the days in notCovered. Leave it out until then: never set it for them&quot;,
+      &quot;type&quot;: &quot;boolean&quot;
+    },
+    &quot;noneIsARefund&quot;: {
+      &quot;description&quot;: &quot;True only after the person has said, in this conversation, that no entry in sideUnclear is a refund. Leave it out until then: never set it for them&quot;,
+      &quot;type&quot;: &quot;boolean&quot;
     }
   },
   &quot;required&quot;: [
@@ -5793,6 +5894,8 @@
             <tr><td><code>clientId</code></td><td>string</td><td>no</td><td>A practice client's id, to resolve vatNumber from the client row instead</td></tr>
             <tr><td><code>periodEnd</code></td><td>string</td><td>yes</td><td>The obligation's period end, YYYY-MM-DD; the boxes are the open book's for this quarter</td></tr>
             <tr><td><code>periodStart</code></td><td>string</td><td>no</td><td>The obligation's period start, YYYY-MM-DD, when the quarter is not the three months to periodEnd</td></tr>
+            <tr><td><code>nothingOnDaysNotCovered</code></td><td>boolean</td><td>no</td><td>True only after the person has said, in this conversation, that the business sold and bought nothing on the days in notCovered. Leave it out until then: never set it for them</td></tr>
+            <tr><td><code>noneIsARefund</code></td><td>boolean</td><td>no</td><td>True only after the person has said, in this conversation, that no entry in sideUnclear is a refund. Leave it out until then: never set it for them</td></tr>
             <tr><td><code>hmrcAccount</code></td><td>&quot;synthetic&quot; | &quot;live&quot;</td><td>no</td><td>Which HMRC environment to call; defaults to the session's HMRC authorisation's own</td></tr>
             <tr><td><code>govTestScenario</code></td><td>string</td><td>no</td><td>HMRC sandbox test scenario</td></tr>
             <tr><td><code>runFraudPreventionHeaderValidation</code></td><td>boolean</td><td>no</td><td></td></tr>
@@ -5819,6 +5922,14 @@
     &quot;periodStart&quot;: {
       &quot;description&quot;: &quot;The obligation's period start, YYYY-MM-DD, when the quarter is not the three months to periodEnd&quot;,
       &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;nothingOnDaysNotCovered&quot;: {
+      &quot;description&quot;: &quot;True only after the person has said, in this conversation, that the business sold and bought nothing on the days in notCovered. Leave it out until then: never set it for them&quot;,
+      &quot;type&quot;: &quot;boolean&quot;
+    },
+    &quot;noneIsARefund&quot;: {
+      &quot;description&quot;: &quot;True only after the person has said, in this conversation, that no entry in sideUnclear is a refund. Leave it out until then: never set it for them&quot;,
+      &quot;type&quot;: &quot;boolean&quot;
     },
     &quot;hmrcAccount&quot;: {
       &quot;description&quot;: &quot;Which HMRC environment to call; defaults to the session's HMRC authorisation's own&quot;,

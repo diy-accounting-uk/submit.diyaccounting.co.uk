@@ -196,7 +196,7 @@ describe("publish-content home activities", () => {
       "Change Registered Email Address (Companies House)",
       "File Micro-entity Accounts (Companies House)",
       "File Small Company Accounts (Companies House)",
-      "File Confirmation Statement (Companies House)",
+      "File Confirmation Statement (Companies House) (up to £61.35)",
     ]);
     expect(homeActivities(CATALOG, "prod").some((entry) => /Company Tax Return/.test(entry.name))).toBe(false);
   });
@@ -222,6 +222,7 @@ describe("publish-content home activities", () => {
     expect(html).toContain('<section class="activity-group" aria-label="TAW"><h2>TAW</h2>');
     expect(html).toContain(">Cyflwyno TAW (CThEF)</a>");
     expect(html).toContain("<h2>Rhagor</h2>");
+    expect(html).toContain("(Tŷ'r Cwmnïau) (hyd at £61.35)</a>");
     expect(html).not.toMatch(/Submit VAT|<h2>More<\/h2>/);
   });
 

@@ -18,6 +18,7 @@ const CUMULATIVE_START_YEAR = 2025;
 
 const PROPERTY_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+// The residential finance costs are not among these: HMRC takes them beside one total too.
 const ITEMISED_EXPENSE_FIELDS = [
   "premisesRunningCosts",
   "repairsAndMaintenance",
@@ -25,8 +26,6 @@ const ITEMISED_EXPENSE_FIELDS = [
   "professionalFees",
   "costOfServices",
   "travelCosts",
-  "residentialFinancialCost",
-  "broughtFwdResidentialFinancialCost",
   "other",
 ];
 
@@ -173,6 +172,26 @@ export function findEntryListError(nino, taxYear, entries, listPath) {
     }
   }
   return null;
+}
+
+/**
+ * Check that the entries of a cumulative update use one kind of expenses: one total each, or
+ * itemised expenses each. An entry with neither goes beside both.
+ * @param {Array<object>} entries - a list that findEntryListError accepts
+ * @returns {null|{status: number, body: object}} the error, or null when the kinds agree
+ */
+export function findMixedExpensesError(entries) {
+  const hasTotal = entries.some(({ expenses }) => expenses?.consolidatedExpenses !== undefined);
+  const hasItemised = entries.some(({ expenses }) => ITEMISED_EXPENSE_FIELDS.some((field) => expenses?.[field] !== undefined));
+  if (!hasTotal || !hasItemised) return null;
+  return {
+    status: 400,
+    body: {
+      code: "RULE_BOTH_EXPENSES_SUPPLIED",
+      message:
+        "Only one of either expenses or consolidatedExpenses can be supplied. A single expense type must be used for all foreign properties",
+    },
+  };
 }
 
 /**

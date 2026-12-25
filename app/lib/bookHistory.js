@@ -57,7 +57,7 @@ async function storedZipOf(book, lines) {
   const taxData = await loadTaxDataForBook(book);
   const results = calculatedResultsFor(book, lines, taxData);
   const { results: checks } = runBookChecks({ book, lines, taxData, results });
-  const report = await reportOfBook(book, lines);
+  const report = reportOfBook(book, lines);
   return Buffer.from(await writeDiyaGlZip({ book, lines, report, bookchecks: JSON.parse(bookChecksJson(checks)) }));
 }
 

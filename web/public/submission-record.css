@@ -224,6 +224,12 @@
   container-type: inline-size;
 }
 @container (max-width: 34rem) {
+  .customer-copy-sheet .submission-record table.statement th.figure {
+    white-space: normal;
+  }
+  .customer-copy-sheet .submission-record table.statement td.label:not(.text-value) {
+    overflow-wrap: break-word;
+  }
   .customer-copy-sheet .submission-record table.statement td.label:has(+ td.text-value),
   .customer-copy-sheet .submission-record table.statement td.text-value {
     display: block;
@@ -235,6 +241,26 @@
     padding-top: 0.75rem;
     color: #45505e;
   }
+  /* Beside a box number, the label and its value start where a figure's label does, and the number is on the label's line. */
+  .customer-copy-sheet
+    .submission-record
+    table.statement
+    tr:not(:has(td.change))
+    td:is(.label:has(+ td.text-value), .text-value):not(:first-child) {
+    padding-left: 2mm;
+  }
+  .customer-copy-sheet .submission-record table.statement tr:has(td.text-value):not(:has(td.change)) td.box-reference {
+    padding-top: 0.75rem;
+  }
+}
+/* On the narrowest phones the figures would run past the sheet's edge at full size. */
+@media (max-width: 22rem) {
+  .customer-copy-sheet .submission-record table.statement:has(td.box-reference) {
+    font-size: 0.8125rem;
+  }
+  .customer-copy-sheet .submission-record .page:has(td.box-reference) {
+    padding: 1rem 0.5rem;
+  }
 }
 
 @media (max-width: 40rem) {
@@ -245,6 +271,13 @@
   .customer-copy-sheet .submission-record table.statement:has(td.box-reference) :is(th, td) {
     padding-left: 0.25rem;
     padding-right: 0.25rem;
+  }
+  .customer-copy-sheet
+    .submission-record
+    table.statement
+    tr:not(:has(td.change))
+    td:is(.label:has(+ td.text-value), .text-value):not(:first-child) {
+    padding-left: 0.25rem;
   }
   .customer-copy-sheet .submission-record table.statement:has(td.box-reference) :is(th, td).box-reference {
     width: auto;
@@ -460,18 +493,20 @@
     padding: 0;
   }
   .customer-copy-sheet .submission-record table.statement tr:has(td.change) td.box-reference {
-    flex: 0 0 4rem;
+    flex: 0 0 5.25rem;
   }
   .customer-copy-sheet .submission-record table.statement tr:has(td.change) td.label:not(.box-reference):not(.text-value) {
-    flex: 1 1 calc(100% - 4.75rem);
+    flex: 1 1 calc(100% - 6rem);
     min-width: 0;
     padding: 0;
     color: inherit;
   }
   .customer-copy-sheet .submission-record table.statement tr:has(td.change) td.text-value,
   .customer-copy-sheet .submission-record table.statement tr:has(td.change) td.figure {
-    flex: 1 1 auto;
-    margin-left: 4.75rem;
+    flex: 1 1 0;
+    min-width: 0;
+    margin-left: 6rem;
+    padding: 0;
     text-align: left;
   }
   .customer-copy-sheet .submission-record table.statement tr:has(td.change) td.change {

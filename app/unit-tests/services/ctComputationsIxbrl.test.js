@@ -10,7 +10,6 @@ import { loadDiyaGlData } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-
 import { calculatedResultsFor } from "@diy-accounting-uk/diya-gl/dist/app/bin/export.js";
 import { loadTaxDataForBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
 import {
-  computationLinesFromResults,
   buildCtComputations,
   loadCtCompTaxonomyConcepts,
   COMPUTATIONS_CONCEPTS,
@@ -27,6 +26,7 @@ const LINES = {
   depreciation: 13740,
   amortisation: 2500,
   entertaining: 292,
+  lossOnAssetsSold: 0,
   donations: 417,
   totalCapitalAllowances: 64000,
   adjustedProfitBeforeCapitalAllowances: 187897,
@@ -35,15 +35,16 @@ const LINES = {
 
 // The precision-code-ltd book's computation lines, as the engine works them.
 const BOOK_LINES = {
-  profitLossPerAccounts: 170924,
+  profitLossPerAccounts: 169563,
   nonTradingLoanRelationshipCredits: 275,
   depreciation: 13740,
-  amortisation: 2500,
+  amortisation: 3000,
   entertaining: 292,
+  lossOnAssetsSold: 0,
   donations: 417,
   totalCapitalAllowances: 64000,
-  adjustedProfitBeforeCapitalAllowances: 187598,
-  adjustedProfit: 123598,
+  adjustedProfitBeforeCapitalAllowances: 186820,
+  adjustedProfit: 122820,
 };
 
 const INPUT = {
@@ -72,22 +73,6 @@ function facts(document) {
 function contextXml(xml, id) {
   return xml.match(new RegExp(`<xbrli:context id="${id}">.*?</xbrli:context>`))[0];
 }
-
-describe("computationLinesFromResults", () => {
-  let results;
-  beforeAll(async () => {
-    const { book, lines } = loadDiyaGlData(BOOK_DIRECTORY);
-    results = calculatedResultsFor(book, lines, await loadTaxDataForBook(book));
-  });
-
-  test("reads the computation lines from a Company book, in whole pounds that add up", () => {
-    expect(computationLinesFromResults(results)).toEqual(BOOK_LINES);
-  });
-
-  test("refuses results with no tax working sheet", () => {
-    expect(() => computationLinesFromResults({ "PubP&L": {} })).toThrow(/only a Company \(ltd\) book/);
-  });
-});
 
 describe("buildCtComputations", () => {
   test("names each concept as the CT600 boxes do, and the box a line feeds", () => {
@@ -160,6 +145,7 @@ describe("buildCtComputations", () => {
     const lines = {
       ...LINES,
       entertaining: 0,
+      lossOnAssetsSold: 0,
       profitLossPerAccounts: -500,
       adjustedProfitBeforeCapitalAllowances: 15817,
       adjustedProfit: -48183,
@@ -175,6 +161,7 @@ describe("buildCtComputations", () => {
       adjustedProfitBeforeCapitalAllowances: 15817,
       adjustedProfit: -48183,
       entertaining: 0,
+      lossOnAssetsSold: 0,
       profitLossPerAccounts: -500,
     };
     const byName = facts(parseXmlDocument(buildCtComputations({ ...INPUT, lines })));
@@ -200,6 +187,7 @@ describe("buildCtComputations", () => {
       adjustedProfitBeforeCapitalAllowances: 15817,
       adjustedProfit: -48183,
       entertaining: 0,
+      lossOnAssetsSold: 0,
       profitLossPerAccounts: -500,
     };
     const xml = buildCtComputations({ ...INPUT, lines, losses, carryBack, tradeOutsideUk: true });
@@ -246,6 +234,7 @@ describe("buildCtComputations for one accounting period of a longer period of ac
     depreciation: 6000,
     amortisation: 0,
     entertaining: 0,
+    lossOnAssetsSold: 0,
     donations: 2000,
     adjustedProfitBeforeAccountingPeriodAdjustments: 127000,
     timeApportionment: -25121,

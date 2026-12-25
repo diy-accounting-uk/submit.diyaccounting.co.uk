@@ -64,3 +64,8 @@
 .downloads-list-name {
   flex: 1 1 16rem;
 }
+
+/* Where a form's figures came from, above the figures. */
+#recordsStatement:not(:empty) {
+  margin-bottom: 1rem;
+}

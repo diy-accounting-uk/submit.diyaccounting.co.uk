@@ -9,7 +9,8 @@
 // the file, with a button that opens them again. The quick entry links carry the period.
 // HMRC's VAT Notice 700/22 para 3.2.1 does not permit typed figures, so the boxes never take typing.
 
-import { vatFillSourceText } from "./vat-return-record.js";
+import { vatDaysOutsideText, vatFillSourceText, vatNotRefundsText } from "./vat-return-record.js";
+import { showLeftOut } from "./records-questions.js";
 import { vatBox, vatBoxFigure } from "./vat-box-labels.js";
 import { readBook } from "./book-store.js";
 import { keptBookAddress } from "./diya-gl-link.js";
@@ -216,6 +217,8 @@ function nameWorkbook({ product, fileName }) {
 
 // The pay-by line of the fill on show, drawn again when the form's period changes; null while the form is empty.
 let drawPayBy = null;
+// Off while the form cannot be submitted: a person pays only what a return asks for.
+let isPayByOff = false;
 
 // Counts the fills and empties drawn, so a book link that arrives late lands only on its own fill.
 let fillsShown = 0;
@@ -239,7 +242,8 @@ export function showEmpty() {
   drawPayBy = null;
   document.getElementById("vatPayBy")?.remove();
   document.getElementById("vatLoadedLine").textContent = "";
-  showRatesNote("typed");
+  showSchemeNotes("typed");
+  showLeftOut(document.getElementById("vatLeftOut"), [], { dateText: String });
   document.getElementById("vatChangeSourceButton").hidden = true;
   openRoutes();
   const detail = document.getElementById("vatFillSourceDetail");
@@ -259,15 +263,39 @@ const WORKED_OUT_ROUTES = new Set(["diya-gl-book", "summary-entry", "mcp-link", 
 
 // The line that a business on the VAT Flat Rate Scheme needs beside boxes that were worked out, or nothing for boxes read
 // from cells of the person's own.
-function showRatesNote(route) {
-  const text = WORKED_OUT_ROUTES.has(route)
+function ratesNoteText(route, scheme) {
+  if (!WORKED_OUT_ROUTES.has(route)) return "";
+  return scheme === "flat-rate"
     ? siteText(
+        "vat.flat-rate-followed",
+        "These boxes follow the VAT Flat Rate Scheme, at the percentage in your DIYA-GL book. Check that it is the percentage for this period before you send them.",
+      )
+    : siteText(
         "vat.flat-rate-form-note",
         "These boxes are worked out at the standard, reduced and zero rates of VAT. If your business is on the VAT Flat Rate Scheme, do not send them: your VAT workbook has the nine boxes. Choose “Change the source”, open “Your own spreadsheet?” and load Vat.xlsx, or Vatreturns.xlsx for a company. Choose the sheet of your quarter, from VATQtr1 to VATQtr5, and G9 as the cell that holds box 1.",
+      );
+}
+
+// The boxes count by date, and only the person knows whether that date is the invoice's or the payment's.
+function paymentDatesText(route) {
+  return WORKED_OUT_ROUTES.has(route)
+    ? siteText(
+        "vat.payment-dates-note",
+        "These boxes count each sale and purchase on the date that your records give it. On the VAT Cash Accounting Scheme, that must be the day it was paid. If your records hold invoice dates, do not send these boxes.",
       )
     : "";
-  const note = document.getElementById("vatRatesNote");
-  if (note.textContent !== text) note.textContent = text;
+}
+
+function showSchemeNotes(route, scheme) {
+  const notes = { vatRatesNote: ratesNoteText(route, scheme), vatPaymentDatesNote: paymentDatesText(route) };
+  Object.entries(notes).forEach(([id, text]) => {
+    const note = document.getElementById(id);
+    if (note.textContent !== text) note.textContent = text;
+  });
+  const schemes = document.getElementById("vatSchemes");
+  schemes.hidden = !Object.values(notes).some(Boolean);
+  // A business that its own records put on a scheme reads the scheme's words with no press.
+  schemes.open = scheme === "flat-rate";
 }
 
 /** Shows the boxes empty after a change of period, with the line that names the period they were filled for and the form's. */
@@ -280,10 +308,12 @@ export function showEmptied(message) {
  * Shows the boxes after a fill, as a statement.
  * @param {object} fillSource - the fill record books-import.js keeps
  * @param {Object<string, string>} cells - the cell each box came from, by field id, where a spreadsheet route knows it
- * @param {{periodStart?: string, periodEnd: string, dateText: (isoDate: string) => string}} page
+ * @param {{periodStart?: string, periodEnd: string, dateText: (isoDate: string) => string, scheme?: string, leftOut?: object[], leftOutCount?: number}} page -
+ *   scheme, leftOut and leftOutCount: what the VAT return worked out from a DIYA-GL book says of itself
  */
-export async function showFilled(fillSource, cells, { periodStart, periodEnd, dateText }) {
-  showRatesNote(fillSource.route);
+export async function showFilled(fillSource, cells, { periodStart, periodEnd, dateText, scheme, leftOut = [], leftOutCount }) {
+  showSchemeNotes(fillSource.route, scheme);
+  showLeftOut(document.getElementById("vatLeftOut"), leftOut, { count: leftOutCount, dateText });
   fillsShown += 1;
   const thisFill = fillsShown;
   const section = document.getElementById("vatBoxes");
@@ -308,6 +338,7 @@ export async function showFilled(fillSource, cells, { periodStart, periodEnd, da
   nameWorkbook(fillSource);
   drawPayBy = (formPeriodEnd) => {
     document.getElementById("vatPayBy")?.remove();
+    if (isPayByOff) return;
     const line = payByLine(fillSource.periodEnd ?? formPeriodEnd, dateText);
     figureCell("netVatDue").append(element("p", { id: "vatPayBy", class: "vat-pay-by" }, line));
   };
@@ -316,6 +347,7 @@ export async function showFilled(fillSource, cells, { periodStart, periodEnd, da
   const detail = document.getElementById("vatFillSourceDetail");
   detail.replaceChildren(
     element("p", { id: "vatFillSourceLine", class: "vat-source-line" }, vatFillSourceText(fillSource, dateText)),
+    ...answerLines(fillSource, dateText),
     linkList(recordsLinks(fillSource)),
   );
   detail.hidden = false;
@@ -325,11 +357,24 @@ export async function showFilled(fillSource, cells, { periodStart, periodEnd, da
   detail.querySelector(".vat-records-links-list").replaceWith(linkList(recordsLinks(fillSource, { book })));
 }
 
+function answerLines(fillSource, dateText) {
+  const lines = { vatDaysOutsideLine: vatDaysOutsideText(fillSource, dateText), vatNotRefundsLine: vatNotRefundsText(fillSource) };
+  return Object.entries(lines)
+    .filter(([, text]) => text)
+    .map(([id, text]) => element("p", { id, class: "vat-source-line" }, text));
+}
+
 /** Points the quick entry links at the reader's site and the period the form names, and dates the pay-by line from it. */
 export function showPeriod(periodStart, periodEnd) {
   drawPayBy?.(periodEnd);
   document.getElementById("vatQuickEntryLink").href = quickEntryHref("se", periodStart, periodEnd);
   document.getElementById("vatQuickEntryCompanyLink").href = quickEntryHref("ltd", periodStart, periodEnd);
+}
+
+/** Takes the pay-by line away while the form cannot be submitted, and puts it back after. */
+export function setPayByOff(isOff, periodEnd) {
+  isPayByOff = isOff;
+  drawPayBy?.(periodEnd);
 }
 
 /** The confirmation's links to the records the return was filed from. */

@@ -276,7 +276,8 @@ jobs:
           rm -f "$RUNNER_TEMP/bundle.txt"
 
       # The private repository accepts signed commits only, and GitHub signs a commit made through its
-      # API. The script and git name private commits, so their output goes to /dev/null. The commit is
+      # API. The script and git name private commits, so their output stays out of the log, except the
+      # script's line with the refused call, its HTTP status and the error's type. The commit is
       # refused when main moved after the checkout: the step takes the new main under the report, which
       # keeps the commits that landed in between, and tries once more.
       - name: Commit the report
@@ -286,21 +287,29 @@ jobs:
         run: |
           set -euo pipefail
           MESSAGE_FILE="$RUNNER_TEMP/commit-message.txt"
+          ERROR_FILE="$RUNNER_TEMP/commit-error.txt"
           printf 'Nightly dashboard review %s\n' "$(date -u +%F)" > "$MESSAGE_FILE"
           commit_report() {
             "$GITHUB_WORKSPACE/scripts/github-api-commit.sh" --repo "$PRIVATE_REPO" --branch main \
-              --base-sha "$(git rev-parse HEAD)" --message-file "$MESSAGE_FILE" > /dev/null 2>&1
+              --base-sha "$(git rev-parse HEAD)" --message-file "$MESSAGE_FILE" > /dev/null 2> "$ERROR_FILE"
+          }
+          print_refused_call() {
+            grep -E '^github-api-commit: call=[A-Za-z-]+ http-status=([0-9]{3}|none) type=[A-Za-z_-]+$' "$ERROR_FILE" ||
+              echo "github-api-commit: stopped outside its API calls"
           }
           if ! commit_report; then
             if ! git fetch origin main > /dev/null 2>&1; then
+              print_refused_call
               echo "::error::The commit was refused and main could not be fetched."
               exit 1
             fi
             if [ "$(git rev-parse FETCH_HEAD)" = "$(git rev-parse HEAD)" ]; then
+              print_refused_call
               echo "::error::The commit was refused and main has not moved."
               exit 1
             fi
             if ! git reset --keep FETCH_HEAD > /dev/null 2>&1 || ! commit_report; then
+              print_refused_call
               echo "::error::The commit was refused again after main moved."
               exit 1
             fi

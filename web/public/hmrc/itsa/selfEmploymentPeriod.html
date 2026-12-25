@@ -54,7 +54,6 @@
         </div>
         <div id="searchCriteriaContainer">
           <h2>Create a period summary</h2>
-          <div id="booksImport"></div>
           <form id="itsaSelfEmploymentPeriodForm" novalidate>
             <div class="form-group">
               <label for="nino">National Insurance number</label>
@@ -92,10 +91,8 @@
 
             <div id="loadCurrentTotalGroup" class="form-group" style="display: none">
               <button type="button" id="loadCurrentTotalBtn" class="secondary-button">Load current total from HMRC</button>
-              <p class="hint">
-                This tax year reports one running total rather than four separate quarters. Load what HMRC already has before editing it to
-                the new total.
-              </p>
+              <p class="hint">See what HMRC already has for this year, to compare it with your records.</p>
+              <div id="currentTotal"></div>
             </div>
 
             <div id="periodDatesGroup" class="form-group">
@@ -119,48 +116,85 @@
               not just this quarter.
             </p>
 
-            <div class="form-group">
-              <label for="turnover">Turnover</label>
-              <p id="turnover-hint" class="hint">
-                The takings, fees, sales or money earned by the business for this period. Enter 0 if none.
+            <section id="recordsFigures" class="form-section vat-boxes vat-boxes--empty" aria-labelledby="booksImportHeading">
+              <p class="hint vat-hmrc-notice">
+                <a href="https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/create-digital-records" rel="noopener"
+                  >HMRC does not permit figures copied by hand from your records</a
+                >. They come through a digital link: load your DIY Accounting spreadsheet or your DIYA-GL book (one business's sales,
+                purchases and bank lines). To change a figure, change your records and load them again.
               </p>
-              <p id="turnover-money-hint" class="hint">For example, £600 or £193.54</p>
-              <div class="input-prefix input-prefix--amount">
-                <span class="prefix">£</span>
-                <input
-                  type="text"
-                  id="turnover"
-                  name="turnover"
-                  value="0"
-                  required
-                  aria-describedby="turnover-hint turnover-money-hint"
-                  inputmode="decimal"
-                  data-money="pounds-and-pence"
-                  data-money-min="0"
-                />
+              <div id="recordsQuestion" class="records-question" role="region" aria-labelledby="recordsQuestionIntro" hidden></div>
+              <div id="booksImport"></div>
+              <p data-records-line class="vat-loaded__line" role="status" tabindex="-1"></p>
+              <div data-records-figures hidden>
+                <table class="ledger ledger--one-year">
+                  <thead>
+                    <tr>
+                      <th scope="col">Income</th>
+                      <th scope="col" class="ledger__figure">Amount (£)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row">
+                        <label for="turnover">Turnover</label>
+                        <p id="turnover-hint" class="hint">The takings, fees, sales or money earned by the business.</p>
+                      </th>
+                      <td class="ledger__figure">
+                        <div class="input-prefix input-prefix--amount">
+                          <span class="prefix" aria-hidden="true">£</span
+                          ><input
+                            type="text"
+                            id="turnover"
+                            name="turnover"
+                            value=""
+                            required
+                            readonly
+                            autocomplete="off"
+                            aria-describedby="turnover-hint"
+                            inputmode="decimal"
+                            data-money="pounds-and-pence"
+                            data-money-min="0"
+                          />
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <th scope="row">
+                        <label for="otherIncome">Other income</label>
+                        <p id="otherIncome-hint" class="hint">Business income that is not a sale.</p>
+                      </th>
+                      <td class="ledger__figure">
+                        <div class="input-prefix input-prefix--amount">
+                          <span class="prefix" aria-hidden="true">£</span
+                          ><input
+                            type="text"
+                            id="otherIncome"
+                            name="otherIncome"
+                            value=""
+                            readonly
+                            autocomplete="off"
+                            aria-describedby="otherIncome-hint"
+                            inputmode="decimal"
+                            data-money="pounds-and-pence"
+                            data-money-min="0"
+                          />
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div id="expenseBasis" hidden></div>
+                <div id="expenseFields"></div>
               </div>
-            </div>
-
-            <div class="form-group">
-              <label for="otherIncome">Other income</label>
-              <p id="otherIncome-money-hint" class="hint">For example, £600 or £193.54</p>
-              <div class="input-prefix input-prefix--amount">
-                <span class="prefix">£</span>
-                <input
-                  type="text"
-                  id="otherIncome"
-                  name="otherIncome"
-                  value="0"
-                  aria-describedby="otherIncome-money-hint"
-                  inputmode="decimal"
-                  data-money="pounds-and-pence"
-                  data-money-min="0"
-                />
-              </div>
-            </div>
+              <div id="recordsLeftOut" class="records-note" hidden></div>
+              <div id="recordsDifferences" class="records-note" hidden></div>
+              <div data-records-source hidden></div>
+            </section>
 
             <div class="form-group">
               <label for="taxTakenOffTradingIncome">Tax taken off trading income</label>
+              <p class="not-from-records"><strong>Not from your records.</strong> Type it here.</p>
               <p id="taxTakenOffTradingIncome-hint" class="hint">
                 Tax already deducted from your trading income before you were paid, such as under the Construction Industry Scheme. Leave
                 blank if none.
@@ -179,8 +213,6 @@
                 />
               </div>
             </div>
-
-            <div id="expenseFields"></div>
 
             <!-- Developer Test Scenario Section -->
             <div id="developerSection" class="form-group" style="display: none">
@@ -214,6 +246,8 @@
         </div>
       </div>
 
+      <div id="checkPage" class="results-container" style="display: none"></div>
+
       <!-- Results Display -->
       <div id="selfEmploymentPeriodResults" class="results-container" style="display: none">
         <div class="button-group">
@@ -234,6 +268,8 @@
     <script src="../../lib/carried-identifiers.js"></script>
     <script src="../../lib/toml-parser.js"></script>
     <script src="../../lib/money-input.js"></script>
+    <script src="../../lib/money-format.js"></script>
+    <script src="../../lib/hmrc-field-table.js"></script>
     <script src="../../lib/form-errors.js"></script>
     <script src="../../lib/hmrc-scope-check.js"></script>
     <script src="../../lib/itsaSubmissionModel.js"></script>
@@ -246,6 +282,7 @@
     <script src="../../widgets/signed-out-panel.js"></script>
     <script src="../../widgets/pass-redeemer.js"></script>
     <script src="../../lib/long-date.js"></script>
+    <script src="../../lib/records-fill-rules.js"></script>
     <script src="../../widgets/books-import.js"></script>
     <script src="../../widgets/handoff-arrival.js"></script>
     <script src="../../widgets/submission-cost.js"></script>

@@ -217,6 +217,36 @@ describe("System: async request persistence with dynalite", () => {
     expect(await claimSubmissionLock("test-lock-user", lockId, "req-3", asyncRequestsTableName, { now: later })).toEqual({ claimed: true });
   });
 
+  async function secondsToLiveOf(userId, lockId) {
+    const { DynamoDBClient } = await import("@aws-sdk/client-dynamodb");
+    const { DynamoDBDocumentClient, GetCommand } = await import("@aws-sdk/lib-dynamodb");
+    const { hashSub } = await import("@app/services/subHasher.js");
+    const client = DynamoDBDocumentClient.from(new DynamoDBClient({}));
+    const Key = { hashedSub: hashSub(userId), requestId: lockId };
+    const { Item } = await client.send(new GetCommand({ TableName: asyncRequestsTableName, Key }));
+    return Item.ttl ? Item.ttl - Date.now() / 1000 : null;
+  }
+
+  it("the lock of a refused return, whose key names the UTR, goes an hour after it is given back, unless the return is sent again", async () => {
+    const { claimSubmissionLock, holdSubmissionLock, releaseSubmissionLock, ctReturnLockId } =
+      await import("@app/data/dynamoDbAsyncRequestRepository.js");
+    const lockId = ctReturnLockId({ utr: "8596148860", periodStart: "2026-04-01", periodEnd: "2027-03-31" });
+    const days = 24 * 60 * 60;
+    const until = () => new Date(Date.now() + 31 * days * 1000).toISOString();
+    await claimSubmissionLock("test-refused", lockId, "req-1", asyncRequestsTableName);
+    await holdSubmissionLock("test-refused", lockId, "req-1", { holder: "CORR1", lockedUntil: until() }, asyncRequestsTableName);
+    expect(await secondsToLiveOf("test-refused", lockId)).toBeGreaterThan(30 * days);
+
+    await releaseSubmissionLock("test-refused", lockId, "CORR1", asyncRequestsTableName);
+    expect(await secondsToLiveOf("test-refused", lockId)).toBeLessThanOrEqual(3600);
+
+    const tabs = ["tab-1", "tab-2"].map((tab) => claimSubmissionLock("test-refused", lockId, tab, asyncRequestsTableName));
+    expect((await Promise.all(tabs)).filter(({ claimed }) => claimed)).toHaveLength(1);
+    const { heldBy } = await claimSubmissionLock("test-refused", lockId, "tab-3", asyncRequestsTableName);
+    await holdSubmissionLock("test-refused", lockId, heldBy, { holder: "CORR2", lockedUntil: until() }, asyncRequestsTableName);
+    expect(await secondsToLiveOf("test-refused", lockId)).toBeGreaterThan(30 * days);
+  });
+
   it("a Company Tax Return's lock passes to its correlation ID while pending, holds for good once accepted, and no other request takes it", async () => {
     const { claimSubmissionLock, holdSubmissionLock, releaseSubmissionLock, ctReturnLockId, LOCK_HELD_FOR_GOOD } =
       await import("@app/data/dynamoDbAsyncRequestRepository.js");
@@ -243,6 +273,7 @@ describe("System: async request persistence with dynalite", () => {
       ),
     ).toBe(true);
     await releaseSubmissionLock("test-ct-user", lockId, "req-2", asyncRequestsTableName);
+    expect(await secondsToLiveOf("test-ct-user", lockId)).toBeNull();
     const muchLater = new Date(now.getTime() + 400 * 24 * 60 * 60 * 1000);
     expect(await claimSubmissionLock("test-ct-user", lockId, "req-3", asyncRequestsTableName, { now: muchLater })).toEqual({
       claimed: false,

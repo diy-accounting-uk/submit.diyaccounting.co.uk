@@ -14,6 +14,7 @@ import { readFileSync } from "node:fs";
 
 import { z } from "zod";
 
+import { settleLineSide } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-edits.js";
 import { recordChange } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-history.js";
 import { readBookSource } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
 import { TOOLS as DIYA_GL_TOOLS } from "@diy-accounting-uk/diya-gl/dist/app/lib/mcp/diya-gl-tools.js";
@@ -21,7 +22,7 @@ import { productOf } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workb
 import { PRODUCTS, productModule } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
 import { BANK_STATEMENT_PRESETS, importStatement, xlsxStatementRows } from "@diy-accounting-uk/diya-gl/dist/app/lib/statement-import.js";
 
-import { bookWithRates, reportOfBook, withoutAddedRates } from "../../app/services/bookReport.js";
+import { reportOfBook } from "../../app/services/bookReport.js";
 import { declaresFlatRateScheme, withFlatRateScheme } from "../../app/services/vatFlatRate.js";
 import { listBookMetadata, loadedBookSummary, newCloudBookId, putCloudZip, readCloudVersion, saveBook } from "./book-tools.js";
 import { publicBaseUrl } from "./handoff-tools.js";
@@ -40,9 +41,9 @@ export const LINE_SCHEMA = JSON.parse(
 
 export const DOWNLOAD_FORMATS = ["xlsx", "zip", "diya-gl-zip", "json"];
 
-// Who reads a statement in through the hosted connector and the route, as the book's history names them.
-const STATEMENT_IMPORT_AUTHOR = "DIY Accounting Submit MCP";
-const STATEMENT_IMPORT_VIA = "hosted-mcp";
+// Who makes a change that the connector records itself, and the route, as the book's history names them.
+export const CONNECTOR_AUTHOR = "DIY Accounting Submit MCP";
+export const CONNECTOR_VIA = "hosted-mcp";
 
 export const STALE_BOOK_MESSAGE =
   "The DIYA-GL book changed in your account since it was opened. Open it again with open_book and make the change again.";
@@ -121,15 +122,24 @@ function versionList(metadata) {
 }
 
 // Applies named edits through the published edit_lines handler, saves the result as the book's next
-// version under the tool's name, and answers the summary, the version and the figures that moved.
-async function applyEdits(session, tool, edits) {
+// version under the tool's name, and answers the summary, the version and the figures that moved. further, when
+// given, takes the edited book and lines before the save, and refuses them or answers a further change of them, with the
+// figures that moved when the change moves any.
+export async function applyEdits(session, tool, edits, further) {
   const { bookId, clientId } = requireCloudBook(session);
-  const rated = await bookWithRates(session.book);
-  const edited = DIYA_GL_TOOLS.edit_lines.handler({ book: null, lines: null }, { edits, book: rated, lines: session.lines });
-  const candidate = candidateSession(session, withoutAddedRates(edited.book, rated, session.book), edited.lines);
-  const saved = await saveCandidate(candidate, { bookId, clientId, change: { tool, editCount: edits.length } });
+  const start = { book: session.book, lines: session.lines };
+  const edited =
+    edits.length > 0 ? DIYA_GL_TOOLS.edit_lines.handler({ book: null, lines: null }, { edits, ...start }) : { ...start, movedFigures: [] };
+  const changed = further ? further(edited) : edited;
+  const { book, lines } = changed;
+  const candidate = candidateSession(session, book, lines);
+  const saved = await saveCandidate(candidate, { bookId, clientId, change: { tool, editCount: Math.max(edits.length, 1) } });
   adopt(session, candidate);
-  return { ...(await summaryOf(session, saved.version)), previousVersion: saved.version - 1, movedFigures: edited.movedFigures };
+  return {
+    ...(await summaryOf(session, saved.version)),
+    previousVersion: saved.version - 1,
+    movedFigures: changed.movedFigures ?? edited.movedFigures,
+  };
 }
 
 // A field of the line format as a typed input, described in the format's own words.
@@ -203,6 +213,31 @@ export function nextEntryNumber(lines = []) {
   return `TXN-${String(highest + 1).padStart(width, "0")}`;
 }
 
+// The side of each journal's own entries. The books read a refund by its documentType alone, so an entry on the other side that
+// is no credit note would count as one more sale or purchase.
+const OWN_SIDE = { sales: "C", purchases: "D" };
+
+function withPlainSide(line) {
+  const own = OWN_SIDE[line.sourceJournalID];
+  if (!own || line.debitCreditCode === undefined) return line;
+  const { debitCreditCode, ...rest } = line;
+  if (debitCreditCode === own) return rest;
+  if (line.documentType === "credit-note") return line;
+  const entry = line.sourceJournalID === "sales" ? "sale" : "purchase";
+  throw new Error(
+    `This ${entry} is on ${debitCreditCode}, the side of a refund, and it is no credit note. A refund is a credit note: give ` +
+      `documentType credit-note and leave debitCreditCode out. For an ordinary ${entry}, leave debitCreditCode out. Nothing was saved.`,
+  );
+}
+
+/** Adds one line, in the format's own field names, to a journal of the open book; further is applyEdits' own. */
+export async function addLine(session, { journal, edit, tool }, fields, further) {
+  const line = withPlainSide({ ...fields, sourceJournalID: journal });
+  line.entryNumber ||= nextEntryNumber(session.lines);
+  const answer = await applyEdits(session, tool, [{ edit, params: { line } }], further);
+  return { entryNumber: line.entryNumber, ...answer };
+}
+
 // A tool that adds one line to a journal of the open book. A line the caller gives no entry number takes the
 // next free one, so change_line, remove_line and reverse_entry can find it; the answer names the number.
 function addLineTool({ journal, edit, tool, title, description, required = LINE_REQUIRED, leaveOut }) {
@@ -211,16 +246,11 @@ function addLineTool({ journal, edit, tool, title, description, required = LINE_
     annotations: CHANGES_OUTSIDE_UNDOABLE,
     description: `${description} A line given no entryNumber takes the next free one, which the answer names.`,
     inputSchema: lineInputSchema({ required, leaveOut }),
-    handler: async (session, fields = {}) => {
-      const line = { ...lineOfInput(fields), sourceJournalID: journal };
-      line.entryNumber ||= nextEntryNumber(session.lines);
-      const answer = await applyEdits(session, tool, [{ edit, params: { line } }]);
-      return { entryNumber: line.entryNumber, ...answer };
-    },
+    handler: (session, fields = {}) => addLine(session, { journal, edit, tool }, lineOfInput(fields)),
   };
 }
 
-const SAVED_AS_NEXT_VERSION =
+export const SAVED_AS_NEXT_VERSION =
   "It saves the DIYA-GL book in the person's DIY Accounting Submit account as its next version and answers the book's " +
   "summary, the version and the figures that moved; undo_book_change takes the change back. A refused change saves " +
   "nothing. It does not file anything.";
@@ -242,18 +272,37 @@ const LINE_CHANGES = [
   { field: "documentReference", edit: "setLineReference", params: ({ documentReference }) => ({ documentReference }) },
 ];
 
-async function changeLine(session, fields = {}) {
+// Settles a sale entered as a debit, or a purchase entered as a credit, by what the person says it is.
+function withSettledSide(session, { book, lines }, { entryNumber, isRefund }, further = (settled) => settled) {
+  const settled = further(
+    recordChange({
+      before: { book, lines },
+      after: { book, lines: settleLineSide(book, lines, { entryNumber, isRefund }) },
+      op: "settleLineSide",
+      by: CONNECTOR_AUTHOR,
+      via: CONNECTOR_VIA,
+      tool: "change_line",
+    }),
+  );
+  return { ...settled, movedFigures: movedFigures(reportOfBook(session.book, session.lines), reportOfBook(settled.book, settled.lines)) };
+}
+
+/** Changes one line of the open book. further is applyEdits' own, and stands alone when no field of LINE_CHANGES is given. */
+export async function changeLine(session, fields = {}, further) {
   const { entryNumber } = fields;
   if (!entryNumber) throw new Error("change_line requires entryNumber");
   const chosen = LINE_CHANGES.filter(({ field }) => fields[field] !== undefined);
-  if (chosen.length === 0) {
-    throw new Error(`change_line needs at least one field to change: ${LINE_CHANGES.map(({ field }) => field).join(", ")}`);
+  const settlesSide = fields.isRefund !== undefined;
+  if (chosen.length === 0 && !settlesSide && !further) {
+    const names = [...LINE_CHANGES.map(({ field }) => field), "isRefund"];
+    throw new Error(`change_line needs at least one field to change: ${names.join(", ")}`);
   }
   if (fields.quantity && !fields.unit) throw new Error("change_line needs unit with a quantity above nil");
   return applyEdits(
     session,
     "change_line",
     chosen.map(({ edit, params }) => ({ edit, params: { entryNumber, ...params(fields) } })),
+    settlesSide ? (edited) => withSettledSide(session, edited, fields, further) : further,
   );
 }
 
@@ -451,8 +500,15 @@ const LINE_EDIT_TOOLS = {
       unit: lineField("measurableUnitOfMeasure").optional(),
       quantityDescription: z.string().optional().describe("What the quantity measures; miles take the book's own words"),
       documentReference: z.string().optional().describe("The new invoice or receipt number"),
+      isRefund: z
+        .boolean()
+        .optional()
+        .describe(
+          "For an entry that derive_vat_return lists in sideUnclear, or that the check book-sale-or-purchase-side names, after the " +
+            "person has said what it is: true makes it a credit note, false keeps it as an ordinary sale or purchase",
+        ),
     },
-    handler: changeLine,
+    handler: (session, fields) => changeLine(session, fields),
   },
   remove_line: editTool({
     edit: "removeLine",
@@ -623,17 +679,17 @@ export async function saveNewBook(session, book, lines, { clientId, change }) {
   return summaryOf(session, saved.version);
 }
 
-async function newBook(session, { product, businessName, yearEnd, vatRegistered, clientId } = {}) {
-  const started = await DIYA_GL_TOOLS.new_book.handler({ book: null, lines: null }, { product, businessName, yearEnd, vatRegistered });
+export async function newBook(session, { product, businessName, yearEnd, vatRegistered, property = [], clientId } = {}) {
+  const started = await DIYA_GL_TOOLS.new_book.handler(
+    { book: null, lines: null },
+    { product, businessName, yearEnd, vatRegistered, property },
+  );
   return saveNewBook(session, started.book, started.lines, { clientId, change: { tool: "new_book" } });
 }
 
 async function rollForward(session) {
   const { bookId: priorBookId, clientId } = requireCloudBook(session);
-  const rolled = await DIYA_GL_TOOLS.roll_forward.handler(
-    { book: null, lines: null },
-    { book: await bookWithRates(session.book), lines: session.lines },
-  );
+  const rolled = await DIYA_GL_TOOLS.roll_forward.handler({ book: null, lines: null }, { book: session.book, lines: session.lines });
   // The library's next year has the tax tables of its own year and drops what the book says of the VAT scheme.
   const book = declaresFlatRateScheme(session.book) ? withFlatRateScheme(rolled.book) : rolled.book;
   return {
@@ -678,7 +734,7 @@ async function undoBookChange(session, { toVersion } = {}) {
     throw saveRefusal(error);
   }
 
-  const moved = movedFigures(await reportOfBook(session.book, session.lines), await reportOfBook(book, lines));
+  const moved = movedFigures(reportOfBook(session.book, session.lines), reportOfBook(book, lines));
   const candidate = candidateSession(session, book, lines);
   candidate.cloud = { bookId, clientId: clientId ?? null, etag: written.latestETag };
   adopt(session, candidate);
@@ -765,8 +821,8 @@ async function importStatementHosted(session, params = {}) {
     before: { book: session.book, lines: session.lines },
     after: { book: imported.book, lines: nextLines },
     op: "importStatement",
-    by: STATEMENT_IMPORT_AUTHOR,
-    via: STATEMENT_IMPORT_VIA,
+    by: CONNECTOR_AUTHOR,
+    via: CONNECTOR_VIA,
     tool: "import_statement",
   });
   const candidate = candidateSession(session, recorded.book, recorded.lines);

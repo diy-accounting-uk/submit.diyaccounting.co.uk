@@ -138,10 +138,10 @@
               >
                 Llwytho’r cyfanswm presennol gan CThEF
               </button>
-              <p data-i18n="itsa-se-amend.this-tax-year-reports-one-running-1d31a0" class="hint">
-                Mae’r flwyddyn dreth hon yn rhoi gwybod am un cyfanswm parhaus yn hytrach na set o gyflwyniadau i’w diwygio. Llwythwch ef
-                cyn ei olygu i’r cyfanswm newydd.
+              <p data-i18n="itsa-se-amend.see-what-hmrc-already-has-for-0ee28e" class="hint">
+                Gweld yr hyn sydd gan CThEF eisoes ar gyfer y flwyddyn hon, i’w gymharu â’ch cofnodion.
               </p>
+              <div id="currentTotal"></div>
             </div>
 
             <p data-i18n="itsa-se-amend.this-tax-year-reports-a-running-b58cda" id="cumulativeMoneyNote" class="hint" style="display: none">
@@ -149,51 +149,102 @@
               hyd yma, nid y chwarter hwn yn unig.
             </p>
 
-            <div class="form-group">
-              <label data-i18n="itsa-se-amend.turnover-8ecaf1" for="turnover">Trosiant</label>
-              <p data-i18n="itsa-se-amend.the-corrected-takings-fees-sales-or-fafaaf" id="turnover-hint" class="hint">
-                Y derbyniadau, ffioedd, gwerthiannau neu’r arian wedi’u cywiro a enillwyd gan y busnes ar gyfer y cyfnod hwn.
+            <div id="periodEndGroup" class="form-group" style="display: none">
+              <label data-i18n="itsa-se-amend.period-end-date-7ad085" for="periodEndDate">Dyddiad gorffen y cyfnod</label>
+              <p data-i18n="itsa-se-amend.the-last-day-the-corrected-total-e70562" id="periodEndDate-hint" class="hint">
+                Y diwrnod olaf y mae’r cyfanswm wedi’i gywiro yn ei gwmpasu. Gadewch ef yn wag os yw’r busnes hwn yn rhoi gwybod bob
+                blwyddyn.
               </p>
-              <p data-i18n="itsa-se-amend.for-example-600-or-193-54-59a197" id="turnover-money-hint" class="hint">
-                Er enghraifft, £600 neu £193.54
-              </p>
-              <div class="input-prefix input-prefix--amount">
-                <span class="prefix">£</span>
-                <input
-                  type="text"
-                  id="turnover"
-                  name="turnover"
-                  aria-describedby="turnover-hint turnover-money-hint"
-                  inputmode="decimal"
-                  data-money="pounds-and-pence"
-                  data-money-min="0"
-                />
-              </div>
+              <input type="date" id="periodEndDate" name="periodEndDate" aria-describedby="periodEndDate-hint" />
             </div>
 
-            <div class="form-group">
-              <label data-i18n="itsa-se-amend.other-income-fc7b7b" for="otherIncome">Incwm arall</label>
-              <p data-i18n="itsa-se-amend.for-example-600-or-193-54-59a197" id="otherIncome-money-hint" class="hint">
-                Er enghraifft, £600 neu £193.54
+            <section id="recordsFigures" class="form-section vat-boxes vat-boxes--empty" aria-labelledby="booksImportHeading">
+              <p data-i18n="itsa-se-amend.hmrc-does-not-permit-figures-copied-4c99bc" class="hint vat-hmrc-notice">
+                <a href="https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/create-digital-records" rel="noopener"
+                  >Nid yw CThEF yn caniatáu ffigurau wedi’u copïo â llaw o’ch cofnodion</a
+                >. Maent yn dod drwy gyswllt digidol: llwythwch eich taenlen DIY Accounting neu eich llyfr DIYA-GL (gwerthiannau, pryniannau
+                a llinellau banc un busnes). I newid ffigur, newidiwch eich cofnodion a’u llwytho eto.
               </p>
-              <div class="input-prefix input-prefix--amount">
-                <span class="prefix">£</span>
-                <input
-                  type="text"
-                  id="otherIncome"
-                  name="otherIncome"
-                  aria-describedby="otherIncome-money-hint"
-                  inputmode="decimal"
-                  data-money="pounds-and-pence"
-                  data-money-min="0"
-                />
+              <div id="recordsQuestion" class="records-question" role="region" aria-labelledby="recordsQuestionIntro" hidden></div>
+              <div id="booksImport"></div>
+              <p data-records-line class="vat-loaded__line" role="status" tabindex="-1"></p>
+              <div data-records-figures hidden>
+                <table class="ledger ledger--one-year">
+                  <thead>
+                    <tr>
+                      <th data-i18n="itsa-se-amend.income-51595d" scope="col">Incwm</th>
+                      <th data-i18n="itsa-se-amend.amount-2d7841" scope="col" class="ledger__figure">Swm (£)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row">
+                        <label data-i18n="itsa-se-amend.turnover-8ecaf1" for="turnover">Trosiant</label>
+                        <p data-i18n="itsa-se-amend.the-takings-fees-sales-or-money-882956" id="turnover-hint" class="hint">
+                          Y derbyniadau, ffioedd, gwerthiannau neu arian a enillwyd gan y busnes.
+                        </p>
+                      </th>
+                      <td class="ledger__figure">
+                        <div class="input-prefix input-prefix--amount">
+                          <span class="prefix" aria-hidden="true">£</span
+                          ><input
+                            type="text"
+                            id="turnover"
+                            name="turnover"
+                            value=""
+                            required
+                            readonly
+                            autocomplete="off"
+                            aria-describedby="turnover-hint"
+                            inputmode="decimal"
+                            data-money="pounds-and-pence"
+                            data-money-min="0"
+                          />
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <th scope="row">
+                        <label data-i18n="itsa-se-amend.other-income-fc7b7b" for="otherIncome">Incwm arall</label>
+                        <p data-i18n="itsa-se-amend.business-income-that-is-not-a-dafaf1" id="otherIncome-hint" class="hint">
+                          Incwm busnes nad yw’n werthiant.
+                        </p>
+                      </th>
+                      <td class="ledger__figure">
+                        <div class="input-prefix input-prefix--amount">
+                          <span class="prefix" aria-hidden="true">£</span
+                          ><input
+                            type="text"
+                            id="otherIncome"
+                            name="otherIncome"
+                            value=""
+                            readonly
+                            autocomplete="off"
+                            aria-describedby="otherIncome-hint"
+                            inputmode="decimal"
+                            data-money="pounds-and-pence"
+                            data-money-min="0"
+                          />
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div id="expenseBasis" hidden></div>
+                <div id="expenseFields"></div>
               </div>
-            </div>
+              <div id="recordsLeftOut" class="records-note" hidden></div>
+              <div id="recordsDifferences" class="records-note" hidden></div>
+              <div data-records-source hidden></div>
+            </section>
 
             <div class="form-group">
               <label data-i18n="itsa-se-amend.tax-taken-off-trading-income-6d038e" for="taxTakenOffTradingIncome"
                 >Treth a ddidynnwyd o incwm masnachu</label
               >
+              <p data-i18n="itsa-se-amend.not-from-your-records-type-it-595c80" class="not-from-records">
+                <strong>Nid o’ch cofnodion.</strong> Teipiwch ef yma.
+              </p>
               <p data-i18n="itsa-se-amend.tax-already-deducted-from-your-trading-559a47" id="taxTakenOffTradingIncome-hint" class="hint">
                 Treth a ddidynnwyd eisoes o’ch incwm masnachu cyn i chi gael eich talu, er enghraifft o dan Gynllun y Diwydiant Adeiladu.
                 Gadewch yn wag os nad oes dim.
@@ -211,42 +262,6 @@
                   inputmode="decimal"
                   data-money="pounds-and-pence"
                   data-money-min="0"
-                />
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label data-i18n="itsa-se-amend.cost-of-goods-762f53" for="costOfGoods">Cost nwyddau</label>
-              <p data-i18n="itsa-se-amend.for-example-600-or-193-54-59a197" id="costOfGoods-money-hint" class="hint">
-                Er enghraifft, £600 neu £193.54
-              </p>
-              <div class="input-prefix input-prefix--amount">
-                <span class="prefix">£</span>
-                <input
-                  type="text"
-                  id="costOfGoods"
-                  name="costOfGoods"
-                  aria-describedby="costOfGoods-money-hint"
-                  inputmode="decimal"
-                  data-money="pounds-and-pence"
-                />
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label data-i18n="itsa-se-amend.other-expenses-5caefb" for="otherExpenses">Treuliau eraill</label>
-              <p data-i18n="itsa-se-amend.for-example-600-or-193-54-59a197" id="otherExpenses-money-hint" class="hint">
-                Er enghraifft, £600 neu £193.54
-              </p>
-              <div class="input-prefix input-prefix--amount">
-                <span class="prefix">£</span>
-                <input
-                  type="text"
-                  id="otherExpenses"
-                  name="otherExpenses"
-                  aria-describedby="otherExpenses-money-hint"
-                  inputmode="decimal"
-                  data-money="pounds-and-pence"
                 />
               </div>
             </div>
@@ -279,6 +294,8 @@
           </form>
         </div>
       </div>
+
+      <div id="checkPage" class="results-container" style="display: none"></div>
 
       <!-- Results Display -->
       <div id="periodAmendResults" class="results-container" style="display: none">
@@ -327,9 +344,12 @@
     <script src="../../../lib/carried-identifiers.js"></script>
     <script src="../../../lib/toml-parser.js"></script>
     <script src="../../../lib/money-input.js"></script>
+    <script src="../../../lib/money-format.js"></script>
+    <script src="../../../lib/hmrc-field-table.js"></script>
     <script src="../../../lib/form-errors.js"></script>
     <script src="../../../lib/hmrc-scope-check.js"></script>
     <script src="../../../lib/itsaSubmissionModel.js"></script>
+    <script src="../../../lib/self-employment-expenses.js"></script>
     <script type="module" src="../../../lib/services/hmrc-service.js"></script>
     <script type="module" src="../../../lib/self-employment-field-detail.js" data-field-set="quarterly"></script>
     <script src="../../../widgets/entitlement-status.js"></script>
@@ -337,6 +357,10 @@
     <script src="../../../widgets/status-messages.js"></script>
     <script src="../../../widgets/signed-out-panel.js"></script>
     <script src="../../../widgets/pass-redeemer.js"></script>
+    <script src="../../../lib/long-date.js"></script>
+    <script src="../../../lib/records-fill-rules.js"></script>
+    <script src="../../../widgets/books-import.js"></script>
+    <script src="../../../widgets/handoff-arrival.js"></script>
     <script src="../../../widgets/submission-cost.js"></script>
     <script src="../../../lib/hmrc-sandbox-status.js"></script>
     <script src="../../../lib/guard-once.js"></script>

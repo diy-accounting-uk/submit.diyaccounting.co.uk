@@ -792,7 +792,9 @@
           "keyWord": "dashboard",
           "instruction": "Choose Self Assessment (HMRC, sandbox) on the Activities page."
         },
-        { "action": "callToAction" },
+        {
+          "action": "callToAction"
+        },
         {
           "action": "type",
           "target": "#nino",
@@ -922,12 +924,54 @@
           "instruction": "Check the cost of goods against your purchases."
         },
         {
-          "action": "click",
+          "action": "point",
           "target": "#submitBtn",
-          "caption": "Send the year's figures.",
-          "headline": "Send them",
-          "keyWord": "Send",
-          "instruction": "Choose File quarterly update."
+          "dwellMs": 600,
+          "caption": "Press File quarterly update to check it first.",
+          "headline": "Check before you file",
+          "keyWord": "Check",
+          "instruction": "Choose File quarterly update. The check page opens."
+        },
+        {
+          "action": "click",
+          "target": "#submitBtn"
+        },
+        {
+          "scrollTo": "#checkPage",
+          "action": "await",
+          "until": "#itsaCheckHeading",
+          "label": "Opening the check page",
+          "caption": "The check page: nothing has gone to HMRC yet.",
+          "headline": "Nothing is sent yet",
+          "keyWord": "Nothing",
+          "instruction": "Read the check page. HMRC gets nothing until you file from it."
+        },
+        {
+          "scrollTo": "#checkPage .review-table",
+          "action": "point",
+          "target": "#checkPage .review-table",
+          "dwellMs": 900,
+          "caption": "Each figure, and the part of your records it came from.",
+          "headline": "Where each figure came from",
+          "keyWord": "figure",
+          "instruction": "Check each figure and where in your records it came from."
+        },
+        {
+          "scrollTo": "#checkPage .send-step",
+          "action": "click",
+          "target": "#itsaCheckConfirmation",
+          "caption": "Confirm that the figures match your records.",
+          "headline": "Confirm the figures",
+          "keyWord": "Confirm",
+          "instruction": "Tick the box to confirm that the figures match your records."
+        },
+        {
+          "action": "click",
+          "target": "#itsaCheckFileBtn",
+          "caption": "File it with HMRC.",
+          "headline": "File the quarter",
+          "keyWord": "File",
+          "instruction": "Choose File quarterly update on the check page."
         },
         {
           "action": "await",
@@ -989,23 +1033,14 @@
           "label": "Loading the annual submission"
         },
         {
-          "action": "fill",
-          "target": "#includedNonTaxableProfits",
-          "value": "",
-          "caption": "HMRC's test service loads example figures. Clear the ones that are not yours.",
-          "headline": "Clear the examples",
-          "keyWord": "Clear",
-          "instruction": "Clear any figure on the form that is not from your records."
-        },
-        {
+          "scrollTo": ".form-group:has(#basisAdjustment)",
           "action": "fill",
           "target": "#basisAdjustment",
-          "value": ""
-        },
-        {
-          "action": "fill",
-          "target": "#capitalAllowanceMainPool",
-          "value": ""
+          "value": "",
+          "caption": "HMRC's test service loads an example claim. Clear one that is not yours.",
+          "headline": "Clear a claim not yours",
+          "keyWord": "Clear",
+          "instruction": "Clear any claim on the form that is not yours."
         },
         {
           "action": "dropFile",
@@ -1020,7 +1055,7 @@
         },
         {
           "action": "await",
-          "until": "#booksImportStatus:has-text('Imported')",
+          "until": "#booksImportStatus:has-text('Filled')",
           "label": "Reading the workbooks",
           "timeoutMs": 60000,
           "caption": "The Annual Investment Allowance fills from your workbooks: £375 for the mixer.",
@@ -1037,12 +1072,50 @@
           "name": "itsa-year-from-excel-self-employed-filled"
         },
         {
-          "action": "click",
+          "action": "point",
           "target": "#saveBtn",
-          "caption": "Save the year's allowances.",
-          "headline": "Save it all",
-          "keyWord": "Save",
-          "instruction": "Choose Save annual submission."
+          "dwellMs": 600,
+          "caption": "Press Save annual submission to check it first.",
+          "headline": "Check the year",
+          "keyWord": "year",
+          "instruction": "Choose Save annual submission. The check page opens."
+        },
+        {
+          "action": "click",
+          "target": "#saveBtn"
+        },
+        {
+          "scrollTo": "#checkPage",
+          "action": "await",
+          "until": "#itsaCheckHeading",
+          "label": "Opening the check page"
+        },
+        {
+          "scrollTo": "#checkPage .review-table",
+          "action": "point",
+          "target": "#checkPage .review-table",
+          "dwellMs": 900,
+          "caption": "The year's figures, and where in your records each came from.",
+          "headline": "The year's figures",
+          "keyWord": "figures",
+          "instruction": "Check each figure and each claim."
+        },
+        {
+          "scrollTo": "#checkPage .send-step",
+          "action": "click",
+          "target": "#itsaCheckConfirmation",
+          "caption": "Confirm the adjustments and claims you want to make.",
+          "headline": "Confirm your claims",
+          "keyWord": "claims",
+          "instruction": "Tick the box to confirm your adjustments and claims."
+        },
+        {
+          "action": "click",
+          "target": "#itsaCheckFileBtn",
+          "caption": "File the annual submission.",
+          "headline": "File the annual submission",
+          "keyWord": "annual",
+          "instruction": "Choose File annual submission."
         },
         {
           "action": "await",
@@ -1053,6 +1126,16 @@
           "headline": "HMRC accepts the year",
           "keyWord": "accepts",
           "instruction": "Read the result to check that HMRC accepted the annual submission."
+        },
+        {
+          "scrollTo": "#annualSubmissionResults",
+          "action": "point",
+          "target": "#annualSubmissionResults .filing-result-tax-return",
+          "dwellMs": 700,
+          "caption": "The annual submission is one part of the tax return. The final declaration still files it.",
+          "headline": "The return is still to make",
+          "keyWord": "return",
+          "instruction": "Read what is left to do for your tax return."
         },
         {
           "action": "point",
@@ -1178,7 +1261,9 @@
       "chapter": "Final declaration",
       "still": true,
       "steps": [
-        { "action": "nextVideo" },
+        {
+          "action": "nextVideo"
+        },
         {
           "action": "click",
           "target": {
@@ -1292,8 +1377,12 @@
           "action": "hold",
           "ms": 1200
         },
-        { "action": "subscribeAsk" },
-        { "action": "endCard" }
+        {
+          "action": "subscribeAsk"
+        },
+        {
+          "action": "endCard"
+        }
       ]
     }
   ]

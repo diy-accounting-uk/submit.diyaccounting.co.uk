@@ -128,7 +128,7 @@ describe("the hosted MCP endpoint without a token", () => {
     );
     const { result: initialized } = JSON.parse(result.body);
     expect(initialized.instructions).toMatch(/No tool files a return or accounts, or pays HMRC or anyone else/);
-    expect(initialized.instructions).toMatch(/after a form link, say that nothing has been filed/);
+    expect(initialized.instructions).toMatch(/after a link to file, say that nothing has been filed/);
   });
 
   it("lists prod's sixty-one hosted tools by name, title and input schema", async () => {

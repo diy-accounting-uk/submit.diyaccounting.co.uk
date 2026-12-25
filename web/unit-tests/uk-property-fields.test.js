@@ -34,7 +34,7 @@ describe("the UK property fields' SA105 boxes", () => {
   });
 
   test("every registered field is a field of one of the four pages, or of the period fields they mount", () => {
-    const sources = ["ukPropertyAnnualSubmission.html", "ukPropertyAdjustments.html"]
+    const sources = ["ukPropertyAnnualSubmission.html", "ukPropertyAdjustments.page.js"]
       .map((file) => readFileSync(join(ITSA, file), "utf8"))
       .concat(readFileSync(join(process.cwd(), "web/public/lib/uk-property-period-fields.js"), "utf8"))
       .join("\n");
@@ -64,19 +64,18 @@ describe("marking the UK property fields on a page", () => {
       </div>`;
   });
 
-  test("puts the box after the label in brackets, the note under it and describes the input by it, once", () => {
+  test("puts the box after the label in brackets, and one note over the first field, once", () => {
     expect(markUkPropertyFields()).toEqual(["repairsAndMaintenance"]);
     expect(markUkPropertyFields()).toEqual([]);
 
     const label = document.querySelector('label[for="repairsAndMaintenance"]');
     expect(label.textContent).toBe("Repairs and maintenance (UK property box 25)");
     expect(label.dataset.baseLabel).toBe("Repairs and maintenance (UK property box 25)");
-    const note = label.nextElementSibling;
-    expect(note.id).toBe("repairsAndMaintenance-term-hint");
+    const note = label.closest(".form-group").previousElementSibling;
+    expect(note.id).toBe("ukPropertyBoxes-hint");
+    expect(note.textContent).toBe("HMRC's notes say what goes in each box. UK property notes (SA105).");
     expect(note.querySelector("a").href).toBe(SA105_NOTES);
-    expect(document.getElementById("repairsAndMaintenance").getAttribute("aria-describedby")).toBe(
-      "repairsAndMaintenance-money-hint repairsAndMaintenance-term-hint",
-    );
+    expect(document.querySelectorAll("#ukPropertyBoxes-hint")).toHaveLength(1);
     expect(document.querySelector('label[for="unregistered"]').textContent).toBe("Something else");
   });
 });

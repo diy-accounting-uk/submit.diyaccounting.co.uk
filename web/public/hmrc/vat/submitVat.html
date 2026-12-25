@@ -74,9 +74,11 @@
               value=""
               maxlength="9"
               pattern="[0-9]{9}"
-              aria-describedby="vatNumber-hint"
+              aria-describedby="vatNumber-hint vatNumberNote"
               spellcheck="false"
             />
+            <p id="vatNumberNote" class="vat-number-note" role="status"></p>
+            <button type="button" id="useBookVatNumber" class="secondary-button" hidden></button>
           </div>
 
           <div class="form-group" role="group" aria-labelledby="vatPeriod-label">
@@ -117,7 +119,7 @@
               from them.
             </p>
             <div class="vat-loaded">
-              <p id="vatLoadedLine" class="vat-loaded__line" role="status"></p>
+              <p id="vatLoadedLine" class="vat-loaded__line" role="status" tabindex="-1"></p>
               <button
                 type="button"
                 id="vatChangeSourceButton"
@@ -130,7 +132,12 @@
               </button>
             </div>
             <p id="vatPeriodNote" class="vat-note" role="status"></p>
-            <p id="vatRatesNote" class="vat-note" role="status"></p>
+            <div id="vatQuestion" class="records-question" role="region" aria-labelledby="recordsQuestionIntro" hidden></div>
+            <details id="vatSchemes" class="vat-schemes" hidden>
+              <summary>On the VAT Flat Rate or Cash Accounting Scheme? Read this before you submit</summary>
+              <p id="vatRatesNote"></p>
+              <p id="vatPaymentDatesNote"></p>
+            </details>
             <div id="vatRoutes" class="vat-routes">
               <section class="vat-route-card vat-route-card--records" aria-label="Your DIY Accounting spreadsheet">
                 <div id="booksImport"></div>
@@ -382,6 +389,7 @@
                 </tr>
               </tbody>
             </table>
+            <div id="vatLeftOut" class="records-note" hidden></div>
             <div id="vatFillSourceDetail" class="vat-source" hidden></div>
           </section>
 
@@ -439,7 +447,10 @@
           <div id="hmrcAssistCheck"></div>
 
           <p id="tokenCostInfo" class="hint" style="display: none"></p>
-          <button type="submit" class="btn" id="submitBtn" data-activity-start="submit-vat">Submit VAT return</button>
+          <p id="submitOffReason" class="vat-note" role="status"></p>
+          <button type="submit" class="btn" id="submitBtn" aria-describedby="submitOffReason" data-activity-start="submit-vat">
+            Submit VAT return
+          </button>
         </form>
       </div>
 
@@ -488,9 +499,17 @@
             <span id="filedPeriod"></span>
           </div>
           <div id="filedFigures"></div>
-          <div class="receipt-item" id="filedFillSourceItem" style="display: none">
+          <div class="receipt-item receipt-item--words" id="filedFillSourceItem" style="display: none">
             <span><strong>Figures from</strong></span>
             <span id="filedFillSource"></span>
+          </div>
+          <div class="receipt-item receipt-item--words" id="filedDaysOutsideItem" style="display: none">
+            <span><strong>Days outside your records' year</strong></span>
+            <span id="filedDaysOutside"></span>
+          </div>
+          <div class="receipt-item receipt-item--words" id="filedNotRefundsItem" style="display: none">
+            <span><strong>Entries you checked</strong></span>
+            <span id="filedNotRefunds"></span>
           </div>
           <nav id="filedRecordsLinks" class="vat-records-links" aria-label="Your records for this return" hidden></nav>
         </div>

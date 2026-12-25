@@ -13,6 +13,7 @@
         --muted: #57606a;
         --surface: #ffffff;
         --line: #d0d7de;
+        --warn: #8a5300;
         --accent: #0b5cad;
         --accent-text: #ffffff;
       }
@@ -22,6 +23,7 @@
           --muted: #9aa4af;
           --surface: #161b22;
           --line: #30363d;
+          --warn: #e0a030;
           --accent: #4493f8;
           --accent-text: #0d1117;
         }
@@ -44,11 +46,53 @@
         margin: 0 0 2px;
         font-size: 17px;
       }
+      .period {
+        overflow-wrap: anywhere;
+      }
       .period,
       .note {
         margin: 0 0 12px;
         color: var(--muted);
         font-size: 13px;
+      }
+      .not-covered,
+      .left-out,
+      .side-unclear {
+        margin: 12px 0;
+        padding: 10px 12px;
+        border-left: 4px solid var(--warn);
+        color: var(--text);
+        overflow-wrap: anywhere;
+      }
+      .left-out h2,
+      .side-unclear h2 {
+        margin: 0 0 4px;
+        font-size: 14px;
+      }
+      .left-out ul,
+      .side-unclear ul {
+        margin: 0;
+        padding-left: 18px;
+        font-size: 13px;
+      }
+      .side-unclear p {
+        margin: 6px 0 0;
+        font-size: 13px;
+      }
+      .schemes {
+        margin: 12px 0;
+        font-size: 13px;
+      }
+      .schemes summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .schemes .note {
+        margin: 8px 0 0;
+      }
+      .net {
+        margin: 0 0 8px;
+        font-weight: 600;
       }
       table {
         width: 100%;
@@ -75,6 +119,9 @@
       .actions {
         margin-top: 14px;
       }
+      .actions .note {
+        margin: 6px 0 12px;
+      }
       button {
         padding: 9px 14px;
         border: 0;
@@ -84,6 +131,17 @@
         color: var(--accent-text);
         background: var(--accent);
         cursor: pointer;
+      }
+      button.secondary {
+        display: block;
+        margin-top: 10px;
+        border: 1px solid var(--accent);
+        color: var(--accent);
+        background: none;
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.6;
       }
       button:focus-visible {
         outline: 3px solid var(--text);
@@ -119,7 +177,27 @@
 
         var nextId = 1;
         var pending = {};
-        var handoffLink = null;
+        var MONTHS = "January February March April May June July August September October November December".split(" ");
+        // The fields of a result's _meta that hosted-filing-link.js writes.
+        var FILING_LINK = "diyaccounting/filingLink";
+        var FORM_LINK = "diyaccounting/formLink";
+        var BOOK_TOO_LARGE = "diyaccounting/bookTooLarge";
+
+        var OPENED = "Your VAT return is open in your browser. Check it and file it there.";
+        var NOT_OPENED = "The link did not open. Press the button again, or ask for the link in the chat.";
+        var FIGURES_CHANGED = "The DIYA-GL book changed, so the figures above are new. Check them, then press the button again.";
+        var ANOTHER_BOOK = "Another DIYA-GL book is open in this chat now. Ask for this VAT return again in the chat.";
+        var NOT_WHOLE = "These boxes are not the whole VAT period.";
+        var TELL_THE_ASSISTANT = "Tell the assistant whether the business sold or bought anything on those days.";
+        var PAGE_ASKS = "The page that opens asks you about those days before you file.";
+        var SCHEMES = "On the VAT Flat Rate or Cash Accounting Scheme? Read this before you file";
+        var DOWNLOADED = "Your DIYA-GL book is downloaded.";
+        var NOT_DOWNLOADED = "The DIYA-GL book did not download. Press the button again.";
+
+        var links = {};
+        var toolArguments = null;
+        var hostCapabilities = null;
+        var shown = null;
 
         function send(message) {
           window.parent.postMessage(message, "*");
@@ -142,10 +220,15 @@
           return Math.round(value * 100) / 100;
         }
 
-        // The derive tool answers the nine boxes. The prepare tool answers the seven figures the
-        // form takes, and the form works out boxes 3 and 5 from them.
+        // The derive tool answers the nine boxes, with a minus on box 5 for a return that reclaims. The prepare tool
+        // answers the seven figures the form takes, and the form works out boxes 3 and 5 from them. Box 5 is the
+        // difference without its sign, as on the form, and netText says which way it goes.
         function boxesOf(result) {
-          if (result.boxes && typeof result.boxes === "object") return result.boxes;
+          if (result.boxes && typeof result.boxes === "object") {
+            var answered = Object.assign({}, result.boxes);
+            if (typeof answered.box5 === "number") answered.box5 = Math.abs(answered.box5);
+            return answered;
+          }
           var figures = result.figures;
           if (!figures || typeof figures !== "object") return null;
           var box3 = pence(figures.vatDueSales + figures.vatDueAcquisitions);
@@ -160,6 +243,15 @@
             box8: figures.totalValueGoodsSuppliedExVAT,
             box9: figures.totalAcquisitionsExVAT,
           };
+        }
+
+        // The words of the filing view on diya-gl.co.uk for the same return.
+        function netText(boxes) {
+          if (typeof boxes.box3 !== "number" || typeof boxes.box4 !== "number") return "";
+          var net = pence(boxes.box3 - boxes.box4);
+          if (net > 0) return money(net, 2) + " to pay to HMRC";
+          if (net < 0) return money(-net, 2) + " to reclaim from HMRC";
+          return "Nothing to pay or reclaim";
         }
 
         function element(tag, text, className) {
@@ -178,16 +270,261 @@
           }
         }
 
-        function openLink() {
-          var status = document.getElementById("status");
-          request("ui/open-link", { url: handoffLink }).then(
-            function () {
-              status.textContent = "The form is open in your browser. Check the figures there and file the return there.";
-            },
-            function () {
-              status.textContent = "Your assistant cannot open links from here. Ask it to show you the link.";
-            },
-          );
+        // "1 July to 30 September 2026", with the year of the first day only when it differs.
+        function periodText(start, end) {
+          var from = start.split("-");
+          var to = end.split("-");
+          var dayOf = function (parts) {
+            return Number(parts[2]) + " " + MONTHS[Number(parts[1]) - 1];
+          };
+          return dayOf(from) + (from[0] === to[0] ? "" : " " + from[0]) + " to " + dayOf(to) + " " + to[0];
+        }
+
+        // "1 to 30 April 2026": the days of one month name it once.
+        function daysText(days) {
+          if (days.from === days.to) return periodText(days.from, days.to).split(" to ")[1];
+          return days.from.slice(0, 7) === days.to.slice(0, 7)
+            ? Number(days.from.slice(8)) + " to " + periodText(days.from, days.to).split(" to ")[1]
+            : periodText(days.from, days.to);
+        }
+
+        // The days of the period that the DIYA-GL book does not hold. With no link the question waits for its answer in the chat.
+        function notCoveredNote(result, hasLink) {
+          var held = result.notCovered.reduce(function (total, days) {
+            return total + days.lines;
+          }, 0);
+          var holds = held === 0 ? "nothing" : "only " + held + (held === 1 ? " line" : " lines");
+          var days = result.notCovered.map(daysText).join(" and ");
+          var note = element("p", undefined, "note not-covered");
+          note.appendChild(element("strong", NOT_WHOLE));
+          note.append(" Your DIYA-GL book holds " + holds + " for " + days + ". " + (hasLink ? PAGE_ASKS : TELL_THE_ASSISTANT));
+          return note;
+        }
+
+        // The words for two VAT schemes, closed for the many businesses that are on neither.
+        function schemesNote(result) {
+          var details = element("details", undefined, "schemes");
+          details.appendChild(element("summary", SCHEMES));
+          details.appendChild(element("p", result.ratesNote, "note")).id = "rates-note";
+          if (typeof result.paymentDatesNote === "string") {
+            details.appendChild(element("p", result.paymentDatesNote, "note")).id = "payment-dates-note";
+          }
+          details.addEventListener("toggle", reportSize);
+          return details;
+        }
+
+        // The heading over a list says why its lines are in it, so a line gives the rest of its reason or none.
+        function linesSection(name, lines, heading, hasReasons) {
+          var section = element("section", undefined, name);
+          section.appendChild(element("h2", heading));
+          var list = document.createElement("ul");
+          lines.forEach(function (line) {
+            var what = [periodText(line.date, line.date).split(" to ")[1], line.counterparty].filter(Boolean).join(", ");
+            list.appendChild(
+              element(
+                "li",
+                what + ", " + money(line.amount, 2) + (hasReasons ? ": " + line.reason.replace(", so it is in no box", "") : ""),
+              ),
+            );
+          });
+          section.appendChild(list);
+          return section;
+        }
+
+        function leftOutList(lines) {
+          return linesSection("left-out", lines, lines.length === 1 ? "1 line is in no box" : lines.length + " lines are in no box", true);
+        }
+
+        // The entries on the side of a refund that are no credit note, which count as sales and purchases.
+        function sideUnclearList(lines, hasLink) {
+          var one = lines.length === 1;
+          var section = linesSection("side-unclear", lines, one ? "Is this entry a refund?" : "Is any of these entries a refund?");
+          var counts = one
+            ? "It counts as a sale or a purchase, but it is entered on the side of a refund. "
+            : "They count as sales or purchases, but they are entered on the side of a refund. ";
+          section.appendChild(element("p", counts + (hasLink ? "The page that opens asks you before you file." : "Tell the assistant.")));
+          return section;
+        }
+
+        function reportSize() {
+          send({
+            jsonrpc: "2.0",
+            method: "ui/notifications/size-changed",
+            params: { width: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight },
+          });
+        }
+
+        function say(text) {
+          document.getElementById("status").textContent = text;
+          reportSize();
+        }
+
+        function refuseError(result) {
+          if (result && result.isError) throw new Error("The host answered with an error.");
+          return result;
+        }
+
+        function openInBrowser(url) {
+          var chatgpt = window.openai;
+          if (chatgpt && typeof chatgpt.openExternal === "function") {
+            return Promise.resolve(chatgpt.openExternal({ href: url, redirectUrl: false })).then(refuseError);
+          }
+          return request("ui/open-link", { url: url }).then(refuseError);
+        }
+
+        // What a result's links open: the return on diya-gl.co.uk (filing), or the VAT form with the figures only (form).
+        function linksOf(result, meta) {
+          var answered = httpsLink(result.link);
+          var carried = httpsLink(meta[FILING_LINK]);
+          if (carried) return { filing: carried, form: answered, holdsBook: true };
+          if (answered && result.expiresAt) return { filing: answered, form: httpsLink(meta[FORM_LINK]), expiresAt: result.expiresAt };
+          return { filing: null, form: answered, tooLarge: meta[BOOK_TOO_LARGE] === true };
+        }
+
+        function bookIdOf(link) {
+          return link && new URLSearchParams(new URL(link).hash.slice(1)).get("bookId");
+        }
+
+        function returnShown(result) {
+          return JSON.stringify([result.entity, result.period, result.figures, result.notCovered, result.leftOut, result.sideUnclear]);
+        }
+
+        // The words for a link that is not opened, because the person has not seen what it shows.
+        function notSeen(words) {
+          return Object.assign(new Error(words), { words: words });
+        }
+
+        // A sealed link that has ended is replaced by asking the tool for the same return again. The tool
+        // answers from the DIYA-GL book that is open now, so the new link opens only for the return on the card.
+        function withLiveLink() {
+          if (!links.expiresAt || Date.now() < Date.parse(links.expiresAt)) return Promise.resolve();
+          if (!toolArguments) return Promise.reject(new Error("The arguments of the call are not known."));
+          return request("tools/call", { name: "prepare_vat_return", arguments: toolArguments })
+            .then(refuseError)
+            .then(function (result) {
+              if (!result || !result.structuredContent) throw new Error("The tool answered no return.");
+              var renewed = linksOf(result.structuredContent, result._meta || {});
+              if (!renewed.filing) throw new Error("The tool answered no link.");
+              if (bookIdOf(renewed.filing) !== bookIdOf(links.filing)) throw notSeen(ANOTHER_BOOK);
+              var before = returnShown(shown.result);
+              render(result.structuredContent, result._meta);
+              if (returnShown(result.structuredContent) !== before) throw notSeen(FIGURES_CHANGED);
+            });
+        }
+
+        function setBusy(busy) {
+          document.querySelectorAll(".actions button").forEach(function (button) {
+            button.disabled = busy;
+          });
+        }
+
+        function offerForm() {
+          if (!links.filing || !links.form || document.getElementById("open-form")) return;
+          var button = element("button", "Open the VAT form with the figures only", "secondary");
+          button.type = "button";
+          button.id = "open-form";
+          button.addEventListener("click", function () {
+            pressed(button.id, openForm);
+          });
+          document.getElementById("status").after(button);
+        }
+
+        function openFiling() {
+          return withLiveLink().then(function () {
+            return openInBrowser(links.filing);
+          });
+        }
+
+        function openForm() {
+          return openInBrowser(links.form);
+        }
+
+        function pressed(id, open) {
+          setBusy(true);
+          open()
+            .then(
+              function () {
+                return OPENED;
+              },
+              function (error) {
+                if (error && error.words) return error.words;
+                offerForm();
+                return NOT_OPENED;
+              },
+            )
+            .then(function (text) {
+              setBusy(false);
+              say(text);
+              document.getElementById(id).focus();
+            });
+        }
+
+        // The DIYA-GL book that the link carries, as the file diya-gl.co.uk opens.
+        function bookFile() {
+          var encoded = new URLSearchParams(new URL(links.filing).hash.slice(1)).get("book");
+          var bytes = Uint8Array.from(atob(encoded.replace(/-/g, "+").replace(/_/g, "/")), function (character) {
+            return character.charCodeAt(0);
+          });
+          var inflated = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+          return new Response(inflated).text().then(function (text) {
+            var file = JSON.parse(text).book;
+            var business = (file.book.entityInformation || {}).organizationIdentifier || "";
+            var words = business.split(/[^\w.]+/).filter(Boolean);
+            return {
+              name: (words.length ? words.join("-") : "diya-gl-book") + "-diya-gl.json",
+              text: JSON.stringify(file, null, 2) + "\n",
+            };
+          });
+        }
+
+        function downloadBook() {
+          setBusy(true);
+          Promise.resolve()
+            .then(bookFile)
+            .then(function (file) {
+              var resource = { uri: "file:///" + encodeURIComponent(file.name), mimeType: "application/json", text: file.text };
+              return request("ui/download-file", { contents: [{ type: "resource", resource: resource }] });
+            })
+            .then(refuseError)
+            .then(
+              function () {
+                return DOWNLOADED;
+              },
+              function () {
+                return NOT_DOWNLOADED;
+              },
+            )
+            .then(function (text) {
+              setBusy(false);
+              say(text);
+              document.getElementById("download-book").focus();
+            });
+        }
+
+        function actionsOf() {
+          var actions = element("div", undefined, "actions");
+          var toFiling = Boolean(links.filing);
+          var button = element("button", toFiling ? "See your records and file" : "Open the VAT form with the figures");
+          button.type = "button";
+          button.id = toFiling ? "open-filing" : "open-form";
+          button.addEventListener("click", function () {
+            pressed(button.id, toFiling ? openFiling : openForm);
+          });
+          actions.appendChild(button);
+          if (toFiling) actions.appendChild(element("p", "This opens " + new URL(links.filing).hostname + ".", "note"));
+          if (links.tooLarge) {
+            var large = "This DIYA-GL book is too large to open from here. To see its lines, open its file on diya-gl.co.uk.";
+            actions.appendChild(element("p", large, "note"));
+          }
+          actions.appendChild(element("p", "")).id = "status";
+          if (links.holdsBook && hostCapabilities && hostCapabilities.downloadFile) {
+            var download = element("button", "Download the DIYA-GL book", "secondary");
+            download.type = "button";
+            download.id = "download-book";
+            download.addEventListener("click", downloadBook);
+            actions.appendChild(download);
+          }
+          return actions;
         }
 
         function renderError(message) {
@@ -195,7 +532,8 @@
           card.replaceChildren(element("p", message, "note"));
         }
 
-        function render(result) {
+        function render(result, meta) {
+          shown = { result: result, meta: meta };
           var boxes = boxesOf(result);
           if (!boxes) {
             renderError("This result holds no VAT return.");
@@ -206,8 +544,18 @@
           card.appendChild(element("h1", "VAT return to check"));
           var period = result.period || result;
           if (period.periodStart && period.periodEnd) {
-            card.appendChild(element("p", period.periodStart + " to " + period.periodEnd, "period"));
+            var business = typeof result.entity === "string" && result.entity ? result.entity + ", " : "";
+            card.appendChild(element("p", business + periodText(period.periodStart, period.periodEnd), "period"));
           }
+          var net = netText(boxes);
+          links = linksOf(result, meta || {});
+          var hasLink = Boolean(links.filing || links.form);
+          var isUnclear = Boolean(result.sideUnclear && result.sideUnclear.length > 0);
+          var isPart = Boolean(result.notCovered && result.notCovered.length > 0);
+          // The person's answer can change the amount, so the question stands over the boxes until the answer is in.
+          if (net) card.appendChild(element("p", net + (!hasLink && (isUnclear || isPart) ? ", before your answer" : ""), "net"));
+          if (isPart) card.appendChild(notCoveredNote(result, hasLink));
+          if (isUnclear) card.appendChild(sideUnclearList(result.sideUnclear, hasLink));
           var table = document.createElement("table");
           var caption = element("caption", "The nine VAT boxes");
           caption.style.position = "absolute";
@@ -226,24 +574,11 @@
           });
           table.appendChild(body);
           card.appendChild(table);
-          if (typeof result.ratesNote === "string") card.appendChild(element("p", result.ratesNote, "note")).id = "rates-note";
-          card.appendChild(element("p", "Nothing has been filed. You check the figures, declare and file in the browser.", "note"));
-          handoffLink = typeof result.link === "string" ? httpsLink(result.link) : null;
-          if (handoffLink) {
-            var actions = element("div", undefined, "actions");
-            var button = element("button", "Open the VAT form to check and file");
-            button.type = "button";
-            button.id = "open-form";
-            button.addEventListener("click", openLink);
-            actions.appendChild(button);
-            actions.appendChild(element("p", "", "")).id = "status";
-            card.appendChild(actions);
-          }
-          send({
-            jsonrpc: "2.0",
-            method: "ui/notifications/size-changed",
-            params: { width: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight },
-          });
+          if (result.leftOut && result.leftOut.length > 0) card.appendChild(leftOutList(result.leftOut));
+          if (typeof result.ratesNote === "string") card.appendChild(schemesNote(result));
+          card.appendChild(element("p", "Nothing has been filed.", "note"));
+          if (hasLink) card.appendChild(actionsOf());
+          reportSize();
         }
 
         window.addEventListener("message", function (event) {
@@ -257,13 +592,15 @@
             else entry.resolve(message.result);
             return;
           }
-          if (message.method === "ui/notifications/tool-result") {
+          if (message.method === "ui/notifications/tool-input") {
+            toolArguments = (message.params && message.params.arguments) || null;
+          } else if (message.method === "ui/notifications/tool-result") {
             var params = message.params || {};
             if (params.isError) {
               var first = params.content && params.content[0];
               renderError((first && first.text) || "The tool answered with an error.");
             } else if (params.structuredContent) {
-              render(params.structuredContent);
+              render(params.structuredContent, params._meta);
             } else {
               renderError("This result holds no VAT return.");
             }
@@ -275,7 +612,9 @@
           appCapabilities: {},
           protocolVersion: PROTOCOL_VERSION,
         }).then(
-          function () {
+          function (host) {
+            hostCapabilities = (host && host.hostCapabilities) || {};
+            if (shown) render(shown.result, shown.meta);
             send({ jsonrpc: "2.0", method: "ui/notifications/initialized" });
           },
           function () {

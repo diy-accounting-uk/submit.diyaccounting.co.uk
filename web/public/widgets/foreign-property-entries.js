@@ -39,7 +39,7 @@
     function renumber() {
       fieldsets().forEach((fieldset, index) => {
         if (mode !== "country") return;
-        fieldset.querySelector("legend").textContent = `Country ${index + 1}`;
+        fieldset.querySelector("legend").textContent = siteText("itsa.fp-country-n", "Country {n}", { n: index + 1 });
         fieldset
           .querySelector("button.foreign-property-remove")
           .setAttribute("aria-label", siteText("itsa.fp-remove-country-n", "Remove country {n}", { n: index + 1 }));
@@ -88,7 +88,7 @@
     }
 
     function addCountry({ countryCode = "", focus = false } = {}) {
-      const { prefix, body, fieldset } = addEntryShell("Country");
+      const { prefix, body, fieldset } = addEntryShell("");
       const selectId = `${prefix}-country`;
       const hint = el("p", {
         id: `${selectId}-hint`,

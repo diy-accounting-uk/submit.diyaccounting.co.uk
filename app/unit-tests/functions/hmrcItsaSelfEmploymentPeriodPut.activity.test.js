@@ -168,7 +168,7 @@ describe("hmrcItsaSelfEmploymentPeriodPut token charge, receipt and failure repo
     expect(metricCalls("ItsaSubmissionFailure")).toHaveLength(1);
   });
 
-  test("a successful amendment stores a receipt keyed on the caller's periodId, carrying what HMRC returned", async () => {
+  test("a successful amendment stores a receipt keyed on the caller's periodId, carrying the figures sent", async () => {
     const periodSummary = { periodIncome: { turnover: 6000 } };
     mockHmrcSuccess(mockFetch, periodSummary);
 
@@ -177,7 +177,9 @@ describe("hmrcItsaSelfEmploymentPeriodPut token charge, receipt and failure repo
     const receipts = await storedReceiptItems();
     expect(receipts).toHaveLength(1);
     expect(receipts[0].receiptId.endsWith(`-${VALID_PERIOD_ID}`)).toBe(true);
-    expect(receipts[0].receipt).toEqual({ ...periodSummary, receiptKind: "itsa-period-self-employment" });
+    const sent = JSON.parse(mockFetch.mock.calls.at(-1)[1].body);
+    expect(sent.periodIncome).toBeDefined();
+    expect(receipts[0].receipt).toMatchObject({ ...sent, periodId: VALID_PERIOD_ID, receiptKind: "itsa-period-self-employment" });
     expect(receipts[0].actor).toBe("customer");
     expect(receipts[0].hashedSub).toBeDefined();
     expect(receipts[0].ttl).toBeDefined();

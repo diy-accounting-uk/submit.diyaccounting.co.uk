@@ -84,7 +84,7 @@
           </button>
         </div>
         <div id="searchCriteriaContainer">
-          <h2 data-i18n="itsa-fp-amend.amend-a-period-summary-ccec99">Diwygio crynodeb o gyfnod</h2>
+          <div id="booksImport"></div>
           <form id="itsaForeignPropertyPeriodAmendForm" novalidate>
             <div class="form-group">
               <label data-i18n="itsa-fp-amend.national-insurance-number-21829e" for="nino">Rhif Yswiriant Gwladol</label>
@@ -116,8 +116,7 @@
 
             <div class="form-group">
               <label data-i18n="itsa-fp-amend.tax-year-09a6de" for="taxYear">Blwyddyn dreth</label>
-              <p data-i18n="itsa-fp-amend.choose-the-tax-year-fae5ed" id="taxYear-hint" class="hint">Dewiswch y flwyddyn dreth.</p>
-              <select id="taxYear" name="taxYear" required aria-describedby="taxYear-hint"></select>
+              <select id="taxYear" name="taxYear" required></select>
             </div>
 
             <div id="submissionIdGroup" class="form-group">
@@ -133,8 +132,8 @@
               <button data-i18n="itsa-fp-amend.load-from-hmrc-ff0aab" type="button" id="loadBtn" class="secondary-button">
                 Llwytho gan CThEF
               </button>
-              <p data-i18n="itsa-fp-amend.load-the-period-hmrc-holds-then-b4752a" id="loadHint" class="hint">
-                Llwythwch y cyfnod y mae CThEF yn ei gadw, yna newidiwch y ffigurau isod.
+              <p data-i18n="itsa-fp-amend.load-the-period-hmrc-holds-then-df669c" id="loadHint" class="hint">
+                Llwythwch y cyfnod sydd gan CThEF, yna llwythwch eich cofnodion wedi’u cywiro i gymryd ei le.
               </p>
             </div>
 
@@ -145,6 +144,8 @@
             </p>
 
             <div id="fhlFields"></div>
+
+            <div id="recordsStatement"></div>
 
             <div id="foreignEntries"></div>
 
@@ -176,6 +177,9 @@
           </form>
         </div>
       </div>
+
+      <!-- The check page, between the form and HMRC -->
+      <div id="checkPage" class="form-container" style="display: none"></div>
 
       <!-- Results Display -->
       <div id="periodAmendResults" class="results-container" style="display: none">
@@ -223,6 +227,7 @@
     <script src="../../../lib/request-cache.js"></script>
     <script src="../../../lib/carried-identifiers.js"></script>
     <script src="../../../lib/toml-parser.js"></script>
+    <script src="../../../lib/money-format.js"></script>
     <script src="../../../lib/money-input.js"></script>
     <script src="../../../lib/self-employment-expenses.js"></script>
     <script src="../../../lib/form-errors.js"></script>
@@ -231,7 +236,6 @@
     <script src="../../../lib/country-codes.js"></script>
     <script type="module" src="../../../lib/foreign-property-register.js"></script>
     <script src="../../../lib/foreign-property-fields.js"></script>
-    <script src="../../../widgets/foreign-property-entries.js"></script>
     <script src="../../../lib/foreign-property-period-form.js"></script>
     <script type="module" src="../../../lib/services/hmrc-service.js"></script>
     <script src="../../../widgets/entitlement-status.js"></script>
@@ -240,6 +244,11 @@
     <script src="../../../widgets/signed-out-panel.js"></script>
     <script src="../../../widgets/pass-redeemer.js"></script>
     <script src="../../../widgets/submission-cost.js"></script>
+    <script src="../../../lib/records-fill-rules.js"></script>
+    <script src="../../../lib/foreign-property-records.js"></script>
+    <script src="../../../lib/long-date.js"></script>
+    <script src="../../../widgets/books-import.js"></script>
+    <script src="../../../widgets/handoff-arrival.js"></script>
     <script src="../../../lib/hmrc-sandbox-status.js"></script>
     <script src="../../../lib/guard-once.js"></script>
     <script src="../../../hmrc/itsa/foreignPropertyPeriodAmend.page.js"></script>

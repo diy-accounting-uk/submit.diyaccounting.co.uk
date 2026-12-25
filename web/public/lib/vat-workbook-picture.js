@@ -5,10 +5,9 @@
 // The picture beside the VAT form's load button: the quarter tab of the DIY Accounting VAT workbook
 // with the cells of the return's boxes framed, for Self Employed (Vat.xlsx) or Company
 // (Vatreturns.xlsx). Two buttons switch the product; a fill from a spreadsheet switches it to the
-// product the spreadsheet is. The word "Example" stands over the picture, because its figures are a
-// sample's. A press on the inline picture opens the full-size one in a dialog.
+// product the spreadsheet is. lib/workbook-picture.js draws it.
 
-const IMAGES = new URL("../images/spreadsheets/", import.meta.url);
+import { loadWorkbookShots, mountWorkbookPicture } from "./workbook-picture.js";
 
 // page-chrome.js gives the text in the reader's language; without it the English stands.
 function siteText(id, english, values) {
@@ -44,13 +43,6 @@ const PRODUCTS = {
   },
 };
 
-function element(tag, attributes = {}, ...children) {
-  const node = document.createElement(tag);
-  Object.entries(attributes).forEach(([name, value]) => node.setAttribute(name, value));
-  node.append(...children);
-  return node;
-}
-
 /** The product a DIYA-GL product name stands for: "ltd" for a company, "se" for the rest. */
 export function pictureProductOf(diyaGlProduct) {
   return diyaGlProduct === "Company" ? "ltd" : "se";
@@ -67,12 +59,6 @@ export function shotFor(shots, periodEnd) {
   return shots.find((shot) => month && shot.periodEnd.slice(5, 7) === month) ?? shots[0];
 }
 
-async function loadShots(product) {
-  const response = await fetch(new URL(`vat-${product}.json`, IMAGES));
-  if (!response.ok) throw new Error(`The ${product} workbook pictures did not load: ${response.status}`);
-  return response.json();
-}
-
 /**
  * Puts the picture, its product switch and its caption after the element given: the load button's drop zone.
  * @param {HTMLElement} anchor
@@ -80,104 +66,30 @@ async function loadShots(product) {
  * @returns {Promise<{showProductOf: (diyaGlProduct: string) => void, showPeriod: (periodEnd: string) => void}>}
  */
 export async function mountVatWorkbookPicture(anchor, { periodEnd } = {}) {
-  const shotsOf = { se: await loadShots("se"), ltd: await loadShots("ltd") };
-  let shown = { product: "se", periodEnd };
+  const pictures = { se: await loadWorkbookShots("vat-se"), ltd: await loadWorkbookShots("vat-ltd") };
+  let shownPeriodEnd = periodEnd;
 
-  const switchButtons = Object.keys(PRODUCTS).map((product) =>
-    element("button", { "type": "button", "class": "workbook-picture__product", "data-product": product }, PRODUCTS[product].label()),
-  );
-  const productSwitch = element(
-    "div",
-    { "role": "group", "class": "workbook-picture__switch", "aria-label": siteText("vat.picture-switch", "Your spreadsheet") },
-    ...switchButtons,
-  );
-  const inline = element("img", { id: "vatWorkbookPictureImage", decoding: "async", loading: "lazy" });
-  const openButton = element(
-    "button",
-    { "type": "button", "id": "vatWorkbookPictureOpen", "class": "workbook-picture__open", "aria-haspopup": "dialog" },
-    inline,
-  );
-  const exampleLabel = () => element("p", { class: "workbook-picture__example" }, siteText("vat.picture-example", "Example"));
-  const frame = element("div", { class: "workbook-picture__frame" }, exampleLabel(), openButton);
-  const caption = element("figcaption", { id: "vatWorkbookPictureCaption", class: "hint" });
-  const large = element("img", { id: "vatWorkbookPictureLarge", decoding: "async" });
-  const closeButton = element(
-    "button",
-    { type: "button", id: "vatWorkbookPictureClose", class: "secondary-button" },
-    siteText("vat.picture-close", "Close"),
-  );
-  const dialog = element(
-    "dialog",
-    { "id": "vatWorkbookPictureDialog", "class": "workbook-picture__dialog", "aria-labelledby": "vatWorkbookPictureDialogHeading" },
-    element("h2", { id: "vatWorkbookPictureDialogHeading", class: "workbook-picture__dialog-heading" }),
-    element(
-      "div",
-      { "class": "workbook-picture__scroll", "tabindex": "0", "role": "region", "aria-labelledby": "vatWorkbookPictureDialogHeading" },
-      exampleLabel(),
-      large,
-    ),
-    closeButton,
-  );
-  const figure = element("figure", { id: "vatWorkbookPicture", class: "workbook-picture" }, productSwitch, frame, caption, dialog);
-
-  function render() {
-    const { product } = shown;
-    const workbook = shotsOf[product].workbook;
-    const shot = shotFor(shotsOf[product].shots, shown.periodEnd);
-    const [small, big] = shot.files.map((file) => new URL(file, IMAGES).pathname);
-    const alt = PRODUCTS[product].alt(shot.sheet, workbook);
-    const [smallWidth, smallHeight] = PICTURE_SIZES[product].inline;
-    const [bigWidth, bigHeight] = PICTURE_SIZES[product].full;
-    Object.entries({
-      src: small,
-      srcset: `${small} ${smallWidth}w, ${big} ${bigWidth}w`,
-      sizes: "(min-width: 30rem) 20rem, 100vw",
-      alt,
-      width: smallWidth,
-      height: smallHeight,
-    }).forEach(([name, value]) => inline.setAttribute(name, value));
-    Object.entries({ src: big, alt, width: bigWidth, height: bigHeight }).forEach(([name, value]) => large.setAttribute(name, value));
-    openButton.setAttribute(
-      "aria-label",
-      siteText("vat.picture-open", "Open the {sheet} tab of {workbook} full size", { sheet: shot.sheet, workbook }),
-    );
-    dialog.querySelector("h2").textContent = siteText("vat.picture-dialog-heading", "The {sheet} tab of {workbook}", {
-      sheet: shot.sheet,
-      workbook,
-    });
-    caption.textContent = siteText(
-      "vat.picture-caption",
-      "Drop the package zip, or {workbook} with the other workbooks from the same folder. {workbook} on its own is not read.",
-      { workbook },
-    );
-    figure.dataset.product = product;
-    switchButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.product === product)));
-  }
-
-  switchButtons.forEach((button) =>
-    button.addEventListener("click", () => {
-      shown = { ...shown, product: button.dataset.product };
-      render();
+  const products = Object.fromEntries(
+    Object.entries(PRODUCTS).map(([product, { label, alt }]) => {
+      const { workbook, shots } = pictures[product];
+      const picture = () => {
+        const { sheet, files } = shotFor(shots, shownPeriodEnd);
+        const caption = siteText(
+          "vat.picture-caption",
+          "Drop the package zip, or {workbook} with the other workbooks from the same folder. {workbook} on its own is not read.",
+          { workbook },
+        );
+        return { workbook, sheet, files, sizes: PICTURE_SIZES[product], alt: alt(sheet, workbook), caption };
+      };
+      return [product, { label: label(), picture }];
     }),
   );
-  openButton.addEventListener("click", () => dialog.showModal());
-  closeButton.addEventListener("click", () => dialog.close());
-  dialog.addEventListener("close", () => openButton.focus());
-  // A press on the backdrop, outside the dialog's box, closes it too.
-  dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) dialog.close();
-  });
-
-  render();
-  anchor.after(figure);
+  const { showProduct, redraw } = mountWorkbookPicture(anchor, { id: "vatWorkbookPicture", products });
   return {
-    showProductOf(diyaGlProduct) {
-      shown = { ...shown, product: pictureProductOf(diyaGlProduct) };
-      render();
-    },
+    showProductOf: (diyaGlProduct) => showProduct(pictureProductOf(diyaGlProduct)),
     showPeriod(nextPeriodEnd) {
-      shown = { ...shown, periodEnd: nextPeriodEnd };
-      render();
+      shownPeriodEnd = nextPeriodEnd;
+      redraw();
     },
   };
 }

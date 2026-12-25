@@ -71,7 +71,7 @@ describe("prepare_vat_return", () => {
       expect(answer.link.startsWith(`${SITE}/hmrc/vat/submitVat.html?utm_source=unknown&utm_medium=mcp#books=`)).toBe(true);
       expect(new URL(answer.link).origin).toBe(SITE);
       const decoded = decodeFragment(answer.link);
-      expect(Object.keys(decoded).sort()).toEqual(["figures", "kind", "packageVersion", "period", "route", "sourceFileName"]);
+      expect(Object.keys(decoded).sort()).toEqual(["figures", "kind", "packageVersion", "period", "route", "scheme", "sourceFileName"]);
       expect(decoded.kind).toBe("vat");
       expect(decoded.route).toBe("mcp-link");
       expect(decoded.sourceFileName).toBe("brickwork-pro-ltd-vat");
@@ -205,15 +205,45 @@ describe("the accounts and Company Tax Return links", () => {
   });
 
   it("prepare_company_tax_return links to the CT600 form with the answer derive_company_tax_return gives", async () => {
-    const derived = await deriveCompanyTaxReturn(session, {});
+    // A link names entries on the side of a refund only when the book has some.
+    const { entity, sideUnclear, ...derived } = await deriveCompanyTaxReturn(session, {});
+    expect(sideUnclear).toEqual([]);
     const answer = await prepareCompanyTaxReturn(session);
+    expect(entity).toBe("Precision Code Ltd");
     expect(new URL(answer.link).pathname).toBe("/companies-house/fileCompanyTaxReturn.html");
     expect(decodeFragment(answer.link)).toEqual(derived);
     expect(answer.period).toEqual(derived.period);
     expect(answer.instruction).toBe(COMPANY_TAX_RETURN_FILING_SENTENCE);
   });
 
-  it("keeps each link inside the page's 32768-character limit on the fragment", async () => {
+  it("names the business in each answer", async () => {
+    for (const prepare of [prepareMicroEntityAccounts, prepareSmallCompanyAccounts, prepareCompanyTaxReturn]) {
+      expect((await prepare(session)).entity).toBe("Precision Code Ltd");
+    }
+  });
+
+  describe("the name of where the figures came from", () => {
+    const nameIn = async (change) => decodeFragment((await prepareCompanyTaxReturn({ ...session, ...change })).link).sourceFileName;
+    const bookNamed = (organizationIdentifier) => ({
+      sourcePath: null,
+      book: { ...session.book, entityInformation: { ...session.book.entityInformation, organizationIdentifier } },
+    });
+
+    it("is the business for a DIYA-GL book read from the account", async () => {
+      expect(await nameIn({ sourcePath: null })).toBe("Precision Code Ltd");
+    });
+
+    it.each([
+      ["a business name", (name) => bookNamed(name)],
+      ["a file name", (name) => ({ sourcePath: `/records/${name}` })],
+    ])("cuts %s that is longer than the forms take", async (_what, change) => {
+      expect(await nameIn(change("B".repeat(200)))).toBe("B".repeat(200));
+      expect(await nameIn(change("B".repeat(201)))).toBe(`${"B".repeat(199)}…`);
+      expect(await nameIn(change(`${"B".repeat(198)}🧀🧀`))).toBe(`${"B".repeat(198)}…`);
+    });
+  });
+
+  it("keeps each link's fragment under 32768 characters, so an assistant can print it", async () => {
     for (const prepare of [prepareMicroEntityAccounts, prepareSmallCompanyAccounts, prepareCompanyTaxReturn]) {
       const { link } = await prepare(session);
       expect(link.slice(link.indexOf("#books=") + "#books=".length).length).toBeLessThan(32768);

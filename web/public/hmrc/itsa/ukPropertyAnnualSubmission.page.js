@@ -30,6 +30,7 @@ async function showSavedRecord(kind, annualDetails, saved) {
     filed: siteText("itsa.result-filed-uk-property-annual", "UK property annual submission"),
     filing: annualDetails,
     result: saved,
+    partOfTaxReturn: true,
   });
   const { annualCopyHtml, mountCopy } = await import("../../lib/itsa-submission-record.js");
   mountCopy(
@@ -69,6 +70,28 @@ const enhancedStructuredBuildingAllowance = window.structuredBuildingAllowanceRo
   },
 );
 
+// The figures of the annual submission that fill from records. The property income allowance, the
+// building claims and the two facts about the landlord are typed.
+const RECORDS_ADJUSTMENT_IDS = ["balancingCharge", "privateUseAdjustment", "businessPremisesRenovationAllowanceBalancingCharges"];
+const RECORDS_ALLOWANCE_IDS = [
+  "annualInvestmentAllowance",
+  "businessPremisesRenovationAllowance",
+  "otherCapitalAllowance",
+  "costOfReplacingDomesticItems",
+  "zeroEmissionsCarAllowance",
+];
+window.ukPropertyRecords.mount({
+  figureIds: [...RECORDS_ADJUSTMENT_IDS, ...RECORDS_ALLOWANCE_IDS],
+  statement: document.getElementById("recordsStatement"),
+  identity: () => ({ nino: loadedNino, businessId: loadedBusinessId }),
+  period: () => ({
+    taxYear: loadedTaxYear,
+    periodStart: `${loadedTaxYear.slice(0, 4)}-04-06`,
+    periodEnd: `${Number(loadedTaxYear.slice(0, 4)) + 1}-04-05`,
+  }),
+  isShown: (id) => !RECORDS_ALLOWANCE_IDS.includes(id) || document.getElementById("allowanceTypeItemised").checked,
+});
+
 function initializePage() {
   window.showHmrcStatusForService(
     siteText(
@@ -101,10 +124,14 @@ function updateAllowanceFieldsEnabled() {
   const allowanceType = document.querySelector('input[name="allowanceType"]:checked')?.value || "";
   const propertyIncomeFields = document.querySelectorAll("#propertyIncomeAllowanceFields input");
   const itemisedFields = document.querySelectorAll("#itemisedAllowanceFields input");
+  // Only the claim that the person chose shows: a box that takes no typing beside one that does reads as live.
+  document.getElementById("propertyIncomeAllowanceFields").hidden = allowanceType !== "propertyIncome";
+  document.getElementById("itemisedAllowanceFields").hidden = allowanceType !== "itemised";
   propertyIncomeFields.forEach((field) => (field.disabled = allowanceType !== "propertyIncome"));
   itemisedFields.forEach((field) => (field.disabled = allowanceType !== "itemised"));
   structuredBuildingAllowance.setDisabled(allowanceType !== "itemised");
   enhancedStructuredBuildingAllowance.setDisabled(allowanceType !== "itemised");
+  window.ukPropertyRecords.redraw();
 }
 
 function numberOrUndefined(value) {
@@ -113,10 +140,13 @@ function numberOrUndefined(value) {
   return num === 0 ? undefined : num;
 }
 
+// HMRC refuses a private use adjustment beside the property income allowance, and the records' figure takes no
+// typing, so a claim for that allowance leaves the adjustment out.
 function readAdjustments() {
+  const claimsIncomeAllowance = document.getElementById("allowanceTypePropertyIncome").checked;
   return {
     balancingCharge: numberOrUndefined(document.getElementById("balancingCharge").value),
-    privateUseAdjustment: numberOrUndefined(document.getElementById("privateUseAdjustment").value),
+    privateUseAdjustment: claimsIncomeAllowance ? undefined : numberOrUndefined(document.getElementById("privateUseAdjustment").value),
     businessPremisesRenovationAllowanceBalancingCharges: numberOrUndefined(
       document.getElementById("businessPremisesRenovationAllowanceBalancingCharges").value,
     ),
@@ -156,7 +186,7 @@ function populateEditForm(annualSubmission) {
   const adjustments = ukProperty.adjustments || {};
   const allowances = ukProperty.allowances || {};
 
-  ["balancingCharge", "privateUseAdjustment", "businessPremisesRenovationAllowanceBalancingCharges"].forEach((key) => {
+  RECORDS_ADJUSTMENT_IDS.forEach((key) => {
     const field = document.getElementById(key);
     if (field && adjustments[key] !== undefined) field.value = adjustments[key];
   });
@@ -180,18 +210,14 @@ function populateEditForm(annualSubmission) {
     document.getElementById("allowanceTypeNone").checked = true;
   }
   updateAllowanceFieldsEnabled();
+  const hmrcHoldsFigures = [...RECORDS_ADJUSTMENT_IDS, ...RECORDS_ALLOWANCE_IDS].some((id) => document.getElementById(id).value !== "");
+  window.ukPropertyRecords.showFill(hmrcHoldsFigures ? { route: window.ukPropertyRecords.HMRC_ROUTE } : null);
 }
 
 async function loadAnnualSubmission(nino, businessId, taxYear, testScenario, runFraudPreventionHeaderValidation, hmrcGrantId) {
-  const govClientHeaders = await getGovClientHeaders();
-  return await getUkPropertyAnnual(
-    nino,
-    businessId,
-    taxYear,
-    hmrcGrantId,
-    govClientHeaders,
-    runFraudPreventionHeaderValidation,
-    testScenario,
+  const [govClientHeaders, { heldAnnual }] = await Promise.all([getGovClientHeaders(), import("../../lib/itsa-held-annual.js")]);
+  return heldAnnual(() =>
+    getUkPropertyAnnual(nino, businessId, taxYear, hmrcGrantId, govClientHeaders, runFraudPreventionHeaderValidation, testScenario),
   );
 }
 
@@ -201,6 +227,11 @@ async function saveAnnualSubmission(annualDetails, runFraudPreventionHeaderValid
   // and amend does not accept those values and answers "The supplied Gov-Test-Scenario is
   // not valid", so a save that forwarded it could never succeed.
   return await putUkPropertyAnnual(annualDetails, hmrcGrantId, govClientHeaders, runFraudPreventionHeaderValidation);
+}
+
+async function showWhatHmrcHolds({ nothingHeld }) {
+  const { nothingHeldText } = await import("../../lib/itsa-held-annual.js");
+  document.getElementById("loadNote").textContent = nothingHeld ? nothingHeldText() : "";
 }
 
 // The stage the save shows while it sends, and the failure panel's first two lines.
@@ -233,6 +264,7 @@ async function continueAfterOAuth() {
     if ((pendingLoad || pendingSave) && (await window.EntitlementStatus?.activityBundleHeld()) === false) {
       sessionStorage.removeItem("pendingUkPropertyAnnualLoadRequest");
       sessionStorage.removeItem("pendingUkPropertyAnnualSaveRequest");
+      if (pendingSave) putFormBack(pendingSave);
       window.EntitlementStatus.showPassNeeded("hmrc");
       return;
     }
@@ -240,7 +272,7 @@ async function continueAfterOAuth() {
     if (pendingLoad) {
       showLoading();
       showStatus(siteText("itsa.annual-loading", "Loading annual submission..."), "info");
-      const result = await loadAnnualSubmission(
+      const held = await loadAnnualSubmission(
         pendingLoad.nino,
         pendingLoad.businessId,
         pendingLoad.taxYear,
@@ -251,12 +283,14 @@ async function continueAfterOAuth() {
       loadedNino = pendingLoad.nino;
       loadedBusinessId = pendingLoad.businessId;
       loadedTaxYear = pendingLoad.taxYear;
-      populateEditForm(result);
+      populateEditForm(held.submission);
+      await showWhatHmrcHolds(held);
       document.getElementById("loadCriteriaForm").style.display = "none";
       document.getElementById("annualEditForm").style.display = "block";
       hideStatus();
       sessionStorage.removeItem("pendingUkPropertyAnnualLoadRequest");
     } else if (pendingSave) {
+      putFormBack(pendingSave);
       showLoading();
       const saved = await saveWithStages(pendingSave.annualDetails, pendingSave.runFraudPreventionHeaderValidation, hmrcGrantId);
       await showSavedRecord("uk-property", pendingSave.annualDetails, saved);
@@ -285,9 +319,28 @@ async function continueAfterOAuth() {
   }
 }
 
+// The edit form as it was when the person went to HMRC's sign-in: the claims' rows, then every field.
+function putFormBack({ annualDetails, form }) {
+  if (!form) return;
+  ({ nino: loadedNino, businessId: loadedBusinessId, taxYear: loadedTaxYear } = annualDetails);
+  structuredBuildingAllowance.set(annualDetails.allowances.structuredBuildingAllowance);
+  enhancedStructuredBuildingAllowance.set(annualDetails.allowances.enhancedStructuredBuildingAllowance);
+  window.ukPropertyRecords.restore(form);
+  updateAllowanceFieldsEnabled();
+  document.getElementById("loadCriteriaForm").style.display = "none";
+  document.getElementById("annualEditForm").style.display = "block";
+}
+
 function handleOAuthCallback() {
   const hmrcGrantId = window.hmrcScopeCheck.storedGrantId();
-  if (hmrcGrantId) continueAfterOAuth();
+  if (hmrcGrantId) {
+    continueAfterOAuth();
+    return;
+  }
+  const pendingSave = JSON.parse(sessionStorage.getItem("pendingUkPropertyAnnualSaveRequest") || "null");
+  if (!pendingSave) return;
+  sessionStorage.removeItem("pendingUkPropertyAnnualSaveRequest");
+  putFormBack(pendingSave);
 }
 
 async function ensureAuthorizedThen(pendingKey, pendingValue, run) {
@@ -313,9 +366,9 @@ async function ensureAuthorizedThen(pendingKey, pendingValue, run) {
       window.__correlation?.prepareRedirect?.();
     } catch {}
     window.location.href = authResponseUrl;
-    return;
+    return "leaving";
   }
-  await run(hmrcGrantId);
+  return run(hmrcGrantId);
 }
 
 async function handleLoadFormSubmission(event) {
@@ -336,11 +389,12 @@ async function handleLoadFormSubmission(event) {
         showLoading();
         hideStatus();
         showStatus(siteText("itsa.annual-loading", "Loading annual submission..."), "info");
-        const result = await loadAnnualSubmission(nino, businessId, taxYear, testScenario, runFraudPreventionHeaderValidation, hmrcGrantId);
+        const held = await loadAnnualSubmission(nino, businessId, taxYear, testScenario, runFraudPreventionHeaderValidation, hmrcGrantId);
         loadedNino = nino;
         loadedBusinessId = businessId;
         loadedTaxYear = taxYear;
-        populateEditForm(result);
+        populateEditForm(held.submission);
+        await showWhatHmrcHolds(held);
         document.getElementById("loadCriteriaForm").style.display = "none";
         document.getElementById("annualEditForm").style.display = "block";
         hideStatus();
@@ -358,7 +412,50 @@ async function handleLoadFormSubmission(event) {
   );
 }
 
+function checkSections({ adjustments, allowances }, { buildingClaims, figureOf, labelOf }) {
+  const figuresIn = (ids, figures) => ids.filter((id) => figures[id] !== undefined).map((id) => figureOf({ id, amount: figures[id] }));
+  const answer = (id, value) => ({
+    label: labelOf(id),
+    text: value ? siteText("widget.yes", "Yes") : siteText("widget.no", "No"),
+    typed: "other",
+    fieldId: id,
+  });
+  return [
+    {
+      title: siteText("itsa.uk-check-adjustments", "Adjustments"),
+      figures: [
+        ...figuresIn(RECORDS_ADJUSTMENT_IDS, adjustments),
+        answer("nonResidentLandlord", adjustments.nonResidentLandlord),
+        answer("rentARoomJointlyLet", adjustments.rentARoom.jointlyLet),
+      ],
+    },
+    {
+      title: siteText("itsa.uk-check-allowances", "Allowances"),
+      figures: [
+        ...figuresIn(["propertyIncomeAllowance", ...RECORDS_ALLOWANCE_IDS], allowances),
+        ...buildingClaims(
+          allowances.structuredBuildingAllowance,
+          "structuredBuildingAllowanceRows",
+          siteText("itsa.field-structures-and-buildings-allowance", "Structures and Buildings Allowance"),
+        ),
+        ...buildingClaims(
+          allowances.enhancedStructuredBuildingAllowance,
+          "enhancedStructuredBuildingAllowanceRows",
+          siteText("itsa.field-freeport-structures-and-buildings-allowance", "Freeport Structures and Buildings Allowance"),
+        ),
+      ],
+    },
+  ];
+}
+
 async function handleSaveClick() {
+  // The itemised allowances hold figures of the records, and a save takes the place of what HMRC holds.
+  const isItemised = document.getElementById("allowanceTypeItemised").checked;
+  const problems = isItemised ? window.ukPropertyRecords.problemsWithoutRecords() : window.ukPropertyRecords.problemsAfterRefusal();
+  if (problems.length > 0) {
+    window.formErrors.showFormErrors(problems);
+    return;
+  }
   if (window.formErrors.reportMoneyProblems()) return;
   const claimErrors = [...structuredBuildingAllowance.validate(), ...enhancedStructuredBuildingAllowance.validate()];
   if (claimErrors.length > 0 && document.querySelector('input[name="allowanceType"]:checked')?.value === "itemised") {
@@ -375,9 +472,29 @@ async function handleSaveClick() {
   const testScenario = document.getElementById("testScenario")?.value;
   const runFraudPreventionHeaderValidation = document.getElementById("runFraudPreventionHeaderValidation")?.checked || false;
 
-  await ensureAuthorizedThen(
+  if ((await window.EntitlementStatus?.activityBundleHeld()) === false) {
+    window.EntitlementStatus.showPassNeeded("hmrc");
+    return;
+  }
+  const check = await import("../../lib/uk-property-check.js");
+  check.openCheckPage(
+    {
+      kind: "annual",
+      form: document.getElementById("annualEditForm"),
+      filed: siteText("itsa.result-filed-uk-property-annual", "UK property annual submission"),
+      filing: { nino: loadedNino, businessId: loadedBusinessId, taxYear: loadedTaxYear },
+      sections: checkSections(annualDetails, check),
+      onFile: () => sendAnnualSubmission(annualDetails, testScenario, runFraudPreventionHeaderValidation),
+    },
+    "saveBtn",
+  );
+}
+
+// Sends what the person checked, or goes to HMRC's sign-in with it and with the form as it stands.
+function sendAnnualSubmission(annualDetails, testScenario, runFraudPreventionHeaderValidation) {
+  return ensureAuthorizedThen(
     "pendingUkPropertyAnnualSaveRequest",
-    { annualDetails, testScenario, runFraudPreventionHeaderValidation },
+    { annualDetails, testScenario, runFraudPreventionHeaderValidation, form: window.ukPropertyRecords.snapshot() },
     async (hmrcGrantId) => {
       try {
         showLoading();
@@ -385,6 +502,7 @@ async function handleSaveClick() {
         const saved = await saveWithStages(annualDetails, runFraudPreventionHeaderValidation, hmrcGrantId);
         await showSavedRecord("uk-property", annualDetails, saved);
         hideStatus();
+        return "filed";
       } catch (error) {
         if (window.EntitlementStatus?.isBundleRefusal(error)) window.EntitlementStatus.showPassNeeded("hmrc");
         else if (error.shownInPanel) hideStatus();
@@ -397,6 +515,7 @@ async function handleSaveClick() {
             "error",
           );
         }
+        return "not-filed";
       } finally {
         hideLoading();
       }
@@ -412,6 +531,8 @@ document.getElementById("newSearchBtn")?.addEventListener("click", () => {
   document.getElementById("loadCriteriaForm").style.display = "block";
   document.getElementById("annualEditForm").style.display = "none";
   document.getElementById("itsaAnnualLoadForm").reset();
+  window.booksImport.forgetBook();
+  window.ukPropertyRecords.empty();
   hideStatus();
 });
 
@@ -424,49 +545,28 @@ document.addEventListener("DOMContentLoaded", function () {
   handleOAuthCallback();
 });
 
-const BOOK_ADJUSTMENT_IDS = ["balancingCharge", "privateUseAdjustment", "businessPremisesRenovationAllowanceBalancingCharges"];
-
 function setBookFigure(id, value) {
   const field = document.getElementById(id);
-  field.value = String(value);
+  field.value = typeof value === "number" ? String(value) : "";
   field.dispatchEvent(new Event("input", { bubbles: true }));
   field.dispatchEvent(new Event("change", { bubbles: true }));
 }
 
-// Fills the adjustments and the itemised allowances. The property income allowance election, the
-// non-resident landlord box and the rent a room box stay as the customer set them; itemised
-// allowances from the book do not fill while the customer has chosen the property income allowance.
-function fillFromBooks(figures) {
-  const unmapped = [];
-  let imported = 0;
-  Object.entries(figures.adjustments).forEach(([key, value]) => {
-    if (typeof value === "number" && BOOK_ADJUSTMENT_IDS.includes(key)) {
-      setBookFigure(key, value);
-      imported += 1;
-    } else {
-      unmapped.push(`adjustments.${key}`);
-    }
-  });
-  const choseIncomeAllowance = document.getElementById("allowanceTypePropertyIncome").checked;
-  if (choseIncomeAllowance) {
-    Object.keys(figures.allowances).forEach((key) => unmapped.push(`allowances.${key}`));
-    return { imported, unmapped };
-  }
-  Object.entries(figures.allowances).forEach(([key, value]) => {
-    if (typeof value === "number" && document.getElementById(key)) {
-      document.getElementById("allowanceTypeItemised").checked = true;
-      updateAllowanceFieldsEnabled();
-      setBookFigure(key, value);
-      imported += 1;
-    } else {
-      unmapped.push(`allowances.${key}`);
-    }
-  });
-  return { imported, unmapped };
+// Puts the records' figures in place of the ones the form holds, so a figure that the records no longer
+// have goes. The property income allowance election and the two facts about the landlord stay as the
+// person set them; while that allowance is claimed the book's allowances wait, out of sight, for the choice.
+function fillFromBooks({ adjustments, allowances }) {
+  RECORDS_ADJUSTMENT_IDS.forEach((id) => setBookFigure(id, adjustments[id]));
+  RECORDS_ALLOWANCE_IDS.forEach((id) => setBookFigure(id, allowances[id]));
+  const claimsIncomeAllowance = document.getElementById("allowanceTypePropertyIncome").checked;
+  if (!claimsIncomeAllowance && Object.keys(allowances).length > 0) document.getElementById("allowanceTypeItemised").checked = true;
+  updateAllowanceFieldsEnabled();
 }
 
 window.booksImport.mount(document.getElementById("booksImport"), {
   kind: "uk-property-annual",
   taxYear: () => loadedTaxYear,
   fill: fillFromBooks,
+  keepsAllowancesBack: () => document.getElementById("allowanceTypePropertyIncome").checked,
+  onRefused: window.ukPropertyRecords.emptyAfterRefusal,
 });
