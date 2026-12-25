@@ -38,7 +38,7 @@ export function quarterlySections({ periodIncome, periodExpenses, periodDisallow
       title: siteText("itsa.se-check-income", "Income"),
       figures: [
         row("turnover", periodIncome.turnover),
-        row("otherIncome", periodIncome.other),
+        ...(periodIncome.other === undefined ? [] : [row("otherIncome", periodIncome.other)]),
         ...(taxTakenOffTradingIncome === undefined
           ? []
           : [

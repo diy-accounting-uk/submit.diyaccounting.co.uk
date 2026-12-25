@@ -564,7 +564,7 @@ test("Click through: File an ITSA Quarterly Update filled from a dropped book", 
   await expect(page.locator("#taxYear")).toHaveValue("2025-26");
   await expect(page.locator("#periodStartDate")).toHaveValue("2025-04-06");
   await expect(page.locator("#turnover")).toHaveValue("55,950.00");
-  await expect(page.locator("#otherIncome")).toHaveValue("0.00");
+  await expect(page.locator("#otherIncome")).toHaveValue("");
   await expect(page.locator("#costOfGoods")).toHaveValue("12,450.00");
   await expect(page.locator("#otherExpenses")).toHaveValue("1,800.00");
 

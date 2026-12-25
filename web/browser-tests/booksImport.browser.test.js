@@ -452,7 +452,7 @@ test.describe("books import on the ITSA quarterly update page", () => {
     await expect(page.locator("#adminCosts")).toHaveValue("360.00");
     await expect(page.locator("#consolidatedExpenses")).toHaveValue("");
     await expect(page.locator("#turnover")).toHaveValue("28,050.00");
-    await expect(page.locator("#otherIncome")).toHaveValue("0.00");
+    await expect(page.locator("#otherIncome")).toHaveValue("");
     await expect(page.locator("#costOfGoods")).toHaveValue("6,825.00");
     await expect(page.locator("#otherExpenses")).toHaveValue("1,800.00");
     await expect(page.locator("#periodStartDate")).toHaveValue("2025-04-06");
@@ -779,7 +779,7 @@ test.describe("books import fills equal the derivations run on the same book", (
 
     await expect(page.locator("#booksImportStatus")).toContainText("Filled", { timeout: 120000 });
     await expect(page.locator("#turnover")).toHaveValue(penceText(period.periodIncome.turnover));
-    await expect(page.locator("#otherIncome")).toHaveValue(penceText(period.periodIncome.other ?? 0));
+    await expect(page.locator("#otherIncome")).toHaveValue(period.periodIncome.other ? penceText(period.periodIncome.other) : "");
     for (const [name, figure] of Object.entries(period.periodExpenses)) {
       await expect(page.locator(`#${name}`)).toHaveValue(figure === 0 ? "" : penceText(figure));
     }
@@ -799,7 +799,7 @@ test.describe("books import fills equal the derivations run on the same book", (
 
     await expect(page.locator("#booksImportStatus")).toContainText("Filled");
     await expect(page.locator("#turnover")).toHaveValue(penceText(period.periodIncome.turnover));
-    await expect(page.locator("#otherIncome")).toHaveValue(penceText(period.periodIncome.other ?? 0));
+    await expect(page.locator("#otherIncome")).toHaveValue(period.periodIncome.other ? penceText(period.periodIncome.other) : "");
     for (const [name, figure] of Object.entries(period.periodExpenses)) {
       await expect(page.locator(`#${name}`)).toHaveValue(figure === 0 ? "" : penceText(figure));
     }
@@ -821,7 +821,7 @@ test.describe("books import fills equal the derivations run on the same book", (
 
     await expect(page.locator("#booksImportStatus")).toContainText("Filled");
     await expect(page.locator("#turnover")).toHaveValue(penceText(period.periodIncome.turnover));
-    await expect(page.locator("#otherIncome")).toHaveValue(penceText(period.periodIncome.other ?? 0));
+    await expect(page.locator("#otherIncome")).toHaveValue(period.periodIncome.other ? penceText(period.periodIncome.other) : "");
     for (const [name, figure] of Object.entries(period.periodExpenses)) {
       await expect(page.locator(`#${name}`)).toHaveValue(figure === 0 ? "" : penceText(figure));
     }

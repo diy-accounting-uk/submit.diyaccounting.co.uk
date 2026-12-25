@@ -177,7 +177,7 @@ test.describe("the quarterly update", () => {
     expect(sent).toHaveLength(1);
     const nonNil = (group) => Object.fromEntries(Object.entries(group ?? {}).filter(([, value]) => value !== 0));
     expect(sent[0].body).toMatchObject({ taxYear: "2025-26", periodStartDate: "2025-04-06", periodEndDate: "2025-10-05" });
-    expect(sent[0].body.periodIncome).toEqual({ turnover: figures.periodIncome.turnover, other: 0, taxTakenOffTradingIncome: 125.5 });
+    expect(sent[0].body.periodIncome).toEqual({ turnover: figures.periodIncome.turnover, taxTakenOffTradingIncome: 125.5 });
     expect(nonNil(sent[0].body.periodExpenses)).toEqual(nonNil(figures.periodExpenses));
     expect(nonNil(sent[0].body.periodDisallowableExpenses)).toEqual(nonNil(figures.periodDisallowableExpenses));
   });
