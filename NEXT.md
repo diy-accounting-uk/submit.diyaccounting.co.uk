@@ -19,7 +19,7 @@ with no such field is in no set. Anything touching code goes through a `claude/*
 the operator merges.
 
 **Prod serves deployment prod-69b726a** (main 69b726af7, PR #1016, wave set `ukulele`, live since 2026-12-25 07:07Z). The analytics buckets are in submit-lake (240256170924).
-**ci**: `ci-set1` stands with the code of PR #1016 (c23e2a793) and is the last-known-good set.
+**ci**: `ci-set1` stands with the code of PR #1017 (c95483745) and is the last-known-good set since 2026-12-25 11:16Z.
 
 The board runs in five sections, in this order: **in flight** (a branch, a pull request or a run
 in motion, each named in the row), **machine-only**, **machine-ask**, **human-driven**,
