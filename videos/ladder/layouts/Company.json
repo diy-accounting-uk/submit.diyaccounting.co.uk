@@ -367,15 +367,15 @@
     "sheet": "Journals",
     "columns": ["A:G"],
     "rows": {
-      "headings": ["4"],
-      "from": 5
+      "headings": ["18"],
+      "from": 19
     },
     "context": 4,
     "typed": ["A", "B", "C", "D", "E", "F", "G"],
     "dates": ["A", "G"],
     "amount": ["D", "E"],
     "widen": {
-      "F5": 130
+      "F19": 130
     }
   },
   "depreciation": {
