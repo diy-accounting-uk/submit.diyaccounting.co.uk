@@ -168,7 +168,7 @@ State: pending.
 
 ## After the deploy
 
-- **26 recordings**: CAP1's 15, and `accounts-and-tax-from-excel-company` and `mcp-harness`, whose captions named a test service too, VMF1's `manual-basic-sole-trader`, `short-file-small-company-accounts` and `vat-return-due-date`, VMF2's `file-dormant-accounts`, YT23's four and JNL13's `manual-company`. They run one after another. Then `visual-review`, the publish and the guide's pictures.
+- **26 recordings**: CAP1's 15, and `accounts-and-tax-from-excel-company` and `mcp-harness`, whose captions named a test service too, VMF1's `manual-basic-sole-trader`, `short-file-small-company-accounts` and `vat-return-due-date`, VMF2's `file-dormant-accounts`, YT23's four and JNL13's `manual-company`. They run one after another. Before the set's push, `PIPELINE_VERSION` in `scripts/lib/video/pipelineVersion.js` goes from 11 to 12, because the recorder draws a headline in another place; `video:stale` then lists the older recordings, and records nothing by itself. Then `visual-review`, the publish and the guide's pictures.
 - **YouTube takes at most 19 uploads with captions in a day** (500 of the day's 10,000 units each), so the uploads take two days.
 - **JNL14** in the private repository.
 - The sitting with the operator, on the day that they choose.
