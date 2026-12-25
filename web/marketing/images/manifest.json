@@ -744,57 +744,57 @@
     "og": {
       "width": 1200,
       "height": 630,
-      "hash": "11dae5bdc2a72b7e37e80d3bf14cfe536b73bf5b9fee871ed7aa0c6e2f2790e3"
+      "hash": "61ddbaa8f81c6ec3fa275a32d26718fadfb7796fa29d69af977f844d09838d3d"
     },
     "square": {
       "width": 1080,
       "height": 1080,
-      "hash": "f6e0345e1574f1bf74acde8b81731a67f74ce9ae1bbc4b112f9259afbdb1bf82"
+      "hash": "254b03ccbf247231ae2f2a50e3340b2d074357f04e299a2ac37d73f178025827"
     },
     "portrait": {
       "width": 1080,
       "height": 1350,
-      "hash": "ac02fea85dd32b808fc9c8bad2cde4490a52d29476c8ed06ee1f26e5f4e1c5f5"
+      "hash": "5623f2eaf1edd4117142795039216495112a0861b311e01e4eaab68ef1bbe15a"
     },
     "story": {
       "width": 1080,
       "height": 1920,
-      "hash": "6552563d6e2af3ebdbed4acb5e9e2c8b0b56785132739318ae2dc55ebc8701f3"
+      "hash": "05049374cfc8e1ebe5cd499c5ae4e8ab5809bc395ba0da82a61a8c561b1b125f"
     },
     "x": {
       "width": 1600,
       "height": 900,
-      "hash": "9826d250b0a08c6c29fe2ea4d5b785861c570e301e095c0615ad15e783c73f51"
+      "hash": "a34af8e3c8d9a0ef107e4411f2fe72365d7a3c7e5085abc6b4b8ab0668e83663"
     },
     "display-landscape": {
       "width": 1200,
       "height": 628,
-      "hash": "537ee7448f46579b1e3200d9e9cc48fcd0528ca70ced1f9729856c7aa7136527"
+      "hash": "98c22fdab339849becc60aea194be125ebbf5584812e40ab9bfd68be34f5d14c"
     },
     "display-square": {
       "width": 1200,
       "height": 1200,
-      "hash": "425821673e41e65c4e97fc96a522621637c8afa1f603902a41f1427929e7f881"
+      "hash": "eb6d5c0a0cbc9e3a660d1c896b4c11d2dcb268617b6c3efada1b846b3f9436a5"
     },
     "mrec": {
       "width": 300,
       "height": 250,
-      "hash": "3b7528fbf06899e634493e8a039530ed7a40fde6f07377d5bfbc579ea41a69a0"
+      "hash": "02685e04d91d7af0be634735ee22b10ac27b15d17c118f3cc63f702afc1b7d72"
     },
     "leaderboard": {
       "width": 728,
       "height": 90,
-      "hash": "ec6dff2700878ad65b29c511439f688f56d6d165d8c38320adb581134b3a28c7"
+      "hash": "97e031ec1aeba1b1ffc82832c297c6f65205f46cd1d737b5538b8a4e84501a2d"
     },
     "mobile-banner": {
       "width": 320,
       "height": 50,
-      "hash": "f190b0d31c2f3e15b175cd5043df0ee643c547c9d3a4613b6660e02128267ea4"
+      "hash": "2a5792b40dbebaaac670d3f83db52bd9a6b87a80925780ebad828c3a125fbe76"
     },
     "skyscraper": {
       "width": 160,
       "height": 600,
-      "hash": "b2a00591d252d898fd2b3a1365838cde194405df465b042bb8c473977b6d905d"
+      "hash": "055362be0835ffd57ce20613764f14b26c0e4dd5a2a986d381f766865a72148e"
     }
   },
   "submit-all": {

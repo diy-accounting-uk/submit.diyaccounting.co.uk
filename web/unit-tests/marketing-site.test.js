@@ -222,7 +222,7 @@ describe("claims", () => {
   it("quotes the affiliate's share, holds and caps as the referral settings have them", () => {
     const post = sets.find(({ set }) => set.id === "submit-affiliate-earnings").set.posts;
     const { ratePercent, months, annualRatePercent, creditHoldDays, cashHoldDays, capMonthPounds, capTaxYearPounds } = data.affiliates;
-    const share = `${ratePercent}% of what they pay for their first ${months} months`;
+    const share = `${ratePercent}% of the net amount they pay for their first ${months} months`;
     for (const id of ["short", "medium", "long"]) expect(post[id], id).toContain(share);
     expect(post.long).toContain(`${annualRatePercent}% of an annual payment, once`);
     expect(post.long).toContain(`The credit is held for ${creditHoldDays} days`);
@@ -798,7 +798,7 @@ describe("the page with its script off", () => {
     const section = pageHtml.slice(pageHtml.indexOf('id="affiliates"')).replace(/\s+/g, " ");
     const figures = readMarketingData().affiliates;
     expect(section).not.toMatch(/data-aff[^>]*><\/span>/);
-    expect(section).toContain(`${figures.ratePercent}</span>% of what a referred customer pays`);
+    expect(section).toContain(`${figures.ratePercent}</span>% of the net amount a referred customer pays`);
     expect(section).toContain(`${figures.cashHoldDays}</span> days`);
     expect(section).toContain(`${figures.capTaxYearPounds.toLocaleString("en-GB")}</span> a tax year`);
     expect(section).toContain('starts with <span data-aff="disclosure">#ad</span>');
