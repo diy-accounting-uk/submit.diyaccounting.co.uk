@@ -219,7 +219,7 @@
             "role": "combobox",
             "name": "Account for the new purchases entry"
           },
-          "value": "5002",
+          "option": "Other direct costs",
           "caption": "Hosting is a direct cost of what you sell.",
           "headline": "A direct cost",
           "keyWord": "direct",
@@ -363,7 +363,7 @@
             "role": "combobox",
             "name": "Account for the new purchases entry"
           },
-          "value": "5500",
+          "option": "Advertising and promotion",
           "caption": "Leaflets go under advertising.",
           "headline": "Advertising",
           "keyWord": "Advertising",

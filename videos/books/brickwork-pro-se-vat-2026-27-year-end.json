@@ -11,7 +11,7 @@
       "periodCoveredEnd": "2027-03-31",
       "defaultCurrency": "GBP",
       "entriesComment": "Subset: se-vat — extracted from BrickWork Pro Ltd master data",
-      "diya-gl:formatVersion": "diya-gl/4",
+      "diya-gl:formatVersion": "diya-gl/5",
       "diya-gl:engineVersion": "1.2.123+552c75cf7",
       "diya-gl:taxDataHash": "979e9d75bb52",
       "diya-gl:templateHash": "6a1543ba7aab",
@@ -49,76 +49,76 @@
     ],
     "accounts": {
       "sales": {
-        "4000": {
+        "sales-product-a": {
           "accountMainDescription": "Building work",
           "diya-gl:column": "O",
           "diya-gl:accountClass": "income"
         },
-        "4003": {
+        "other-income": {
           "accountMainDescription": "Other income",
           "diya-gl:column": "R",
           "diya-gl:accountClass": "income"
         }
       },
       "purchases": {
-        "5000": {
+        "stock-and-materials": {
           "accountMainDescription": "Building materials",
           "diya-gl:column": "O",
           "diya-gl:accountClass": "expense"
         },
-        "5001": {
+        "subcontractors": {
           "accountMainDescription": "Sub-contractor services",
           "diya-gl:column": "P",
           "diya-gl:accountClass": "expense"
         },
-        "5101": {
+        "wages-and-salaries": {
           "accountMainDescription": "Employee wages (non-PAYE)",
           "diya-gl:column": "S",
           "diya-gl:accountClass": "expense"
         },
-        "5200": {
+        "rent-and-rates": {
           "accountMainDescription": "Premises - site costs",
           "diya-gl:column": "T",
           "diya-gl:accountClass": "expense"
         },
-        "5400": {
+        "repairs-and-maintenance": {
           "accountMainDescription": "Repairs and maintenance",
           "diya-gl:column": "X",
           "diya-gl:accountClass": "expense"
         },
-        "5500": {
+        "advertising": {
           "accountMainDescription": "Advertising",
           "diya-gl:column": "Z",
           "diya-gl:accountClass": "expense"
         },
-        "5501": {
+        "general-admin": {
           "accountMainDescription": "General admin",
           "diya-gl:column": "AA",
           "diya-gl:accountClass": "expense"
         },
-        "5601": {
+        "motor-expenses": {
           "accountMainDescription": "Motor vehicle expenses",
           "diya-gl:column": "AC",
           "diya-gl:accountClass": "expense"
         },
-        "5700": {
+        "insurance": {
           "accountMainDescription": "Insurance",
           "diya-gl:column": "AD",
           "diya-gl:accountClass": "expense"
         },
-        "5800": {
+        "legal-and-professional": {
           "accountMainDescription": "Legal and professional fees",
           "diya-gl:column": "AF",
           "diya-gl:accountClass": "expense"
         },
-        "5900": {
+        "fixed-asset-purchases": {
           "accountMainDescription": "Fixed asset purchases",
           "diya-gl:column": "AI",
           "diya-gl:accountClass": "asset"
         }
       },
       "bank": {
-        "1200": {
+        "current-account": {
           "accountMainDescription": "Current account",
           "accountType": "bank",
           "diya-gl:accountClass": "asset"
@@ -256,7 +256,7 @@
       "entryNumber": "TXN-0001",
       "sourceJournalID": "bank",
       "postingDate": "2026-04-01",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "D",
       "amount": 15000,
       "documentType": "bank-statement",
@@ -266,13 +266,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "BC",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0009",
       "sourceJournalID": "purchases",
       "postingDate": "2026-04-01",
-      "accountMainID": "5501",
+      "accountMainID": "general-admin",
       "amount": 108,
       "documentType": "invoice",
       "documentReference": "PUR-600",
@@ -286,7 +286,7 @@
       "entryNumber": "TXN-0010",
       "sourceJournalID": "purchases",
       "postingDate": "2026-04-01",
-      "accountMainID": "5700",
+      "accountMainID": "insurance",
       "amount": 2160,
       "documentType": "invoice",
       "documentReference": "PUR-INS-001",
@@ -300,7 +300,7 @@
       "entryNumber": "TXN-0011",
       "sourceJournalID": "purchases",
       "postingDate": "2026-04-05",
-      "accountMainID": "5000",
+      "accountMainID": "stock-and-materials",
       "amount": 1440,
       "documentType": "invoice",
       "documentReference": "PUR-300",
@@ -314,7 +314,7 @@
       "entryNumber": "TXN-0012",
       "sourceJournalID": "purchases",
       "postingDate": "2026-04-06",
-      "accountMainID": "5800",
+      "accountMainID": "legal-and-professional",
       "amount": 1080,
       "documentType": "invoice",
       "documentReference": "PUR-ACC-001",
@@ -328,7 +328,7 @@
       "entryNumber": "TXN-0168",
       "sourceJournalID": "bank",
       "postingDate": "2026-04-07",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 1000,
       "documentType": "bank-statement",
@@ -338,13 +338,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "RP",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0013",
       "sourceJournalID": "purchases",
       "postingDate": "2026-04-08",
-      "accountMainID": "5601",
+      "accountMainID": "motor-expenses",
       "amount": 360,
       "documentType": "invoice",
       "documentReference": "PUR-500",
@@ -358,7 +358,7 @@
       "entryNumber": "TXN-0014",
       "sourceJournalID": "sales",
       "postingDate": "2026-04-10",
-      "accountMainID": "4000",
+      "accountMainID": "sales-product-a",
       "amount": 8190,
       "documentType": "invoice",
       "documentReference": "INV-100",
@@ -372,7 +372,7 @@
       "entryNumber": "TXN-0015",
       "sourceJournalID": "bank",
       "postingDate": "2026-04-12",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "D",
       "amount": 11880,
       "documentType": "bank-statement",
@@ -382,13 +382,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "DR",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0016",
       "sourceJournalID": "purchases",
       "postingDate": "2026-04-15",
-      "accountMainID": "5000",
+      "accountMainID": "stock-and-materials",
       "amount": 810,
       "documentType": "invoice",
       "documentReference": "PUR-400",
@@ -402,7 +402,7 @@
       "entryNumber": "TXN-0017",
       "sourceJournalID": "bank",
       "postingDate": "2026-04-18",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 2718,
       "documentType": "bank-statement",
@@ -412,13 +412,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "CR",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0018",
       "sourceJournalID": "sales",
       "postingDate": "2026-04-20",
-      "accountMainID": "4000",
+      "accountMainID": "sales-product-a",
       "amount": 3510,
       "documentType": "invoice",
       "documentReference": "INV-200",
@@ -432,7 +432,7 @@
       "entryNumber": "TXN-0172",
       "sourceJournalID": "bank",
       "postingDate": "2026-04-25",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 1200,
       "documentType": "bank-statement",
@@ -442,13 +442,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "DL",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0019",
       "sourceJournalID": "bank",
       "postingDate": "2026-04-28",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 1373.3,
       "documentType": "bank-statement",
@@ -458,13 +458,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "W",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0021",
       "sourceJournalID": "payroll",
       "postingDate": "2026-04-28",
-      "accountMainID": "5101",
+      "accountMainID": "wages-and-salaries",
       "amount": 1500,
       "documentType": "payslip",
       "documentReference": "PAY-EMP002-2026-04",
@@ -481,7 +481,7 @@
       "entryNumber": "TXN-0022",
       "sourceJournalID": "purchases",
       "postingDate": "2026-05-01",
-      "accountMainID": "5501",
+      "accountMainID": "general-admin",
       "amount": 108,
       "documentType": "invoice",
       "documentReference": "PUR-601",
@@ -495,7 +495,7 @@
       "entryNumber": "TXN-0023",
       "sourceJournalID": "purchases",
       "postingDate": "2026-05-05",
-      "accountMainID": "5000",
+      "accountMainID": "stock-and-materials",
       "amount": 1440,
       "documentType": "invoice",
       "documentReference": "PUR-301",
@@ -509,7 +509,7 @@
       "entryNumber": "TXN-0024",
       "sourceJournalID": "purchases",
       "postingDate": "2026-05-08",
-      "accountMainID": "5601",
+      "accountMainID": "motor-expenses",
       "amount": 360,
       "documentType": "invoice",
       "documentReference": "PUR-501",
@@ -523,7 +523,7 @@
       "entryNumber": "TXN-0025",
       "sourceJournalID": "sales",
       "postingDate": "2026-05-10",
-      "accountMainID": "4000",
+      "accountMainID": "sales-product-a",
       "amount": 5760,
       "documentType": "invoice",
       "documentReference": "INV-101",
@@ -537,7 +537,7 @@
       "entryNumber": "TXN-0026",
       "sourceJournalID": "bank",
       "postingDate": "2026-05-12",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "D",
       "amount": 11700,
       "documentType": "bank-statement",
@@ -547,13 +547,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "DR",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0166",
       "sourceJournalID": "sales",
       "postingDate": "2026-05-14",
-      "accountMainID": "4000",
+      "accountMainID": "sales-product-a",
       "amount": 1800,
       "documentType": "invoice",
       "documentReference": "INV-300",
@@ -569,7 +569,7 @@
       "entryNumber": "TXN-0027",
       "sourceJournalID": "purchases",
       "postingDate": "2026-05-15",
-      "accountMainID": "5000",
+      "accountMainID": "stock-and-materials",
       "amount": 810,
       "documentType": "invoice",
       "documentReference": "PUR-401",
@@ -583,7 +583,7 @@
       "entryNumber": "TXN-0028",
       "sourceJournalID": "purchases",
       "postingDate": "2026-05-15",
-      "accountMainID": "5001",
+      "accountMainID": "subcontractors",
       "amount": 10800,
       "documentType": "invoice",
       "documentReference": "CIS-001",
@@ -599,7 +599,7 @@
       "entryNumber": "TXN-0029",
       "sourceJournalID": "bank",
       "postingDate": "2026-05-18",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 5958,
       "documentType": "bank-statement",
@@ -609,13 +609,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "CR",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0030",
       "sourceJournalID": "sales",
       "postingDate": "2026-05-20",
-      "accountMainID": "4000",
+      "accountMainID": "sales-product-a",
       "amount": 3240,
       "documentType": "invoice",
       "documentReference": "INV-201",
@@ -629,7 +629,7 @@
       "entryNumber": "TXN-0031",
       "sourceJournalID": "bank",
       "postingDate": "2026-05-22",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 126.7,
       "documentType": "bank-statement",
@@ -639,13 +639,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "RP",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0173",
       "sourceJournalID": "bank",
       "postingDate": "2026-05-25",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 1200,
       "documentType": "bank-statement",
@@ -655,13 +655,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "DL",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0032",
       "sourceJournalID": "bank",
       "postingDate": "2026-05-28",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 1373.3,
       "documentType": "bank-statement",
@@ -671,13 +671,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "W",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0034",
       "sourceJournalID": "payroll",
       "postingDate": "2026-05-28",
-      "accountMainID": "5101",
+      "accountMainID": "wages-and-salaries",
       "amount": 1500,
       "documentType": "payslip",
       "documentReference": "PAY-EMP002-2026-05",
@@ -694,7 +694,7 @@
       "entryNumber": "TXN-0035",
       "sourceJournalID": "purchases",
       "postingDate": "2026-06-01",
-      "accountMainID": "5500",
+      "accountMainID": "advertising",
       "amount": 540,
       "documentType": "invoice",
       "documentReference": "PUR-AD-001",
@@ -708,7 +708,7 @@
       "entryNumber": "TXN-0036",
       "sourceJournalID": "purchases",
       "postingDate": "2026-06-01",
-      "accountMainID": "5501",
+      "accountMainID": "general-admin",
       "amount": 108,
       "documentType": "invoice",
       "documentReference": "PUR-602",
@@ -722,7 +722,7 @@
       "entryNumber": "TXN-0037",
       "sourceJournalID": "purchases",
       "postingDate": "2026-06-05",
-      "accountMainID": "5000",
+      "accountMainID": "stock-and-materials",
       "amount": 1440,
       "documentType": "invoice",
       "documentReference": "PUR-302",
@@ -736,7 +736,7 @@
       "entryNumber": "TXN-0038",
       "sourceJournalID": "purchases",
       "postingDate": "2026-06-08",
-      "accountMainID": "5601",
+      "accountMainID": "motor-expenses",
       "amount": 360,
       "documentType": "invoice",
       "documentReference": "PUR-502",
@@ -750,7 +750,7 @@
       "entryNumber": "TXN-0039",
       "sourceJournalID": "sales",
       "postingDate": "2026-06-10",
-      "accountMainID": "4000",
+      "accountMainID": "sales-product-a",
       "amount": 7812,
       "documentType": "invoice",
       "documentReference": "INV-102",
@@ -764,7 +764,7 @@
       "entryNumber": "TXN-0040",
       "sourceJournalID": "bank",
       "postingDate": "2026-06-12",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "D",
       "amount": 10500,
       "documentType": "bank-statement",
@@ -774,13 +774,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "DR",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0041",
       "sourceJournalID": "purchases",
       "postingDate": "2026-06-15",
-      "accountMainID": "5000",
+      "accountMainID": "stock-and-materials",
       "amount": 810,
       "documentType": "invoice",
       "documentReference": "PUR-402",
@@ -794,7 +794,7 @@
       "entryNumber": "TXN-0042",
       "sourceJournalID": "bank",
       "postingDate": "2026-06-18",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 11718,
       "documentType": "bank-statement",
@@ -804,13 +804,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "CR",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-9001",
       "sourceJournalID": "purchases",
       "postingDate": "2026-06-18",
-      "accountMainID": "5000",
+      "accountMainID": "stock-and-materials",
       "amount": 240,
       "documentType": "invoice",
       "documentReference": "PUR-318",
@@ -824,7 +824,7 @@
       "entryNumber": "TXN-0043",
       "sourceJournalID": "sales",
       "postingDate": "2026-06-20",
-      "accountMainID": "4000",
+      "accountMainID": "sales-product-a",
       "amount": 3348,
       "documentType": "invoice",
       "documentReference": "INV-202",
@@ -838,7 +838,7 @@
       "entryNumber": "TXN-0044",
       "sourceJournalID": "bank",
       "postingDate": "2026-06-22",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 126.7,
       "documentType": "bank-statement",
@@ -848,13 +848,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "RP",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0174",
       "sourceJournalID": "bank",
       "postingDate": "2026-06-25",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 1200,
       "documentType": "bank-statement",
@@ -864,13 +864,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "DL",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0045",
       "sourceJournalID": "bank",
       "postingDate": "2026-06-28",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 1373.3,
       "documentType": "bank-statement",
@@ -880,13 +880,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "W",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0047",
       "sourceJournalID": "payroll",
       "postingDate": "2026-06-28",
-      "accountMainID": "5101",
+      "accountMainID": "wages-and-salaries",
       "amount": 1500,
       "documentType": "payslip",
       "documentReference": "PAY-EMP002-2026-06",
@@ -903,7 +903,7 @@
       "entryNumber": "TXN-0048",
       "sourceJournalID": "purchases",
       "postingDate": "2026-07-01",
-      "accountMainID": "5501",
+      "accountMainID": "general-admin",
       "amount": 108,
       "documentType": "invoice",
       "documentReference": "PUR-603",
@@ -917,7 +917,7 @@
       "entryNumber": "TXN-0049",
       "sourceJournalID": "purchases",
       "postingDate": "2026-07-05",
-      "accountMainID": "5000",
+      "accountMainID": "stock-and-materials",
       "amount": 1440,
       "documentType": "invoice",
       "documentReference": "PUR-303",
@@ -931,7 +931,7 @@
       "entryNumber": "TXN-0050",
       "sourceJournalID": "purchases",
       "postingDate": "2026-07-08",
-      "accountMainID": "5601",
+      "accountMainID": "motor-expenses",
       "amount": 360,
       "documentType": "invoice",
       "documentReference": "PUR-503",
@@ -945,7 +945,7 @@
       "entryNumber": "TXN-0051",
       "sourceJournalID": "sales",
       "postingDate": "2026-07-10",
-      "accountMainID": "4000",
+      "accountMainID": "sales-product-a",
       "amount": 7308,
       "documentType": "invoice",
       "documentReference": "INV-103",
@@ -959,7 +959,7 @@
       "entryNumber": "TXN-0052",
       "sourceJournalID": "bank",
       "postingDate": "2026-07-12",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "D",
       "amount": 11160,
       "documentType": "bank-statement",
@@ -969,13 +969,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "DR",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0053",
       "sourceJournalID": "purchases",
       "postingDate": "2026-07-15",
-      "accountMainID": "5000",
+      "accountMainID": "stock-and-materials",
       "amount": 810,
       "documentType": "invoice",
       "documentReference": "PUR-403",
@@ -989,7 +989,7 @@
       "entryNumber": "TXN-0054",
       "sourceJournalID": "purchases",
       "postingDate": "2026-07-15",
-      "accountMainID": "5400",
+      "accountMainID": "repairs-and-maintenance",
       "amount": 630,
       "documentType": "invoice",
       "documentReference": "PUR-REP-001",
@@ -1003,7 +1003,7 @@
       "entryNumber": "TXN-0055",
       "sourceJournalID": "bank",
       "postingDate": "2026-07-18",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 3258,
       "documentType": "bank-statement",
@@ -1013,13 +1013,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "CR",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0056",
       "sourceJournalID": "sales",
       "postingDate": "2026-07-20",
-      "accountMainID": "4000",
+      "accountMainID": "sales-product-a",
       "amount": 3132,
       "documentType": "invoice",
       "documentReference": "INV-203",
@@ -1033,7 +1033,7 @@
       "entryNumber": "TXN-0057",
       "sourceJournalID": "bank",
       "postingDate": "2026-07-22",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 1800,
       "documentType": "bank-statement",
@@ -1043,13 +1043,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "RP",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0058",
       "sourceJournalID": "bank",
       "postingDate": "2026-07-22",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 126.7,
       "documentType": "bank-statement",
@@ -1059,13 +1059,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "RP",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0175",
       "sourceJournalID": "bank",
       "postingDate": "2026-07-25",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 1200,
       "documentType": "bank-statement",
@@ -1075,13 +1075,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "DL",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0059",
       "sourceJournalID": "bank",
       "postingDate": "2026-07-28",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 1373.3,
       "documentType": "bank-statement",
@@ -1091,13 +1091,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "W",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0061",
       "sourceJournalID": "payroll",
       "postingDate": "2026-07-28",
-      "accountMainID": "5101",
+      "accountMainID": "wages-and-salaries",
       "amount": 1500,
       "documentType": "payslip",
       "documentReference": "PAY-EMP002-2026-07",
@@ -1114,7 +1114,7 @@
       "entryNumber": "TXN-0062",
       "sourceJournalID": "purchases",
       "postingDate": "2026-08-01",
-      "accountMainID": "5501",
+      "accountMainID": "general-admin",
       "amount": 108,
       "documentType": "invoice",
       "documentReference": "PUR-604",
@@ -1128,7 +1128,7 @@
       "entryNumber": "TXN-0063",
       "sourceJournalID": "purchases",
       "postingDate": "2026-08-05",
-      "accountMainID": "5000",
+      "accountMainID": "stock-and-materials",
       "amount": 1440,
       "documentType": "invoice",
       "documentReference": "PUR-304",
@@ -1142,7 +1142,7 @@
       "entryNumber": "TXN-0169",
       "sourceJournalID": "bank",
       "postingDate": "2026-08-07",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 1900,
       "documentType": "bank-statement",
@@ -1152,13 +1152,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "RP",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0064",
       "sourceJournalID": "purchases",
       "postingDate": "2026-08-08",
-      "accountMainID": "5601",
+      "accountMainID": "motor-expenses",
       "amount": 360,
       "documentType": "invoice",
       "documentReference": "PUR-504",
@@ -1172,7 +1172,7 @@
       "entryNumber": "TXN-0065",
       "sourceJournalID": "sales",
       "postingDate": "2026-08-10",
-      "accountMainID": "4000",
+      "accountMainID": "sales-product-a",
       "amount": 8190,
       "documentType": "invoice",
       "documentReference": "INV-104",
@@ -1186,7 +1186,7 @@
       "entryNumber": "TXN-0066",
       "sourceJournalID": "bank",
       "postingDate": "2026-08-12",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "D",
       "amount": 10440,
       "documentType": "bank-statement",
@@ -1196,13 +1196,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "DR",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0067",
       "sourceJournalID": "purchases",
       "postingDate": "2026-08-15",
-      "accountMainID": "5000",
+      "accountMainID": "stock-and-materials",
       "amount": 810,
       "documentType": "invoice",
       "documentReference": "PUR-404",
@@ -1216,7 +1216,7 @@
       "entryNumber": "TXN-0068",
       "sourceJournalID": "purchases",
       "postingDate": "2026-08-15",
-      "accountMainID": "5001",
+      "accountMainID": "subcontractors",
       "amount": 9000,
       "documentType": "invoice",
       "documentReference": "CIS-002",
@@ -1232,7 +1232,7 @@
       "entryNumber": "TXN-0069",
       "sourceJournalID": "bank",
       "postingDate": "2026-08-18",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 3348,
       "documentType": "bank-statement",
@@ -1242,13 +1242,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "CR",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0070",
       "sourceJournalID": "sales",
       "postingDate": "2026-08-20",
-      "accountMainID": "4000",
+      "accountMainID": "sales-product-a",
       "amount": 3510,
       "documentType": "invoice",
       "documentReference": "INV-204",
@@ -1262,7 +1262,7 @@
       "entryNumber": "TXN-0071",
       "sourceJournalID": "bank",
       "postingDate": "2026-08-22",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 126.7,
       "documentType": "bank-statement",
@@ -1272,13 +1272,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "RP",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0176",
       "sourceJournalID": "bank",
       "postingDate": "2026-08-25",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 1200,
       "documentType": "bank-statement",
@@ -1288,13 +1288,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "DL",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0072",
       "sourceJournalID": "bank",
       "postingDate": "2026-08-28",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 1373.3,
       "documentType": "bank-statement",
@@ -1304,13 +1304,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "W",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0074",
       "sourceJournalID": "payroll",
       "postingDate": "2026-08-28",
-      "accountMainID": "5101",
+      "accountMainID": "wages-and-salaries",
       "amount": 1500,
       "documentType": "payslip",
       "documentReference": "PAY-EMP002-2026-08",
@@ -1327,7 +1327,7 @@
       "entryNumber": "TXN-0075",
       "sourceJournalID": "purchases",
       "postingDate": "2026-09-01",
-      "accountMainID": "5501",
+      "accountMainID": "general-admin",
       "amount": 108,
       "documentType": "invoice",
       "documentReference": "PUR-605",
@@ -1341,7 +1341,7 @@
       "entryNumber": "TXN-0076",
       "sourceJournalID": "purchases",
       "postingDate": "2026-09-01",
-      "accountMainID": "5900",
+      "accountMainID": "fixed-asset-purchases",
       "amount": 14400,
       "documentType": "invoice",
       "documentReference": "PUR-FA-001",
@@ -1356,7 +1356,7 @@
       "entryNumber": "TXN-0077",
       "sourceJournalID": "purchases",
       "postingDate": "2026-09-05",
-      "accountMainID": "5000",
+      "accountMainID": "stock-and-materials",
       "amount": 1440,
       "documentType": "invoice",
       "documentReference": "PUR-305",
@@ -1370,7 +1370,7 @@
       "entryNumber": "TXN-0078",
       "sourceJournalID": "purchases",
       "postingDate": "2026-09-08",
-      "accountMainID": "5601",
+      "accountMainID": "motor-expenses",
       "amount": 360,
       "documentType": "invoice",
       "documentReference": "PUR-505",
@@ -1384,7 +1384,7 @@
       "entryNumber": "TXN-0079",
       "sourceJournalID": "sales",
       "postingDate": "2026-09-10",
-      "accountMainID": "4000",
+      "accountMainID": "sales-product-a",
       "amount": 7938,
       "documentType": "invoice",
       "documentReference": "INV-105",
@@ -1398,7 +1398,7 @@
       "entryNumber": "TXN-0080",
       "sourceJournalID": "bank",
       "postingDate": "2026-09-12",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "D",
       "amount": 11700,
       "documentType": "bank-statement",
@@ -1408,13 +1408,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "DR",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0081",
       "sourceJournalID": "purchases",
       "postingDate": "2026-09-15",
-      "accountMainID": "5000",
+      "accountMainID": "stock-and-materials",
       "amount": 810,
       "documentType": "invoice",
       "documentReference": "PUR-405",
@@ -1428,7 +1428,7 @@
       "entryNumber": "TXN-0082",
       "sourceJournalID": "bank",
       "postingDate": "2026-09-18",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 10218,
       "documentType": "bank-statement",
@@ -1438,13 +1438,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "CR",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0083",
       "sourceJournalID": "sales",
       "postingDate": "2026-09-20",
-      "accountMainID": "4000",
+      "accountMainID": "sales-product-a",
       "amount": 3402,
       "documentType": "invoice",
       "documentReference": "INV-205",
@@ -1458,7 +1458,7 @@
       "entryNumber": "TXN-0084",
       "sourceJournalID": "bank",
       "postingDate": "2026-09-22",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 126.7,
       "documentType": "bank-statement",
@@ -1468,13 +1468,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "RP",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0177",
       "sourceJournalID": "bank",
       "postingDate": "2026-09-25",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 1200,
       "documentType": "bank-statement",
@@ -1484,13 +1484,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "DL",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0085",
       "sourceJournalID": "bank",
       "postingDate": "2026-09-28",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 1373.3,
       "documentType": "bank-statement",
@@ -1500,13 +1500,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "W",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0087",
       "sourceJournalID": "payroll",
       "postingDate": "2026-09-28",
-      "accountMainID": "5101",
+      "accountMainID": "wages-and-salaries",
       "amount": 1500,
       "documentType": "payslip",
       "documentReference": "PAY-EMP002-2026-09",
@@ -1523,7 +1523,7 @@
       "entryNumber": "TXN-0088",
       "sourceJournalID": "purchases",
       "postingDate": "2026-10-01",
-      "accountMainID": "5501",
+      "accountMainID": "general-admin",
       "amount": 108,
       "documentType": "invoice",
       "documentReference": "PUR-606",
@@ -1537,7 +1537,7 @@
       "entryNumber": "TXN-0089",
       "sourceJournalID": "purchases",
       "postingDate": "2026-10-05",
-      "accountMainID": "5000",
+      "accountMainID": "stock-and-materials",
       "amount": 1440,
       "documentType": "invoice",
       "documentReference": "PUR-306",
@@ -1551,7 +1551,7 @@
       "entryNumber": "TXN-0090",
       "sourceJournalID": "purchases",
       "postingDate": "2026-10-08",
-      "accountMainID": "5601",
+      "accountMainID": "motor-expenses",
       "amount": 360,
       "documentType": "invoice",
       "documentReference": "PUR-506",
@@ -1565,7 +1565,7 @@
       "entryNumber": "TXN-0091",
       "sourceJournalID": "sales",
       "postingDate": "2026-10-10",
-      "accountMainID": "4000",
+      "accountMainID": "sales-product-a",
       "amount": 8568,
       "documentType": "invoice",
       "documentReference": "INV-106",
@@ -1579,7 +1579,7 @@
       "entryNumber": "TXN-0092",
       "sourceJournalID": "bank",
       "postingDate": "2026-10-12",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "D",
       "amount": 11340,
       "documentType": "bank-statement",
@@ -1589,13 +1589,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "DR",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0093",
       "sourceJournalID": "purchases",
       "postingDate": "2026-10-15",
-      "accountMainID": "5000",
+      "accountMainID": "stock-and-materials",
       "amount": 810,
       "documentType": "invoice",
       "documentReference": "PUR-406",
@@ -1609,7 +1609,7 @@
       "entryNumber": "TXN-0094",
       "sourceJournalID": "bank",
       "postingDate": "2026-10-18",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 17118,
       "documentType": "bank-statement",
@@ -1619,13 +1619,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "CR",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0095",
       "sourceJournalID": "sales",
       "postingDate": "2026-10-20",
-      "accountMainID": "4000",
+      "accountMainID": "sales-product-a",
       "amount": 3672,
       "documentType": "invoice",
       "documentReference": "INV-206",
@@ -1639,7 +1639,7 @@
       "entryNumber": "TXN-0096",
       "sourceJournalID": "bank",
       "postingDate": "2026-10-22",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 1500,
       "documentType": "bank-statement",
@@ -1649,13 +1649,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "RP",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0097",
       "sourceJournalID": "bank",
       "postingDate": "2026-10-22",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 126.7,
       "documentType": "bank-statement",
@@ -1665,13 +1665,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "RP",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0178",
       "sourceJournalID": "bank",
       "postingDate": "2026-10-25",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 1200,
       "documentType": "bank-statement",
@@ -1681,13 +1681,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "DL",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0098",
       "sourceJournalID": "bank",
       "postingDate": "2026-10-28",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 1373.3,
       "documentType": "bank-statement",
@@ -1697,13 +1697,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "W",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0100",
       "sourceJournalID": "payroll",
       "postingDate": "2026-10-28",
-      "accountMainID": "5101",
+      "accountMainID": "wages-and-salaries",
       "amount": 1500,
       "documentType": "payslip",
       "documentReference": "PAY-EMP002-2026-10",
@@ -1720,7 +1720,7 @@
       "entryNumber": "TXN-0101",
       "sourceJournalID": "purchases",
       "postingDate": "2026-11-01",
-      "accountMainID": "5501",
+      "accountMainID": "general-admin",
       "amount": 108,
       "documentType": "invoice",
       "documentReference": "PUR-607",
@@ -1734,7 +1734,7 @@
       "entryNumber": "TXN-0102",
       "sourceJournalID": "purchases",
       "postingDate": "2026-11-05",
-      "accountMainID": "5000",
+      "accountMainID": "stock-and-materials",
       "amount": 1440,
       "documentType": "invoice",
       "documentReference": "PUR-307",
@@ -1748,7 +1748,7 @@
       "entryNumber": "TXN-0170",
       "sourceJournalID": "bank",
       "postingDate": "2026-11-07",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 1900,
       "documentType": "bank-statement",
@@ -1758,13 +1758,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "RP",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0103",
       "sourceJournalID": "purchases",
       "postingDate": "2026-11-08",
-      "accountMainID": "5601",
+      "accountMainID": "motor-expenses",
       "amount": 360,
       "documentType": "invoice",
       "documentReference": "PUR-507",
@@ -1778,7 +1778,7 @@
       "entryNumber": "TXN-0104",
       "sourceJournalID": "sales",
       "postingDate": "2026-11-10",
-      "accountMainID": "4000",
+      "accountMainID": "sales-product-a",
       "amount": 7812,
       "documentType": "invoice",
       "documentReference": "INV-107",
@@ -1792,7 +1792,7 @@
       "entryNumber": "TXN-0105",
       "sourceJournalID": "bank",
       "postingDate": "2026-11-12",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "D",
       "amount": 12240,
       "documentType": "bank-statement",
@@ -1802,13 +1802,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "DR",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0106",
       "sourceJournalID": "purchases",
       "postingDate": "2026-11-15",
-      "accountMainID": "5000",
+      "accountMainID": "stock-and-materials",
       "amount": 810,
       "documentType": "invoice",
       "documentReference": "PUR-407",
@@ -1822,7 +1822,7 @@
       "entryNumber": "TXN-0107",
       "sourceJournalID": "purchases",
       "postingDate": "2026-11-15",
-      "accountMainID": "5001",
+      "accountMainID": "subcontractors",
       "amount": 9000,
       "documentType": "invoice",
       "documentReference": "CIS-003",
@@ -1838,7 +1838,7 @@
       "entryNumber": "TXN-0108",
       "sourceJournalID": "bank",
       "postingDate": "2026-11-18",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 2718,
       "documentType": "bank-statement",
@@ -1848,13 +1848,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "CR",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0109",
       "sourceJournalID": "sales",
       "postingDate": "2026-11-20",
-      "accountMainID": "4000",
+      "accountMainID": "sales-product-a",
       "amount": 3348,
       "documentType": "invoice",
       "documentReference": "INV-207",
@@ -1868,7 +1868,7 @@
       "entryNumber": "TXN-0110",
       "sourceJournalID": "bank",
       "postingDate": "2026-11-22",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 126.7,
       "documentType": "bank-statement",
@@ -1878,13 +1878,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "RP",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0179",
       "sourceJournalID": "bank",
       "postingDate": "2026-11-25",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 1200,
       "documentType": "bank-statement",
@@ -1894,13 +1894,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "DL",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0111",
       "sourceJournalID": "bank",
       "postingDate": "2026-11-28",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 1373.3,
       "documentType": "bank-statement",
@@ -1910,13 +1910,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "W",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0113",
       "sourceJournalID": "payroll",
       "postingDate": "2026-11-28",
-      "accountMainID": "5101",
+      "accountMainID": "wages-and-salaries",
       "amount": 1500,
       "documentType": "payslip",
       "documentReference": "PAY-EMP002-2026-11",
@@ -1933,7 +1933,7 @@
       "entryNumber": "TXN-0114",
       "sourceJournalID": "purchases",
       "postingDate": "2026-12-01",
-      "accountMainID": "5501",
+      "accountMainID": "general-admin",
       "amount": 108,
       "documentType": "invoice",
       "documentReference": "PUR-608",
@@ -1947,7 +1947,7 @@
       "entryNumber": "TXN-0115",
       "sourceJournalID": "purchases",
       "postingDate": "2026-12-05",
-      "accountMainID": "5000",
+      "accountMainID": "stock-and-materials",
       "amount": 1440,
       "documentType": "invoice",
       "documentReference": "PUR-308",
@@ -1961,7 +1961,7 @@
       "entryNumber": "TXN-0116",
       "sourceJournalID": "purchases",
       "postingDate": "2026-12-08",
-      "accountMainID": "5601",
+      "accountMainID": "motor-expenses",
       "amount": 360,
       "documentType": "invoice",
       "documentReference": "PUR-508",
@@ -1975,7 +1975,7 @@
       "entryNumber": "TXN-0117",
       "sourceJournalID": "sales",
       "postingDate": "2026-12-10",
-      "accountMainID": "4000",
+      "accountMainID": "sales-product-a",
       "amount": 6930,
       "documentType": "invoice",
       "documentReference": "INV-108",
@@ -1989,7 +1989,7 @@
       "entryNumber": "TXN-0118",
       "sourceJournalID": "bank",
       "postingDate": "2026-12-12",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "D",
       "amount": 11160,
       "documentType": "bank-statement",
@@ -1999,13 +1999,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "DR",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0119",
       "sourceJournalID": "purchases",
       "postingDate": "2026-12-15",
-      "accountMainID": "5000",
+      "accountMainID": "stock-and-materials",
       "amount": 810,
       "documentType": "invoice",
       "documentReference": "PUR-408",
@@ -2019,7 +2019,7 @@
       "entryNumber": "TXN-0120",
       "sourceJournalID": "bank",
       "postingDate": "2026-12-18",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 10218,
       "documentType": "bank-statement",
@@ -2029,13 +2029,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "CR",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0121",
       "sourceJournalID": "sales",
       "postingDate": "2026-12-20",
-      "accountMainID": "4000",
+      "accountMainID": "sales-product-a",
       "amount": 2970,
       "documentType": "invoice",
       "documentReference": "INV-208",
@@ -2049,7 +2049,7 @@
       "entryNumber": "TXN-0122",
       "sourceJournalID": "bank",
       "postingDate": "2026-12-22",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 126.7,
       "documentType": "bank-statement",
@@ -2059,13 +2059,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "RP",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0180",
       "sourceJournalID": "bank",
       "postingDate": "2026-12-25",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 1200,
       "documentType": "bank-statement",
@@ -2075,13 +2075,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "DL",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0123",
       "sourceJournalID": "bank",
       "postingDate": "2026-12-28",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 1373.3,
       "documentType": "bank-statement",
@@ -2091,13 +2091,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "W",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0125",
       "sourceJournalID": "payroll",
       "postingDate": "2026-12-28",
-      "accountMainID": "5101",
+      "accountMainID": "wages-and-salaries",
       "amount": 1500,
       "documentType": "payslip",
       "documentReference": "PAY-EMP002-2026-12",
@@ -2114,7 +2114,7 @@
       "entryNumber": "TXN-0127",
       "sourceJournalID": "purchases",
       "postingDate": "2027-01-01",
-      "accountMainID": "5501",
+      "accountMainID": "general-admin",
       "amount": 108,
       "documentType": "invoice",
       "documentReference": "PUR-609",
@@ -2128,7 +2128,7 @@
       "entryNumber": "TXN-0128",
       "sourceJournalID": "purchases",
       "postingDate": "2027-01-05",
-      "accountMainID": "5000",
+      "accountMainID": "stock-and-materials",
       "amount": 1440,
       "documentType": "invoice",
       "documentReference": "PUR-309",
@@ -2142,7 +2142,7 @@
       "entryNumber": "TXN-0129",
       "sourceJournalID": "purchases",
       "postingDate": "2027-01-08",
-      "accountMainID": "5601",
+      "accountMainID": "motor-expenses",
       "amount": 360,
       "documentType": "invoice",
       "documentReference": "PUR-509",
@@ -2156,7 +2156,7 @@
       "entryNumber": "TXN-0130",
       "sourceJournalID": "sales",
       "postingDate": "2027-01-10",
-      "accountMainID": "4000",
+      "accountMainID": "sales-product-a",
       "amount": 7560,
       "documentType": "invoice",
       "documentReference": "INV-109",
@@ -2170,7 +2170,7 @@
       "entryNumber": "TXN-0131",
       "sourceJournalID": "bank",
       "postingDate": "2027-01-12",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "D",
       "amount": 9900,
       "documentType": "bank-statement",
@@ -2180,13 +2180,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "DR",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0132",
       "sourceJournalID": "purchases",
       "postingDate": "2027-01-15",
-      "accountMainID": "5000",
+      "accountMainID": "stock-and-materials",
       "amount": 810,
       "documentType": "invoice",
       "documentReference": "PUR-409",
@@ -2200,7 +2200,7 @@
       "entryNumber": "TXN-0133",
       "sourceJournalID": "bank",
       "postingDate": "2027-01-18",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 2718,
       "documentType": "bank-statement",
@@ -2210,13 +2210,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "CR",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0134",
       "sourceJournalID": "purchases",
       "postingDate": "2027-01-20",
-      "accountMainID": "5800",
+      "accountMainID": "legal-and-professional",
       "amount": 720,
       "documentType": "invoice",
       "documentReference": "PUR-CITB-001",
@@ -2230,7 +2230,7 @@
       "entryNumber": "TXN-0135",
       "sourceJournalID": "sales",
       "postingDate": "2027-01-20",
-      "accountMainID": "4000",
+      "accountMainID": "sales-product-a",
       "amount": 3240,
       "documentType": "invoice",
       "documentReference": "INV-209",
@@ -2244,7 +2244,7 @@
       "entryNumber": "TXN-0136",
       "sourceJournalID": "bank",
       "postingDate": "2027-01-22",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 1500,
       "documentType": "bank-statement",
@@ -2254,13 +2254,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "RP",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0137",
       "sourceJournalID": "bank",
       "postingDate": "2027-01-22",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 126.7,
       "documentType": "bank-statement",
@@ -2270,13 +2270,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "RP",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0181",
       "sourceJournalID": "bank",
       "postingDate": "2027-01-25",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 1200,
       "documentType": "bank-statement",
@@ -2286,13 +2286,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "DL",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0138",
       "sourceJournalID": "bank",
       "postingDate": "2027-01-28",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 1373.3,
       "documentType": "bank-statement",
@@ -2302,13 +2302,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "W",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0140",
       "sourceJournalID": "payroll",
       "postingDate": "2027-01-28",
-      "accountMainID": "5101",
+      "accountMainID": "wages-and-salaries",
       "amount": 1500,
       "documentType": "payslip",
       "documentReference": "PAY-EMP002-2027-01",
@@ -2325,7 +2325,7 @@
       "entryNumber": "TXN-0141",
       "sourceJournalID": "purchases",
       "postingDate": "2027-02-01",
-      "accountMainID": "5501",
+      "accountMainID": "general-admin",
       "amount": 108,
       "documentType": "invoice",
       "documentReference": "PUR-610",
@@ -2339,7 +2339,7 @@
       "entryNumber": "TXN-0142",
       "sourceJournalID": "purchases",
       "postingDate": "2027-02-05",
-      "accountMainID": "5000",
+      "accountMainID": "stock-and-materials",
       "amount": 1440,
       "documentType": "invoice",
       "documentReference": "PUR-310",
@@ -2353,7 +2353,7 @@
       "entryNumber": "TXN-0171",
       "sourceJournalID": "bank",
       "postingDate": "2027-02-07",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 1900,
       "documentType": "bank-statement",
@@ -2363,13 +2363,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "RP",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0143",
       "sourceJournalID": "purchases",
       "postingDate": "2027-02-08",
-      "accountMainID": "5601",
+      "accountMainID": "motor-expenses",
       "amount": 360,
       "documentType": "invoice",
       "documentReference": "PUR-510",
@@ -2383,7 +2383,7 @@
       "entryNumber": "TXN-0144",
       "sourceJournalID": "sales",
       "postingDate": "2027-02-10",
-      "accountMainID": "4000",
+      "accountMainID": "sales-product-a",
       "amount": 8190,
       "documentType": "invoice",
       "documentReference": "INV-110",
@@ -2397,7 +2397,7 @@
       "entryNumber": "TXN-0145",
       "sourceJournalID": "bank",
       "postingDate": "2027-02-12",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "D",
       "amount": 10800,
       "documentType": "bank-statement",
@@ -2407,13 +2407,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "DR",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0146",
       "sourceJournalID": "purchases",
       "postingDate": "2027-02-15",
-      "accountMainID": "5000",
+      "accountMainID": "stock-and-materials",
       "amount": 810,
       "documentType": "invoice",
       "documentReference": "PUR-410",
@@ -2427,7 +2427,7 @@
       "entryNumber": "TXN-0147",
       "sourceJournalID": "purchases",
       "postingDate": "2027-02-15",
-      "accountMainID": "5001",
+      "accountMainID": "subcontractors",
       "amount": 7200,
       "documentType": "invoice",
       "documentReference": "CIS-004",
@@ -2443,7 +2443,7 @@
       "entryNumber": "TXN-0148",
       "sourceJournalID": "bank",
       "postingDate": "2027-02-18",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 3438,
       "documentType": "bank-statement",
@@ -2453,13 +2453,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "CR",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0149",
       "sourceJournalID": "sales",
       "postingDate": "2027-02-20",
-      "accountMainID": "4000",
+      "accountMainID": "sales-product-a",
       "amount": 3510,
       "documentType": "invoice",
       "documentReference": "INV-210",
@@ -2473,7 +2473,7 @@
       "entryNumber": "TXN-0150",
       "sourceJournalID": "bank",
       "postingDate": "2027-02-22",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 126.7,
       "documentType": "bank-statement",
@@ -2483,13 +2483,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "RP",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0182",
       "sourceJournalID": "bank",
       "postingDate": "2027-02-25",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 1200,
       "documentType": "bank-statement",
@@ -2499,13 +2499,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "DL",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0151",
       "sourceJournalID": "bank",
       "postingDate": "2027-02-28",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 1373.3,
       "documentType": "bank-statement",
@@ -2515,13 +2515,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "W",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0153",
       "sourceJournalID": "payroll",
       "postingDate": "2027-02-28",
-      "accountMainID": "5101",
+      "accountMainID": "wages-and-salaries",
       "amount": 1500,
       "documentType": "payslip",
       "documentReference": "PAY-EMP002-2027-02",
@@ -2538,7 +2538,7 @@
       "entryNumber": "TXN-0154",
       "sourceJournalID": "purchases",
       "postingDate": "2027-03-01",
-      "accountMainID": "5501",
+      "accountMainID": "general-admin",
       "amount": 108,
       "documentType": "invoice",
       "documentReference": "PUR-611",
@@ -2552,7 +2552,7 @@
       "entryNumber": "TXN-0155",
       "sourceJournalID": "purchases",
       "postingDate": "2027-03-05",
-      "accountMainID": "5000",
+      "accountMainID": "stock-and-materials",
       "amount": 1440,
       "documentType": "invoice",
       "documentReference": "PUR-311",
@@ -2566,7 +2566,7 @@
       "entryNumber": "TXN-0156",
       "sourceJournalID": "purchases",
       "postingDate": "2027-03-08",
-      "accountMainID": "5601",
+      "accountMainID": "motor-expenses",
       "amount": 360,
       "documentType": "invoice",
       "documentReference": "PUR-511",
@@ -2580,7 +2580,7 @@
       "entryNumber": "TXN-0157",
       "sourceJournalID": "sales",
       "postingDate": "2027-03-10",
-      "accountMainID": "4000",
+      "accountMainID": "sales-product-a",
       "amount": 8442,
       "documentType": "invoice",
       "documentReference": "INV-111",
@@ -2594,7 +2594,7 @@
       "entryNumber": "TXN-0158",
       "sourceJournalID": "bank",
       "postingDate": "2027-03-12",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "D",
       "amount": 11700,
       "documentType": "bank-statement",
@@ -2604,13 +2604,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "DR",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0159",
       "sourceJournalID": "purchases",
       "postingDate": "2027-03-15",
-      "accountMainID": "5000",
+      "accountMainID": "stock-and-materials",
       "amount": 810,
       "documentType": "invoice",
       "documentReference": "PUR-411",
@@ -2624,7 +2624,7 @@
       "entryNumber": "TXN-0160",
       "sourceJournalID": "bank",
       "postingDate": "2027-03-18",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 8718,
       "documentType": "bank-statement",
@@ -2634,13 +2634,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "CR",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0161",
       "sourceJournalID": "sales",
       "postingDate": "2027-03-20",
-      "accountMainID": "4000",
+      "accountMainID": "sales-product-a",
       "amount": 3618,
       "documentType": "invoice",
       "documentReference": "INV-211",
@@ -2654,7 +2654,7 @@
       "entryNumber": "TXN-0162",
       "sourceJournalID": "bank",
       "postingDate": "2027-03-22",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 126.7,
       "documentType": "bank-statement",
@@ -2664,13 +2664,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "RP",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0183",
       "sourceJournalID": "bank",
       "postingDate": "2027-03-25",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 1200,
       "documentType": "bank-statement",
@@ -2680,13 +2680,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "DL",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0163",
       "sourceJournalID": "bank",
       "postingDate": "2027-03-28",
-      "accountMainID": "1200",
+      "accountMainID": "current-account",
       "debitCreditCode": "C",
       "amount": 1373.3,
       "documentType": "bank-statement",
@@ -2696,13 +2696,13 @@
       "taxCode": "OS",
       "taxRate": 0,
       "diya-gl:bankCode": "W",
-      "diya-gl:bankAccountID": "1200"
+      "diya-gl:bankAccountID": "current-account"
     },
     {
       "entryNumber": "TXN-0165",
       "sourceJournalID": "payroll",
       "postingDate": "2027-03-28",
-      "accountMainID": "5101",
+      "accountMainID": "wages-and-salaries",
       "amount": 1500,
       "documentType": "payslip",
       "documentReference": "PAY-EMP002-2027-03",
@@ -2719,7 +2719,7 @@
       "entryNumber": "J-1",
       "sourceJournalID": "journal",
       "postingDate": "2027-04-05",
-      "accountMainID": "4000",
+      "accountMainID": "sales-product-a",
       "debitCreditCode": "D",
       "amount": 600,
       "documentType": "journal",

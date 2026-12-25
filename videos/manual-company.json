@@ -570,13 +570,13 @@
       "steps": [
         {
           "action": "sheetCell",
-          "cell": "Journals!A5",
-          "caption": "Year-end adjustments go on Journals, one debit or credit per row.",
+          "cell": "Journals!A19",
+          "caption": "Year-end adjustments go on Journals. Pick a code, then enter a debit or a credit.",
           "headline": "Journals",
           "keyWord": "Journals",
-          "instruction": "Enter accruals, prepayments and other adjustments on the Journals sheet.",
+          "instruction": "On the Journals sheet, pick the account's code from the list and enter the debit or the credit, one per row, for accruals, prepayments and other adjustments.",
           "crop": {
-            "cells": "Journals!A1:H8"
+            "cells": "Journals!A17:M24"
           }
         },
         {
