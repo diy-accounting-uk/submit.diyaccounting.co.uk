@@ -39,6 +39,7 @@ import {
   renderMarketingJson,
   renderMarketingPage,
   renderSiteTokens,
+  sizeScreenshots,
   siteTokenBlock,
   tokenSourcePath,
   withSvgLicenceHeader,
@@ -218,6 +219,26 @@ describe("claims", () => {
     if (texts.some((text) => text.includes("99p"))) expect(price.amount).toBe(99);
   });
 
+  it("quotes the affiliate's share, holds and caps as the referral settings have them", () => {
+    const post = sets.find(({ set }) => set.id === "submit-affiliate-earnings").set.posts;
+    const { ratePercent, months, annualRatePercent, creditHoldDays, cashHoldDays, capMonthPounds, capTaxYearPounds } = data.affiliates;
+    const share = `${ratePercent}% of what they pay for their first ${months} months`;
+    for (const id of ["short", "medium", "long"]) expect(post[id], id).toContain(share);
+    expect(post.long).toContain(`${annualRatePercent}% of an annual payment, once`);
+    expect(post.long).toContain(`The credit is held for ${creditHoldDays} days`);
+    expect(post.long).toContain(`Cash is held for ${cashHoldDays} days`);
+    expect(post.long).toContain(`capped at £${capMonthPounds} a month and £${capTaxYearPounds.toLocaleString("en-GB")} a tax year`);
+  });
+
+  it("says in the post and in the alt text when its picture shows made-up data", () => {
+    const madeUp = sets.filter(({ set }) => set.screenshots.some((shot) => shot.source.includes("made-up")));
+    expect(madeUp.length).toBeGreaterThan(0);
+    for (const { set } of madeUp) {
+      for (const id of ["short", "medium", "long"]) expect(set.posts[id], `${set.id} ${id}`).toContain("made-up data");
+      for (const shot of set.screenshots) expect(shot.alt, shot.file).toMatch(/^Made-up data/);
+    }
+  });
+
   it("names both offers in the pass panel note", () => {
     const html = fs.readFileSync(path.join(path.dirname(JSON_FILE), "index.html"), "utf-8");
     const note = html.match(/<p id="offerNote">([^<]*)<\/p>/)[1];
@@ -365,6 +386,14 @@ describe("post screenshots", () => {
       });
       expect(png.length, `${set.id} ${shot.file}`).toBeLessThanOrEqual(1024 * 1024);
     }
+  });
+
+  it("names every post whose picture is missing", () => {
+    const sections = [
+      { sets: [{ id: "one", screenshots: [{ file: "screens/one/a.png" }] }, { id: "two" }] },
+      { sets: [{ id: "three", screenshots: [{ file: "screens/three/b.png" }] }] },
+    ];
+    expect(() => sizeScreenshots(sections)).toThrow("one: screens/one/a.png, three: screens/three/b.png");
   });
 
   it("gives each screenshot its alt text and the source it was made from", () => {

@@ -226,6 +226,20 @@ test("at 390 pixels wide the page does not scroll sideways", async ({ page, cont
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
+test("at 320 pixels wide the page does not scroll sideways, and each listing keeps its state inside its row", async ({ page, context }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await openPage(page, context);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  const outside = await page
+    .locator(".post-set > summary:has(.listing-state)")
+    .evaluateAll((rows) =>
+      rows
+        .filter((row) => row.querySelector(".listing-state").getBoundingClientRect().right > row.getBoundingClientRect().right + 0.5)
+        .map((row) => row.textContent.trim()),
+    );
+  expect(outside).toEqual([]);
+});
+
 test("the affiliates section shows its figures from the data and links to the application section", async ({ page, context }) => {
   await openPage(page, context);
   const section = page.locator("#affiliates");
