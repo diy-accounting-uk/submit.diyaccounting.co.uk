@@ -3,7 +3,7 @@
 
 # PLAN_PRODUCT_JOURNAL_CODES
 
-Status: wave set `ukulele` (`WAVE_SET_UKULELE.md`) carries JNL3 and JNL4 (release A and its pin). The other 13 tasks, JNL1, JNL2 and JNL5 to JNL15, stay in this plan only (operator, 2026-12-23) and start on the operator's word, when Submit on prod runs release A. They then need one release of each repository ("The journal set"). The operator agreed the codes in "The codes". Refined on 2026-12-17 against submit 3cbb0b3974 and spreadsheets 76bf8a473 (diya-gl 1.2.120 in the repository, 1.2.119 pinned in Submit). The questions are answered ("Answers").
+Status: JNL3 is on prod with `@diy-accounting-uk/diya-gl` 1.2.123 (spreadsheets PR #271, 2026-12-24), and JNL4 pins it on submit's `main` (PR #1016, 69b726af7, 2026-12-25). The other 13 tasks, JNL1, JNL2 and JNL5 to JNL15, stay in this plan only (operator, 2026-12-23) and start on the operator's word, when Submit on prod runs release A. They then need one release of each repository ("The journal set"). The operator agreed the codes in "The codes". Refined on 2026-12-17 against submit 3cbb0b3974 and spreadsheets 76bf8a473 (diya-gl 1.2.120 in the repository, 1.2.119 pinned in Submit). The questions are answered ("Answers").
 
 ## Operator assertions (verbatim)
 
