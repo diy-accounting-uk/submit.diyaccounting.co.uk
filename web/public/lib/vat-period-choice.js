@@ -69,7 +69,7 @@
 
   // The obligation that a fill's figures can go to. Figures that count from a day inside a month hold no line dated before
   // it, so HMRC's period must start on that day.
-  function findObligationOfFill(obligations, { fillSource: fill, periodStart, periodEnd }) {
+  function findObligationOfFill(obligations, { fillSource: fill = {}, periodStart, periodEnd }) {
     const close = findCloseObligation(obligations, periodStart, periodEnd);
     const countsFromDayOfMonth = fill.route !== "own-spreadsheet" && Boolean(fill.periodStart) && !fill.periodStart.endsWith("-01");
     return countsFromDayOfMonth && close?.start !== fill.periodStart ? null : close;

@@ -328,21 +328,26 @@ test.describe("the period the VAT boxes were filled for", () => {
     await expectEmptied(page, "1 January 2026 to 31 March 2026", "1 January 2026 to 31 December 2025");
   });
 
-  for (const [kind, periodStart, periodEnd] of [
-    ["a month", "2026-03-01", "2026-03-31"],
-    ["a year", "2025-04-01", "2026-03-31"],
-    ["a first period of an odd length", "2025-05-14", "2025-07-31"],
-    ["a quarter that does not end on a month end", "2026-01-08", "2026-04-07"],
+  for (const [kind, periodStart, periodEnd, bookFills] of [
+    ["a month", "2026-03-01", "2026-03-31", true],
+    ["a year", "2025-04-01", "2026-03-31", false],
+    ["a first period of an odd length", "2025-05-14", "2025-07-31", true],
+    ["a quarter that does not end on a month end", "2026-01-08", "2026-04-07", false],
   ]) {
-    test(`a return for ${kind} goes from sent figures and from an own spreadsheet, and a book says that it fills nothing`, async ({
-      page,
-    }) => {
+    const ofBook = bookFills ? "a book fills it and says what it leaves out" : "a book says that it fills nothing";
+    test(`a return for ${kind} goes from sent figures and from an own spreadsheet, and ${ofBook}`, async ({ page }) => {
       const period = { periodStart, periodEnd };
       const sent = await openVatForm(page);
       await enterPeriod(page, period);
       await page.locator("#booksImportFile").setInputFiles({ name: "brickwork.zip", mimeType: "application/zip", buffer: await bookZip() });
-      await expect(page.locator("#booksImportStatus")).toContainText("Nothing filled.");
-      await expect(page.locator("#vatDueSales")).toHaveValue("");
+      if (bookFills) {
+        await expect(page.locator("#booksImportStatus")).toContainText(/\d+ entries dated before .+ are in no box/);
+        await expect(page.locator("#vatDueSales")).not.toHaveValue("");
+        await page.locator("#vatChangeSourceButton").click();
+      } else {
+        await expect(page.locator("#booksImportStatus")).toContainText("Nothing filled.");
+        await expect(page.locator("#vatDueSales")).toHaveValue("");
+      }
 
       await loadOwnCsv(page);
       await expect(page.locator("#vatLoadedLine")).toHaveText("The boxes are filled from my-vat.csv.");
@@ -403,7 +408,6 @@ test.describe("the period the VAT boxes were filled for", () => {
   });
 
   for (const [kind, near, own] of [
-    ["starts on 3 January", ["2026-01-03", "2026-03-31"], JANUARY_TO_MARCH],
     ["ends on 2 April", ["2026-01-01", "2026-04-02"], JANUARY_TO_MARCH],
     ["starts on 30 March", ["2025-03-30", "2025-06-30"], { periodStart: "2025-04-01", periodEnd: "2025-06-30" }],
   ]) {
@@ -431,6 +435,20 @@ test.describe("the period the VAT boxes were filled for", () => {
       await expectNothingSent(page, sent);
     });
   }
+
+  test("a start changed to 3 January fills again from that day, and says that an entry before it is left out", async ({ page }) => {
+    await openVatForm(page);
+    await enterPeriod(page, JANUARY_TO_MARCH);
+    await loadBook(page);
+    await enterPeriod(page, { ...JANUARY_TO_MARCH, periodStart: "2026-01-03" });
+    await expect(page.locator("#booksImportStatus")).toContainText("1 entry dated before 3 January 2026 is in no box");
+    expect(await page.evaluate(() => window.booksImport.vatFillSource())).toMatchObject({
+      periodStart: "2026-01-03",
+      periodEnd: "2026-03-31",
+    });
+    await enterPeriod(page, JANUARY_TO_MARCH);
+    await expect(page.locator("#booksImportStatus")).not.toContainText("in no box");
+  });
 
   for (const [language, texts] of [
     ["en", ["1 January 2026 to 31 March 2026", "2 January 2026 to 31 March 2026"]],
@@ -509,7 +527,7 @@ test.describe("the period the VAT boxes were filled for", () => {
     for (const [periodStart, periodEnd, words] of [
       ["2031-01-01", "2031-03-31", "Nid oes cyfnod TAW yn y llyfr DIYA-GL hwn sy’n dod i ben ar 31 Mawrth 2031"],
       ["", "2026-03-15", "nid yw 15 Mawrth 2026 yn un"],
-      ["2026-01-08", "2026-03-31", "nid yw 8 Ionawr 2026 hyd at 31 Mawrth 2026 yn un"],
+      ["2025-12-08", "2026-03-31", "nid yw 8 Rhagfyr 2025 hyd at 31 Mawrth 2026 yn un"],
       ["", "2025-02-28", "Mae’r cyfnod sy’n dod i ben ar 28 Chwefror 2025 cyn blwyddyn gyfrifyddu’r llyfr"],
     ]) {
       await enterPeriod(page, { periodStart, periodEnd });

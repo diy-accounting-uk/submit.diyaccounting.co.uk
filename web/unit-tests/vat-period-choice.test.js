@@ -52,6 +52,7 @@ describe("vat-period-choice", () => {
       expect(found({ route: "diya-gl-book", periodStart: "2017-04-03" })).toBeNull();
       expect(found({ route: "own-spreadsheet", periodStart: "2017-04-03" })).toBe(obligations[2]);
       expect(found({ route: "mcp-link", periodStart: "2017-04-01" })).toBe(obligations[2]);
+      expect(found(undefined)).toBe(obligations[2]);
       const first = { ...obligations[2], start: "2017-04-03" };
       expect(choice.findObligationOfFill([first], { fillSource: { route: "diya-gl-book", periodStart: first.start }, ...period })).toBe(
         first,
