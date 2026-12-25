@@ -94,6 +94,7 @@ on:
           - 'start-company-books'
           - 'file-confirmation-statement-no-changes'
           - 'file-confirmation-statement-with-changes'
+          - 'confirmation-statement-from-scratch'
           - 'accounts-deadline-late-filing-penalty'
           - 'file-dormant-accounts'
           - 'micro-entity-accounts-by-software-2028'

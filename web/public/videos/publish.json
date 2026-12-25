@@ -21712,6 +21712,57 @@
       ]
     },
     {
+      "id": "confirmation-statement-from-scratch",
+      "catalogueActivity": "file-confirmation-statement",
+      "group": "companies-house",
+      "publish": false,
+      "pipelineVersion": 11,
+      "sourceRun": null,
+      "sourceArtifact": null,
+      "videoFile": "target/videos/video-confirmation-statement-from-scratch-simulator/confirmation-statement-from-scratch.mp4",
+      "captionFile": "target/videos/video-confirmation-statement-from-scratch-simulator/confirmation-statement-from-scratch.vtt",
+      "activity": "file-confirmation-statement",
+      "title": "How to file a confirmation statement in the UK, from scratch",
+      "description": "Do this now: https://submit.diyaccounting.co.uk/go/confirmation-statement-from-scratch\n\nDIY Accounting Submit files with Companies House and HMRC for 99p a month on Resident Ltd, with a free day pass to try the VAT side. This video is for a first filing. It finds the company number, reads the statement from Companies House's register, checks each section, enters each director's personal code, pays the filing fee and files the confirmation statement (CS01). Each filing costs £61.35, which includes Companies House's fee, unless you file under your own Companies House presenter. A company files a confirmation statement at least every 12 months: https://www.gov.uk/running-a-limited-company/confirmation-statement It's a real recording of the product on a local simulator, with a made-up company, so nothing in it reaches Companies House. Try it yourself at https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video.",
+      "localizations": {
+        "no": {
+          "title": "Lever en confirmation statement i Storbritannia, fra bunnen av",
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/confirmation-statement-from-scratch\n\nDIY Accounting Submit leverer til Companies House og HMRC for 99p i måneden på Resident Ltd, med et gratis dagspass for å prøve VAT-delen. Videoen er for den første innleveringen. Den finner selskapsnummeret, leser erklæringen fra Companies Houses register, kontrollerer hver del, legger inn den personlige koden til hvert styremedlem, betaler gebyret og leverer bekreftelseserklæringen (confirmation statement, CS01). Hver innlevering koster £61.35, inkludert gebyret til Companies House, med mindre du leverer med din egen presenter hos Companies House. Et selskap leverer en bekreftelseserklæring minst hver 12. måned: https://www.gov.uk/running-a-limited-company/confirmation-statement Dette er et ekte opptak av produktet på en lokal simulator, med et oppdiktet selskap, så ingenting i det når Companies House. Prøv selv på https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video."
+        },
+        "nl": {
+          "title": "Zo dient u een confirmation statement in het VK in, vanaf nul",
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/confirmation-statement-from-scratch\n\nDIY Accounting Submit dient in bij Companies House en HMRC voor 99p per maand met Resident Ltd, met een gratis dagpas om de VAT-kant uit te proberen. Deze video is voor een eerste indiening. Hij zoekt het bedrijfsnummer op, leest de verklaring uit het register van Companies House, controleert elk onderdeel, voert de persoonlijke code van elke bestuurder in, betaalt de kosten en dient de bevestigingsverklaring (confirmation statement, CS01) in. Elke indiening kost £61.35, inclusief de kosten van Companies House, tenzij u indient met uw eigen presenter bij Companies House. Een bedrijf dient ten minste elke 12 maanden een bevestigingsverklaring in: https://www.gov.uk/running-a-limited-company/confirmation-statement Het is een echte opname van het product op een lokale simulator, met een verzonnen bedrijf, dus niets ervan bereikt Companies House. Probeer het zelf op https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video."
+        },
+        "es": {
+          "title": "Presentar un confirmation statement en el Reino Unido, desde cero",
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/confirmation-statement-from-scratch\n\nDIY Accounting Submit presenta documentos ante Companies House y HMRC por 99p al mes con Resident Ltd, con un pase de un día gratis para probar la parte de VAT. Este vídeo es para una primera presentación. Busca el número de la empresa, lee la declaración del registro de Companies House, revisa cada sección, introduce el código personal de cada administrador, paga la tasa y presenta la declaración de confirmación (confirmation statement, CS01). Cada presentación cuesta £61.35, con la tasa de Companies House incluida, salvo que presente con su propio presenter de Companies House. Una empresa presenta una declaración de confirmación al menos cada 12 meses: https://www.gov.uk/running-a-limited-company/confirmation-statement Es una grabación real del producto en un simulador local, con una empresa inventada, así que nada llega a Companies House. Pruébelo usted mismo en https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video."
+        },
+        "zh-CN": {
+          "title": "如何在英国从零开始提交确认声明（confirmation statement）",
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/confirmation-statement-from-scratch\n\nDIY Accounting Submit 在 Resident Ltd 套餐下向 Companies House 和 HMRC 提交文件，每月 99p，并提供免费日通行证供试用 VAT 部分。本视频面向第一次提交的人：查找公司编号，从 Companies House 登记册读取声明，核对每一部分，输入每位董事的个人代码，支付提交费用，然后提交确认声明（CS01）。每次提交收费 £61.35，已包含 Companies House 的费用；如果使用您自己的 Companies House presenter 提交，则不收此费。公司至少每 12 个月须提交一次确认声明： https://www.gov.uk/running-a-limited-company/confirmation-statement 这是产品在本地模拟器上的真实录制，公司为虚构，其中没有任何内容会送达 Companies House。亲自试用：https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video."
+        },
+        "ur": {
+          "title": "برطانیہ میں کنفرمیشن اسٹیٹمنٹ شروع سے کیسے جمع کرائیں",
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/confirmation-statement-from-scratch\n\nDIY Accounting Submit، Resident Ltd پر Companies House اور HMRC کے ساتھ فائلنگ 99p ماہانہ میں کرتا ہے، اور VAT والا حصہ آزمانے کے لیے مفت ڈے پاس ملتا ہے۔ یہ ویڈیو پہلی بار جمع کرانے والوں کے لیے ہے۔ اس میں کمپنی نمبر تلاش کیا جاتا ہے، Companies House کے رجسٹر سے اسٹیٹمنٹ پڑھی جاتی ہے، ہر حصہ دیکھا جاتا ہے، ہر ڈائریکٹر کا ذاتی کوڈ درج کیا جاتا ہے، فیس ادا کی جاتی ہے اور کنفرمیشن اسٹیٹمنٹ (CS01) جمع کرائی جاتی ہے۔ ہر فائلنگ کی قیمت £61.35 ہے جس میں Companies House کی فیس شامل ہے، سوائے اس کے کہ آپ اپنے Companies House presenter سے جمع کرائیں۔ کمپنی کو کم از کم ہر 12 ماہ بعد کنفرمیشن اسٹیٹمنٹ جمع کرانی ہوتی ہے: https://www.gov.uk/running-a-limited-company/confirmation-statement یہ مقامی سمیولیٹر پر پروڈکٹ کی اصل ریکارڈنگ ہے، کمپنی فرضی ہے، اس لیے کچھ بھی Companies House تک نہیں پہنچتا۔ خود آزمائیں: https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video ۔"
+        },
+        "sv": {
+          "title": "Lämna in ett confirmation statement i Storbritannien, från början",
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/confirmation-statement-from-scratch\n\nDIY Accounting Submit lämnar in till Companies House och HMRC för 99p i månaden på Resident Ltd, med ett gratis dagspass för att prova VAT-delen. Videon är för en första inlämning. Den hittar företagsnumret, läser förklaringen från Companies Houses register, kontrollerar varje del, anger varje styrelseledamots personliga kod, betalar avgiften och lämnar in bekräftelseförklaringen (confirmation statement, CS01). Varje inlämning kostar £61.35, inklusive avgiften till Companies House, om du inte lämnar in med din egen presenter hos Companies House. Ett företag lämnar in en bekräftelseförklaring minst var 12:e månad: https://www.gov.uk/running-a-limited-company/confirmation-statement Det är en riktig inspelning av produkten på en lokal simulator, med ett påhittat företag, så inget i den når Companies House. Prova själv på https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video."
+        }
+      },
+      "landingPath": "/confirmation-statement.html",
+      "tags": [
+        "DIY Accounting",
+        "how to file a confirmation statement",
+        "confirmation statement",
+        "CS01",
+        "first confirmation statement",
+        "Companies House"
+      ],
+      "categoryId": "27",
+      "videoId": null
+    },
+    {
       "id": "accounts-deadline-late-filing-penalty",
       "catalogueActivity": "file-micro-entity-accounts",
       "group": "companies-house",

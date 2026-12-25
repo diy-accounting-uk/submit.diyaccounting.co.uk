@@ -1,0 +1,820 @@
+{
+  "$schema": "./scene-script.schema.json",
+  "name": "confirmation-statement-from-scratch",
+  "title": "How to file a confirmation statement in the UK, from scratch",
+  "description": "A signed-in walk for a first filing, recorded on the simulator: what a confirmation statement is, what to have ready, the bundle, the company number, the statement filled in from the register, the directors, the filing fee, and the filing.",
+  "auth": "user",
+  "pages": [
+    "web/public/confirmation-statement.html",
+    "web/public/auth/login.html",
+    "web/public/bundles.html",
+    "web/public/index.html",
+    "web/public/companies-house/companySearch.html",
+    "web/public/companies-house/fileConfirmationStatement.html"
+  ],
+  "environments": ["simulator"],
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "deviceScaleFactor": 2,
+  "fps": 30,
+  "pacing": {
+    "perCharMs": 90,
+    "betweenActionsMs": 700,
+    "aroundMotionMs": 600,
+    "minResidualMs": 150,
+    "timerThresholdMs": 250,
+    "timerFullScaleMs": 5000,
+    "waitCompressionAfterMs": 6000,
+    "waitCompressionFactor": 8
+  },
+  "captions": {
+    "fontPx": 40,
+    "lineHeightPx": 56,
+    "maxLines": 2,
+    "maxCharsPerLine": 46,
+    "charsPerSecond": 15,
+    "minMs": 1500,
+    "fadeMs": 250,
+    "safeArea": {
+      "topPct": 5,
+      "bottomPct": 5,
+      "sidePct": 12.5
+    }
+  },
+  "suppress": ["#syntheticIndicator", "#feedbackEngagementBanner", "#feedbackEngagementSection"],
+  "finalHoldMs": 3000,
+  "scenes": [
+    {
+      "id": "start",
+      "chapter": "What you file",
+      "still": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "/confirmation-statement.html",
+          "waitFor": "#mainContent",
+          "scrollTo": "#mainContent",
+          "caption": "This filing goes to a local simulator. It is not a live filing.",
+          "headline": "A simulator, not a live filing",
+          "keyWord": "simulator"
+        },
+        {
+          "action": "caption",
+          "text": "A confirmation statement says that Companies House has the company's details right.",
+          "holdMs": 1500,
+          "headline": "What a confirmation statement is",
+          "keyWord": "statement",
+          "instruction": "A confirmation statement tells Companies House that the details it holds for the company are right."
+        },
+        {
+          "action": "point",
+          "target": "#when-it-is-due",
+          "scrollTo": "#when-it-is-due",
+          "dwellMs": 500,
+          "caption": "Every company files a confirmation statement at least every 12 months.",
+          "headline": "At least every 12 months",
+          "keyWord": "12",
+          "instruction": "Read when a company files a confirmation statement: at least every 12 months."
+        },
+        {
+          "action": "hold",
+          "ms": 800
+        }
+      ]
+    },
+    {
+      "id": "ready",
+      "chapter": "What you need",
+      "still": true,
+      "steps": [
+        {
+          "action": "point",
+          "target": "#what-you-need-before-you-start",
+          "scrollTo": "#what-you-need-before-you-start",
+          "dwellMs": 500,
+          "caption": "Have the company number ready, and a Google or Microsoft account.",
+          "headline": "The company number",
+          "keyWord": "number",
+          "instruction": "Have your company number, and a Google or Microsoft account to sign in with."
+        },
+        {
+          "action": "point",
+          "target": "#price",
+          "scrollTo": "#price",
+          "dwellMs": 500,
+          "caption": "The Resident Ltd bundle covers this filing, for 99p a month.",
+          "headline": "99p a month",
+          "keyWord": "99p",
+          "instruction": "Read the price: the Resident Ltd bundle, and the cost of each filing."
+        },
+        {
+          "action": "caption",
+          "text": "Each filing also costs £61.35, which includes Companies House's fee.",
+          "holdMs": 1500,
+          "headline": "£61.35 for each filing",
+          "keyWord": "filing"
+        },
+        {
+          "action": "hold",
+          "ms": 600
+        }
+      ]
+    },
+    {
+      "id": "sign-in",
+      "chapter": "Sign in",
+      "still": true,
+      "fastForward": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": "a.login-link",
+          "caption": "See the full sign-in walkthrough in our sign-in video.",
+          "headline": "Sign in, faster",
+          "keyWord": "faster"
+        },
+        {
+          "action": "login"
+        },
+        {
+          "action": "consent"
+        },
+        {
+          "action": "hold",
+          "ms": 500
+        }
+      ]
+    },
+    {
+      "id": "bundle",
+      "chapter": "The bundle",
+      "still": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": {
+            "role": "link",
+            "name": "Bundles"
+          },
+          "caption": "Open Bundles to add the one this filing needs.",
+          "headline": "Open Bundles",
+          "keyWord": "Bundles"
+        },
+        {
+          "action": "await",
+          "until": "#catalogBundles .service-item",
+          "label": "Loading the bundle catalogue"
+        },
+        {
+          "action": "callToAction"
+        },
+        {
+          "action": "point",
+          "target": "button[data-subscribe][data-bundle-id='resident-ltd']",
+          "scrollTo": ".service-item:has(button[data-bundle-id='resident-ltd'])",
+          "dwellMs": 600,
+          "caption": "Resident Ltd is 99p a month or £9.99 a year. Subscribe opens Stripe's checkout.",
+          "headline": "Resident Ltd",
+          "keyWord": "Ltd",
+          "instruction": "Choose Bundles, find Resident Ltd and choose Subscribe, by the month or by the year."
+        },
+        {
+          "action": "ensureBundle",
+          "bundle": "Resident Ltd",
+          "testPass": true,
+          "fastForward": true
+        },
+        {
+          "action": "point",
+          "target": "#currentBundles",
+          "scrollTo": "#currentBundlesSection",
+          "dwellMs": 600,
+          "caption": "The simulator adds it with a pass. It is now in your current bundles.",
+          "headline": "Now in your bundles",
+          "keyWord": "Now",
+          "instruction": "Check that Resident Ltd is in your current bundles."
+        },
+        {
+          "action": "hold",
+          "ms": 700
+        },
+        {
+          "action": "click",
+          "target": {
+            "role": "link",
+            "name": "Activities"
+          }
+        },
+        {
+          "action": "await",
+          "until": "button:has-text('File Confirmation Statement (Companies House)')",
+          "label": "Waiting for the subscription to unlock the activity"
+        }
+      ]
+    },
+    {
+      "id": "find-number",
+      "chapter": "The company number",
+      "still": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": {
+            "role": "button",
+            "name": "Company Lookup (Companies House)"
+          },
+          "caption": "Do you know the company number? If not, open Company Lookup.",
+          "headline": "Find the company number",
+          "keyWord": "number"
+        },
+        {
+          "action": "await",
+          "until": "#companySearchForm",
+          "label": "Opening the company search form"
+        },
+        {
+          "action": "type",
+          "target": "#companyQuery",
+          "text": "Kingfisher Design Studio",
+          "clear": true,
+          "caption": "Type the company's name.",
+          "headline": "Search by name",
+          "keyWord": "name",
+          "instruction": "If you do not know the company number, open Company Lookup and search for the company's name."
+        },
+        {
+          "action": "click",
+          "target": "#searchBtn"
+        },
+        {
+          "action": "await",
+          "until": "#searchResults .link-button",
+          "label": "Waiting for Companies House",
+          "timeoutMs": 30000
+        },
+        {
+          "action": "point",
+          "target": "#searchResults .link-button",
+          "scrollTo": "#searchResultsContainer",
+          "dwellMs": 600,
+          "caption": "The result shows the company and its number.",
+          "headline": "The company's number",
+          "keyWord": "number",
+          "instruction": "Read the company number in the results."
+        },
+        {
+          "action": "click",
+          "target": "#searchResults .link-button"
+        },
+        {
+          "action": "await",
+          "until": "#confirmationSection dd",
+          "label": "Waiting for the profile",
+          "timeoutMs": 30000
+        },
+        {
+          "action": "point",
+          "target": "#confirmationSection",
+          "scrollTo": "#confirmationSection",
+          "dwellMs": 600,
+          "caption": "The company's page also shows when the next statement is due.",
+          "headline": "When it is due",
+          "keyWord": "due",
+          "instruction": "Open the company and read when its next confirmation statement is due."
+        },
+        {
+          "action": "point",
+          "target": "#confirmationSection ul",
+          "dwellMs": 600,
+          "caption": "You need the company's authentication code and each director's personal code.",
+          "headline": "Two kinds of code",
+          "keyWord": "code",
+          "instruction": "Have the company's authentication code, and the personal code that Companies House gave each director."
+        },
+        {
+          "action": "hold",
+          "ms": 900
+        }
+      ]
+    },
+    {
+      "id": "company",
+      "chapter": "Open the filing",
+      "still": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": {
+            "role": "link",
+            "name": "Activities"
+          }
+        },
+        {
+          "action": "await",
+          "until": "button:has-text('File Confirmation Statement (Companies House)')",
+          "label": "Opening the activities"
+        },
+        {
+          "action": "click",
+          "target": {
+            "role": "button",
+            "name": "File Confirmation Statement (Companies House)"
+          },
+          "expectsNavigation": true,
+          "caption": "Now open File Confirmation Statement.",
+          "headline": "Open the filing",
+          "keyWord": "filing",
+          "instruction": "Choose Activities, then File Confirmation Statement (Companies House)."
+        },
+        {
+          "action": "await",
+          "until": "#companyForm",
+          "label": "Opening the company lookup form"
+        },
+        {
+          "action": "type",
+          "target": "#companyNumber",
+          "text": "00000004",
+          "clear": true,
+          "caption": "The filing starts from the company number.",
+          "headline": "Enter the company number",
+          "keyWord": "number",
+          "instruction": "Enter the company number, then choose Look up company."
+        },
+        {
+          "action": "click",
+          "target": "#companyLookupBtn"
+        },
+        {
+          "action": "await",
+          "until": "#authView",
+          "label": "Looking up the company"
+        },
+        {
+          "action": "hold",
+          "ms": 700
+        }
+      ]
+    },
+    {
+      "id": "register",
+      "chapter": "Check the register",
+      "still": true,
+      "steps": [
+        {
+          "action": "point",
+          "target": "#publicOfficersTable",
+          "dwellMs": 600,
+          "caption": "These are the directors on the public register.",
+          "headline": "The directors",
+          "keyWord": "directors",
+          "instruction": "Check the current directors against what you know of the company."
+        },
+        {
+          "action": "hold",
+          "ms": 600
+        },
+        {
+          "action": "point",
+          "target": "#publicPscsTable",
+          "scrollTo": {
+            "role": "heading",
+            "name": "Persons with significant control"
+          },
+          "dwellMs": 600,
+          "caption": "And the people with significant control, here two who hold half each.",
+          "headline": "Who controls the company",
+          "keyWord": "controls",
+          "instruction": "Check the persons with significant control in the same way."
+        },
+        {
+          "action": "hold",
+          "ms": 800
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "chapter": "The authentication code",
+      "still": true,
+      "steps": [
+        {
+          "action": "type",
+          "target": "#companyAuthCode",
+          "text": "SIMCS01",
+          "clear": true,
+          "secret": true,
+          "caption": "Type the authentication code. Companies House issues it for the company.",
+          "headline": "The authentication code",
+          "keyWord": "code",
+          "instruction": "Enter the company authentication code, the 6 to 8 characters that Companies House issued for the company."
+        },
+        {
+          "action": "point",
+          "target": "#useOwnPresenter",
+          "dwellMs": 500,
+          "caption": "With your own Companies House presenter, tick this. Most people leave it clear.",
+          "headline": "Leave this clear",
+          "keyWord": "clear",
+          "instruction": "Leave File under my own Companies House presenter clear, unless you have a presenter id and code of your own."
+        },
+        {
+          "action": "click",
+          "target": "#authSubmitBtn",
+          "caption": "Read the register data, to fill in the statement.",
+          "headline": "Read the register data",
+          "keyWord": "register",
+          "instruction": "Choose Read register data. The statement is filled in from the register."
+        },
+        {
+          "action": "await",
+          "until": "#reviewView",
+          "label": "Reading the register data"
+        },
+        {
+          "action": "hold",
+          "ms": 600
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "chapter": "Check each section",
+      "still": true,
+      "steps": [
+        {
+          "action": "point",
+          "target": "#reviewDate",
+          "scrollTo": "#reviewView h2",
+          "dwellMs": 600,
+          "caption": "The statement is filled in for you. First check its date.",
+          "headline": "Check the date",
+          "keyWord": "date",
+          "instruction": "Check the confirmation statement date."
+        },
+        {
+          "action": "point",
+          "target": "#sicCodes",
+          "scrollTo": {
+            "role": "heading",
+            "name": "SIC codes"
+          },
+          "dwellMs": 600,
+          "caption": "SIC codes say what the company does. Change them if that has changed.",
+          "headline": "What the company does",
+          "keyWord": "does",
+          "instruction": "Check the SIC codes, and change them when the company does something else now."
+        },
+        {
+          "action": "point",
+          "target": "#totalNumberOfIssuedShares",
+          "scrollTo": {
+            "role": "heading",
+            "name": "Statement of capital"
+          },
+          "dwellMs": 600,
+          "caption": "The statement of capital lists the shares the company has issued.",
+          "headline": "The shares",
+          "keyWord": "shares",
+          "instruction": "Check the statement of capital against the company's own records."
+        },
+        {
+          "action": "point",
+          "target": "#shareholdingsContainer legend",
+          "scrollTo": {
+            "role": "heading",
+            "name": "Shareholdings"
+          },
+          "dwellMs": 600,
+          "caption": "Shareholdings say who holds them.",
+          "headline": "Who holds the shares",
+          "keyWord": "holds",
+          "instruction": "Check each shareholding."
+        },
+        {
+          "action": "point",
+          "target": "#registeredEmailAddress",
+          "scrollTo": {
+            "role": "heading",
+            "name": "Registered email address"
+          },
+          "dwellMs": 600,
+          "caption": "Companies House writes to this email address.",
+          "headline": "The registered email",
+          "keyWord": "email",
+          "instruction": "Check the registered email address."
+        },
+        {
+          "action": "hold",
+          "ms": 700
+        }
+      ]
+    },
+    {
+      "id": "directors",
+      "chapter": "Confirm and verify",
+      "still": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": "#lawfulPurposeStatement",
+          "scrollTo": {
+            "role": "heading",
+            "name": "Lawful purpose statement"
+          },
+          "caption": "Tick to confirm that what the company plans to do is lawful.",
+          "headline": "Lawful purpose",
+          "keyWord": "lawful",
+          "instruction": "Read the lawful purpose statement and tick it."
+        },
+        {
+          "action": "click",
+          "target": "#stateConfirmation",
+          "scrollTo": {
+            "role": "heading",
+            "name": "Lawful purpose statement"
+          },
+          "caption": "Tick to confirm that the information in the statement is correct.",
+          "headline": "The statement is correct",
+          "keyWord": "correct",
+          "instruction": "Read the statement of confirmation and tick it."
+        },
+        {
+          "action": "type",
+          "target": "#directorOtherForenames-0",
+          "scrollTo": {
+            "role": "heading",
+            "name": "Director identity verification"
+          },
+          "text": "JANE",
+          "clear": true,
+          "caption": "Type each director's other forenames, as Companies House verified them.",
+          "headline": "Each director's names",
+          "keyWord": "names",
+          "instruction": "Enter each director's other forenames."
+        },
+        {
+          "action": "type",
+          "target": "#directorPersonalCode-0",
+          "text": "KJHLP471925",
+          "clear": true,
+          "secret": true,
+          "caption": "Then type the director's 11-character personal code.",
+          "headline": "The personal code",
+          "keyWord": "code",
+          "instruction": "Enter each director's 11-character personal code."
+        },
+        {
+          "action": "type",
+          "target": "#directorOtherForenames-1",
+          "text": "OLIVER",
+          "clear": true
+        },
+        {
+          "action": "type",
+          "target": "#directorPersonalCode-1",
+          "text": "WMRTB508264",
+          "clear": true,
+          "secret": true
+        },
+        {
+          "action": "hold",
+          "ms": 800
+        }
+      ]
+    },
+    {
+      "id": "preview",
+      "chapter": "Preview",
+      "still": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": "#previewBtn",
+          "caption": "Preview the statement as it will be filed.",
+          "headline": "Preview the filing",
+          "keyWord": "Preview"
+        },
+        {
+          "action": "await",
+          "until": "#previewView",
+          "label": "Rendering the preview"
+        },
+        {
+          "action": "point",
+          "target": "#previewSummary",
+          "scrollTo": "#previewView h2",
+          "dwellMs": 600,
+          "caption": "Read it through. Nothing is filed yet.",
+          "headline": "Nothing filed yet",
+          "keyWord": "yet",
+          "instruction": "Choose Preview confirmation statement and read it. Nothing is sent to Companies House yet."
+        },
+        {
+          "action": "hold",
+          "ms": 1200
+        }
+      ]
+    },
+    {
+      "id": "fee",
+      "chapter": "Pay the filing fee",
+      "still": true,
+      "steps": [
+        {
+          "action": "point",
+          "target": "#previewFeeMessage",
+          "scrollTo": "#previewSummary",
+          "dwellMs": 600,
+          "caption": "The fee for this filing is £61.35. It is paid by card.",
+          "headline": "The filing fee",
+          "keyWord": "fee",
+          "instruction": "Read the fee for this filing."
+        },
+        {
+          "action": "click",
+          "target": "#submitFilingBtn",
+          "expectsNavigation": true,
+          "caption": "On the simulator the payment completes by itself.",
+          "headline": "Pay for the filing",
+          "keyWord": "Pay",
+          "instruction": "Choose Pay and submit, then pay by card on Stripe's checkout."
+        },
+        {
+          "action": "await",
+          "until": "#statusMessagesContainer:has-text('Payment received')",
+          "label": "Paying the filing fee",
+          "timeoutMs": 30000
+        },
+        {
+          "action": "point",
+          "target": "#statusMessagesContainer",
+          "dwellMs": 600,
+          "caption": "The payment is received. Submit does not keep your codes, so type them again.",
+          "headline": "Payment received",
+          "keyWord": "received",
+          "instruction": "Read that the payment is received, then enter the codes again. Submit does not keep them."
+        },
+        {
+          "action": "hold",
+          "ms": 700
+        }
+      ]
+    },
+    {
+      "id": "codes-again",
+      "chapter": "The codes again",
+      "still": true,
+      "fastForward": true,
+      "steps": [
+        {
+          "action": "type",
+          "target": "#companyAuthCode",
+          "text": "SIMCS01",
+          "clear": true,
+          "secret": true,
+          "caption": "The same codes and the same ticks go in again.",
+          "headline": "The same codes again",
+          "keyWord": "again"
+        },
+        {
+          "action": "click",
+          "target": "#authSubmitBtn"
+        },
+        {
+          "action": "await",
+          "until": "#reviewView",
+          "label": "Reading the register data"
+        },
+        {
+          "action": "click",
+          "target": "#lawfulPurposeStatement",
+          "scrollTo": {
+            "role": "heading",
+            "name": "Lawful purpose statement"
+          }
+        },
+        {
+          "action": "click",
+          "target": "#stateConfirmation",
+          "scrollTo": {
+            "role": "heading",
+            "name": "Lawful purpose statement"
+          }
+        },
+        {
+          "action": "type",
+          "target": "#directorOtherForenames-0",
+          "scrollTo": {
+            "role": "heading",
+            "name": "Director identity verification"
+          },
+          "text": "JANE",
+          "clear": true
+        },
+        {
+          "action": "type",
+          "target": "#directorPersonalCode-0",
+          "text": "KJHLP471925",
+          "clear": true,
+          "secret": true
+        },
+        {
+          "action": "type",
+          "target": "#directorOtherForenames-1",
+          "text": "OLIVER",
+          "clear": true
+        },
+        {
+          "action": "type",
+          "target": "#directorPersonalCode-1",
+          "text": "WMRTB508264",
+          "clear": true,
+          "secret": true
+        },
+        {
+          "action": "click",
+          "target": "#previewBtn"
+        },
+        {
+          "action": "await",
+          "until": "#previewView",
+          "label": "Rendering the preview"
+        }
+      ]
+    },
+    {
+      "id": "result",
+      "chapter": "The filing",
+      "still": true,
+      "steps": [
+        {
+          "action": "nextVideo"
+        },
+        {
+          "action": "click",
+          "target": "#submitFilingBtn",
+          "caption": "Submit to Companies House, which is the simulator here.",
+          "headline": "Submit the statement",
+          "keyWord": "Submit"
+        },
+        {
+          "action": "companiesHouseAskAgain",
+          "until": "#filingResult:has-text('Companies House accepted the confirmation statement')",
+          "button": "#checkAgainBtn",
+          "label": "Waiting for Companies House",
+          "timeoutMs": 180000,
+          "caption": "Companies House checks the statement, then answers.",
+          "headline": "Companies House checks it",
+          "keyWord": "checks",
+          "instruction": "Choose Submit to Companies House, then wait for the answer."
+        },
+        {
+          "action": "point",
+          "target": "#filingResult",
+          "dwellMs": 600,
+          "caption": "The statement is accepted.",
+          "headline": "Accepted",
+          "keyWord": "accepted",
+          "instruction": "Read the answer from Companies House."
+        },
+        {
+          "action": "point",
+          "target": "#pscFollowUp",
+          "scrollTo": "#pscFollowUp",
+          "dwellMs": 800,
+          "caption": "After this, the people with significant control verify their identity too, here.",
+          "headline": "The verification that follows",
+          "keyWord": "follows",
+          "instruction": "Read what the people with significant control do next: each files a verification with their own personal code."
+        },
+        {
+          "action": "point",
+          "target": "#filingRecord h2.customer-copy-title",
+          "scrollTo": "#filingRecord",
+          "dwellMs": 1200,
+          "caption": "Your copy has the submission number. It stays on your Receipts page.",
+          "headline": "Your copy of the filing",
+          "keyWord": "copy",
+          "instruction": "Read your copy with its submission number. It stays on your Receipts page."
+        },
+        {
+          "action": "hold",
+          "ms": 2500
+        },
+        {
+          "action": "still",
+          "name": "confirmation-statement-from-scratch-result"
+        },
+        {
+          "action": "subscribeAsk"
+        },
+        {
+          "action": "endCard"
+        }
+      ]
+    }
+  ]
+}

@@ -57,6 +57,7 @@ path = [
   "file-confirmation-statement",
   "file-confirmation-statement-no-changes",
   "file-confirmation-statement-with-changes",
+  "confirmation-statement-from-scratch",
   "file-psc-verification-statement",
   "accounts-deadline-late-filing-penalty",
   "short-file-micro-entity-accounts",
