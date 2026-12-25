@@ -5067,6 +5067,8 @@ window.WELSH_TEXT = {
   "itsa.uk-books-enter-dates": "Nodwch ddyddiadau dechrau a gorffen y cyfnod ac mae’r ffigurau’n llenwi o {file}.",
   "itsa.uk-books-filled-adjustments":
     "Llenwyd {figures} o ddyddlyfrau {file} wedi’u dyddio o {start} hyd at {end}. Gwiriwch nhw, yna cyflwynwch.",
+  "itsa.uk-books-foreign-account":
+    "Mae cyfrif {account} eich llyfr DIYA-GL yn gyfrif eiddo tramor, ac mae wedi’i osod i ffigur eiddo yn y DU. Symudwch ei gofnodion ar gyfer y DU i un o’r cyfrifon eiddo yn y DU a thynnwch ffigur y DU oddi ar y cyfrif, yna llwythwch y llyfr eto.",
   "itsa.uk-books-no-journals":
     "Nid oes gan {file} ddyddlyfr wedi’i ddyddio o {start} hyd at {end} sy’n newid incwm neu draul eiddo. Os yw ffigurau CThEF yn gywir, pwyswch Dim i’w addasu.",
   "itsa.uk-books-not-adjustable": "Nid yw crynodeb CThEF yn cymryd addasiad i’r meysydd hyn, sydd â dyddlyfrau hefyd: {fields}.",

@@ -221,7 +221,7 @@ test.describe("UK property quarterly update fields", () => {
     await fillIdentity(page, "2025-26", QUARTER);
     await loadBook(page, landlordBook({ figures: { "income.periodAmount": 5 }, day: "2025-05-01", tradeAccount: "sales-product-a" }));
     await expect(page.locator("#booksImportStatus")).toContainText(
-      "Account sales-product-a of this DIYA-GL book is a trade account with a property mark",
+      "Account Other sales of this DIYA-GL book is a trade account with a property mark",
     );
     await expect(page.locator("#periodAmount")).toHaveValue("");
   });

@@ -10,6 +10,7 @@ import { refuseLockedLine } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-g
 import { PROPERTIES_FIELD, PROPERTY_REF_FIELD, propertyAccount } from "@diy-accounting-uk/diya-gl/dist/app/lib/property-accounts.js";
 import { productOf } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
 import { z } from "zod";
+import { accountNameAndId } from "../../app/services/accountNames.js";
 
 import {
   addLine,
@@ -61,14 +62,14 @@ function requireItsProperty(book, line) {
   if (propertyRef === undefined) {
     if (location !== "foreign") return;
     throw new Error(
-      `${entryNumber} is on the foreign property account ${accountMainID} and names no property. ${choiceOf(book, location)}`,
+      `${entryNumber} is on the foreign property account ${accountNameAndId(book, accountMainID)} and names no property. ${choiceOf(book, location)}`,
     );
   }
   const property = propertiesOf(book).find((each) => each.propertyRef === propertyRef);
   if (!property) throw new Error(`The DIYA-GL book lists no property ${propertyRef}. ${choiceOf(book, location)}`);
   if (location && property.location !== location) {
     throw new Error(
-      `${entryNumber} is on the ${LOCATION_WORDS[location]} property account ${accountMainID}, and ${propertyRef} (${property.name}) is a ` +
+      `${entryNumber} is on the ${LOCATION_WORDS[location]} property account ${accountNameAndId(book, accountMainID)}, and ${propertyRef} (${property.name}) is a ` +
         `${LOCATION_WORDS[property.location]} property. ${choiceOf(book, location)}`,
     );
   }

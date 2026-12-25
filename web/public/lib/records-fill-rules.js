@@ -135,14 +135,14 @@
         ),
     ],
     [
-      /^(-?£[\d,.]+) on account (\S+) is in no figure, because the account names no HMRC field: (.+)$/,
-      ([, amount, account, entries]) =>
+      /^(-?£[\d,.]+) on account (.+?) is in no figure, because the account names no HMRC field: (.+)$/,
+      ([, amount, account, entries], accountNamed) =>
         siteText(
           "itsa.fill-no-hmrc-field",
           "{amount} on account {account} is in no figure, because the account names no HMRC field: {entries}",
           {
             amount,
-            account,
+            account: accountNamed(account),
             entries,
           },
         ),
@@ -160,10 +160,10 @@
       .join("; ");
   }
 
-  function inReadersLanguage(sentence) {
+  function inReadersLanguage(sentence, accountNamed) {
     for (const [pattern, words] of SENTENCES) {
       const match = pattern.exec(sentence);
-      if (match) return words(match);
+      if (match) return words(match, accountNamed);
     }
     return sentence;
   }
@@ -177,9 +177,10 @@
    * @param {object[]} words.lines - the book's lines
    * @param {(field: string) => string|undefined} words.labelOf - the form's label of HMRC's dotted name
    * @param {Object<string, string>} [words.places] - the property or the country, by the ID that HMRC has for it
+   * @param {(name: string) => string} [words.accountNamed] - the reader's name for an account that the sentence names
    * @returns {string}
    */
-  function inFormWords(sentence, { lines, labelOf, places = {} }) {
+  function inFormWords(sentence, { lines, labelOf, places = {}, accountNamed = (name) => name }) {
     const ids = Object.keys(places).map(escaped).join("|");
     const placedPath = new RegExp(ids ? `(?:(${ids}) )?(${HMRC_PATH})` : `()(${HMRC_PATH})`, "g");
     const labelled = sentence.replace(placedPath, (whole, id, field) => {
@@ -188,11 +189,14 @@
       return id ? siteText("itsa.fill-figure-place", "{figure}, {place}", { figure: label, place: places[id] }) : label;
     });
     const named = new Map(lines.map((line) => [String(line.entryNumber), line]).filter(([entry]) => labelled.includes(entry)));
-    if (named.size === 0) return inReadersLanguage(labelled);
+    if (named.size === 0) return inReadersLanguage(labelled, accountNamed);
     // An entry number stands in a list: after a bracket, a colon or a comma, and before the next sign of the list.
     const numbers = [...named.keys()].sort((one, other) => other.length - one.length).map(escaped);
     const inList = new RegExp(`(?<=[(:,] ?)(?:${numbers.join("|")})(?=[,).]|$| \\()`, "g");
-    return inReadersLanguage(labelled.replace(inList, (entry) => entryText(named.get(entry))));
+    return inReadersLanguage(
+      labelled.replace(inList, (entry) => entryText(named.get(entry))),
+      accountNamed,
+    );
   }
 
   window.recordsFillRules = { whoseBook, whoseBookText, changedParts, emptyBookText, heldByHmrcAlone, heldByHmrcAloneText, inFormWords };

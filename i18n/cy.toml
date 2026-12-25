@@ -40657,6 +40657,10 @@ cy = '''Mae {figure} yn dod i {amount} ({entries}). Nid yw CThEF yn cymryd swm o
 hash = "abc655fec75d"
 cy = '''Mae cyfrif {account} eich llyfr DIYA-GL wedi’i osod i ffigur eiddo tramor nad oes gan CThEF. Symudwch ei gofnodion i un o’r cyfrifon eiddo tramor, yna llwythwch y llyfr eto.'''
 
+[strings."itsa.uk-books-foreign-account"]
+hash = "fb02f07b9634"
+cy = '''Mae cyfrif {account} eich llyfr DIYA-GL yn gyfrif eiddo tramor, ac mae wedi’i osod i ffigur eiddo yn y DU. Symudwch ei gofnodion ar gyfer y DU i un o’r cyfrifon eiddo yn y DU a thynnwch ffigur y DU oddi ar y cyfrif, yna llwythwch y llyfr eto.'''
+
 [strings."itsa.fp-books-no-product"]
 hash = "3442238eb255"
 cy = '''Nid yw’r ffeil yn dweud pa fath o lyfr DIYA-GL ydyw. Cadwch y llyfr eto o’r rhaglen a’i gwnaeth, yna llwythwch y ffeil newydd.'''

@@ -105,14 +105,14 @@ const REFUSALS = [
   [/^property ".+?" \((.+?)\) has no country/, noCountryText],
   [/^property entries are in the wrong journal: (.+?)\. Rents go/, wrongJournalText],
   [/^(\S+ \S+) comes to (-£[\d,.]+) \((.+)\)\. HMRC takes no amount under nil/, belowNilText],
-  [/^account (\S+) names diya-gl:\S+ ".*?", which is not a foreign property field/, unknownFigureText],
   [/^book has no .*product/, noProductText],
   [/^the period starts /, periodText],
 ];
+const UNKNOWN_FIGURE = /^account (\S+) names diya-gl:\S+ ".*?", which is not a foreign property field/;
 const SAME_HMRC_ID = /^properties "(.+?)" and "(.+?)" have the same HMRC property ID (\S+?)\. Give/;
 const DAYS_OF_BOOK_YEAR = /^the book's year runs from (\S+) to (\S+), so this update also takes (.+)$/;
 const DAY_IN_BRACKETS = / \(\d{4}-\d{2}-\d{2}\)/g;
-const IN_NO_FIGURE = /^(£[\d,.]+) on account (\S+) is in no figure, because the account names no HMRC field: (.+)$/;
+const IN_NO_FIGURE = /^(-?£[\d,.]+) on account (.+?) is in no figure, because the account names no HMRC field: (.+)$/;
 const NO_POSTING = /^no posting on a foreign property (?:allowance )?account falls in/;
 
 // A name of the DIYA-GL format or of the program, which means nothing to a person.
@@ -143,6 +143,8 @@ export function refusalText({ message }, { bundle, book }) {
     const nameOf = (ref) => (book["diya-gl:properties"] ?? []).find(({ propertyRef }) => propertyRef === ref)?.name ?? ref;
     return sameHmrcIdText(nameOf(same[1]), nameOf(same[2]), same[3]);
   }
+  const unknown = UNKNOWN_FIGURE.exec(message);
+  if (unknown) return unknownFigureText(bundle.accountName(book, unknown[1]));
   for (const [pattern, text] of REFUSALS) {
     const found = pattern.exec(message);
     if (found) return text(...found.slice(1));
@@ -150,8 +152,13 @@ export function refusalText({ message }, { bundle, book }) {
   return sentenceText(message);
 }
 
-/** What the library says beside its figures, or "" for what the page says itself. */
-export function warningText(warning) {
+/**
+ * What the library says beside its figures, or "" for what the page says itself.
+ * @param {string} warning
+ * @param {{bundle: object, book: object}} source
+ * @returns {string}
+ */
+export function warningText(warning, { bundle, book }) {
   if (NO_POSTING.test(warning)) return "";
   const days = DAYS_OF_BOOK_YEAR.exec(warning);
   if (days) {
@@ -166,7 +173,7 @@ export function warningText(warning) {
     return siteText(
       "itsa.fp-books-in-no-figure",
       "{amount} on account {account} is not in the figures, because that account of your DIYA-GL book is set to no foreign property figure: {entries}.",
-      { amount: left[1], account: left[2], entries: left[3] },
+      { amount: left[1], account: bundle.accountNameFromSentence(book, left[2]), entries: left[3] },
     );
   }
   return sentenceText(warning);

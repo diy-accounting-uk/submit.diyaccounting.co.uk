@@ -34,6 +34,7 @@ import {
 import { QUARTERLY_PERIOD_TYPES } from "@diy-accounting-uk/diya-gl/dist/app/lib/derivations/itsa.js";
 import { z } from "zod";
 
+import { accountNameAndId, sentenceWithNameAndId } from "../../app/services/accountNames.js";
 import { propertyMarkRefusal } from "../../app/services/propertyMarks.js";
 import { callSubmitApi, hmrcGrantFor, HMRC_ACCOUNTS, refuseLiveFilingFromSample, requireField } from "./submit-tools.js";
 import { CHANGES_OUTSIDE, READS } from "./tool-annotations.js";
@@ -83,10 +84,11 @@ export async function deriveItsaAnnualSubmission(session, { taxYear, path } = {}
 function fromPropertyAccounts(session, location, derive, params) {
   requireLoaded(session);
   try {
-    return derive(session.book, session.lines, params);
+    const derived = derive(session.book, session.lines, params);
+    return { ...derived, warnings: derived.warnings.map((warning) => sentenceWithNameAndId(session.book, warning)) };
   } catch (error) {
-    const refusal = propertyMarkRefusal(error, session.book, location);
-    if (!refusal) throw error;
+    const refusal = propertyMarkRefusal(error, session.book, location, accountNameAndId);
+    if (!refusal) throw new Error(sentenceWithNameAndId(session.book, error.message), { cause: error });
     throw new Error(
       `${refusal} The chart tool lists the open book's accounts. Where the connector lists new_book, it starts one when it is given property.`,
       { cause: error },

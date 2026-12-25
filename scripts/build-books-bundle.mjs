@@ -274,7 +274,6 @@ import { PRODUCTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
 export const readBookSource = (bytes, name) => readBookSourceWith(bytes, name, { products: PRODUCTS });
 export const readBookSources = (files, deps = {}) => readBookSourcesWith(files, { products: PRODUCTS, ...deps });
 export { deriveVatReturn, deriveItsaQuarterlyUpdate, deriveItsaAnnualSubmission, deriveUkPropertyPeriod, deriveUkPropertyAnnual, deriveForeignPropertyPeriod, deriveForeignPropertyAnnual } from "@diy-accounting-uk/diya-gl";
-export { PROPERTY_ACCOUNT_WELSH_NAMES, PROPERTY_CHARTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/property-accounts.js";
 import { parse as parseToml } from "smol-toml";
 import { readFileSync } from "node:fs";
 import { registerPayrollYear } from "@diy-accounting-uk/diya-gl/dist/app/lib/payroll-year.js";
@@ -285,6 +284,7 @@ import { smallCompanyAccountsFromResults } from "./app/services/smallCompanyAcco
 import { microEntityAccountsFromResults } from "./app/services/microEntityAccountsFromResults.js";
 export { mapIxbrlAccounts } from "@diy-accounting-uk/diya-gl/dist/app/lib/ixbrl-accounts.js";
 export { writeBookJson, writeDiyaGlZip } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
+export { accountName, accountNameFromSentence } from "./app/services/accountNames.js";
 export { propertyMarkRefusal } from "./app/services/propertyMarks.js";
 export { reportOfBook } from "./app/services/bookReport.js";
 export { selfEmploymentAdjustmentsFromBook } from "./app/services/selfEmploymentAdjustments.js";

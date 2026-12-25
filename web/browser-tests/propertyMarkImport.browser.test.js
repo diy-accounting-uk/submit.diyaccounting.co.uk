@@ -12,7 +12,7 @@ import { serveRealSite, SITE_ORIGIN } from "./serveRealSite.js";
 dotenvConfigIfNotBlank({ path: ".env.test" });
 
 const REFUSAL =
-  "Account sales-product-a of this DIYA-GL book is a trade account with a property mark, so its lines would count in the trade's " +
+  "Account Sales of this DIYA-GL book is a trade account with a property mark, so its lines would count in the trade's " +
   "profit and in the property figures. Put the rents and the property costs on the UK property accounts, in a DIYA-GL book that has them.";
 
 function markedBookFile() {
@@ -44,9 +44,29 @@ for (const welsh of [false, true])
     await page.locator("#fromDate").fill("2025-04-06");
     await page.locator("#toDate").fill("2025-07-05");
     await page.locator("#booksImportFile").setInputFiles(markedBookFile());
-    if (welsh) await expect(status(page)).toHaveText(/^Mae cyfrif sales-product-a y llyfr DIYA-GL hwn .* Ni lenwyd dim\.$/);
+    if (welsh) await expect(status(page)).toHaveText(/^Mae cyfrif Gwerthiannau y llyfr DIYA-GL hwn .* Ni lenwyd dim\.$/);
     else await expect(status(page)).toHaveText(`${REFUSAL} Nothing filled.`);
     await expect(page.locator("#periodAmount")).toHaveValue("");
+  });
+
+for (const [language, words] of [
+  [
+    "English",
+    /^Account Property repairs and maintenance, foreign property of your DIYA-GL book is a foreign property account, .* Nothing filled\.$/,
+  ],
+  ["Welsh", /^Mae cyfrif (?!Property|foreign-).* eich llyfr DIYA-GL yn gyfrif eiddo tramor, .* Ni lenwyd dim\.$/],
+])
+  test(`a foreign property account with a UK figure is named, in ${language}`, async ({ page }) => {
+    const book = buildNewBook({ product: "bst", businessName: "Marlow Lettings", yearEnd: "2026-04-05", property: ["uk", "foreign"] });
+    book.accounts.purchases["foreign-property-repairs-and-maintenance"]["diya-gl:ukPropertyField"] = "expenses.other";
+    const text = JSON.stringify({ format: "diya-gl", version: 1, product: "bst", book, lines: [] });
+    await openForm(page, "ukPropertyPeriod.html", { welsh: language === "Welsh" });
+    await page.locator("#fromDate").fill("2025-04-06");
+    await page.locator("#toDate").fill("2025-07-05");
+    await page
+      .locator("#booksImportFile")
+      .setInputFiles({ name: "landlord.json", mimeType: "application/json", buffer: Buffer.from(text) });
+    await expect(status(page)).toHaveText(words);
   });
 
 test("the annual submission form", async ({ page }) => {

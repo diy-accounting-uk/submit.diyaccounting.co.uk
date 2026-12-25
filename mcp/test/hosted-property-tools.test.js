@@ -209,7 +209,7 @@ describe("a connector with the Income Tax tools", () => {
   it("refuses a foreign line with no property at once, with the foreign properties to choose from, and saves nothing", async () => {
     const session = await landlord();
     await expect(tools.add_sale_line.handler(session, RENT)).rejects.toThrow(
-      /^TXN-0001 is on the foreign property account foreign-property-rents-and-other-receipts and names no property\. .* one of these: NICE \(Rue Verdi, Nice\)\.$/,
+      /^TXN-0001 is on the foreign property account Foreign rents and other receipts \(foreign-property-rents-and-other-receipts\) and names no property\. .* one of these: NICE \(Rue Verdi, Nice\)\.$/,
     );
     await expect(tools.add_sale_line.handler(session, { ...RENT, propertyRef: "ROME" })).rejects.toThrow(/lists no property ROME.*NICE/);
     await expect(tools.add_sale_line.handler(session, { ...RENT, propertyRef: "MILL" })).rejects.toThrow(

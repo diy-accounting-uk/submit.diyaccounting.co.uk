@@ -10,6 +10,7 @@ import { deriveForeignPropertyAnnual, deriveForeignPropertyPeriod } from "@diy-a
 import { ACCOUNT_CODES } from "@diy-accounting-uk/diya-gl/dist/app/lib/account-codes.js";
 import { buildNewBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-new-book.js";
 import { PROPERTY_ACCOUNT_WELSH_NAMES, PROPERTY_CHARTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/property-accounts.js";
+import { accountName, accountNameFromSentence } from "@app/services/accountNames.js";
 import { propertyMarkRefusal } from "@app/services/propertyMarks.js";
 import { EmptyBook, foreignAdjustmentsOfBook, foreignAnnualOfBook, foreignPeriodOfBook } from "../public/lib/foreign-property-book.js";
 
@@ -23,7 +24,8 @@ const bundle = {
   deriveForeignPropertyPeriod: deriveForeignPropertyPeriod,
   deriveForeignPropertyAnnual,
   propertyMarkRefusal,
-  PROPERTY_ACCOUNT_WELSH_NAMES,
+  accountName,
+  accountNameFromSentence,
 };
 
 // The shared rules and the dates are plain scripts of the page.
@@ -241,7 +243,7 @@ describe("a period's figures of a DIYA-GL book", () => {
       (of) =>
         eachAccount(of, (account) => account["diya-gl:foreignPropertyField"] && (account["diya-gl:foreignPropertyField"] = "income.x")),
       {},
-      "Account foreign-property-rents-and-other-receipts of your DIYA-GL book is set to a foreign property figure that HMRC does not have",
+      "Account Foreign rents and other receipts of your DIYA-GL book is set to a foreign property figure that HMRC does not have",
     ],
   ])("says %s in words to act on, with no key name", async (_fault, spoil, change, words) => {
     const of = book();

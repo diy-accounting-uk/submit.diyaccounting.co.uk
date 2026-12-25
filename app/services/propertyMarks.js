@@ -11,6 +11,7 @@ import {
   propertyAccount,
   UK_PROPERTY_ACCOUNT_FIELD,
 } from "@diy-accounting-uk/diya-gl/dist/app/lib/property-accounts.js";
+import { accountName } from "./accountNames.js";
 
 // page-chrome.js gives the text in the reader's language; without it the English stands.
 function siteText(id, english, values) {
@@ -42,10 +43,12 @@ const whereToPost = (location) =>
  * @param {Error} error - what the derivation threw
  * @param {object} book
  * @param {"uk"|"foreign"} location
+ * @param {(book: object, account: string) => string} [nameOf] - what the text calls an account
  * @returns {string|null} null when it refused for another reason
  */
-export function propertyMarkRefusal(error, book, location) {
-  const accounts = error.message.includes(MARKS[location]) ? markedTradeAccounts(book, MARKS[location]) : [];
+export function propertyMarkRefusal(error, book, location, nameOf = accountName) {
+  const marked = error.message.includes(MARKS[location]) ? markedTradeAccounts(book, MARKS[location]) : [];
+  const accounts = marked.map((id) => nameOf(book, id));
   if (accounts.length === 0) return null;
   const why =
     accounts.length === 1

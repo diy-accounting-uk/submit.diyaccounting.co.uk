@@ -307,6 +307,20 @@ describe("the property derivations over a sole trader's property accounts", () =
   test.each([
     ["uk", "diya-gl:ukPropertyField", "income.periodAmount", "on the UK property accounts"],
     ["foreign", "diya-gl:foreignPropertyField", "income.rentIncome.rentAmount", "on the foreign property accounts"],
+  ])("a refusal over a %s property account gives its name with its id", async (location, mark) => {
+    const id = `${location}-property-repairs-and-maintenance`;
+    const name = `Property repairs and maintenance${location === "uk" ? "" : ", foreign property"}`;
+    const session = sessionWith([location], []);
+    const account = session.book.accounts.purchases[id];
+    expect(account.accountMainDescription).toBe(name);
+    const derive = () => ITSA_TOOLS[`derive_${location}_property_annual`].handler(session, { taxYear: "2025-26" });
+    account[mark] = "expenses.unknown";
+    await expect(derive()).rejects.toThrow(`account ${name} (${id}) names ${mark}`);
+  });
+
+  test.each([
+    ["uk", "diya-gl:ukPropertyField", "income.periodAmount", "on the UK property accounts"],
+    ["foreign", "diya-gl:foreignPropertyField", "income.rentIncome.rentAmount", "on the foreign property accounts"],
   ])("a %s property mark on a trade account is refused with what the person does", async (location, mark, field, accounts) => {
     const session = sessionWith([location], []);
     session.book.accounts.sales["sales-product-a"][mark] = field;
@@ -315,7 +329,9 @@ describe("the property derivations over a sole trader's property accounts", () =
       ["annual", { taxYear: "2025-26" }],
     ]) {
       const asked = ITSA_TOOLS[`derive_${location}_property_${suffix}`].handler(session, params);
-      await expect(asked).rejects.toThrow(/^Account sales-product-a of this DIYA-GL book is a trade account with a property mark/);
+      await expect(asked).rejects.toThrow(
+        /^Account Sales \(sales-product-a\) of this DIYA-GL book is a trade account with a property mark/,
+      );
       await expect(ITSA_TOOLS[`derive_${location}_property_${suffix}`].handler(session, params)).rejects.toThrow(accounts);
     }
   });

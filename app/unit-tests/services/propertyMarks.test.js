@@ -34,15 +34,21 @@ describe("a property mark on a trade account", () => {
       ["purchases", "stock-and-materials", UK_MARK, "expenses.other"],
     ]);
     expect(refusalOf(deriveUkPropertyPeriod, book, "uk")).toMatch(
-      /^Accounts sales-product-a, stock-and-materials of this DIYA-GL book .* on the UK property accounts, in a DIYA-GL book that has them\.$/,
+      /^Accounts Sales Product A, Purchases after stock adjustment of this DIYA-GL book .* on the UK property accounts, in a DIYA-GL book that has them\.$/,
     );
   });
 
   test("names the foreign accounts for a foreign mark", () => {
     const book = bookWith([["sales", "sales-product-a", "diya-gl:foreignPropertyField", "income.rentIncome.rentAmount"]]);
     expect(refusalOf(deriveForeignPropertyPeriod, book, "foreign")).toMatch(
-      /^Account sales-product-a .* on the foreign property accounts, in a DIYA-GL book that has them\.$/,
+      /^Account Sales Product A of .* on the foreign property accounts, in a DIYA-GL book that has them\.$/,
     );
+  });
+
+  test("names an account by the person's own name for it", () => {
+    const book = bookWith([["sales", "sales-product-a", UK_MARK, "income.periodAmount"]]);
+    book.accounts.sales["sales-product-a"].accountMainDescription = "Cake sales";
+    expect(refusalOf(deriveUkPropertyPeriod, book, "uk")).toMatch(/^Account Cake sales of this DIYA-GL book/);
   });
 
   test("says nothing of a refusal for another reason", () => {
@@ -55,6 +61,6 @@ describe("a property mark on a trade account", () => {
   test("takes its words from the page's language", () => {
     globalThis.siteText = (id, _english, values) => `${id}:${values?.account ?? ""}`;
     const book = bookWith([["sales", "sales-product-a", UK_MARK, "income.periodAmount"]]);
-    expect(refusalOf(deriveUkPropertyPeriod, book, "uk")).toBe("itsa.property-mark-one:sales-product-a itsa.property-mark-post-uk:");
+    expect(refusalOf(deriveUkPropertyPeriod, book, "uk")).toBe("itsa.property-mark-one:Sales Product A itsa.property-mark-post-uk:");
   });
 });
