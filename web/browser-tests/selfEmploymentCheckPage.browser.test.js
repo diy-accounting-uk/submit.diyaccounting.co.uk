@@ -191,7 +191,7 @@ for (const { file, api, opener, form, result, fill, heading, says, typed, rows }
         await expect(row.locator("td").first()).toHaveText(source);
         await expect(row.locator("td").last()).toHaveText(amount);
       }
-      for (const text of [...says, "send after a year-end adjustment"]) await expect(check).toContainText(text);
+      for (const text of [...says, "year-end adjustment"]) await expect(check).toContainText(text);
       await expect(check.locator(".vat-source")).toContainText(FILE_NAME);
       await expect(check).toContainText("BrickWork Pro Trading");
       for (const width of [1280, 390]) {

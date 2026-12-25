@@ -124,8 +124,8 @@ const singleExpenses = ({ periodExpenses, periodDisallowableExpenses = {} }) => 
 /**
  * Both ways that HMRC takes the expenses of a period: each by itself with the part of it that is not allowable, and one
  * total of what is allowable. The library answers the period for each.
- * @returns {Promise<{expenses: {single: object, total?: number, givesTotal: boolean, noTotalReason?: string}, singlePeriod: object,
- *   totalPeriod?: object}>} givesTotal: the book asks for the total. noTotalReason: why HMRC takes none.
+ * @returns {Promise<{expenses: {single: object, total?: number, givesTotal: boolean}, singlePeriod: object,
+ *   totalPeriod?: object}>} givesTotal: the book asks for the total.
  */
 async function expensesOf(bundle, source, period, quarterlyPeriodType) {
   const givesTotal = asksForOneTotal(source.book);
@@ -135,9 +135,8 @@ async function expensesOf(bundle, source, period, quarterlyPeriodType) {
     const { periods } = await deriveQuarters(bundle, source, !givesTotal, { quarterlyPeriodType });
     other = periods.find(({ periodDates }) => periodDates.periodEndDate === periodEndDate);
   } catch (error) {
-    const noTotalReason = reasonForNoTotal(error);
-    if (!noTotalReason) throw error;
-    return { expenses: { single: singleExpenses(period), givesTotal, noTotalReason }, singlePeriod: period };
+    if (!reasonForNoTotal(error)) throw error;
+    return { expenses: { single: singleExpenses(period), givesTotal }, singlePeriod: period };
   }
   const [singlePeriod, totalPeriod] = givesTotal ? [other, period] : [period, other];
   const total = totalPeriod.periodExpenses.consolidatedExpenses;

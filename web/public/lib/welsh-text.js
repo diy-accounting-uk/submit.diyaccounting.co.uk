@@ -4290,9 +4290,6 @@ window.WELSH_TEXT = {
   "itsa-reliefs.service-save-pension": "Methwyd â chadw’r cyfraniadau pensiwn.",
   "itsa-reliefs.service-save-state-benefit-amounts": "Methwyd â chadw symiau budd-dal y wladwriaeth.",
   "itsa-se-amend.current-total-none": "Nid oes gan CThEF gyfanswm ar ffeil eto ar gyfer y flwyddyn dreth hon.",
-  "itsa-se-amend.turnover-hint":
-    "Y derbyniadau, ffioedd, gwerthiannau neu’r arian wedi’u cywiro a enillwyd gan y busnes ar gyfer y cyfnod hwn.",
-  "itsa-se-amend.turnover-hint-cumulative": "Cyfanswm y trosiant wedi’i gywiro ar gyfer y flwyddyn dreth hyd yma.",
   "itsa-tla.capital-gains-tax-note":
     "Y gostyngiad yn y Dreth Enillion Cyfalaf o gario colled yn ôl. Caiff ei gyfrifo o rwymedigaeth blwyddyn gynharach a’i dynnu o gyfanswm eleni.",
   "itsa-tla.class4-note":
@@ -4384,6 +4381,8 @@ window.WELSH_TEXT = {
   "itsa.check-confirm-period": "Mae’r ffigurau hyn yn cyd-fynd â’m cofnodion ar gyfer y cyfnod hwn, ac rwyf am eu hanfon at CThEF.",
   "itsa.check-confirm-year-so-far":
     "Mae’r ffigurau hyn yn cyd-fynd â’m cofnodion ar gyfer y flwyddyn dreth hyd yn hyn, ac rwyf am eu hanfon at CThEF.",
+  "itsa.check-ends-adjustment":
+    "Os ydych wedi anfon addasiad diwedd blwyddyn at CThEF ar gyfer y flwyddyn hon, mae hyn yn ei ganslo. Gofynnwch am y crynodeb ac anfonwch yr addasiad eto wedyn.",
   "itsa.check-figures-title": "Y ffigurau ar gyfer CThEF",
   "itsa.check-file-adjustment": "Cyflwyno’r addasiad",
   "itsa.check-file-amend": "Cyflwyno’r diwygiad",
@@ -4902,7 +4901,6 @@ window.WELSH_TEXT = {
   "itsa.record-your-businesses": "Eich busnesau",
   "itsa.record-your-confirmation": "Eich cadarnhad",
   "itsa.records-adjust-first": "Llwythwch y llyfr DIYA-GL sy’n dal y newid, neu pwyswch “Dim byd i’w addasu” os yw ffigurau CThEF yn gywir",
-  "itsa.records-adjustments-pending": "Mae’r newidiadau’n llenwi o’r cofnodion dyddlyfr yn eich llyfr DIYA-GL. Ni ellir eu teipio.",
   "itsa.records-amounts-only": "Dim ond y ffigurau sydd â swm sy’n dangos.",
   "itsa.records-annual-pending":
     "Y ffigurau isod yw’r rhai sydd gan CThEF ar gyfer y flwyddyn. Mae’ch cofnodion yn cymryd lle’r ffigurau busnes pan fyddwch yn eu llwytho.",
@@ -4911,7 +4909,6 @@ window.WELSH_TEXT = {
     "Roedd y ffigurau ar gyfer {filled}, ac mae’r ffurflen bellach ar gyfer cyfnod arall, felly maent yn wag. Llwythwch eich cofnodion ar gyfer y cyfnod hwn.",
   "itsa.records-filed-heading": "Eich cofnodion ar gyfer y ffeiliad hwn",
   "itsa.records-fill-first": "Llenwch y ffigurau o’ch cofnodion: dewiswch eich taenlen neu eich llyfr DIYA-GL",
-  "itsa.records-none": "Dim un yn eich cofnodion",
   "itsa.records-whole-year": "{year} gyfan",
   "itsa.rental-income-ytd": "Incwm rhent (y flwyddyn hyd yma)",
   "itsa.repairs-ytd": "Atgyweiriadau a chynnal a chadw (y flwyddyn hyd yma)",
@@ -5004,8 +5001,6 @@ window.WELSH_TEXT = {
   "itsa.se-total-expenses-hint":
     "Y treuliau a ganiateir yn eich cofnodion, wedi’u hadio at ei gilydd. Mae CThEF yn cael y cyfanswm hwn a dim un draul unigol.",
   "itsa.se-total-or-itemised": "Nodwch naill ai cyfanswm y treuliau neu’r treuliau wedi’u rhestru, nid y ddau. Cliriwch un ohonynt.",
-  "itsa.se-turnover-hint-period": "Y derbyniadau, ffioedd, gwerthiannau neu’r arian a enillwyd gan y busnes ar gyfer y cyfnod hwn.",
-  "itsa.se-turnover-hint-year-so-far": "Cyfanswm y trosiant ar gyfer y flwyddyn dreth hyd yma, hyd at ddyddiad gorffen y cyfnod uchod.",
   "itsa.self-employment": "Hunangyflogaeth",
   "itsa.service-file-the-quarterly-update": "Methwyd â chyflwyno’r diweddariad chwarterol.",
   "itsa.service-retrieve-business-details": "Methwyd ag adalw manylion y busnes.",

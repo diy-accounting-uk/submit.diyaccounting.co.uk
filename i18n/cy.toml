@@ -7803,10 +7803,6 @@ cy = '''Mae’r flwyddyn dreth hon yn rhoi gwybod am gyfanswm parhaus. Mae pob f
 hash = "8ecaf1d78b2e"
 cy = '''Trosiant'''
 
-[strings."itsa-se-amend.the-corrected-takings-fees-sales-or-fafaaf"]
-hash = "fafaaffb980a"
-cy = '''Y derbyniadau, ffioedd, gwerthiannau neu’r arian wedi’u cywiro a enillwyd gan y busnes ar gyfer y cyfnod hwn.'''
-
 [strings."itsa-se-amend.for-example-600-or-193-54-59a197"]
 hash = "59a197f1c475"
 cy = '''Er enghraifft, £600 neu £193.54'''
@@ -8118,14 +8114,6 @@ cy = '''Methwyd â chyflwyno’r diweddariad chwarterol'''
 [strings."itsa.quarterly-file-failed-reason"]
 hash = "3825acedd922"
 cy = '''Methwyd â chyflwyno’r diweddariad chwarterol: {reason}'''
-
-[strings."itsa-se-amend.turnover-hint-cumulative"]
-hash = "92a6587a7d7c"
-cy = '''Cyfanswm y trosiant wedi’i gywiro ar gyfer y flwyddyn dreth hyd yma.'''
-
-[strings."itsa-se-amend.turnover-hint"]
-hash = "fafaaffb980a"
-cy = '''Y derbyniadau, ffioedd, gwerthiannau neu’r arian wedi’u cywiro a enillwyd gan y busnes ar gyfer y cyfnod hwn.'''
 
 [strings."itsa-se-amend.current-total-none"]
 hash = "6991f93565c5"
@@ -39905,10 +39893,6 @@ cy = '''Llog taladwy a threuliau tebyg'''
 hash = "9bde30cb4362"
 cy = '''Llog a dalodd y cwmni, fel ar orddrafft banc neu fenthyciad.'''
 
-[strings."itsa-se-period.this-tax-year-reports-one-running-22d095"]
-hash = "22d0958e3c99"
-cy = '''Mae’r flwyddyn dreth hon yn rhoi gwybod am un cyfanswm parhaus yn hytrach na phedwar chwarter ar wahân. Gwelwch yr hyn sydd gan CThEF yn barod, i’w gymharu â’ch cofnodion.'''
-
 [strings."itsa-se-period.hmrc-does-not-permit-figures-copied-4c99bc"]
 hash = "4c99bc900c5a"
 cy = '''<a href="https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/create-digital-records" rel="noopener">Nid yw CThEF yn caniatáu ffigurau wedi’u copïo â llaw o’ch cofnodion</a>. Maent yn dod drwy gyswllt digidol: llwythwch eich taenlen DIY Accounting neu eich llyfr DIYA-GL (gwerthiannau, pryniannau a llinellau banc un busnes). I newid ffigur, newidiwch eich cofnodion a’u llwytho eto.'''
@@ -39921,10 +39905,6 @@ cy = '''Incwm'''
 hash = "2d7841b4ecc5"
 cy = '''Swm (£)'''
 
-[strings."itsa-se-period.the-takings-fees-sales-or-money-57125f"]
-hash = "57125f446dcd"
-cy = '''Y derbyniadau, ffioedd, gwerthiannau neu’r arian a enillwyd gan y busnes ar gyfer y cyfnod hwn.'''
-
 [strings."itsa-se-period.business-income-that-is-not-a-dafaf1"]
 hash = "dafaf15a549d"
 cy = '''Incwm busnes nad yw’n werthiant.'''
@@ -39932,10 +39912,6 @@ cy = '''Incwm busnes nad yw’n werthiant.'''
 [strings."itsa-se-period.not-from-your-records-type-it-595c80"]
 hash = "595c806baf43"
 cy = '''<strong>Nid o’ch cofnodion.</strong> Teipiwch ef yma.'''
-
-[strings."itsa-se-amend.this-tax-year-reports-one-running-0a0cd9"]
-hash = "0a0cd92546c3"
-cy = '''Mae’r flwyddyn dreth hon yn rhoi gwybod am un cyfanswm parhaus yn hytrach na set o gyflwyniadau i’w diwygio. Gwelwch yr hyn sydd gan CThEF yn barod, i’w gymharu â’ch cofnodion.'''
 
 [strings."itsa-se-amend.period-end-date-7ad085"]
 hash = "7ad085f5afd7"
@@ -39997,10 +39973,6 @@ cy = '''Addasiadau o’ch cofnodion'''
 hash = "668da715579c"
 cy = '''Cyfanswm y treuliau'''
 
-[strings."itsa.records-adjustments-pending"]
-hash = "abcad2e1bee0"
-cy = '''Mae’r newidiadau’n llenwi o’r cofnodion dyddlyfr yn eich llyfr DIYA-GL. Ni ellir eu teipio.'''
-
 [strings."itsa.records-adjust-first"]
 hash = "96b33011e587"
 cy = '''Llwythwch y llyfr DIYA-GL sy’n dal y newid, neu pwyswch “Dim byd i’w addasu” os yw ffigurau CThEF yn gywir'''
@@ -40013,14 +39985,6 @@ cy = '''Y ffigurau isod yw’r rhai sydd gan CThEF ar gyfer y flwyddyn. Mae’ch
 hash = "8979e2c4bd2f"
 cy = '''Gadewch y ddau ddyddiad yn wag os yw’r busnes hwn yn rhoi gwybod bob blwyddyn, ac mae’r ffigurau ar gyfer y flwyddyn gyfan. Llenwch nhw dim ond os ydych yn rhoi gwybod am chwarter.'''
 
-[strings."itsa.se-turnover-hint-year-so-far"]
-hash = "1734373f8aed"
-cy = '''Cyfanswm y trosiant ar gyfer y flwyddyn dreth hyd yma, hyd at ddyddiad gorffen y cyfnod uchod.'''
-
-[strings."itsa.se-turnover-hint-period"]
-hash = "57125f446dcd"
-cy = '''Y derbyniadau, ffioedd, gwerthiannau neu’r arian a enillwyd gan y busnes ar gyfer y cyfnod hwn.'''
-
 [strings."itsa.current-total-shown"]
 hash = "336d1d028626"
 cy = '''Dyma’r cyfanswm sydd gan CThEF ar gyfer y flwyddyn hyd yma. Mae’ch cofnodion yn cymryd ei le pan fyddwch yn ffeilio’r diweddariad.'''
@@ -40028,10 +39992,6 @@ cy = '''Dyma’r cyfanswm sydd gan CThEF ar gyfer y flwyddyn hyd yma. Mae’ch c
 [strings."itsa.current-total-none-yet"]
 hash = "b17b00dc6be2"
 cy = '''Nid oes gan CThEF gyfanswm ar ffeil eto ar gyfer y flwyddyn dreth hon. Llwythwch eich cofnodion ar gyfer y flwyddyn hyd yma.'''
-
-[strings."itsa.records-none"]
-hash = "9b5ba2a38bfe"
-cy = '''Dim un yn eich cofnodion'''
 
 [strings."itsa.records-amounts-only"]
 hash = "f6106bad3b1e"
@@ -40692,3 +40652,23 @@ cy = '''Mae eich llyfr DIYA-GL yn dal rhywbeth na all y ffurflen hon ei ddefnydd
 [strings."itsa.fp-books-in-no-figure"]
 hash = "f6417c3b5baa"
 cy = '''Nid yw {amount} ar gyfrif {account} yn y ffigurau, oherwydd nid yw’r cyfrif hwnnw o’ch llyfr DIYA-GL wedi’i osod i unrhyw ffigur eiddo tramor: {entries}.'''
+
+[strings."itsa-se-period.see-what-hmrc-already-has-for-0ee28e"]
+hash = "0ee28e84403a"
+cy = '''Gweld yr hyn sydd gan CThEF eisoes ar gyfer y flwyddyn hon, i’w gymharu â’ch cofnodion.'''
+
+[strings."itsa-se-period.the-takings-fees-sales-or-money-882956"]
+hash = "88295685644c"
+cy = '''Y derbyniadau, ffioedd, gwerthiannau neu arian a enillwyd gan y busnes.'''
+
+[strings."itsa-se-amend.see-what-hmrc-already-has-for-0ee28e"]
+hash = "0ee28e84403a"
+cy = '''Gweld yr hyn sydd gan CThEF eisoes ar gyfer y flwyddyn hon, i’w gymharu â’ch cofnodion.'''
+
+[strings."itsa-se-amend.the-takings-fees-sales-or-money-882956"]
+hash = "88295685644c"
+cy = '''Y derbyniadau, ffioedd, gwerthiannau neu arian a enillwyd gan y busnes.'''
+
+[strings."itsa.check-ends-adjustment"]
+hash = "ea472cb2dae7"
+cy = '''Os ydych wedi anfon addasiad diwedd blwyddyn at CThEF ar gyfer y flwyddyn hon, mae hyn yn ei ganslo. Gofynnwch am y crynodeb ac anfonwch yr addasiad eto wedyn.'''

@@ -143,7 +143,7 @@
     padding-top: 0;
   }
 
-  .ledger--change td.ledger__sum::before {
+  .ledger--change td.ledger__figure.ledger__sum::before {
     order: -1;
     text-align: left;
   }
@@ -176,7 +176,12 @@
 
 .ledger tr:has(+ tr.ledger__detail) th,
 .ledger tr:has(+ tr.ledger__detail) td {
+  padding-bottom: 0;
   border-bottom: 0;
+}
+
+.ledger tr.ledger__detail td p {
+  margin: 0;
 }
 
 @media (max-width: 600px) {

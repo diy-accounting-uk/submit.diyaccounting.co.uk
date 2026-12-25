@@ -77,17 +77,16 @@ function showFiguresWithAnAmount(figures) {
   });
 }
 
-// A read-only field among typed ones says where its figure comes from while it has none.
+// A read-only field among typed ones says, before a fill, that its figure comes from the records. After it, a field that the
+// records give no figure for is out of sight, as in the other statements.
 function nameEmptyFields(section, filled) {
   section.querySelectorAll("input[readonly]").forEach((input) => {
     const box = input.closest(".input-prefix");
     box.parentElement.querySelector(".vat-box-pending")?.remove();
     box.hidden = isNil(input);
-    if (!box.hidden) return;
-    const text = filled
-      ? siteText("itsa.records-none", "None in your records")
-      : siteText("vat.statement-pending", "Fills from your records");
-    box.after(element("span", { class: "vat-box-pending" }, text));
+    input.closest(".form-group").hidden = filled && box.hidden;
+    if (!box.hidden || filled) return;
+    box.after(element("span", { class: "vat-box-pending" }, siteText("vat.statement-pending", "Fills from your records")));
   });
 }
 
@@ -128,9 +127,8 @@ export function recordsStatement(section, { dateText }) {
     if (fillSource.route === "spreadsheet" && fillSource.product === "se") section.dataset.fillRoute = "spreadsheet";
     else delete section.dataset.fillRoute;
     showToThePenny(section);
-    line.textContent = "";
+    line.textContent = siteText("itsa.records-amounts-only", "Only the figures with an amount show.");
     if (figures) {
-      line.textContent = siteText("itsa.records-amounts-only", "Only the figures with an amount show.");
       section.classList.remove("vat-boxes--empty");
       section.classList.add("vat-boxes--filled");
       figures.hidden = false;

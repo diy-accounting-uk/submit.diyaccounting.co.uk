@@ -940,6 +940,11 @@ details.form-fold > summary > h4.form-fold__title {
   overflow-wrap: anywhere;
 }
 
+/* What the person said of their records, under the buttons of the result. */
+.records-checked {
+  margin-top: var(--space-4);
+}
+
 .vat-records-links-list {
   margin: 0;
   padding-left: var(--space-5);

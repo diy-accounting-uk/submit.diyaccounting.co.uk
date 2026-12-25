@@ -135,12 +135,20 @@ export function adjustmentEndsText() {
   );
 }
 
+// The same for a person who sends an update, most of whom have made no adjustment.
+function endsAdjustmentText() {
+  return siteText(
+    "itsa.check-ends-adjustment",
+    "If you have sent HMRC a year-end adjustment for this year, this cancels it. Request the summary and send the adjustment again afterwards.",
+  );
+}
+
 /** Opens the check page over a self-employment form, with the file and the business that the figures came from. */
 export function openSelfEmploymentCheck(check, openerId, fillSource) {
   openCheckPage(
     {
       ...check,
-      note: adjustmentEndsText(),
+      note: check.kind === "adjustment" ? adjustmentEndsText() : endsAdjustmentText(),
       filing: { ...check.filing, businessName: fillSource?.businessName },
       records: fillSource ? { name: fillSource.fileName } : undefined,
     },

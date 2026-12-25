@@ -401,12 +401,12 @@ test.describe("one total of the expenses", () => {
     await expect(page.locator("#disallowableExpenses")).toBeHidden();
   });
 
-  test("is not offered from £90,000, with the reason, and a book that asks for it then fills nothing", async ({ page }) => {
+  test("is not offered from £90,000, and a book that asks for it then fills nothing and gives the reason", async ({ page }) => {
     await fill(page, bookFile());
     const reason = "Your records have turnover of £112,500, and HMRC takes one total of expenses only when turnover is under £90,000.";
-    await expect(page.locator("#expenseBasis-hint")).toHaveText(reason, { timeout: 60_000 });
+    await expect(page.locator("#costOfGoods")).toBeVisible({ timeout: 60_000 });
     await expect(page.locator("#expenseBasisTotal")).toHaveCount(0);
-    await expect(page.locator("#costOfGoods")).toBeVisible();
+    await expect(page.locator("#recordsFigures")).not.toContainText("£90,000");
 
     await load(page, bookFile({ change: asksForTotal }));
     await expect(status(page)).toHaveText(
@@ -625,7 +625,9 @@ test.describe("the annual submission", () => {
     await expect(status(page)).toContainText(`from ${FILE_NAME} for 2025-26.`, { timeout: 60_000 });
     await expect(page.locator("#annualInvestmentAllowance")).toHaveValue("12,000.00");
     await expect(page.locator("#accountingAdjustment")).toHaveValue("");
-    await expect(page.locator("#accountingAdjustment").locator("xpath=../..")).toContainText("None in your records");
+    await expect(page.locator('label[for="accountingAdjustment"]')).toBeHidden();
+    await expect(page.locator('label[for="basisAdjustment"]')).toBeVisible();
+    await expect(page.locator("[data-records-line]")).toHaveText("Only the figures with an amount show.");
     await expect(page.locator("#basisAdjustment")).toHaveValue("250");
     await expectTypingRefused(page, "annualInvestmentAllowance");
     await page.locator("#businessPremisesRenovationAllowance").fill("45");
@@ -700,6 +702,15 @@ test.describe("the year-end adjustments", () => {
     await expect(page.locator("#adjustTurnover")).toHaveValue("-300.00");
     await expect(page.locator("#adjustCostOfGoods")).toBeHidden();
     await expectTypingRefused(page, "adjustTurnover");
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const row = page.locator("tr", { has: page.locator("#adjustProfessionalFees") });
+    const orders = await row
+      .locator("td.ledger__sum")
+      .evaluateAll((cells) => cells.map((cell) => getComputedStyle(cell, "::before").order));
+    expect(orders).toEqual(["-1", "-1"]);
+    await page.setViewportSize({ width: 1280, height: 900 });
+
     await page.locator("#submitAdjustmentBtn").click();
     await fileFromCheckPage(page);
     await expect.poll(() => sent.length).toBe(2);

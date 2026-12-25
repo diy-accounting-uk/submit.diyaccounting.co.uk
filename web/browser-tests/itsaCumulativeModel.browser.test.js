@@ -121,13 +121,16 @@ test.describe("ITSA cumulative model - self-employment period", () => {
     await expect(page.locator("#loadCurrentTotalGroup")).toBeHidden();
   });
 
-  test("labels the money fields as year-to-date totals for a cumulative tax year", async ({ page }) => {
+  test("says once over the figures, and on the typed one, that they are year-to-date totals for a cumulative tax year", async ({
+    page,
+  }) => {
     await loadPage(page, html, "http://localhost:3000/hmrc/itsa/selfEmploymentPeriod.html");
 
     await page.locator("#taxYear").selectOption("2025-26");
     await page.locator("#taxYear").dispatchEvent("input");
 
-    await expect(page.locator('label[for="turnover"]')).toHaveText("Turnover (year to date)");
+    await expect(page.locator('label[for="turnover"]')).toHaveText("Turnover");
+    await expect(page.locator('label[for="taxTakenOffTradingIncome"]')).toContainText("(year to date)");
     await expect(page.locator("#periodStartDate")).not.toHaveAttribute("required", "");
     await expect(page.locator("#cumulativeMoneyNote")).toBeVisible();
     await expect(page.locator("#loadCurrentTotalGroup")).toBeVisible();

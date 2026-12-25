@@ -64,10 +64,11 @@ export function mountExpenseBasis(container, onChange) {
 
   function show(expenses) {
     container.replaceChildren();
-    container.hidden = !expenses;
     isTotal = false;
+    const hasTotal = typeof expenses?.total === "number";
+    // Records that cannot give one total have no choice to show: the form sends each expense, as it does for every quarter.
+    container.hidden = !hasTotal;
     if (!expenses) return;
-    const hasTotal = typeof expenses.total === "number";
     isTotal = expenses.givesTotal || (personChoseTotal && hasTotal);
     putExpenses(expenses, isTotal);
     const hint = (id, text) => element("p", { className: "hint", id }, text);
@@ -75,9 +76,7 @@ export function mountExpenseBasis(container, onChange) {
       container.append(
         hint("expenseBasis-hint", siteText("itsa.se-one-total-from-book", "Your DIYA-GL book asks for one total of the expenses.")),
       );
-    } else if (!hasTotal) {
-      container.append(hint("expenseBasis-hint", expenses.noTotalReason));
-    } else {
+    } else if (hasTotal) {
       const group = element(
         "fieldset",
         { className: "form-group", id: "expenseBasisGroup" },

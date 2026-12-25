@@ -38,7 +38,6 @@ function updateSubmissionModelUI() {
   const periodIdGroup = document.getElementById("periodIdGroup");
   const periodIdInput = document.getElementById("periodId");
   const cumulativeMoneyNote = document.getElementById("cumulativeMoneyNote");
-  const turnoverHint = document.getElementById("turnover-hint");
   const loadCurrentTotalGroup = document.getElementById("loadCurrentTotalGroup");
 
   const isCumulative = isCumulativeYear();
@@ -48,17 +47,11 @@ function updateSubmissionModelUI() {
   periodIdInput.required = !isCumulative;
 
   cumulativeMoneyNote.style.display = isCumulative ? "block" : "none";
-  const { EXPENSE_IDS, DISALLOWABLE_IDS } = window.selfEmploymentExpenses;
-  ["turnover", "otherIncome", "taxTakenOffTradingIncome", ...EXPENSE_IDS, ...DISALLOWABLE_IDS].forEach((fieldId) => {
-    const label = document.querySelector(`label[for="${fieldId}"]`);
-    if (!label) return;
-    const baseText = label.dataset.baseLabel || label.textContent;
-    label.dataset.baseLabel = baseText;
-    label.textContent = isCumulative ? siteText("itsa.year-to-date-label", "{label} (year to date)", { label: baseText }) : baseText;
-  });
-  turnoverHint.textContent = isCumulative
-    ? siteText("itsa-se-amend.turnover-hint-cumulative", "The corrected total turnover for the tax year so far.")
-    : siteText("itsa-se-amend.turnover-hint", "The corrected takings, fees, sales or money earned by the business for this period.");
+  // The note over the figures says that they are the year's so far, so only the figure that the person types says it too.
+  const typedLabel = document.querySelector('label[for="taxTakenOffTradingIncome"]');
+  typedLabel.dataset.baseLabel ??= typedLabel.textContent;
+  const { baseLabel } = typedLabel.dataset;
+  typedLabel.textContent = isCumulative ? siteText("itsa.year-to-date-label", "{label} (year to date)", { label: baseLabel }) : baseLabel;
 
   loadCurrentTotalGroup.style.display = isCumulative ? "block" : "none";
 }

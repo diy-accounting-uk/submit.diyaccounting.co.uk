@@ -93,3 +93,13 @@ h2 + form > .form-section:first-child {
 .add-row-button {
   margin-bottom: var(--space-5);
 }
+
+/* The question's words can take two lines on a phone, where a border would run through them. */
+#expenseBasisGroup {
+  padding: 0;
+  border: 0;
+}
+
+#expenseBasisGroup legend {
+  padding: 0;
+}

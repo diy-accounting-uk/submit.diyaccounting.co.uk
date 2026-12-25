@@ -32,7 +32,6 @@ function updateSubmissionModelUI() {
   const periodEndDateInput = document.getElementById("periodEndDate");
   const periodDatesHint = document.getElementById("periodDates-hint");
   const cumulativeMoneyNote = document.getElementById("cumulativeMoneyNote");
-  const turnoverHint = document.getElementById("turnover-hint");
   const loadCurrentTotalGroup = document.getElementById("loadCurrentTotalGroup");
 
   const isCumulative =
@@ -50,23 +49,11 @@ function updateSubmissionModelUI() {
     : siteText("itsa.se-period-dates-hint", "HMRC identifies this quarter by its start and end date.");
 
   cumulativeMoneyNote.style.display = isCumulative ? "block" : "none";
-  const moneyFieldIds = [
-    "turnover",
-    "otherIncome",
-    "taxTakenOffTradingIncome",
-    ...window.selfEmploymentExpenses.EXPENSE_IDS,
-    ...window.selfEmploymentExpenses.DISALLOWABLE_IDS,
-  ];
-  moneyFieldIds.forEach((fieldId) => {
-    const label = document.querySelector(`label[for="${fieldId}"]`);
-    if (!label) return;
-    const baseText = label.dataset.baseLabel || label.textContent;
-    label.dataset.baseLabel = baseText;
-    label.textContent = isCumulative ? siteText("itsa.year-to-date-label", "{label} (year to date)", { label: baseText }) : baseText;
-  });
-  turnoverHint.textContent = isCumulative
-    ? siteText("itsa.se-turnover-hint-year-so-far", "The total turnover for the tax year so far, up to the period end date above.")
-    : siteText("itsa.se-turnover-hint-period", "The takings, fees, sales or money earned by the business for this period.");
+  // The note over the figures says that they are the year's so far, so only the figure that the person types says it too.
+  const typedLabel = document.querySelector('label[for="taxTakenOffTradingIncome"]');
+  typedLabel.dataset.baseLabel ??= typedLabel.textContent;
+  const { baseLabel } = typedLabel.dataset;
+  typedLabel.textContent = isCumulative ? siteText("itsa.year-to-date-label", "{label} (year to date)", { label: baseLabel }) : baseLabel;
 
   loadCurrentTotalGroup.style.display = isCumulative ? "block" : "none";
 }

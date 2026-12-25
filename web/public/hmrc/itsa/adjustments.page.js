@@ -64,11 +64,7 @@ function emptyAdjustments() {
   fillSource = null;
   for (const { field } of [...INCOME_FIELDS, ...EXPENSE_FIELDS]) document.getElementById(adjustedId(field)).value = "";
   document.getElementById("booksImportStatus")?.replaceChildren();
-  statement.then(({ showEmpty }) =>
-    showEmpty(
-      siteText("itsa.records-adjustments-pending", "The changes fill from the journals in your DIYA-GL book. They cannot be typed."),
-    ),
-  );
+  statement.then(({ showEmpty }) => showEmpty());
 }
 
 // Puts the changes in their fields, and answers how many there are.
