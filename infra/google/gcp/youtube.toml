@@ -71,6 +71,7 @@ path = [
   "file-company-tax-return-book",
   "file-company-tax-return-typed",
   "file-company-tax-return-long-period",
+  "file-company-tax-return-from-scratch",
   "accounts-and-tax-from-excel-company",
   "amend-company-accounts",
   "change-registered-office",

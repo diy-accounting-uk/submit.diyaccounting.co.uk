@@ -50,6 +50,7 @@ on:
           - 'file-company-tax-return-typed'
           - 'file-company-tax-return-with-accounts'
           - 'file-company-tax-return-long-period'
+          - 'file-company-tax-return-from-scratch'
           - 'mcp-harness'
           - 'mcp-diya-gl'
           - 'mcp-cli'

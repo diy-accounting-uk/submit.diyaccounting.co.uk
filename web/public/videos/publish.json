@@ -22465,6 +22465,51 @@
       ]
     },
     {
+      "id": "file-company-tax-return-from-scratch",
+      "catalogueActivity": "file-company-tax-return",
+      "group": "companies-house",
+      "publish": false,
+      "publishHeldBecause": "The script has no recording yet.",
+      "pipelineVersion": 11,
+      "sourceRun": null,
+      "sourceArtifact": "video-file-company-tax-return-from-scratch-simulator",
+      "videoFile": "target/videos/video-file-company-tax-return-from-scratch-simulator/file-company-tax-return-from-scratch.mp4",
+      "captionFile": "target/videos/video-file-company-tax-return-from-scratch-simulator/file-company-tax-return-from-scratch.vtt",
+      "activity": "file-company-tax-return",
+      "title": "How to file a UK Company Tax Return from scratch | DIY Accounting",
+      "description": "Do this now: https://submit.diyaccounting.co.uk/go/file-company-tax-return-from-scratch\n\nThis video starts with no records and ends with a filed Company Tax Return, for a UK company with a 12-month year. The sales, the purchases and the bank are typed into a DIYA-GL book at https://diya-gl.co.uk/ with no account, and the book works out the profit and the Corporation Tax. Then the CT600 fills from the book, and DIY Accounting Submit files it. Resident Ltd files it for 99p a month, and a free day pass lets you try the VAT side. It is a real recording, made against a local simulator, not a live filing. The company and its people are made up. Submit: https://submit.diyaccounting.co.uk/",
+      "localizations": {
+        "no": {
+          "title": "Slik leverer du en britisk Company Tax Return fra bunnen av | DIY Accounting",
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/file-company-tax-return-from-scratch\n\nVideoen starter uten regnskapsdata og slutter med en levert Company Tax Return, for et britisk selskap med et regnskapsår på 12 måneder. Salg, innkjøp og bank skrives inn i en DIYA-GL-bok på https://diya-gl.co.uk/ uten konto, og boken regner ut overskuddet og selskapsskatten (Corporation Tax). Deretter fylles CT600 ut fra boken, og DIY Accounting Submit leverer den. Resident Ltd leverer den for 99p i måneden, og med et gratis dagspass kan du prøve VAT-delen. Dette er et ekte opptak, gjort mot en lokal simulator, ikke en ekte innlevering. Selskapet og personene er oppdiktet. Submit: https://submit.diyaccounting.co.uk/"
+        },
+        "nl": {
+          "title": "Een Britse Company Tax Return indienen vanaf nul | DIY Accounting",
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/file-company-tax-return-from-scratch\n\nDeze video begint zonder administratie en eindigt met een ingediende Company Tax Return, voor een Brits bedrijf met een boekjaar van 12 maanden. De verkopen, de inkopen en de bank worden zonder account ingetypt in een DIYA-GL-boek op https://diya-gl.co.uk/, en het boek berekent de winst en de vennootschapsbelasting (Corporation Tax). Daarna wordt de CT600 ingevuld vanuit het boek en dient DIY Accounting Submit hem in. Resident Ltd dient hem in voor 99p per maand, en met een gratis dagpas kunt u de VAT-kant uitproberen. Het is een echte opname, gemaakt tegen een lokale simulator, geen live indiening. Het bedrijf en de personen zijn verzonnen. Submit: https://submit.diyaccounting.co.uk/"
+        },
+        "es": {
+          "title": "Cómo presentar un Company Tax Return británico desde cero | DIY Accounting",
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/file-company-tax-return-from-scratch\n\nEste vídeo empieza sin registros y termina con un Company Tax Return presentado, para una empresa del Reino Unido con un ejercicio de 12 meses. Las ventas, las compras y el banco se escriben en un libro DIYA-GL en https://diya-gl.co.uk/ sin cuenta, y el libro calcula el beneficio y el impuesto de sociedades (Corporation Tax). Después el CT600 se rellena desde el libro y DIY Accounting Submit lo presenta. Resident Ltd lo presenta por 99p al mes, y un pase de un día gratis permite probar la parte de VAT. Es una grabación real, hecha contra un simulador local, no una presentación real. La empresa y las personas son inventadas. Submit: https://submit.diyaccounting.co.uk/"
+        },
+        "zh-CN": {
+          "title": "从零开始提交英国公司税申报表 | DIY Accounting",
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/file-company-tax-return-from-scratch\n\n本视频从没有任何记录开始，到提交一份 Company Tax Return 结束，适用于会计年度为 12 个月的英国公司。在 https://diya-gl.co.uk/ 无需账户，即可把销售、采购和银行记录录入 DIYA-GL 账簿，账簿会计算利润和公司税（Corporation Tax）。然后 CT600 从账簿自动填写，由 DIY Accounting Submit 提交。Resident Ltd 每月 99p 即可提交，并提供免费日通行证供试用 VAT 部分。这是真实录制，针对本地模拟器进行，不是正式申报。公司和人物均为虚构。Submit： https://submit.diyaccounting.co.uk/"
+        },
+        "ur": {
+          "title": "برطانوی Company Tax Return بالکل شروع سے جمع کرائیں | DIY Accounting",
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/file-company-tax-return-from-scratch\n\nیہ ویڈیو بغیر کسی ریکارڈ کے شروع ہوتی ہے اور جمع شدہ Company Tax Return پر ختم ہوتی ہے، 12 ماہ کے مالی سال والی برطانوی کمپنی کے لیے۔ فروخت، خریداری اور بینک کی لائنیں https://diya-gl.co.uk/ پر بغیر اکاؤنٹ کے ایک DIYA-GL بک میں ٹائپ کی جاتی ہیں، اور بک منافع اور Corporation Tax نکالتی ہے۔ پھر CT600 بک سے بھر جاتا ہے، اور DIY Accounting Submit اسے جمع کراتا ہے۔ Resident Ltd اسے 99p ماہانہ میں جمع کراتا ہے، اور مفت ڈے پاس سے VAT والا حصہ آزمایا جا سکتا ہے۔ یہ اصل ریکارڈنگ ہے، جو مقامی سمولیٹر کے خلاف کی گئی ہے، لائیو فائلنگ نہیں۔ کمپنی اور اس کے لوگ فرضی ہیں۔ Submit: https://submit.diyaccounting.co.uk/"
+        },
+        "sv": {
+          "title": "Lämna in en brittisk Company Tax Return från noll | DIY Accounting",
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/file-company-tax-return-from-scratch\n\nVideon börjar utan bokföring och slutar med en inlämnad Company Tax Return, för ett brittiskt bolag med ett räkenskapsår på 12 månader. Försäljningen, inköpen och banken skrivs in i en DIYA-GL-bok på https://diya-gl.co.uk/ utan konto, och boken räknar ut vinsten och bolagsskatten (Corporation Tax). Sedan fylls CT600 i från boken, och DIY Accounting Submit lämnar in den. Resident Ltd lämnar in den för 99p i månaden, och med ett gratis dagspass kan du prova VAT-delen. Det är en riktig inspelning, gjord mot en lokal simulator, inte en skarp inlämning. Bolaget och personerna är påhittade. Submit: https://submit.diyaccounting.co.uk/"
+        }
+      },
+      "landingPath": "/companies-house/fileCompanyTaxReturn.html",
+      "tags": ["DIY Accounting", "Company Tax Return", "CT600", "Corporation Tax", "how to file a company tax return", "DIYA-GL", "HMRC"],
+      "categoryId": "27",
+      "videoId": null
+    },
+    {
       "id": "company-accounts-from-scratch",
       "catalogueActivity": "file-micro-entity-accounts",
       "group": "companies-house",
