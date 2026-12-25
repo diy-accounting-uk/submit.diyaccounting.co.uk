@@ -246,7 +246,7 @@ test.describe("foreign property annual: Structures and Buildings Allowance claim
     await page.locator("#fa-2-sba-1-amount").fill("90");
     await page.locator("#fa-2-sba-1-buildingName").fill("Zone block");
     await page.locator("#fa-2-sba-1-postcode").fill("LS1 1AA");
-    await fillFromForeignBook(page, { lines: [posting("6560", 41.25, "NICE")] });
+    await fillFromForeignBook(page, { lines: [posting("foreign-property-replacing-domestic-items", 41.25, "NICE")] });
     await expect(page.locator("#fa-1-costOfReplacingDomesticItems")).toHaveValue("£41.25");
     await fileFromCheckPage(page, "saveBtn");
 

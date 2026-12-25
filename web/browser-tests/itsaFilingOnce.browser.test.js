@@ -136,7 +136,7 @@ test.describe("Income Tax filings sent once", () => {
     await fillIdentity(page);
     await page.fill("#fromDate", "2025-04-06");
     await page.fill("#toDate", "2025-07-05");
-    await fillFromForeignBook(page, { lines: [posting("4150", 1000, "NICE")] });
+    await fillFromForeignBook(page, { lines: [posting("foreign-property-rents-and-other-receipts", 1000, "NICE")] });
 
     await page.locator("#submitBtn").click();
     await fileTwiceFromCheckPage(page);
@@ -170,7 +170,7 @@ test.describe("Income Tax filings sent once", () => {
     await fillIdentity(page);
     await page.locator("#loadBtn").click();
     await expect(page.locator("#recordsSourceLine")).toBeVisible();
-    await fillFromForeignBook(page, { lines: [posting("4150", 1000, "NICE")] });
+    await fillFromForeignBook(page, { lines: [posting("foreign-property-rents-and-other-receipts", 1000, "NICE")] });
     await page.locator("#submitBtn").click();
     await fileTwiceFromCheckPage(page);
 

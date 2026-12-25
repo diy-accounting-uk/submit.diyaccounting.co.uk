@@ -26,7 +26,7 @@ const base = (journal, day, account, amount, more) => ({
   entryNumber: `E-${++entry}`,
   sourceJournalID: journal,
   postingDate: day,
-  accountMainID: String(account),
+  accountMainID: account,
   amount,
   documentType: journal === "journal" ? "journal" : "invoice",
   documentReference: `R-${entry}`,
@@ -34,7 +34,7 @@ const base = (journal, day, account, amount, more) => ({
   ...more,
 });
 export const rent = (day, amount, more = {}) =>
-  base("sales", day, more.account ?? 4100, amount, { taxCode: "OS", taxRate: 0, ...without(more) });
+  base("sales", day, more.account ?? "uk-property-total-rent", amount, { taxCode: "OS", taxRate: 0, ...without(more) });
 export const cost = (day, account, amount, more = {}) => base("purchases", day, account, amount, { taxCode: "OS", taxRate: 0, ...more });
 export const journal = (day, account, side, amount, more = {}) => base("journal", day, account, amount, { debitCreditCode: side, ...more });
 function without({ account: _account, ...rest }) {

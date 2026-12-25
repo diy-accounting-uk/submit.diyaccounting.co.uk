@@ -18,20 +18,20 @@ const STATEMENT = readFileSync(join(FIXTURES, "bank-statement.csv"), "utf8");
 
 describe("bankLinesFromCsv", () => {
   it("emits one validated line per statement transaction", () => {
-    const { lines } = bankLinesFromCsv(STATEMENT, { accountMainID: "1200" });
+    const { lines } = bankLinesFromCsv(STATEMENT, { accountMainID: "current-account" });
     expect(lines).toHaveLength(7);
     for (const line of lines) {
       expect(line.sourceJournalID).toBe("bank");
       expect(line.documentType).toBe("bank-statement");
-      expect(line.accountMainID).toBe("1200");
-      expect(line["diya-gl:bankAccountID"]).toBe("1200");
+      expect(line.accountMainID).toBe("current-account");
+      expect(line["diya-gl:bankAccountID"]).toBe("current-account");
       expect(line.amount).toBeGreaterThan(0);
       expect(["D", "C"]).toContain(line.debitCreditCode);
     }
   });
 
   it("carries the statement's own posting dates and amounts, oldest to newest", () => {
-    const { lines } = bankLinesFromCsv(STATEMENT, { accountMainID: "1200" });
+    const { lines } = bankLinesFromCsv(STATEMENT, { accountMainID: "current-account" });
     const byDate = [...lines].sort((a, b) => a.postingDate.localeCompare(b.postingDate));
     expect(byDate.map((line) => [line.postingDate, line.amount])).toEqual([
       ["2026-03-01", 955.0],
@@ -45,13 +45,13 @@ describe("bankLinesFromCsv", () => {
   });
 
   it("codes a bank charge as B regardless of direction", () => {
-    const { lines } = bankLinesFromCsv(STATEMENT, { accountMainID: "1200" });
+    const { lines } = bankLinesFromCsv(STATEMENT, { accountMainID: "current-account" });
     const charge = lines.find((line) => line.postingDate === "2026-03-31");
     expect(charge["diya-gl:bankCode"]).toBe("B");
   });
 
   it("codes money in as a receipt and money out as a payment for a type seen on both sides", () => {
-    const { lines } = bankLinesFromCsv(STATEMENT, { accountMainID: "1200" });
+    const { lines } = bankLinesFromCsv(STATEMENT, { accountMainID: "current-account" });
     const refund = lines.find((line) => line.postingDate === "2026-03-15");
     const hosting = lines.find((line) => line.postingDate === "2026-03-10");
     expect(refund["diya-gl:bankCode"]).toBe("DR");
@@ -61,7 +61,7 @@ describe("bankLinesFromCsv", () => {
   });
 
   it("sets debitCreditCode C for a bank charge, which is always money out", () => {
-    const { lines } = bankLinesFromCsv(STATEMENT, { accountMainID: "1200" });
+    const { lines } = bankLinesFromCsv(STATEMENT, { accountMainID: "current-account" });
     const charge = lines.find((line) => line.postingDate === "2026-03-31");
     expect(charge.debitCreditCode).toBe("C");
   });
@@ -73,7 +73,7 @@ describe("bankLinesFromCsv", () => {
     ].join("\n");
     const {
       lines: [line],
-    } = bankLinesFromCsv(savings, { accountMainID: "1210" });
+    } = bankLinesFromCsv(savings, { accountMainID: "savings-account" });
     expect(line["diya-gl:bankCode"]).toBe("DR");
     expect(line.debitCreditCode).toBe("D");
     expect(line.amount).toBeCloseTo(0.19, 2);
@@ -81,22 +81,24 @@ describe("bankLinesFromCsv", () => {
 
   it("rejects a type it does not recognise", () => {
     const withUnknownType = STATEMENT.replace("CHG", "XYZ");
-    expect(() => bankLinesFromCsv(withUnknownType, { accountMainID: "1200" })).toThrow(/Unrecognised statement type/);
+    expect(() => bankLinesFromCsv(withUnknownType, { accountMainID: "current-account" })).toThrow(/Unrecognised statement type/);
   });
 
   it("reads the day-month-year dates of a statement saved again by Excel as the statement's own", () => {
     const excelSaved = STATEMENT.replace(/^(\d{2}) (\w{3}) 20(\d{2}),/gm, "$1-$2-$3,");
     expect(excelSaved).not.toEqual(STATEMENT);
-    expect(bankLinesFromCsv(excelSaved, { accountMainID: "1200" })).toEqual(bankLinesFromCsv(STATEMENT, { accountMainID: "1200" }));
+    expect(bankLinesFromCsv(excelSaved, { accountMainID: "current-account" })).toEqual(
+      bankLinesFromCsv(STATEMENT, { accountMainID: "current-account" }),
+    );
   });
 
   it("rejects a date in neither form", () => {
     const badDate = STATEMENT.replace(/^(\d{2}) (\w{3}) (\d{4}),/m, "$3/$2/$1,");
-    expect(() => bankLinesFromCsv(badDate, { accountMainID: "1200" })).toThrow(/Unrecognised statement date/);
+    expect(() => bankLinesFromCsv(badDate, { accountMainID: "current-account" })).toThrow(/Unrecognised statement date/);
   });
 
   it("rejects a file without the NatWest header", () => {
-    expect(() => bankLinesFromCsv("not,a,statement\n", { accountMainID: "1200" })).toThrow(/Not a NatWest bank statement CSV/);
+    expect(() => bankLinesFromCsv("not,a,statement\n", { accountMainID: "current-account" })).toThrow(/Not a NatWest bank statement CSV/);
   });
 
   it("requires an accountMainID", () => {
@@ -110,7 +112,7 @@ describe("bankLinesFromCsv with labels", () => {
   };
 
   it("sets the matched line's bankCode and taxCode from the rule, overriding bankCodeFor", () => {
-    const { lines } = bankLinesFromCsv(STATEMENT, { accountMainID: "1200", labels: LABELS });
+    const { lines } = bankLinesFromCsv(STATEMENT, { accountMainID: "current-account", labels: LABELS });
     // The refund is positive, so bankCodeFor alone would code it DR; the rule forces CR.
     const refund = lines.find((line) => line.postingDate === "2026-03-15");
     expect(refund["diya-gl:bankCode"]).toBe("CR");
@@ -118,7 +120,7 @@ describe("bankLinesFromCsv with labels", () => {
   });
 
   it("leaves an unmatched line coded as bankCodeFor would code it, and lists it in unlabelled", () => {
-    const { lines, unlabelled } = bankLinesFromCsv(STATEMENT, { accountMainID: "1200", labels: LABELS });
+    const { lines, unlabelled } = bankLinesFromCsv(STATEMENT, { accountMainID: "current-account", labels: LABELS });
     const insurance = lines.find((line) => line.postingDate === "2026-03-20");
     expect(insurance["diya-gl:bankCode"]).toBe("CR");
     expect(insurance.taxCode).toBeUndefined();
@@ -127,7 +129,7 @@ describe("bankLinesFromCsv with labels", () => {
   });
 
   it("behaves exactly as today when no labels are given: bankCodeFor's own coding, no taxCode, unlabelled empty", () => {
-    const { lines, unlabelled } = bankLinesFromCsv(STATEMENT, { accountMainID: "1200" });
+    const { lines, unlabelled } = bankLinesFromCsv(STATEMENT, { accountMainID: "current-account" });
     const refund = lines.find((line) => line.postingDate === "2026-03-15");
     expect(refund["diya-gl:bankCode"]).toBe("DR");
     expect(lines.every((line) => line.taxCode === undefined)).toBe(true);
@@ -141,7 +143,7 @@ describe("closingBalance", () => {
   });
 
   it("matches the last running balance computed from the emitted lines", () => {
-    const { lines } = bankLinesFromCsv(STATEMENT, { accountMainID: "1200" });
+    const { lines } = bankLinesFromCsv(STATEMENT, { accountMainID: "current-account" });
     const byDate = [...lines].sort((a, b) => a.postingDate.localeCompare(b.postingDate));
     let running = 0;
     for (const line of byDate) {

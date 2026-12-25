@@ -14,7 +14,7 @@ import path from "path";
 import JSZip from "jszip";
 import { canonicalBookToml, canonicalLinesJsonl } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-canonical.js";
 import { sampleBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-sample-book.js";
-import { stampV4 } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-v4.js";
+import { stampV5 } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-v5.js";
 import { loadTaxDataForBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
 import { buildAccountsIxbrl, extractAndValidateAccountsParameters } from "@app/functions/companies-house/companiesHouseAccountsPost.js";
 import {
@@ -1337,8 +1337,8 @@ test.describe("File Company Tax Return entry form", () => {
     const rateData = await loadTaxDataForBook(sampleBook("marlow-joinery", "2027-03-31").book);
     const { book, lines } = sampleBook("marlow-joinery", "2027-03-31", rateData);
     const zip = new JSZip();
-    zip.file("book.toml", canonicalBookToml(stampV4(book)));
-    zip.file("lines.jsonl", canonicalLinesJsonl(lines, stampV4(book)));
+    zip.file("book.toml", canonicalBookToml(stampV5(book)));
+    zip.file("lines.jsonl", canonicalLinesJsonl(lines, stampV5(book)));
     const zipBase64 = (await zip.generateAsync({ type: "nodebuffer" })).toString("base64");
     for (const synthetic of [false, true]) {
       const page = await browser.newPage();

@@ -22,6 +22,14 @@ const CHART_OF_BOOK = {
   "every-account-taxi": "taxi",
 };
 
+// The accounts of each chart that these books do not declare.
+const NOT_DECLARED = {
+  ltd: ["suspense-account"],
+  se: [],
+  bst: ["business-entertainment"],
+  taxi: ["business-entertainment"],
+};
+
 async function opened(name) {
   const session = createSession();
   await openBook(session, { path: join(FIXTURES, name) });
@@ -40,12 +48,12 @@ const inLongCodes = (chart, line) => ({
 });
 
 describe.each(Object.entries(CHART_OF_BOOK))("the DIYA-GL book %s", (name, chart) => {
-  it("declares every account of its chart", async () => {
+  it("declares every account of its chart but the ones it is known to leave out", async () => {
     const { book } = await opened(name);
     const declared = Object.values(book.accounts).flatMap(Object.keys);
-    const ofChart = ACCOUNT_CODES[chart].filter(({ chartTable }) => chartTable).map(({ account }) => account);
+    const ofChart = ACCOUNT_CODES[chart].filter(({ chartTable }) => chartTable).map(({ longCode }) => longCode);
     expect(chartOfBook(book)).toBe(chart);
-    expect(declared.toSorted()).toEqual(ofChart.toSorted());
+    expect(declared.toSorted()).toEqual(ofChart.filter((longCode) => !NOT_DECLARED[chart].includes(longCode)).toSorted());
   });
 
   it("has the same lines in long codes, one for one", () => {

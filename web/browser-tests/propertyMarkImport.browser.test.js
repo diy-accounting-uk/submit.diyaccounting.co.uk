@@ -12,13 +12,12 @@ import { serveRealSite, SITE_ORIGIN } from "./serveRealSite.js";
 dotenvConfigIfNotBlank({ path: ".env.test" });
 
 const REFUSAL =
-  "Account 4000 of this DIYA-GL book is a trade account with a property mark, so its lines would count in the trade's profit and " +
-  "in the property figures. Put the rents on accounts 4100 to 4107 and the property costs on accounts 6500 to 6512, in a DIYA-GL " +
-  "book that has property accounts.";
+  "Account sales-product-a of this DIYA-GL book is a trade account with a property mark, so its lines would count in the trade's " +
+  "profit and in the property figures. Put the rents and the property costs on the UK property accounts, in a DIYA-GL book that has them.";
 
 function markedBookFile() {
   const book = buildNewBook({ product: "bst", businessName: "Marlow Lettings", yearEnd: "2026-04-05" });
-  book.accounts.sales["4000"]["diya-gl:ukPropertyField"] = "income.periodAmount";
+  book.accounts.sales["sales-product-a"]["diya-gl:ukPropertyField"] = "income.periodAmount";
   const text = JSON.stringify({ format: "diya-gl", version: 1, product: "bst", book, lines: [] });
   return { name: "landlord.json", mimeType: "application/json", buffer: Buffer.from(text) };
 }
@@ -45,7 +44,7 @@ for (const welsh of [false, true])
     await page.locator("#fromDate").fill("2025-04-06");
     await page.locator("#toDate").fill("2025-07-05");
     await page.locator("#booksImportFile").setInputFiles(markedBookFile());
-    if (welsh) await expect(status(page)).toHaveText(/^Mae cyfrif 4000 y llyfr DIYA-GL hwn .* 4100 i 4107 .* Ni lenwyd dim\.$/);
+    if (welsh) await expect(status(page)).toHaveText(/^Mae cyfrif sales-product-a y llyfr DIYA-GL hwn .* Ni lenwyd dim\.$/);
     else await expect(status(page)).toHaveText(`${REFUSAL} Nothing filled.`);
     await expect(page.locator("#periodAmount")).toHaveValue("");
   });

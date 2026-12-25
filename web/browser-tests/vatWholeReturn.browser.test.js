@@ -15,7 +15,7 @@ import { stampBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/provenance.js
 import { PRODUCTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
 
 const PUBLIC_ROOT = path.join(process.cwd(), "web/public");
-const BOOK_TOML = fs.readFileSync(path.join(process.cwd(), "mcp/test/fixtures/brickwork-pro-ltd-vat/book.toml"), "utf8");
+const BOOK_TOML = fs.readFileSync(path.join(process.cwd(), "mcp/test/fixtures/brickwork-pro-ltd-vat-long-codes/book.toml"), "utf8");
 const AXE_CORE_PATH = path.join(process.cwd(), "node_modules/axe-core/axe.min.js");
 const PASS = [{ bundleId: "day-guest", allocated: true, tokensGranted: 3, tokensRemaining: 3 }];
 const FILED = { formBundleNumber: "123456789012", processingDate: "2026-05-20T12:00:01.000Z", paymentIndicator: "BANK" };
@@ -30,7 +30,7 @@ const sale = (entryNumber, postingDate, amount, more = {}) => ({
   entryNumber,
   sourceJournalID: "sales",
   postingDate,
-  accountMainID: "4000",
+  accountMainID: "sales-product-a",
   amount,
   documentType: "invoice",
   documentReference: `INV-${entryNumber}`,
@@ -296,8 +296,8 @@ test.describe("lines of a DIYA-GL book that no box holds", () => {
     await openVatForm(page);
     await enterPeriod(page, INSIDE_THE_YEAR);
     const toml = BOOK_TOML.replace(
-      '[accounts.bank."1200"]',
-      '[accounts.purchases."7100"]\naccountMainDescription = "Trade show stands"\n\n[accounts.bank."1200"]',
+      "[accounts.bank.current-account]",
+      '[accounts.purchases."7100"]\naccountMainDescription = "Trade show stands"\n\n[accounts.bank.current-account]',
     );
     const { taxCode, taxRate, ...uncoded } = sale("TXN-0004", "2026-02-11", 100, { sourceJournalID: "purchases", accountMainID: "7100" });
     await load(page, fileOf("stands.zip", toml, [FEBRUARY, uncoded]));

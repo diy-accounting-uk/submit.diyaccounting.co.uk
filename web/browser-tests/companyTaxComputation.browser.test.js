@@ -110,7 +110,13 @@ test("a book of fifteen months fills each return's own allowances, and the two a
   const set = (book) => {
     book.documentInfo.periodCoveredStart = "2025-01-01";
   };
-  await fill(page, bookFile([sale("2025-05-01", 160000), cost("2025-07-01", 5900, 10000), cost("2026-02-01", 5900, 4000)], { set }));
+  await fill(
+    page,
+    bookFile(
+      [sale("2025-05-01", 160000), cost("2025-07-01", "fixed-asset-purchases", 10000), cost("2026-02-01", "fixed-asset-purchases", 4000)],
+      { set },
+    ),
+  );
   await expect(page.locator("#annualInvestmentAllowance")).toHaveValue("10000");
   await expect(page.locator("#annualInvestmentAllowanceAp2")).toHaveValue("4000");
   await expect(page.locator("#longPeriodPanel")).not.toContainText("The book covers 12 months");
@@ -119,7 +125,7 @@ test("a book of fifteen months fills each return's own allowances, and the two a
 
 test("a purchase on the side of a refund is asked about before a figure fills", async ({ page }) => {
   await open(page, "small");
-  const book = bookFile([...profit, cost("2025-06-01", 5500, 120, { debitCreditCode: "C" })]);
+  const book = bookFile([...profit, cost("2025-06-01", "advertising", 120, { debitCreditCode: "C" })]);
   const status = page.locator("#booksImportStatus");
   const choose = () => page.locator("#booksImportFile").setInputFiles({ name: "side.json", mimeType: "application/json", buffer: book });
   await choose();
@@ -137,7 +143,7 @@ test("a purchase on the side of a refund is asked about before a figure fills", 
 test("plant above the annual investment allowance names what the company could claim, beside the allowances", async ({ page }) => {
   await open(page, "tax");
   await expect(page.locator("#allowancesBookNote")).toBeHidden();
-  await fill(page, bookFile([sale("2025-05-01", 3_000_000), cost("2025-07-01", 5900, 1_500_000)]));
+  await fill(page, bookFile([sale("2025-05-01", 3_000_000), cost("2025-07-01", "fixed-asset-purchases", 1_500_000)]));
   await expect(page.locator("#allowancesBookNote")).toContainText("full expensing gives 100% of new plant");
   await expect(panel(page)).not.toContainText("full expensing");
   await fill(page, bookFile(profit), "plain.json");
@@ -146,7 +152,7 @@ test("plant above the annual investment allowance names what the company could c
 
 test("the accounts say once what the company could claim, beside the first figure that it is about", async ({ page }) => {
   await open(page, "small");
-  await fill(page, bookFile([sale("2025-05-01", 3_000_000), cost("2025-07-01", 5900, 1_500_000)]));
+  await fill(page, bookFile([sale("2025-05-01", 3_000_000), cost("2025-07-01", "fixed-asset-purchases", 1_500_000)]));
   expect((await panel(page).innerText()).split("full expensing gives 100% of new plant")).toHaveLength(2);
   await expect(rowOf(page, "Annual investment allowance")).toContainText("full expensing");
 });

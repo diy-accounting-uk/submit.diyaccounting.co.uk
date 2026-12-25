@@ -50,14 +50,14 @@ test("the sign of each kind of journal line, on income and on expenses", async (
     page,
     bookFile([
       rent("2025-05-01", 1000),
-      cost("2025-05-02", 6500, 500),
-      journal("2026-04-05", 4100, "C", 200), // rent due and not yet in the records
-      journal("2026-04-05", 4100, "D", 50), // rent of the next year
-      journal("2026-04-05", 4103, "D", 5),
-      journal("2026-04-05", 6500, "D", 25), // an accrual
-      journal("2026-04-05", 6506, "C", 17.5), // private travel taken out
-      journal("2026-04-05", 6504, "D", 30),
-      journal("2026-04-05", 6504, "C", 30),
+      cost("2025-05-02", "uk-property-rent-rates-insurance-and-ground-rents", 500),
+      journal("2026-04-05", "uk-property-total-rent", "C", 200), // rent due and not yet in the records
+      journal("2026-04-05", "uk-property-total-rent", "D", 50), // rent of the next year
+      journal("2026-04-05", "uk-property-other-income", "D", 5),
+      journal("2026-04-05", "uk-property-rent-rates-insurance-and-ground-rents", "D", 25), // an accrual
+      journal("2026-04-05", "uk-property-travel-expenses", "C", 17.5), // private travel taken out
+      journal("2026-04-05", "uk-property-legal-management-and-other-professional-fees", "D", 30),
+      journal("2026-04-05", "uk-property-legal-management-and-other-professional-fees", "C", 30),
     ]),
   );
   expect(adjustBody(await submit(page, sent))).toEqual({
@@ -73,12 +73,12 @@ test("a journal outside the accounting period, an opening balance and a proposed
   await fill(
     page,
     bookFile([
-      journal("2025-04-05", 6500, "D", 1),
-      journal("2026-04-06", 6500, "D", 2),
-      journal("2025-04-06", 6500, "D", 4, { documentReference: "OB-7" }),
-      journal("2026-04-05", 6500, "D", 8, { postingStatus: "proposed" }),
-      journal("2025-04-06", 6500, "D", 16),
-      journal("2026-04-05", 6500, "D", 32),
+      journal("2025-04-05", "uk-property-rent-rates-insurance-and-ground-rents", "D", 1),
+      journal("2026-04-06", "uk-property-rent-rates-insurance-and-ground-rents", "D", 2),
+      journal("2025-04-06", "uk-property-rent-rates-insurance-and-ground-rents", "D", 4, { documentReference: "OB-7" }),
+      journal("2026-04-05", "uk-property-rent-rates-insurance-and-ground-rents", "D", 8, { postingStatus: "proposed" }),
+      journal("2025-04-06", "uk-property-rent-rates-insurance-and-ground-rents", "D", 16),
+      journal("2026-04-05", "uk-property-rent-rates-insurance-and-ground-rents", "D", 32),
     ]),
   );
   expect(adjustBody(await submit(page, sent))).toEqual({ ukProperty: { expenses: { premisesRunningCosts: 48 } } });
@@ -88,13 +88,13 @@ test("filed again after another journal, the adjustment is the whole year's, bec
   page,
 }) => {
   const sent = await openSummary(page);
-  const first = journal("2026-04-05", 6500, "D", 25);
+  const first = journal("2026-04-05", "uk-property-rent-rates-insurance-and-ground-rents", "D", 25);
   await fill(page, bookFile([first]));
   await submit(page, sent);
   await page.locator("#newSearchBtn").click();
   await request(page, "2025-26", "2025-04-06", "2026-04-05");
   await expect(page.locator("#recordsSourceLine")).toHaveCount(0);
-  await fill(page, bookFile([first, journal("2026-04-05", 6500, "C", 2)]));
+  await fill(page, bookFile([first, journal("2026-04-05", "uk-property-rent-rates-insurance-and-ground-rents", "C", 2)]));
   expect(adjustBody(await submit(page, sent))).toEqual({ ukProperty: { expenses: { premisesRunningCosts: 23 } } });
 });
 
@@ -102,7 +102,13 @@ test("a journal on residential finance costs for 2026-27 is not sent, because HM
   const sent = await openSummary(page, { taxYear: "2026-27", start: "2026-04-06", end: "2027-04-05" });
   const line = await fill(
     page,
-    bookFile([journal("2027-04-05", 6503, "D", 90), journal("2027-04-05", 6500, "D", 25)], { yearEnd: "2027-04-05" }),
+    bookFile(
+      [
+        journal("2027-04-05", "uk-property-residential-finance-costs", "D", 90),
+        journal("2027-04-05", "uk-property-rent-rates-insurance-and-ground-rents", "D", 25),
+      ],
+      { yearEnd: "2027-04-05" },
+    ),
   );
   expect(line).toContain("takes no adjustment to these fields, which have journals too: Residential property finance costs.");
   expect(adjustBody(await submit(page, sent)).ukProperty.expenses).toEqual({ premisesRunningCosts: 25 });
@@ -110,28 +116,40 @@ test("a journal on residential finance costs for 2026-27 is not sent, because HM
 
 test("where HMRC holds one total of expenses, a journal on repairs adjusts the total", async ({ page }) => {
   const sent = await openSummary(page, { deductions: { consolidatedExpenses: 1100 } });
-  await fill(page, bookFile([rent("2025-05-01", 1000), cost("2025-05-02", 6501, 1100), journal("2026-04-05", 6501, "D", 25)]));
+  await fill(
+    page,
+    bookFile([
+      rent("2025-05-01", 1000),
+      cost("2025-05-02", "uk-property-repairs-and-maintenance", 1100),
+      journal("2026-04-05", "uk-property-repairs-and-maintenance", "D", 25),
+    ]),
+  );
   const body = adjustBody(await submit(page, sent));
   expect(body).toEqual({ ukProperty: { expenses: { consolidatedExpenses: 25 } } });
 });
 
 test("a journal line with VAT counts net, as the quarterly figures do", async ({ page }) => {
   const sent = await openSummary(page);
-  await fill(page, bookFile([journal("2026-04-05", 6501, "D", 120, { taxCode: "S", taxRate: 0.2 })], { set: vatRegistered }));
+  await fill(
+    page,
+    bookFile([journal("2026-04-05", "uk-property-repairs-and-maintenance", "D", 120, { taxCode: "S", taxRate: 0.2 })], {
+      set: vatRegistered,
+    }),
+  );
   const body = adjustBody(await submit(page, sent));
   expect(body).toEqual({ ukProperty: { expenses: { repairsAndMaintenance: 100 } } });
 });
 
 test("a journal line with no side stops the fill, and is not taken as a fall", async ({ page }) => {
   const sent = await openSummary(page);
-  await choose(page, bookFile([journal("2026-04-05", 6501, undefined, 120)]));
+  await choose(page, bookFile([journal("2026-04-05", "uk-property-repairs-and-maintenance", undefined, 120)]));
   const write = await submit(page, sent);
   expect(write).toBeNull();
 });
 
 test("a second file with no journal leaves no adjustment of the first to send", async ({ page }) => {
   const sent = await openSummary(page);
-  await fill(page, bookFile([journal("2026-04-05", 6500, "D", 25)]));
+  await fill(page, bookFile([journal("2026-04-05", "uk-property-rent-rates-insurance-and-ground-rents", "D", 25)]));
   await choose(page, bookFile([rent("2025-05-01", 1000)]), "second.json");
   await expect(page.locator("#booksImportStatus")).toContainText("second.json has no journal", { timeout: 20_000 });
   const write = await submit(page, sent);
@@ -140,7 +158,13 @@ test("a second file with no journal leaves no adjustment of the first to send", 
 
 test("a journal on an account that the adjustment does not take is named in words, and its place is given", async ({ page }) => {
   const sent = await openSummary(page);
-  const line = await fill(page, bookFile([journal("2026-04-05", 4106, "C", 120), journal("2026-04-05", 6500, "C", 120)]));
+  const line = await fill(
+    page,
+    bookFile([
+      journal("2026-04-05", "uk-property-private-use-adjustment", "C", 120),
+      journal("2026-04-05", "uk-property-rent-rates-insurance-and-ground-rents", "C", 120),
+    ]),
+  );
   expect(adjustBody(await submit(page, sent))).toEqual({ ukProperty: { expenses: { premisesRunningCosts: -120 } } });
   expect(line).toContain("Load this book on the UK property annual submission page, which takes them: Private use adjustment.");
 });

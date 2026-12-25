@@ -57,9 +57,9 @@ const PAYOUT = {
 const MONTH_TRANSACTIONS = [CHARGE, REFUND, PAYOUT_TRANSACTION];
 const MONTH_PAYOUTS = [PAYOUT];
 
-const SALES_ACCOUNT = "4000";
+const SALES_ACCOUNT = "sales-product-a";
 const FEE_ACCOUNT = "7901";
-const BANK_ACCOUNT = "1200";
+const BANK_ACCOUNT = "current-account";
 
 describe("stripeLinesFromTransactions", () => {
   it("emits a sales receipt for the gross amount and a purchases receipt for the fee, from one charge", () => {
@@ -134,7 +134,7 @@ describe("stripeLinesFromTransactions", () => {
 
 describe("stripeLinesFromTransactions with labels", () => {
   const LABELS = {
-    rule: [{ pattern: "Widget Donations", sourceJournalID: "sales", accountMainID: "4002", taxCode: "OS" }],
+    rule: [{ pattern: "Widget Donations", sourceJournalID: "sales", accountMainID: "sales-product-c", taxCode: "OS" }],
   };
 
   it("sets a matched charge's account, sourceJournalID and taxCode from the rule, in place of salesAccountMainID", () => {
@@ -151,7 +151,7 @@ describe("stripeLinesFromTransactions with labels", () => {
     });
 
     const gross = lines.find((line) => line.documentReference === "ch_lbl_1");
-    expect(gross).toMatchObject({ sourceJournalID: "sales", accountMainID: "4002", taxCode: "OS" });
+    expect(gross).toMatchObject({ sourceJournalID: "sales", accountMainID: "sales-product-c", taxCode: "OS" });
   });
 
   it("never redirects the fee line, whatever the charge's own rule", () => {

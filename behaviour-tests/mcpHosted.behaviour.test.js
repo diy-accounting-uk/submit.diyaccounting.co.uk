@@ -380,7 +380,7 @@ const BOOK_TOOLS_PROVED = [
 const SALE = {
   entryNumber: "TXN-9001",
   postingDate: "2025-06-15",
-  accountMainID: "4000",
+  accountMainID: "sales-product-a",
   amount: 1200,
   documentType: "invoice",
   documentReference: "INV-9001",
@@ -502,7 +502,7 @@ test("a chat client reads, changes and undoes a cloud DIYA-GL book, starts new o
       expect(undone).toMatchObject({ bookId, restoredVersion: removed.previousVersion, previousVersion: removed.version });
       expect(undone.lineCount).toBe(added.lineCount);
       const statement = "Date,Description,Amount,Balance\n10/03/2026,Acme Ltd,500.00,1500.00\n12/03/2026,Fuel,-40.00,1460.00\n";
-      const file = { bankAccountID: "1200", base64: Buffer.from(statement).toString("base64"), fileName: "march.csv" };
+      const file = { bankAccountID: "current-account", base64: Buffer.from(statement).toString("base64"), fileName: "march.csv" };
       const asked = await answerOf("import_statement", file);
       expect(asked).toMatchObject({ accepted: false, lineCount: undone.lineCount, questions: [{ name: "dateOrder" }] });
       const imported = await answerOf("import_statement", { ...file, dateOrder: "dmy" });

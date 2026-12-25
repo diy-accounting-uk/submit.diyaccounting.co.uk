@@ -62,7 +62,7 @@ function fakeRunCorpus(fixturesBySupplier) {
   };
 }
 
-const CLOUD_HOSTING_ACCOUNT = { accountMainID: "5002", accountMainDescription: "Cloud hosting" };
+const CLOUD_HOSTING_ACCOUNT = { accountMainID: "other-direct-costs", accountMainDescription: "Cloud hosting" };
 
 describe("invoiceLinesForPeriod", () => {
   it("emits a purchases invoice line from a recorded AWS billing statement, and skips a hit with no total", async () => {
@@ -77,7 +77,7 @@ describe("invoiceLinesForPeriod", () => {
       documentType: "invoice",
       postingDate: "2026-09-02",
       documentDate: "2026-09-02",
-      accountMainID: "5002",
+      accountMainID: "other-direct-costs",
       amount: 84,
       amountCurrency: "USD",
       taxCode: "OS",
@@ -98,7 +98,7 @@ describe("invoiceLinesForPeriod", () => {
       documentType: "invoice",
       postingDate: "2026-06-02",
       documentDate: "2026-06-02",
-      accountMainID: "5002",
+      accountMainID: "other-direct-costs",
       amount: 123.45,
       amountCurrency: "EUR",
       taxCode: "OS",
@@ -142,7 +142,7 @@ describe("invoiceLinesForPeriod", () => {
       { runCorpus },
     );
 
-    const book = { accounts: { purchases: { 5002: { accountMainDescription: "Cloud hosting" } } } };
+    const book = { accounts: { purchases: { "other-direct-costs": { accountMainDescription: "Cloud hosting" } } } };
     const result = validateLines(lines, book);
     expect(result.errors).toEqual([]);
     expect(result.valid).toBe(true);
@@ -153,7 +153,7 @@ describe("invoiceLinesForPeriod", () => {
   });
 
   it("posts one purchases line per scheduled instalment inside the period, from a payment-schedule attachment, and none for a total", async () => {
-    const insuranceAccount = { accountMainID: "5700", accountMainDescription: "Insurance" };
+    const insuranceAccount = { accountMainID: "insurance", accountMainDescription: "Insurance" };
     const lines = await invoiceLinesForPeriod(
       {
         from: "2026-03-01",
@@ -171,7 +171,7 @@ describe("invoiceLinesForPeriod", () => {
       expect(line).toMatchObject({
         sourceJournalID: "purchases",
         documentType: "invoice",
-        accountMainID: "5700",
+        accountMainID: "insurance",
         amount: 9.17,
         amountCurrency: "GBP",
         taxCode: "E",
@@ -186,7 +186,7 @@ describe("invoiceLinesForPeriod", () => {
       documentType: "invoice",
       postingDate: "2026-08-10",
       documentDate: "2026-08-08",
-      accountMainID: "5700",
+      accountMainID: "insurance",
       amount: 10.12,
       amountCurrency: "GBP",
       taxCode: "E",

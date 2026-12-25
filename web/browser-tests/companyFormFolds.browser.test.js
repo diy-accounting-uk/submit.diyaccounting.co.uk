@@ -10,7 +10,11 @@ import { bookFile, choose, cost, fill, open, sale } from "./companyBook.js";
 import { completeTheAnswersTheBookLeaves, serveRealSite } from "./companyTaxReturnForm.js";
 import { openFoldsAround } from "./ct600Folds.js";
 
-const trading = [sale("2025-05-01", 10000), cost("2025-05-02", 5800, 1000), cost("2025-05-03", 5900, 2000)];
+const trading = [
+  sale("2025-05-01", 10000),
+  cost("2025-05-02", "legal-and-professional", 1000),
+  cost("2025-05-03", "fixed-asset-purchases", 2000),
+];
 const fold = (page, id) => page.locator(`#${id}`);
 
 for (const form of ["micro", "small"]) {

@@ -38,8 +38,8 @@ import {
 const FIXTURES = resolve(dirname(fileURLToPath(import.meta.url)), "fixtures", "finance");
 const STATEMENT = readFileSync(join(FIXTURES, "paypal-statement.txt"), "utf8");
 
-const SALES_ACCOUNT = "4000";
-const PURCHASES_ACCOUNT = "5301";
+const SALES_ACCOUNT = "sales-product-a";
+const PURCHASES_ACCOUNT = "equipment-hire";
 const FEE_ACCOUNT = "7901";
 const ACCOUNTS = { salesAccountMainID: SALES_ACCOUNT, purchasesAccountMainID: PURCHASES_ACCOUNT, feeAccountMainID: FEE_ACCOUNT };
 
@@ -478,7 +478,7 @@ describe("a receipt in another currency", () => {
 describe("paypalLinesFromStatementText with labels", () => {
   const LABELS = {
     rule: [
-      { pattern: "WIDGET DONATION", sourceJournalID: "sales", accountMainID: "4002", taxCode: "OS" },
+      { pattern: "WIDGET DONATION", sourceJournalID: "sales", accountMainID: "sales-product-c", taxCode: "OS" },
       { pattern: "WIDGET SUPPLIES", sourceJournalID: "purchases", accountMainID: "5302", taxCode: "OS" },
     ],
   };
@@ -491,7 +491,7 @@ describe("paypalLinesFromStatementText with labels", () => {
     const { lines } = paypalLinesFromStatementText(text, { ...ACCOUNTS, labels: LABELS });
 
     const line = lines.find((entry) => entry.documentReference === "LBL0001");
-    expect(line).toMatchObject({ sourceJournalID: "sales", accountMainID: "4002", taxCode: "OS" });
+    expect(line).toMatchObject({ sourceJournalID: "sales", accountMainID: "sales-product-c", taxCode: "OS" });
   });
 
   it("sets a matched bill's account, sourceJournalID and taxCode from the rule, in place of purchasesAccountMainID", () => {
@@ -537,7 +537,7 @@ describe("paypalLinesFromStatementText with labels", () => {
   });
 
   it("never posts a payment out to the sales journal when a sales rule matches its description", () => {
-    const labels = { rule: [{ pattern: "Mobile Payment", sourceJournalID: "sales", accountMainID: "4002", taxCode: "OS" }] };
+    const labels = { rule: [{ pattern: "Mobile Payment", sourceJournalID: "sales", accountMainID: "sales-product-c", taxCode: "OS" }] };
     const text = statementText([
       { date: "02/06/2026", description: "Mobile Payment: A N Other", status: "Completed", gross: -7.0, id: "LBL0006" },
     ]);
@@ -549,7 +549,7 @@ describe("paypalLinesFromStatementText with labels", () => {
   });
 
   it("lists a payment out in unlabelled when the only rule matching it was written for money in", () => {
-    const labels = { rule: [{ pattern: "Mobile Payment", sourceJournalID: "sales", accountMainID: "4002" }] };
+    const labels = { rule: [{ pattern: "Mobile Payment", sourceJournalID: "sales", accountMainID: "sales-product-c" }] };
     const text = statementText([
       { date: "02/06/2026", description: "Mobile Payment: A N Other", status: "Completed", gross: -7.0, id: "LBL0007" },
     ]);
@@ -562,7 +562,7 @@ describe("paypalLinesFromStatementText with labels", () => {
   it("codes each direction by the rule written for it when two rules share a pattern", () => {
     const labels = {
       rule: [
-        { pattern: "Mobile Payment", sign: "in", sourceJournalID: "sales", accountMainID: "4002" },
+        { pattern: "Mobile Payment", sign: "in", sourceJournalID: "sales", accountMainID: "sales-product-c" },
         { pattern: "Mobile Payment", sign: "out", sourceJournalID: "purchases", accountMainID: "5302" },
       ],
     };
@@ -573,7 +573,10 @@ describe("paypalLinesFromStatementText with labels", () => {
 
     const { lines, unlabelled } = paypalLinesFromStatementText(text, { ...ACCOUNTS, labels });
 
-    expect(lines.find((entry) => entry.documentReference === "LBL0008")).toMatchObject({ sourceJournalID: "sales", accountMainID: "4002" });
+    expect(lines.find((entry) => entry.documentReference === "LBL0008")).toMatchObject({
+      sourceJournalID: "sales",
+      accountMainID: "sales-product-c",
+    });
     expect(lines.find((entry) => entry.documentReference === "LBL0009")).toMatchObject({
       sourceJournalID: "purchases",
       accountMainID: "5302",
@@ -583,7 +586,9 @@ describe("paypalLinesFromStatementText with labels", () => {
 
   it("lets a rule's own sign carry its journal to the other direction", () => {
     const labels = {
-      rule: [{ pattern: "Mobile Payment", sign: "out", sourceJournalID: "sales", accountMainID: "4002", documentType: "credit-note" }],
+      rule: [
+        { pattern: "Mobile Payment", sign: "out", sourceJournalID: "sales", accountMainID: "sales-product-c", documentType: "credit-note" },
+      ],
     };
     const text = statementText([
       { date: "02/06/2026", description: "Mobile Payment: A N Other", status: "Completed", gross: -7.0, id: "LBL0010" },
@@ -593,7 +598,7 @@ describe("paypalLinesFromStatementText with labels", () => {
 
     expect(lines.find((entry) => entry.documentReference === "LBL0010")).toMatchObject({
       sourceJournalID: "sales",
-      accountMainID: "4002",
+      accountMainID: "sales-product-c",
       documentType: "credit-note",
     });
   });
@@ -708,7 +713,7 @@ describe("paypalLinesFromStatementPdf", () => {
 });
 
 const REAL_PAYPAL_DIR = "/Users/antony/projects/diy-accounting-limited/drive/DIY Accounting Limited/finance/2026-2027 accounts/paypal/";
-const WALLET = "1220";
+const WALLET = "cash-account";
 
 function signedNet(lines) {
   const cents = lines.reduce((sum, line) => sum + (line.debitCreditCode === "D" ? 1 : -1) * Math.round(line.amount * 100), 0);
@@ -857,7 +862,13 @@ describe("paypalLinesFromStatementText label rule fields", () => {
   ];
   const labels = {
     rule: [
-      { pattern: "Other: AWS EMEA", sourceJournalID: "purchases", accountMainID: "5301", documentType: "credit-note", taxCode: "OS" },
+      {
+        pattern: "Other: AWS EMEA",
+        sourceJournalID: "purchases",
+        accountMainID: "equipment-hire",
+        documentType: "credit-note",
+        taxCode: "OS",
+      },
       { pattern: "Mobile Payment", skipJournalLine: true },
     ],
   };
@@ -867,7 +878,7 @@ describe("paypalLinesFromStatementText label rule fields", () => {
 
     expect(lines.find((line) => line.entryNumber === "PAYPAL-RULE0001")).toMatchObject({
       sourceJournalID: "purchases",
-      accountMainID: "5301",
+      accountMainID: "equipment-hire",
       documentType: "credit-note",
     });
   });

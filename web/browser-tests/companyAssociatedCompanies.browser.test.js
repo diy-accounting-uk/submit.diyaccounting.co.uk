@@ -42,7 +42,7 @@ test("a number typed over the book's is the one filed", async ({ page }) => {
 
 test("a book that says nothing of associated companies says nothing on the card", async ({ page }) => {
   await open(page, "tax");
-  expect(await fill(page, bookFile([...profit, cost("2025-05-02", 5800, 100)]))).not.toContain("associated");
+  expect(await fill(page, bookFile([...profit, cost("2025-05-02", "legal-and-professional", 100)]))).not.toContain("associated");
   await expect(page.locator("#associatedCompanies")).toHaveValue("0");
 });
 

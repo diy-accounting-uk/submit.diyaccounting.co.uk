@@ -122,7 +122,7 @@ describe("the hosted source tools", () => {
         source: "stripe",
         from: "2025-06-01",
         to: "2025-06-30",
-        bankAccountID: "1200",
+        bankAccountID: "current-account",
       }),
     ).rejects.toThrow(/Stripe is not connected.*settings\.html#sources/);
     expect(store.calls.filter((call) => call.method === "PUT")).toHaveLength(0);
@@ -135,7 +135,7 @@ describe("the hosted source tools", () => {
       source: "stripe",
       from: "2025-06-01",
       to: "2025-06-30",
-      bankAccountID: "1200",
+      bankAccountID: "current-account",
       openingBalance: 0,
       closingBalance: 73.5,
     });
@@ -159,7 +159,7 @@ describe("the hosted source tools", () => {
   ])("pull_source asks about a record close to a statement line of the book, and takes the answer %s", async (held, recordsRead) => {
     const session = await openSavedBook(store, { stripe: { apiKey: STRIPE_KEY } });
     await HOSTED_BANK_LINES_OVERRIDES.add_bank_lines.handler(session, {
-      bankAccountID: "1200",
+      bankAccountID: "current-account",
       openingBalance: 0,
       closingBalance: 50,
       lines: [{ date: "2025-06-03", description: "Card sale", paidIn: 50 }],
@@ -172,7 +172,7 @@ describe("the hosted source tools", () => {
           source: "stripe",
           from: "2025-06-01",
           to: "2025-06-30",
-          bankAccountID: "1200",
+          bankAccountID: "current-account",
           openingBalance: 0,
           closingBalance: 73.5,
           possiblyInBook,

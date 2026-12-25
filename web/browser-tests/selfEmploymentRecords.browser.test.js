@@ -330,7 +330,7 @@ test.describe("the amendment", () => {
 });
 
 // The fixture's turnover is over £90,000, and that of its sales under £4,000 is not.
-const keep = (line) => line.accountMainID !== "4000" || Number(line.amount) < 4000;
+const keep = (line) => line.accountMainID !== "sales-product-a" || Number(line.amount) < 4000;
 
 test.describe("one total of the expenses", () => {
   const asksForTotal = (book) => (book.tax.selfEmployment = { ...book.tax.selfEmployment, consolidatedExpenses: true });
@@ -435,15 +435,15 @@ test.describe("records that leave something open", () => {
     detailComment: "HomeStyle Renovations",
     ...more,
   });
-  const LIKE_A_REFUND = entry("X-1", "sales", "4000", 240, { debitCreditCode: "D" });
+  const LIKE_A_REFUND = entry("X-1", "sales", "sales-product-a", 240, { debitCreditCode: "D" });
   const declare = (book) => {
-    book.accounts.sales["4004"] = { accountMainDescription: "Grants" };
+    book.accounts.sales["investment-grants-received"] = { accountMainDescription: "Grants" };
     book.accounts.purchases["7100"] = { accountMainDescription: "Trade show stands" };
   };
   const LEFT_OUT = [
-    entry("X-2", "sales", "4004", 500, { detailComment: "Sheffield City Council" }),
+    entry("X-2", "sales", "investment-grants-received", 500, { detailComment: "Sheffield City Council" }),
     entry("X-3", "purchases", "7100", 80, { detailComment: "Northern Trade Shows" }),
-    entry("X-4", "sales", "4000", 300, { postingDate: "2025-03-02" }),
+    entry("X-4", "sales", "sales-product-a", 300, { postingDate: "2025-03-02" }),
   ];
   const notes = ["#recordsQuestion", "#recordsLeftOut", "#recordsDifferences"];
 
@@ -527,9 +527,9 @@ test.describe("records that leave something open", () => {
     await expect(leftOut).not.toContainText("figure");
   });
 
-  const LOAN = entry("X-5", "purchases", "5803", 120, { detailComment: "High Street Bank" });
+  const LOAN = entry("X-5", "purchases", "interest-payable", 120, { detailComment: "High Street Bank" });
   const declareLoan = (book) => {
-    book.accounts.purchases["5803"] = { accountMainDescription: "Loan interest" };
+    book.accounts.purchases["interest-payable"] = { accountMainDescription: "Loan interest" };
   };
 
   test("names the figures that are not the spreadsheet's, for a spreadsheet alone", async ({ page }) => {
@@ -645,12 +645,12 @@ test.describe("the year-end adjustments", () => {
     bookFile({
       more: [
         ...journal("JNL-1", [
-          ["5800", "D", 450.5],
-          ["1200", "C", 450.5],
+          ["legal-and-professional", "D", 450.5],
+          ["current-account", "C", 450.5],
         ]),
         ...journal("JNL-2", [
-          ["4000", "D", 300],
-          ["1200", "C", 300],
+          ["sales-product-a", "D", 300],
+          ["current-account", "C", 300],
         ]),
       ],
     });
@@ -659,11 +659,11 @@ test.describe("the year-end adjustments", () => {
     const sent = await serveAccount(page, { answers: TRIGGER });
     await requestSummary(page);
     const legs = [
-      ["4000", "C", 1000],
-      ["5000", "C", 300],
-      ["5800", "D", 100],
-      ["5500", "D", 60.25],
-      ["1200", "D", 1139.75],
+      ["sales-product-a", "C", 1000],
+      ["stock-and-materials", "C", 300],
+      ["legal-and-professional", "D", 100],
+      ["advertising", "D", 60.25],
+      ["current-account", "D", 1139.75],
     ];
     await load(page, bookFile({ more: journal("JNL-1", legs) }));
     await expect(page.locator("[data-records-figures]")).toContainText("HMRC gets the change, not the corrected figure.", {
@@ -766,8 +766,8 @@ for (const language of ["en", "cy"]) {
         await page.locator("#triggerBtn").click();
         await expect(page.locator("#summaryContainer")).toBeVisible({ timeout: 30_000 });
         const change = journal("JNL-1", [
-          ["5800", "D", 450.5],
-          ["5000", "C", 450.5],
+          ["legal-and-professional", "D", 450.5],
+          ["stock-and-materials", "C", 450.5],
         ]);
         await load(page, bookFile({ more: change }));
         await expect(page.locator("#adjustProfessionalFees")).toBeVisible({ timeout: 60_000 });

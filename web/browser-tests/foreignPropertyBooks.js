@@ -8,6 +8,7 @@
 import fs from "fs";
 import path from "path";
 import { expect } from "@playwright/test";
+import { ACCOUNT_CODES } from "@diy-accounting-uk/diya-gl/dist/app/lib/account-codes.js";
 import { buildNewBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-new-book.js";
 import { writeBookJson } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
 import { loadBook } from "./ukPropertyBooks.js";
@@ -24,6 +25,8 @@ const PROPERTIES = [
   { propertyRef: "LYON", name: "Lyon apartment", location: "foreign", countryCode: "FRA" },
   { propertyRef: "MALAGA", name: "Malaga villa", location: "foreign", countryCode: "ESP" },
 ];
+
+const chartTableOf = (accountMainID) => ACCOUNT_CODES.bst.find(({ longCode }) => longCode === accountMainID).chartTable;
 
 /** One posting: an amount on an account for a property, on a day of the period. more overrides any field of the line. */
 export const posting = (accountMainID, amount, propertyRef, more = {}) => ({ accountMainID, amount, propertyRef, ...more });
@@ -48,7 +51,7 @@ export function foreignBook({ taxYear = "2025-26", lines, hmrcIds = {}, business
   }));
   const written = lines.map(({ propertyRef, ...line }, index) => ({
     entryNumber: `E-${index + 1}`,
-    sourceJournalID: line.accountMainID.startsWith("4") ? "sales" : "purchases",
+    sourceJournalID: chartTableOf(line.accountMainID),
     postingDate: line.sourceJournalID === "journal" ? `${startYear + 1}-04-05` : `${startYear}-05-01`,
     documentType: "invoice",
     documentReference: `R-${index + 1}`,

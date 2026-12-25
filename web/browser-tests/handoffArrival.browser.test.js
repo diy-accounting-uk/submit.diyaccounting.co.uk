@@ -92,7 +92,9 @@ const KINDS = [
       packageVersion: "1.0.0",
       period: { taxYear: "2025-26", periodStart: "2025-04-06", periodEnd: "2025-07-05" },
       product: "bst",
-      bookDeflated: deflateRawSync(foreignBook({ lines: [posting("4150", 1000, "NICE")] })).toString("base64url"),
+      bookDeflated: deflateRawSync(foreignBook({ lines: [posting("foreign-property-rents-and-other-receipts", 1000, "NICE")] })).toString(
+        "base64url",
+      ),
     },
     summary: "Foreign property quarterly update for 6 April to 5 July 2025.",
     signedOut: "Sign in to check and file it.",
