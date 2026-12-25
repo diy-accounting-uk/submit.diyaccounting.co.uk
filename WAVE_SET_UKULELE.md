@@ -80,7 +80,7 @@ A browser test belongs to the batch whose task names it. Batches that append to 
 | library | PRA1 with NMK10's field and the Class 2 correction, then JNL3 | Opus | `app/lib/property-accounts.js`, `account-codes.js`, `journal-codes.js` (all new), `account-classes.js`, `app-resources.js`, `diya-gl-canonical.js`, `diya-gl-loader.js`, `diya-gl-interchange.js`, `diya-gl-roll-forward.js`, `diya-gl-new-book.js`, `xlsx-exporter.js`, `book-checks.js`, the v4 and v5 schemas |
 | journey | AFJ2's DIYA-GL half | Opus | `public/filing-view.js` (new), `shell.js`, `submit-handoff.js`, `submit-filings.js`, `diya-gl.css`, `ltd.html`, `se.html` |
 
-State: on prod since 2026-12-24 23:41Z, pull request 271, merge b9acc6a24. The filing view from a chat's link, the question on uncovered days and the site suite pass on prod, and prod shows no Income Tax or property entry. To do: `generate-ltd` runs again since 00:03Z, because a test failed over midnight; Taxi, Basic Sole Trader and Self Employed committed nothing. Then `python3 target/ukulele/compare-packages.py 0b0ce70bf origin/main` (all 1,319 files the same at b9acc6a24), the `excel-sweep` status on `main`'s head, and a dispatch of `publish-diya-gl.yml` for 1.2.123. The library's own 24 workbooks: 8 differ from the last sweep, and Excel opened all 8 clean at 23:45Z.
+State: on prod since 2026-12-24 23:41Z, pull request 271, merge b9acc6a24. The filing view from a chat's link, the question on uncovered days and the site suite pass on prod, and prod shows no Income Tax or property entry. The four generators ended and committed no package. The Excel check: 24 of 24 of the library's own workbooks clean at 00:43Z, and the 1,319 package files are the bytes of the sweep at 0b0ce70bf. npm accepted diya-gl 1.2.123 at 00:47Z.
 
 **W2**
 
@@ -198,3 +198,6 @@ State: pending.
 - The hand-off of a practice client's book does not name the client; Submit's form could open that client's account from it.
 - VAT, the library: a first VAT period of more than three months is refused. An old `tax.vat.flatRateScheme` is not read. VAT with no value (relief of a bad debt, a C79 certificate, a correction) has no way in. `Math.round` takes a negative half pound up. Boxes 6 to 9 of two files are the sum of rounded figures, so each can be £1 from the exact total.
 - `app/test/written-workbook-stored-today.test.js` of spreadsheets fails when a run crosses midnight UTC: it reads the day after the workbook is written.
+- npm restricts the tokens that bypass two-factor sign-in, for direct publishing too (the notice in the publish log of 1.2.123, https://gh.io/npm-gat-bypass2fa-deprecation). `publish-diya-gl.yml` needs npm's trusted publishing, or the next release can be refused.
+- The assistant's tools for a quarterly Income Tax update do not ask about an entry on the side of a refund before they file, as the VAT ones do. `notRefunds` and the VAT form's `fillSource` are not in the OpenAPI page.
+- A director's loan within one year in the company accounts: two cases are `fixme` in the companyForm browser files, with the figure that each needs.
