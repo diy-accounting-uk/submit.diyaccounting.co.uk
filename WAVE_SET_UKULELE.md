@@ -197,3 +197,4 @@ State: pending.
 - The annual submission and the property answers name no `sideUnclear`; the book check does.
 - The hand-off of a practice client's book does not name the client; Submit's form could open that client's account from it.
 - VAT, the library: a first VAT period of more than three months is refused. An old `tax.vat.flatRateScheme` is not read. VAT with no value (relief of a bad debt, a C79 certificate, a correction) has no way in. `Math.round` takes a negative half pound up. Boxes 6 to 9 of two files are the sum of rounded figures, so each can be £1 from the exact total.
+- `app/test/written-workbook-stored-today.test.js` of spreadsheets fails when a run crosses midnight UTC: it reads the day after the workbook is written.
