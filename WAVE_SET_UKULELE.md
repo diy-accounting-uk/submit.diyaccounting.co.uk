@@ -118,7 +118,7 @@ State: pending.
 
 The batches `journey` and `buttons` change the text that `mcp/lib/help-index.json` is built from: the integrator builds it again (`npm run build:mcp-help-index`).
 
-State: PR #1016 (`claude/ukulele-set`, c23e2a793) is open since 2026-12-25 03:30Z and holds every task of both waves. The gate passed in parts on the heads before it. Next: its workflows, the ci proofs (`submitVatBehaviour-ci`, `mcpHostedBehaviour-ci`, `diyaGlBehaviour-ci`, the assistant's link to the receipt, a `diya-gl/5` book), `/auto-merge`, prod and its proofs, then NMK14's and CTB1's recordings.
+State: PR #1016 (`claude/ukulele-set`, c23e2a793) is open since 2026-12-25 03:30Z and holds every task of both waves. Every ci proof passed on c23e2a793, or on 283ac1f9b where the VAT page is not reached: `submitVat`, `postVatReturn`, `mcpPrepareVatReturn` with the filing view, `mcpHosted`, `diyaGl`, and the `diya-gl/5` book. Next: the last browser shards, one rerun of `validate workflow syntax`, `/auto-merge`, prod and its proofs, then NMK14's and CTB1's recordings.
 
 **W2** (after spreadsheets W3; the pin is a packed diya-gl of that wave until npm has the release)
 
@@ -178,6 +178,9 @@ State: pending.
 - **A long period with two numbers of associated companies, or a claim for part of a loss,** changes the return's tax and not the accounts'.
 - **The marginal relief limits of a year of 365 days that spans 1 April 2023.** The return scales them by 365/366, as HMRC's calculator does; the library gives the full limits. Box 440 and the accounts' charge differ by £7.69 on a profit of £60,000. No later year up to 2027 differs.
 - **The filing view takes a start date.** The view on diya-gl.co.uk reads whole quarters, so a first VAT period opens the VAT form and is not checked there with its lines. It needs `?from=` in the spreadsheets repository.
+- **`mcpPrepareVatReturnBehaviour` goes through the filing view by default.** It jumps over the view's File button unless `TEST_DIYA_GL_FILING_VIEW=run` is set, from before the view was live. With it set, its last check must read `/From your (.+ )?DIYA-GL book/`, because the receipt names the business and the period. Passed on ci with both, 2026-12-25.
+- **A `diya-gl/5` book as a journey of `diyaGlBehaviour`.** The ci proof was a script of one use: open by `#book=`, save from the browser's copy, open from the list, "File this VAT return", the dialog, the VAT form.
+- **`validate workflow syntax` runs a script that it downloads** from `raw.githubusercontent.com`, and an error page there fails the deploy run. Keep the tool's version in the repository's own cache, and check its hash.
 - **A reload while a filing is on its way, on the company and the Income Tax forms.** The VAT form forgot the return, because a reload drops the request and the page took that for a failure; `waitWhilePageIsLeft` in `submitVat.detail.js` corrects it there. Test the other forms at the same two moments, before the first answer and during the wait.
 - **The annual receipts of self-employment and UK property** show field names on the receipts page; the quarterly ones and the foreign property ones read as the person's copy.
 - **The period view of a 2024-25 UK quarter with both kinds of property** shows the holiday lettings alone (`periodGroups` in `itsa-submission-record.js`).
