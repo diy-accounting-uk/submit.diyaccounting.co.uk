@@ -42,6 +42,8 @@ export async function serveFilingResultAssets(page) {
     "balance-sheet-headings.js",
     "micro-profit-and-loss.js",
     "company-size.js",
+    "company-tax-differences.js",
+    "pounds.js",
     "long-period.js",
   ]) {
     await serveFile(page, `**/lib/${library}`, `lib/${library}`, "application/javascript");

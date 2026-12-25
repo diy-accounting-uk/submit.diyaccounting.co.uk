@@ -169,6 +169,8 @@ const FOREIGN_PROPERTY_REGISTER_MODULES = [
   "balance-sheet-headings.js",
   "micro-profit-and-loss.js",
   "company-size.js",
+  "company-tax-differences.js",
+  "pounds.js",
   "ct600-source-cells.js",
   "accounts-page-lines.js",
 ];

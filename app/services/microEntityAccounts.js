@@ -16,9 +16,7 @@
 // deriveMicroEntityAccounts: calculates a loaded Company book and gives the figures the micro-entity
 // accounts filing takes (microEntityAccountsFromResults).
 
-import { calculatedResultsFor } from "@diy-accounting-uk/diya-gl/dist/app/bin/export.js";
-import { diyaGlToScenario } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-loader.js";
-import { loadTaxDataForBook, productOf } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
+import { companyBookResults } from "./companyBookResults.js";
 import { microEntityAccountsFromResults, cashAtBankFromResults } from "./microEntityAccountsFromResults.js";
 
 /**
@@ -33,11 +31,10 @@ export async function deriveCompanyBookFigures(session, { requireDirectorsNote =
     throw new Error("No book is loaded. Call open_book first.");
   }
   const { book, lines } = session;
-  const taxData = await loadTaxDataForBook(book);
-  const results = calculatedResultsFor(book, lines, taxData);
-  const scenario = diyaGlToScenario(book, lines, productOf(book));
+  const { results, scenario, companyTax } = await companyBookResults(book, lines);
+  const accounts = microEntityAccountsFromResults(book, results, scenario, { requireDirectorsNote });
   return {
-    accounts: microEntityAccountsFromResults(book, results, scenario, { requireDirectorsNote }),
+    accounts: { ...accounts, workbookDifferences: companyTax.workbookDifferences, sideUnclear: companyTax.sideUnclear },
     cashAtBank: cashAtBankFromResults(results),
     cashAsOf: lastPostingDate(lines),
   };

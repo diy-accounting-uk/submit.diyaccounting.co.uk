@@ -205,7 +205,9 @@ describe("the accounts and Company Tax Return links", () => {
   });
 
   it("prepare_company_tax_return links to the CT600 form with the answer derive_company_tax_return gives", async () => {
-    const { entity, ...derived } = await deriveCompanyTaxReturn(session, {});
+    // A link names entries on the side of a refund only when the book has some.
+    const { entity, sideUnclear, ...derived } = await deriveCompanyTaxReturn(session, {});
+    expect(sideUnclear).toEqual([]);
     const answer = await prepareCompanyTaxReturn(session);
     expect(entity).toBe("Precision Code Ltd");
     expect(new URL(answer.link).pathname).toBe("/companies-house/fileCompanyTaxReturn.html");

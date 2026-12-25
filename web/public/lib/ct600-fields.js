@@ -13,6 +13,8 @@ import { microProfitAndLossFromSmall } from "./micro-profit-and-loss.js";
 import { dateOfIncorporationFor } from "./first-accounts.js";
 import { foldBalanceSheetHeadings } from "./balance-sheet-headings.js";
 import { sizeOfBookCompany } from "./company-size.js";
+import { claimInWords } from "./company-tax-differences.js";
+import { parsePounds } from "./pounds.js";
 
 // page-chrome.js gives the text in the chosen language; without it (under Node, or a test that stubs
 // the chrome) the English stands.
@@ -855,6 +857,7 @@ export const COMPUTATION_LINES = [
   { field: "depreciation", meaning: siteText("ch.ct.line-depreciation", "Adjustments, depreciation") },
   { field: "amortisation", meaning: siteText("ch.ct.line-amortisation", "Adjustments, amortisation") },
   { field: "entertaining", meaning: siteText("ch.ct.line-entertaining", "Adjustments, entertaining") },
+  { field: "lossOnAssetsSold", meaning: siteText("ch.ct.line-loss-on-assets-sold", "Adjustments, loss or profit on sale") },
   { field: "donations", meaning: siteText("ch.ct.line-donations", "Adjustments, donations") },
   {
     field: "adjustedProfitBeforeAccountingPeriodAdjustments",
@@ -921,7 +924,7 @@ export const CT600_FORM_FIELDS = [
     label: boxLabel(326),
     hint: siteText(
       "ch.ct600.associated-companies-hint",
-      "Companies under common control with this one. Enter 0 for none. A period that straddles 1 April files the same number in boxes 327 and 328.",
+      "Companies under common control with this one. Enter 0 for none. A period that spans 1 April 2023 files the same number in boxes 327 and 328.",
     ),
     default: "0",
   },
@@ -996,6 +999,15 @@ export const CT600_FORM_FIELDS = [
     hint: `${MONEY_HINT}. ${siteText("ch.ct600.entertaining-hint", "No more than the cost of sales plus administrative expenses.")}`,
     default: "0",
     source: { thisYear: sheetCell("CorporationTax!I9"), workbookLabel: "Add back business entertainment" },
+  },
+  {
+    id: "lossOnAssetsSold",
+    section: "computation",
+    figure: "lossOnAssetsSold",
+    type: WHOLE,
+    label: siteText("ch.ct600.loss-on-assets-sold", "Adjustments, loss or profit on sale"),
+    hint: `${MONEY_HINT}. ${siteText("ch.ct600.loss-on-assets-sold-hint", "The accounts' loss on the fixed assets the company sold, which is added back. Put a minus sign before a profit, which is taken out.")}`,
+    default: "0",
   },
   {
     id: "donations",
@@ -2364,37 +2376,6 @@ export function accountAmountIds() {
 
 // --- Reading what the customer typed -------------------------------------------------------
 
-function digitsOf(whole) {
-  if (/^\d+$/.test(whole)) return whole;
-  const groups = whole.split(",");
-  const grouped = groups.length > 1 && /^\d{1,3}$/.test(groups[0]) && groups.slice(1).every((group) => /^\d{3}$/.test(group));
-  return grouped ? groups.join("") : null;
-}
-
-/**
- * Pounds typed into a box: "£1,200.50", "1200.5" or " 1,200 ". null for anything else.
- * @param {string} text
- * @param {boolean} [wholePounds]
- */
-export function parsePounds(text, wholePounds = false) {
-  let rest = String(text ?? "").trim();
-  let negative = false;
-  for (const mark of ["-", "£", "-"]) {
-    if (mark === "£" && rest.startsWith("£")) rest = rest.slice(1);
-    else if (mark === "-" && rest.startsWith("-")) {
-      if (negative) return null;
-      negative = true;
-      rest = rest.slice(1);
-    }
-  }
-  const [whole, pence, ...extra] = rest.split(".");
-  const digits = digitsOf(whole);
-  if (digits === null || extra.length > 0) return null;
-  if (pence !== undefined && (wholePounds || !/^\d{1,2}$/.test(pence))) return null;
-  const magnitude = Number(pence === undefined ? digits : `${digits}.${pence}`);
-  return negative ? -magnitude : magnitude;
-}
-
 function isBlank(text) {
   return String(text ?? "").trim() === "";
 }
@@ -2628,7 +2609,7 @@ function accountingPeriodFigures(values, part) {
 /**
  * The figures model from the form's values. The company's name and number come from the lookup. A
  * period of account longer than 12 months carries the answers of its two accounting periods in
- * accountingPeriods, and no working sheet: a book covers 12 months.
+ * accountingPeriods, and no working sheet: that check is for one return.
  * @param {Record<string, string|boolean>} values
  * @param {{companyName: string, companyNumber: string}} company
  * @param {object} [workingSheet] - the book's own trading profit, when a book filled the form
@@ -3312,9 +3293,29 @@ function text(value) {
 }
 
 // A period of account longer than 12 months asks for the number in each of its two accounting periods.
-function associatedCompaniesEntries({ associatedCompanies }) {
-  if (associatedCompanies === undefined) return [];
-  return [1, 2].map((part) => [periodFieldId("associatedCompanies", part), text(associatedCompanies)]);
+function associatedCompaniesEntries({ associatedCompanies, accountingPeriods }) {
+  const count = associatedCompanies ?? accountingPeriods?.[0].associatedCompanies;
+  if (count === undefined) return [];
+  return [1, 2].map((part) => [periodFieldId("associatedCompanies", part), text(count)]);
+}
+
+// What the company can perhaps claim and the figures do not, beside the allowances.
+const couldClaimMoreEntry = ({ couldClaimMore = [] }) => ["allowancesBookNote", couldClaimMore.map(claimInWords).join(" ")];
+
+// The computation's fields from the figures: one column, or the two columns of a period of account over 12 months.
+function computationEntries({ accountingPeriods, ...figures }, amountText) {
+  const entries = [];
+  const add = (id, amount) => {
+    const shown = amountText(amount);
+    if (shown !== null) entries.push([id, shown]);
+  };
+  for (const field of CT600_FORM_FIELDS) {
+    if (!field.figure || field.optional || !(field.type === WHOLE || field.type === "pounds-and-pence")) continue;
+    if (!accountingPeriods || !PER_PERIOD_FIELD_IDS.includes(field.id)) add(field.id, figures[field.figure]);
+    else accountingPeriods.forEach((period, index) => add(periodFieldId(field.id, index + 1), period[field.figure]));
+  }
+  accountingPeriods?.forEach((period, index) => add(periodFieldId(DONATIONS_PAID_FIELD.id, index + 1), period.donationsPaid));
+  return entries;
 }
 
 function accountsEntries(accounts) {
@@ -3367,9 +3368,9 @@ function accountsEntries(accounts) {
  * statements and declaration stay the customer's to give.
  * The book's micro-entity accounts fill the micro fields too, and the size of the company picks the
  * regime the form opens on.
- * @param {object} figures - ct600FiguresFromBook output
- * @param {object} accounts - smallCompanyAccountsFromBook output
- * @param {object} [microAccounts] - microEntityAccountsFromBook output
+ * @param {object} figures - companyFormFiguresFromBook output, with its accounts and microAccounts
+ * @param {object} accounts
+ * @param {object} [microAccounts]
  */
 export function formEntriesFromBook(figures, accounts, microAccounts) {
   const entries = [
@@ -3377,12 +3378,8 @@ export function formEntriesFromBook(figures, accounts, microAccounts) {
     ["periodEnd", figures.periodEnd],
     ["tradeName", accounts.tradeName],
   ];
-  for (const field of CT600_FORM_FIELDS) {
-    if (!field.figure || !(field.type === WHOLE || field.type === "pounds-and-pence")) continue;
-    if (field.optional) continue;
-    entries.push([field.id, text(figures[field.figure] ?? 0)]);
-  }
-  entries.push(...associatedCompaniesEntries(figures));
+  entries.push(...computationEntries(figures, (amount) => text(amount ?? 0)), ...associatedCompaniesEntries(figures));
+  entries.push(couldClaimMoreEntry(figures));
   entries.push(
     ...accountsEntries({
       periodStart: accounts.periodStart,
@@ -3409,8 +3406,7 @@ export function formEntriesFromBook(figures, accounts, microAccounts) {
 
 // The book's director's loan account: lent in the period when it is more overdrawn at the end than at the start.
 function loanEntries(figures, accounts) {
-  const overdrawn = figures.directorsLoanOverdrawn ?? 0;
-  const opening = figures.directorsLoanOpeningOverdrawn ?? 0;
+  const { directorsLoanOverdrawn: overdrawn = 0, directorsLoanOpeningOverdrawn: opening = 0 } = figures.accountingPeriods?.[0] ?? figures;
   const entries = [
     [
       "loansBookNote",
@@ -3569,11 +3565,11 @@ export function formEntriesFromFigures(figures) {
     ["periodStart", text(figures.periodStart)],
     ["periodEnd", text(figures.periodEnd)],
   ];
-  for (const field of CT600_FORM_FIELDS) {
-    if (!field.figure || field.optional || !(field.type === WHOLE || field.type === "pounds-and-pence")) continue;
-    if (figures[field.figure] !== undefined) entries.push([field.id, text(figures[field.figure])]);
-  }
-  entries.push(...associatedCompaniesEntries(figures));
+  entries.push(
+    ...computationEntries(figures, (amount) => (amount === undefined ? null : text(amount))),
+    ...associatedCompaniesEntries(figures),
+    couldClaimMoreEntry(figures),
+  );
   const current = figures.profitAndLoss?.current;
   if (current) for (const { id: field } of PROFIT_AND_LOSS_FIELDS) entries.push([profitAndLossId("current", field), text(current[field])]);
   if (figures.utr) entries.push(["utr", figures.utr]);
@@ -3666,6 +3662,7 @@ export const COMPUTATION_SOURCE_FIELD = {
   depreciation: "depreciation",
   amortisation: "amortisation",
   entertaining: "entertaining",
+  lossOnAssetsSold: "lossOnAssetsSold",
   donations: "donations",
   adjustedProfitBeforeAccountingPeriodAdjustments: TURNOVER_FIELD,
   timeApportionment: "period",

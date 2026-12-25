@@ -37,7 +37,7 @@ describe("books-bundle.js", () => {
       "buildBookFromRegister",
       "canonicalBookToml",
       "canonicalLinesJsonl",
-      "ct600FiguresFromBook",
+      "companyFormFiguresFromBook",
       "declaresFlatRateScheme",
       "deriveCt600FromFigures",
       "deriveForeignPropertyAnnual",

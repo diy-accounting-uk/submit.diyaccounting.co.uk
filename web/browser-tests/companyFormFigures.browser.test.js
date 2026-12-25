@@ -135,7 +135,7 @@ test("a grant and bank interest paid stand on the same lines in the return's acc
   expect(inReturn).toEqual(nonZero(filed.profitAndLoss.currentYear));
 });
 
-test.fixme("a loss with bank interest: the tax in the accounts is the tax in the return", async ({ page, context }) => {
+test("a loss with bank interest: the tax in the accounts is the tax in the return", async ({ page, context }) => {
   // A trading loss of £1,000 and £300 of interest.
   const lines = [sale("2025-05-01", 1000), cost("2025-05-02", 5800, 2000), bank("2025-05-01", "K", "D", 300)];
   const { boxes, filed, problems } = await bothSmall(page, context, bookFile(lines));
@@ -143,7 +143,7 @@ test.fixme("a loss with bank interest: the tax in the accounts is the tax in the
   expect(boxes[525]).toBe(filed.profitAndLoss.currentYear.tax);
 });
 
-test.fixme("losses brought forward, typed in the return, change the tax in its accounts too, or the page says so", async ({ page }) => {
+test("losses brought forward, typed in the return, change the tax in its accounts too, or the page says so", async ({ page }) => {
   const previews = await open(page, "tax");
   await fill(page, bookFile([sale("2025-05-01", 10000)]));
   await page.locator("#lossesBroughtForward").evaluate((node) => {
@@ -185,7 +185,7 @@ for (const yearEnd of ["2025-12-31", "2026-06-30", "2026-02-28"]) {
 const startsOn = (day) => (book) => {
   book.documentInfo.periodCoveredStart = day;
 };
-test.fixme("six months: the tax in the accounts is the tax in the return", async ({ page, context }) => {
+test("six months: the tax in the accounts is the tax in the return", async ({ page, context }) => {
   // £40,000 in 182 days: limits of £50,000 and £250,000 x 182 / 365.
   const book = bookFile([sale("2025-11-01", 40000)], { set: startsOn("2025-10-01") });
   const { boxes, request, problems } = await bothSmall(page, context, book);
@@ -193,7 +193,7 @@ test.fixme("six months: the tax in the accounts is the tax in the return", async
   expect(request.smallCompany.profitAndLoss.currentYear.tax).toBe(Math.round(boxes[525]));
 });
 
-test.fixme("fifteen months: two returns whose tax adds up to the tax in the accounts", async ({ page }) => {
+test("fifteen months: two returns whose tax adds up to the tax in the accounts", async ({ page }) => {
   const previews = await open(page, "tax");
   const lines = [sale("2025-02-01", 15000), sale("2025-11-01", 60000), sale("2026-03-01", 15000)];
   await fill(page, bookFile(lines, { set: startsOn("2025-01-01") }));
@@ -203,7 +203,7 @@ test.fixme("fifteen months: two returns whose tax adds up to the tax in the acco
   expect(Math.round(returns.reduce((total, { boxes }) => total + boxes[525], 0))).toBe(tax);
 });
 
-test.fixme("a first period from 17 June 2025: the return and the accounts start on the day of incorporation, and the tax agrees", async ({
+test("a first period from 17 June 2025: the return and the accounts start on the day of incorporation, and the tax agrees", async ({
   page,
 }) => {
   const profile = { ...FIRST_ACCOUNTS_PROFILE, dateOfCreation: "2025-06-17" };

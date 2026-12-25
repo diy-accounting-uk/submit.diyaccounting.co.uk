@@ -34,7 +34,7 @@
 //   kind "ct600"          fills the Company Tax Return form (period, computation figures, capital
 //                         allowances, reliefs and the accounts section, small and micro-entity, with
 //                         the regime the company's size gives) from a Company book; the
-//                         page's hook { onFilled: (workingSheet) => void } receives the book's own
+//                         page's hook { onFilled: (workingSheet, followAnswers) => void } receives the book's own
 //                         trading profit and Corporation Tax for the page's check. It also accepts
 //                         the figures JSON the diya-submit MCP tool derive_company_tax_return writes.
 //   kind "micro-entity-accounts"  fills the period, the seven balance-sheet lines for both years, the
@@ -407,8 +407,7 @@
     "itsa-cis": { fill: fillItsaCis, watched: [] },
     "ct600": {
       fill: companyFill("fillCt600"),
-      applyHandoff: async (handoff, hooks) =>
-        (await loadCompanyForms()).applyCt600Figures({ figures: handoff.figures }, handoff.sourceFileName, hooks),
+      applyHandoff: async (handoff, hooks) => (await loadCompanyForms()).applyCt600Figures(handoff, handoff.sourceFileName, hooks),
       watched: [],
     },
     "micro-entity-accounts": {
@@ -630,6 +629,7 @@
       if (!COMPANY_KINDS.has(kind)) return "";
       const file = (await loadFormFill()).takeOutFill();
       if (!file) return "";
+      document.getElementById("companyTaxDifferences")?.remove();
       options.onFilled?.(undefined);
       window.handoffArrival.clear();
       const values = { refused: refusedFile, file };

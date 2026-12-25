@@ -170,6 +170,8 @@ const ANSWER_FIELDS = {
     "profitAndLoss.costs",
     "profitAndLoss.profit",
     "profitAndLoss.turnover",
+    "sideUnclear",
+    "workbookDifferences",
   ],
   derive_small_company_accounts: [
     ...RULE_SOURCE_FIELDS,
@@ -285,6 +287,8 @@ const ANSWER_FIELDS = {
     "profitAndLossFormat2.currentYear.staffCosts",
     "profitAndLossFormat2.currentYear.tax",
     "profitAndLossFormat2.currentYear.turnover",
+    "sideUnclear",
+    "workbookDifferences",
   ],
   derive_company_tax_return: [
     ...RULE_SOURCE_FIELDS,
@@ -301,6 +305,7 @@ const ANSWER_FIELDS = {
     "figures.entertaining",
     "figures.frankedInvestmentIncome",
     "figures.incomeTaxDeducted",
+    "figures.lossOnAssetsSold",
     "figures.mainPoolAllowances",
     "figures.mainPoolBalancingCharges",
     "figures.nonTradingLoanRelationshipCredits",
@@ -325,6 +330,8 @@ const ANSWER_FIELDS = {
     "period.periodEnd",
     "period.periodStart",
     "sourceFileName",
+    "sideUnclear",
+    "workbookDifferences",
   ],
   list_accounts_receipts: [
     "more",

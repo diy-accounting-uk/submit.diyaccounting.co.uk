@@ -31,6 +31,7 @@ const FIGURES_FIELDS = [
   "depreciation",
   "amortisation",
   "entertaining",
+  "lossOnAssetsSold",
   "annualInvestmentAllowance",
   "mainPoolAllowances",
   "mainPoolBalancingCharges",

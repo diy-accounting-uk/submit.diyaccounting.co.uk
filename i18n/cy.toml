@@ -14839,8 +14839,8 @@ hash = "9e4880c56bd2"
 cy = '''Elw neu golled wedi’i addasu yn y cyfrifiant'''
 
 [strings."ch.ct.worked-adjusted-rule"]
-hash = "28a6be2264a4"
-cy = '''Elw yn ôl y cyfrifon, llai llog banc, adio dibrisiant, amorteiddiad, adloniant a rhoddion, llai lwfansau cyfalaf. Mae colled yn ymddangos mewn cromfachau.'''
+hash = "b06cec30e652"
+cy = '''Elw yn ôl y cyfrifon, llai llog banc, adio dibrisiant, amorteiddiad, adloniant, colled ar asedau a werthwyd a rhoddion, llai lwfansau cyfalaf. Mae colled yn ymddangos mewn cromfachau.'''
 
 [strings."ch.ct.box-label"]
 hash = "510e5331202a"
@@ -16295,8 +16295,8 @@ cy = '''Mae blwch 4 yn rhestru cymdeithasau cydweithredol, clybiau chwaraeon ama
 # no HMRC Welsh found
 
 [strings."ch.ct600.associated-companies-hint"]
-hash = "281d22caadda"
-cy = '''Cwmnïau o dan reolaeth gyffredin gyda’r cwmni hwn. Rhowch 0 os nad oes rhai. Mae cyfnod sy’n pontio 1 Ebrill yn ffeilio’r un nifer ym mlychau 327 a 328.'''
+hash = "5db22169789b"
+cy = '''Cwmnïau o dan reolaeth gyffredin gyda’r cwmni hwn. Rhowch 0 os nad oes rhai. Mae cyfnod sy’n cwmpasu 1 Ebrill 2023 yn ffeilio’r un nifer ym mlychau 327 a 328.'''
 
 # no HMRC Welsh found
 
@@ -39731,22 +39731,6 @@ cy = '''blwch {box} yw {book} yn y llyfr ac roedd yn {link} yn y ddolen'''
 hash = "5ebd37d7a466"
 cy = '''Nid ffigurau’r llyfr DIYA-GL a ddaeth gyda’r ddolen oedd ffigurau’r ddolen, felly mae’r blychau’n dal rhai’r llyfr: {boxes}.'''
 
-[strings."itsa-fp-annual.pia-mixed"]
-hash = "6b6bacb51d8f"
-cy = '''Mae’r lwfans incwm eiddo ar gyfer eich holl eiddo neu ddim un ohonynt. Rydych yn ei hawlio ar gyfer {claimed}, ac yn hawlio lwfans arall neu addasiad defnydd preifat ar gyfer {others}. I’w gadw, dewiswch ‘Dim un’ ar gyfer {others} a chliriwch yr addasiad defnydd preifat. I’w ollwng, dewiswch ‘Dim un’ neu ‘Lwfansau wedi’u rhestru’ ar gyfer {claimed}.'''
-
-[strings."itsa.fp-books-days-of-year"]
-hash = "629a5fb4e502"
-cy = '''Mae blwyddyn eich llyfr DIYA-GL yn rhedeg o {start} i {end}, felly mae’r ffigurau hefyd yn cymryd y cofnodion hyn: {entries}.'''
-
-[strings."itsa.fp-books-uk-property"]
-hash = "6564c1d345c8"
-cy = '''Mae’r cofnodion hyn ar gyfrif eiddo tramor ac yn enwi eiddo yn y DU: {entries}. Yn eich llyfr DIYA-GL, symudwch bob un i gyfrif eiddo yn y DU neu dewiswch yr eiddo tramor y mae’n perthyn iddo, yna llwythwch y llyfr eto.'''
-
-[strings."itsa.fp-books-not-listed"]
-hash = "a75610b47dd7"
-cy = '''Mae’r cofnodion hyn yn enwi eiddo nad yw yn rhestr eiddo eich llyfr DIYA-GL: {entries}. Ychwanegwch yr eiddo at y rhestr neu dewiswch un sydd yno, yna llwythwch y llyfr eto.'''
-
 [strings."vat-submit.off-question"]
 hash = "d1936cceeb99"
 cy = '''Ni allwch gyflwyno: atebwch y cwestiwn am eich cofnodion yn gyntaf.'''
@@ -39860,14 +39844,6 @@ cy = '''{entry} ({reference} ar {day})'''
 [strings."itsa.fill-figure-place"]
 hash = "945ce4e4ad24"
 cy = '''{figure}, {place}'''
-
-[strings."mtd-calendar.sandbox-fills-from-your-records-for-5ad033"]
-hash = "5ad033fa3c64"
-cy = '''prawf (sandbox) <span class="calendar-date">yn llenwi o’ch cofnodion, ar gyfer hunangyflogaeth ac eiddo yn y DU a thramor</span>'''
-
-[strings."mtd-calendar.sandbox-self-employment-6f8ce1"]
-hash = "6f8ce1934e45"
-cy = '''prawf (sandbox) <span class="calendar-date">hunangyflogaeth</span>'''
 
 [strings."ch.books-ct-associated"]
 hash = "263800d82180"
@@ -40288,6 +40264,266 @@ cy = '''<strong>Cofnodion y gwnaethoch eu gwirio</strong>'''
 [strings."vat-submit.on-the-vat-flat-rate-or-b87dce"]
 hash = "b87dceb54d76"
 cy = '''Ar Gynllun Cyfradd Unffurf neu Gynllun Cyfrifyddu Arian Parod TAW? Darllenwch hyn cyn i chi gyflwyno'''
+
+[strings."ch.ct.line-loss-on-assets-sold"]
+hash = "cefa97a0856d"
+cy = '''Addasiadau, colled neu elw ar werthiant'''
+
+[strings."ch.ct600.loss-on-assets-sold"]
+hash = "cefa97a0856d"
+cy = '''Addasiadau, colled neu elw ar werthiant'''
+
+[strings."ch.ct600.loss-on-assets-sold-hint"]
+hash = "b49024033876"
+cy = '''Colled y cyfrifon ar yr asedau sefydlog a werthodd y cwmni, sy’n cael ei hychwanegu’n ôl. Rhowch arwydd minws o flaen elw, sy’n cael ei dynnu allan.'''
+
+[strings."ch.tax-difference.heading"]
+hash = "fcaaa034b5ff"
+cy = '''Lle nad yw’r Dreth Gorfforaeth yr un fath ag yn y daenlen'''
+
+[strings."ch.tax-difference.intro"]
+hash = "1c3a26985d2c"
+cy = '''Mae’r ffurflen yn defnyddio cyfrifiad treth Submit. Mae taenlen Company yn rhoi swm arall ar gyfer pob ffigur isod. Yna mae ffigur ar gyfer CThEF neu Dŷ’r Cwmnïau yn cael ei dalgrynnu i bunnoedd cyfan lle maent yn gofyn am hynny.'''
+
+[strings."ch.tax-difference.column-figure"]
+hash = "1f5be66894e5"
+cy = '''Ffigur'''
+
+[strings."ch.tax-difference.column-spreadsheet"]
+hash = "f3befcc6b14e"
+cy = '''Taenlen'''
+
+[strings."ch.tax-difference.column-form"]
+hash = "cf704bbfff31"
+cy = '''Y ffurflen hon'''
+
+[strings."ch.tax-difference.column-reason"]
+hash = "d3ae14a50bfe"
+cy = '''Pam'''
+
+[strings."ch.tax-difference.loss-on-assets-sold"]
+hash = "b5b4cb026dcb"
+cy = '''Colled neu elw ar asedau a werthwyd'''
+
+[strings."ch.tax-difference.donations"]
+hash = "01f8cebb365f"
+cy = '''Rhoddion i elusen a ychwanegwyd yn ôl'''
+
+[strings."ch.tax-difference.annual-investment-allowance"]
+hash = "14601134a94d"
+cy = '''Lwfans buddsoddi blynyddol'''
+
+[strings."ch.tax-difference.main-pool"]
+hash = "abf07d4eca1e"
+cy = '''Lwfansau’r brif gronfa'''
+
+[strings."ch.tax-difference.special-rate-pool"]
+hash = "281ed02bdbe5"
+cy = '''Lwfansau’r gronfa cyfradd arbennig'''
+
+[strings."ch.tax-difference.balancing-charges"]
+hash = "11dd7fa0d19e"
+cy = '''Taliadau mantoli'''
+
+[strings."ch.tax-difference.trading-profit"]
+hash = "d1d76ba87a66"
+cy = '''Elw masnachu'''
+
+[strings."ch.tax-difference.losses-brought-forward"]
+hash = "ea32fba47094"
+cy = '''Colledion blynyddoedd cynharach a ddefnyddiwyd'''
+
+[strings."ch.tax-difference.loss-against-profits"]
+hash = "3bbfef3f8b75"
+cy = '''Colled fasnachu a osodwyd yn erbyn elw arall'''
+
+[strings."ch.tax-difference.taxable-profits"]
+hash = "99db450c39b7"
+cy = '''Yr elw sy’n cael ei drethu'''
+
+[strings."ch.tax-difference.marginal-relief"]
+hash = "7e11b41987ef"
+cy = '''Rhyddhad ffiniol'''
+
+[strings."ch.tax-difference.corporation-tax"]
+hash = "2390d7d778d3"
+cy = '''Treth Gorfforaeth'''
+
+[strings."ch.tax-difference.deferred-tax"]
+hash = "bfc1413d90ac"
+cy = '''Darpariaeth treth ohiriedig'''
+
+[strings."ch.tax-difference.list"]
+hash = "1c088992cac5"
+cy = '''{first}, {last}'''
+
+[strings."ch.tax-difference.cause-assets"]
+hash = "8c6096f82024"
+cy = '''yr asedau a werthoch'''
+
+[strings."ch.tax-difference.cause-donations"]
+hash = "da31b8d242d8"
+cy = '''eich rhoddion i elusen'''
+
+[strings."ch.tax-difference.cause-allowances"]
+hash = "7b2b2fcc4447"
+cy = '''eich lwfansau cyfalaf'''
+
+[strings."ch.tax-difference.cause-earlier-losses"]
+hash = "cd8d06936c58"
+cy = '''eich colledion o flynyddoedd cynharach'''
+
+[strings."ch.tax-difference.cause-trading-loss"]
+hash = "eb092cf6b2b6"
+cy = '''y defnydd o’ch colled fasnachu'''
+
+[strings."ch.tax-difference.cause-taxed-profit"]
+hash = "9f291577c314"
+cy = '''yr elw sy’n cael ei drethu'''
+
+[strings."ch.tax-difference.cause-period-length"]
+hash = "984e4e6277ec"
+cy = '''hyd eich cyfnod cyfrifyddu'''
+
+[strings."ch.tax-difference.period-long"]
+hash = "6526e498811f"
+cy = '''mae eich cyfrifon yn cwmpasu mwy na deuddeg mis, felly maent yn gwneud mwy nag un cyfnod cyfrifyddu'''
+
+[strings."ch.tax-difference.period-short"]
+hash = "142463a235bb"
+cy = '''{days} diwrnod yw eich cyfnod cyfrifyddu, a dim ond ei gyfran o ffigurau blwyddyn y mae cyfnod o dan ddeuddeg mis yn ei chael'''
+
+[strings."ch.tax-difference.reason-loss-on-sale"]
+hash = "dca2eb3a0353"
+cy = '''Mae’r daenlen yn gadael y golled o {amount} ar asedau a werthoch yn yr elw y mae’n ei drethu, ond lwfansau cyfalaf yn unig sy’n rhoi rhyddhad am gost ased, felly mae’r golled yn cael ei hychwanegu’n ôl.'''
+
+[strings."ch.tax-difference.reason-gain-on-sale"]
+hash = "f009edc9ea18"
+cy = '''Mae’r daenlen yn gadael yr enillion o {amount} ar asedau a werthoch yn yr elw y mae’n ei drethu, ond mae’r gwerthiant eisoes yn dod oddi ar eich lwfansau cyfalaf, felly mae’r enillion yn cael eu tynnu allan.'''
+
+[strings."ch.tax-difference.reason-donations"]
+hash = "74b4848a309f"
+cy = '''Mae’r daenlen yn tynnu rhoddion i elusen oddi ar eich elw masnachu, ac mae’r Ffurflen Dreth yn eu tynnu oddi ar gyfanswm eich elw, mewn blwch eu hunain.'''
+
+[strings."ch.tax-difference.reason-allowance-limit"]
+hash = "f25a736ef243"
+cy = '''Mae’r daenlen yn rhoi’r lwfans buddsoddi blynyddol ar bopeth a brynoch, ond mae’n stopio ar £1,000,000 am flwyddyn.'''
+
+[strings."ch.tax-difference.reason-allowance-limit-part-year"]
+hash = "63014aa91b8c"
+cy = '''Mae’r daenlen yn rhoi’r lwfans buddsoddi blynyddol ar bopeth a brynoch, ond mae’n stopio ar £1,000,000 am flwyddyn, neu’r rhan o flwyddyn y mae cyfnod byrrach yn ei chwmpasu.'''
+
+[strings."ch.tax-difference.reason-pool-sale"]
+hash = "997dac681f92"
+cy = '''Mae’r daenlen yn cau lwfansau ased yn y flwyddyn yr ydych yn ei werthu, ond mae’r gyfraith yn rhoi eich asedau mewn un gronfa ac yn tynnu’r gwerthiant oddi ar y gronfa, ac mae gwerth yr hyn sydd ar ôl yn lleihau tra byddwch yn dal i fasnachu.'''
+
+[strings."ch.tax-difference.reason-pool-period"]
+hash = "d7c45cd198d0"
+cy = '''Mae’r daenlen yn cyfrifo lwfans blwyddyn gyfan, ond {period}.'''
+
+[strings."ch.tax-difference.reason-pool-special"]
+hash = "2462362515a1"
+cy = '''Mae’r daenlen yn lleihau gwerth pob ased ar y brif gyfradd, ac mae eich cofnodion yn rhoi ased yn y gronfa cyfradd arbennig, sydd â chyfradd is.'''
+
+[strings."ch.tax-difference.reason-pool-over-limit"]
+hash = "3b974fcd5c6a"
+cy = '''Mae’r hyn a warioch uwchlaw’r lwfans buddsoddi blynyddol yn mynd i’r gronfa ac yn cael lwfans yno.'''
+
+[strings."ch.tax-difference.reason-special-pool"]
+hash = "947443bf8c33"
+cy = '''Nid oes gan y daenlen gronfa cyfradd arbennig, ac mae eich cofnodion yn rhoi ased ynddi, lle mae ei werth yn lleihau ar y gyfradd is.'''
+
+[strings."ch.tax-difference.reason-balancing-charge"]
+hash = "4bb3add3cb38"
+cy = '''Mae’r daenlen yn codi tâl am werthiant yn erbyn yr un ased hwnnw, ond dim ond pan fydd eich gwerthiannau’n fwy na’r gronfa gyfan y mae’r gyfraith yn codi’r tâl, a byth ar fwy na chost yr ased.'''
+
+[strings."ch.tax-difference.reason-trading-profit"]
+hash = "b694742d9339"
+cy = '''Mae’r elw masnachu yn dilyn {causes}.'''
+
+[strings."ch.tax-difference.reason-earlier-losses"]
+hash = "b88cc29c4ba4"
+cy = '''Nid oes gan y daenlen le ar gyfer colledion blynyddoedd cynharach, ac rydych yn dweud bod gennych rai i’w gosod yn erbyn elw masnachu eleni.'''
+
+[strings."ch.tax-difference.reason-loss-follows"]
+hash = "648e86bb8410"
+cy = '''Mae’r golled a osodwyd yn erbyn eich elw arall yn dilyn {causes}.'''
+
+[strings."ch.tax-difference.reason-no-loss-claim"]
+hash = "bcfbda606c89"
+cy = '''Mae’r daenlen yn gosod colled fasnachu eleni yn erbyn eich llog, ond dewis y mae eich cwmni yn ei wneud drwy hawliad yw hynny, ac nid oes hawliad yma.'''
+
+[strings."ch.tax-difference.reason-taxed-profit"]
+hash = "3a316f40db7c"
+cy = '''Mae’r elw sy’n cael ei drethu yn dilyn {causes}.'''
+
+[strings."ch.tax-difference.reason-tax-period"]
+hash = "1fe9e9c34ca1"
+cy = '''Mae’r daenlen yn codi treth am un flwyddyn gyfan, ond {period}.'''
+
+[strings."ch.tax-difference.reason-associated-companies"]
+hash = "c8a4a4a5372a"
+cy = '''Mae’r terfynau ar gyfer y gyfradd is yn cael eu rhannu â chwmnïau cysylltiedig, ac rydych yn rhoi nifer gwahanol ohonynt i’r hyn sydd yn eich cofnodion.'''
+
+[strings."ch.tax-difference.reason-tax-follows"]
+hash = "1e771bcd904a"
+cy = '''Mae’r dreth yn dilyn yr elw sy’n cael ei drethu.'''
+
+[strings."ch.tax-difference.reason-deferred-tax"]
+hash = "58acc5883976"
+cy = '''Mae treth ohiriedig yn cael ei chyfrifo o’r hyn sydd ar ôl yn y cronfeydd at ddibenion treth ac o gyfradd dreth y flwyddyn, ac mae’r rheini’n wahanol yma.'''
+
+[strings."ch.books-side-none"]
+hash = "fc124069cf8d"
+cy = '''Na, llenwch y ffurflen gyda nhw fel gwerthiannau a phryniannau'''
+
+[strings."ch.books-side-refund"]
+hash = "9ce4fb3f8770"
+cy = '''Ie, peidiwch â llenwi dim'''
+
+[strings."ch.books-side-more"]
+hash = "00ebf8e66008"
+cy = '''Mae {count} arall.'''
+
+[strings."ch.tax-difference.reason-pool-period-part"]
+hash = "e9b22f21f1d5"
+cy = '''Mae’r daenlen yn cyfrifo lwfans blwyddyn gyfan, ond {period}, sef {amount} o’r gwahaniaeth.'''
+
+[strings."ch.tax-difference.reason-long-funding-lease"]
+hash = "3afe6ebb62c8"
+cy = '''Nid yw’r daenlen yn rhoi lwfans buddsoddi blynyddol ar ased yr ydych yn ei brydlesu, ond mae prydles ariannu hir yn rhoi’r lwfansau i’ch cwmni fel ei berchennog, ar {amount}.'''
+
+[strings."ch.tax-difference.claim-new-plant"]
+hash = "8fcd87c3ce2f"
+cy = '''Os oedd yr hyn a brynoch yn newydd ac nid yn ail-law, gall eich cwmni hawlio mwy: mae gwariant llawn yn rhoi 100% o beiriannau newydd, a 50% o beiriannau newydd yn y gronfa cyfradd arbennig. Nid yw eich cofnodion yn dweud beth oedd yn newydd, felly nid yw’r naill na’r llall yn cael ei hawlio yma.'''
+
+[strings."ch.tax-difference.claim-new-car"]
+hash = "dd83a684708d"
+cy = '''Os oedd car a brynoch yn newydd ac nad yw’n gollwng unrhyw allyriadau, gall eich cwmni hawlio 100% o’i gost. Nid yw eich cofnodion yn dweud hynny, felly nid yw’n cael ei hawlio yma.'''
+
+[strings."itsa-fp-annual.pia-mixed"]
+hash = "6b6bacb51d8f"
+cy = '''Mae’r lwfans incwm eiddo ar gyfer eich holl eiddo neu ddim un ohonynt. Rydych yn ei hawlio ar gyfer {claimed}, ac yn hawlio lwfans arall neu addasiad defnydd preifat ar gyfer {others}. I’w gadw, dewiswch ‘Dim un’ ar gyfer {others} a chliriwch yr addasiad defnydd preifat. I’w ollwng, dewiswch ‘Dim un’ neu ‘Lwfansau wedi’u rhestru’ ar gyfer {claimed}.'''
+
+[strings."itsa.fp-books-days-of-year"]
+hash = "629a5fb4e502"
+cy = '''Mae blwyddyn eich llyfr DIYA-GL yn rhedeg o {start} i {end}, felly mae’r ffigurau hefyd yn cymryd y cofnodion hyn: {entries}.'''
+
+[strings."itsa.fp-books-uk-property"]
+hash = "6564c1d345c8"
+cy = '''Mae’r cofnodion hyn ar gyfrif eiddo tramor ac yn enwi eiddo yn y DU: {entries}. Yn eich llyfr DIYA-GL, symudwch bob un i gyfrif eiddo yn y DU neu dewiswch yr eiddo tramor y mae’n perthyn iddo, yna llwythwch y llyfr eto.'''
+
+[strings."itsa.fp-books-not-listed"]
+hash = "a75610b47dd7"
+cy = '''Mae’r cofnodion hyn yn enwi eiddo nad yw yn rhestr eiddo eich llyfr DIYA-GL: {entries}. Ychwanegwch yr eiddo at y rhestr neu dewiswch un sydd yno, yna llwythwch y llyfr eto.'''
+
+[strings."mtd-calendar.sandbox-fills-from-your-records-for-5ad033"]
+hash = "5ad033fa3c64"
+cy = '''prawf (sandbox) <span class="calendar-date">yn llenwi o’ch cofnodion, ar gyfer hunangyflogaeth ac eiddo yn y DU a thramor</span>'''
+
+[strings."mtd-calendar.sandbox-self-employment-6f8ce1"]
+hash = "6f8ce1934e45"
+cy = '''prawf (sandbox) <span class="calendar-date">hunangyflogaeth</span>'''
 
 [strings."itsa.se-source-records"]
 hash = "bc8f04d755fd"

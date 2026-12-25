@@ -67,7 +67,7 @@ for (const form of ["micro", "small", "tax"]) {
     await open(page, form);
     await fill(page, bookFile(trading));
     await choose(page, Buffer.from("{}"), "second.json");
-    await expect(page.locator("#booksImportStatus")).toContainText("second.json", { timeout: 20_000 });
+    await expect(page.locator("#booksImportStatus")).toContainText("second.json filled nothing", { timeout: 20_000 });
     const left = await page.locator(form === "micro" ? "#currentCurrentAssets" : "#currentTurnover").inputValue();
     expect(Number(left.replaceAll(",", ""))).toBe(0);
   });

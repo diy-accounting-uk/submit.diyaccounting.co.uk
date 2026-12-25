@@ -8,8 +8,7 @@
 import { describe, test, expect, beforeAll } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { loadDiyaGlData } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-loader.js";
-import { calculatedResultsFor } from "@diy-accounting-uk/diya-gl/dist/app/bin/export.js";
-import { loadTaxDataForBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
+import { companyBookResults } from "@app/services/companyBookResults.js";
 import { ct600FiguresFromResults } from "@app/services/ct600Figures.js";
 import { deriveSmallCompanyAccounts } from "@app/services/smallCompanyAccounts.js";
 import { LARGEST_FORM_BODIES, LARGEST_CODES_ENTRY_BODY } from "@app/test-helpers/largestFormBodies.js";
@@ -63,7 +62,8 @@ let sizes;
 beforeAll(async () => {
   const { book, lines } = loadDiyaGlData("fixtures/diya-gl/precision-code-ltd");
   const accounts = await deriveSmallCompanyAccounts({ book, lines });
-  const figures = ct600FiguresFromResults(calculatedResultsFor(book, lines, await loadTaxDataForBook(book)), accounts);
+  const { results, companyTax } = await companyBookResults(book, lines);
+  const figures = ct600FiguresFromResults(results, accounts, companyTax);
   const accountingPolicies = "A sentence of the accounts' policies. ".repeat(40);
   const values = { ...formEntriesFromBook(figures, { ...accounts, tradeName: accounts.companyName }), accountingPolicies };
   const company = {

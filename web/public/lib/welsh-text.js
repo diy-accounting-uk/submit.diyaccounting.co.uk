@@ -803,6 +803,9 @@ window.WELSH_TEXT = {
     "Mae’r cwmni yn {file} dros y terfynau ar gyfer cwmni bach, ac mae Submit yn ffeilio cyfrifon micro-endidau a chwmnïau bach yn unig. Ni lenwyd dim. Yn y flwyddyn gyntaf dros y terfynau, mae cwmni a oedd yn fach y llynedd yn dal yn fach: os yw eich cwmni chi felly, teipiwch ei ffigurau yn y ffurflen cyfrifon cwmni bach.",
   "ch.books-over-micro-file":
     "Mae’r cwmni yn {file} dros y terfynau ar gyfer micro-endid eleni, neu roedd drostynt y llynedd. Ffeiliwch gyfrifon cwmni bach, oni bai ei fod yn ficro-endid y llynedd ac mai dyma ei flwyddyn gyntaf dros y terfynau.",
+  "ch.books-side-more": "Mae {count} arall.",
+  "ch.books-side-none": "Na, llenwch y ffurflen gyda nhw fel gwerthiannau a phryniannau",
+  "ch.books-side-refund": "Ie, peidiwch â llenwi dim",
   "ch.books.add-capital": "Ychwanegu’r cyfranddalwyr a’r cyfalaf",
   "ch.books.auth-code": "Cod dilysu’r cwmni (dewisol)",
   "ch.books.auth-code-hint":
@@ -1290,6 +1293,7 @@ window.WELSH_TEXT = {
   "ch.ct.line-loan-credits": "Addasiadau, credydau perthnasoedd benthyciadau nad ydynt yn ymwneud â masnachu yn ôl y cyfrifon",
   "ch.ct.line-long-adjusted": "Elw wedi’i addasu ar gyfer {days} diwrnod y cyfnod cyfrifon",
   "ch.ct.line-long-apportionment": "Dosrannu amser: {days} o {whole} diwrnod",
+  "ch.ct.line-loss-on-assets-sold": "Addasiadau, colled neu elw ar werthiant",
   "ch.ct.line-profit-per-accounts": "Elw neu golled cyn treth yn ôl y cyfrifon",
   "ch.ct.line-time-apportionment": "Dosrannu amser",
   "ch.ct.line-total-allowances": "Llai: cyfanswm y lwfansau cyfalaf",
@@ -1535,7 +1539,7 @@ window.WELSH_TEXT = {
     "Mae Tŷ’r Cwmnïau yn cyhoeddi’r hyn y mae’n ei gael. Mae cyfrifon wedi’u ffiledu (filleted) yn gadael y cyfrif elw a cholled ac adroddiad y cyfarwyddwyr allan o’r copi cyhoeddus. Mae CThEF yn cael y cyfrifon llawn y naill ffordd neu’r llall.",
   "ch.ct.worked-adjusted": "Elw neu golled wedi’i addasu yn y cyfrifiant",
   "ch.ct.worked-adjusted-rule":
-    "Elw yn ôl y cyfrifon, llai llog banc, adio dibrisiant, amorteiddiad, adloniant a rhoddion, llai lwfansau cyfalaf. Mae colled yn ymddangos mewn cromfachau.",
+    "Elw yn ôl y cyfrifon, llai llog banc, adio dibrisiant, amorteiddiad, adloniant, colled ar asedau a werthwyd a rhoddion, llai lwfansau cyfalaf. Mae colled yn ymddangos mewn cromfachau.",
   "ch.ct.worked-empty": "Llenwch y cyfnod a’r cyfrifon ac mae’r dreth yn ymddangos yma.",
   "ch.ct.worked-heading": "Y dreth wedi’i chyfrifo o’ch atebion",
   "ch.ct.worked-hint": "Mae’r blychau hyn yn cael eu cyfrifo ac ni allwch deipio ynddynt. Mae pob un yn dangos y rheol sy’n ei roi.",
@@ -1572,7 +1576,7 @@ window.WELSH_TEXT = {
   "ch.ct600.asset-disposals": "Gwarediadau (cost)",
   "ch.ct600.asset-disposals-hint": "Cost wreiddiol asedau’r dosbarth hwn a werthwyd neu a sgrapiwyd yn y cyfnod.",
   "ch.ct600.associated-companies-hint":
-    "Cwmnïau o dan reolaeth gyffredin gyda’r cwmni hwn. Rhowch 0 os nad oes rhai. Mae cyfnod sy’n pontio 1 Ebrill yn ffeilio’r un nifer ym mlychau 327 a 328.",
+    "Cwmnïau o dan reolaeth gyffredin gyda’r cwmni hwn. Rhowch 0 os nad oes rhai. Mae cyfnod sy’n cwmpasu 1 Ebrill 2023 yn ffeilio’r un nifer ym mlychau 327 a 328.",
   "ch.ct600.average-employees": "Nifer cyfartalog y gweithwyr yn ystod y cyfnod",
   "ch.ct600.average-employees-hint":
     "Nifer cyfartalog y bobl a gyflogodd y cwmni yn y cyfnod, gan gynnwys cyfarwyddwyr. Rhowch 0 os nad oes neb.",
@@ -1786,6 +1790,9 @@ window.WELSH_TEXT = {
   "ch.ct600.loss-carried-back": "Colled fasnachu a gariwyd yn ôl i’r cyfnod blaenorol",
   "ch.ct600.loss-carried-back-hint":
     "Hawliad yn erbyn elw’r 12 mis cyn y cyfnod hwn. Mae’n rhoi ad-daliad o Dreth Gorfforaeth, a ddangosir gyda’r dreth a gyfrifwyd. Gadewch ar 0 i gario’r golled ymlaen.",
+  "ch.ct600.loss-on-assets-sold": "Addasiadau, colled neu elw ar werthiant",
+  "ch.ct600.loss-on-assets-sold-hint":
+    "Colled y cyfrifon ar yr asedau sefydlog a werthodd y cwmni, sy’n cael ei hychwanegu’n ôl. Rhowch arwydd minws o flaen elw, sy’n cael ei dynnu allan.",
   "ch.ct600.loss-outside-uk":
     "Mae’r fasnach yn cael ei chynnal yn gyfan gwbl y tu allan i’r DU (mae colled yn mynd ym mlwch 790, nid blwch 780)",
   "ch.ct600.loss-outside-uk-hint":
@@ -3149,6 +3156,79 @@ window.WELSH_TEXT = {
   "ch.status.registered": "Cofrestredig",
   "ch.status.removed": "Wedi’i dynnu",
   "ch.status.voluntary-arrangement": "Trefniant gwirfoddol",
+  "ch.tax-difference.annual-investment-allowance": "Lwfans buddsoddi blynyddol",
+  "ch.tax-difference.balancing-charges": "Taliadau mantoli",
+  "ch.tax-difference.cause-allowances": "eich lwfansau cyfalaf",
+  "ch.tax-difference.cause-assets": "yr asedau a werthoch",
+  "ch.tax-difference.cause-donations": "eich rhoddion i elusen",
+  "ch.tax-difference.cause-earlier-losses": "eich colledion o flynyddoedd cynharach",
+  "ch.tax-difference.cause-period-length": "hyd eich cyfnod cyfrifyddu",
+  "ch.tax-difference.cause-taxed-profit": "yr elw sy’n cael ei drethu",
+  "ch.tax-difference.cause-trading-loss": "y defnydd o’ch colled fasnachu",
+  "ch.tax-difference.claim-new-car":
+    "Os oedd car a brynoch yn newydd ac nad yw’n gollwng unrhyw allyriadau, gall eich cwmni hawlio 100% o’i gost. Nid yw eich cofnodion yn dweud hynny, felly nid yw’n cael ei hawlio yma.",
+  "ch.tax-difference.claim-new-plant":
+    "Os oedd yr hyn a brynoch yn newydd ac nid yn ail-law, gall eich cwmni hawlio mwy: mae gwariant llawn yn rhoi 100% o beiriannau newydd, a 50% o beiriannau newydd yn y gronfa cyfradd arbennig. Nid yw eich cofnodion yn dweud beth oedd yn newydd, felly nid yw’r naill na’r llall yn cael ei hawlio yma.",
+  "ch.tax-difference.column-figure": "Ffigur",
+  "ch.tax-difference.column-form": "Y ffurflen hon",
+  "ch.tax-difference.column-reason": "Pam",
+  "ch.tax-difference.column-spreadsheet": "Taenlen",
+  "ch.tax-difference.corporation-tax": "Treth Gorfforaeth",
+  "ch.tax-difference.deferred-tax": "Darpariaeth treth ohiriedig",
+  "ch.tax-difference.donations": "Rhoddion i elusen a ychwanegwyd yn ôl",
+  "ch.tax-difference.heading": "Lle nad yw’r Dreth Gorfforaeth yr un fath ag yn y daenlen",
+  "ch.tax-difference.intro":
+    "Mae’r ffurflen yn defnyddio cyfrifiad treth Submit. Mae taenlen Company yn rhoi swm arall ar gyfer pob ffigur isod. Yna mae ffigur ar gyfer CThEF neu Dŷ’r Cwmnïau yn cael ei dalgrynnu i bunnoedd cyfan lle maent yn gofyn am hynny.",
+  "ch.tax-difference.list": "{first}, {last}",
+  "ch.tax-difference.loss-against-profits": "Colled fasnachu a osodwyd yn erbyn elw arall",
+  "ch.tax-difference.loss-on-assets-sold": "Colled neu elw ar asedau a werthwyd",
+  "ch.tax-difference.losses-brought-forward": "Colledion blynyddoedd cynharach a ddefnyddiwyd",
+  "ch.tax-difference.main-pool": "Lwfansau’r brif gronfa",
+  "ch.tax-difference.marginal-relief": "Rhyddhad ffiniol",
+  "ch.tax-difference.period-long": "mae eich cyfrifon yn cwmpasu mwy na deuddeg mis, felly maent yn gwneud mwy nag un cyfnod cyfrifyddu",
+  "ch.tax-difference.period-short":
+    "{days} diwrnod yw eich cyfnod cyfrifyddu, a dim ond ei gyfran o ffigurau blwyddyn y mae cyfnod o dan ddeuddeg mis yn ei chael",
+  "ch.tax-difference.reason-allowance-limit":
+    "Mae’r daenlen yn rhoi’r lwfans buddsoddi blynyddol ar bopeth a brynoch, ond mae’n stopio ar £1,000,000 am flwyddyn.",
+  "ch.tax-difference.reason-allowance-limit-part-year":
+    "Mae’r daenlen yn rhoi’r lwfans buddsoddi blynyddol ar bopeth a brynoch, ond mae’n stopio ar £1,000,000 am flwyddyn, neu’r rhan o flwyddyn y mae cyfnod byrrach yn ei chwmpasu.",
+  "ch.tax-difference.reason-associated-companies":
+    "Mae’r terfynau ar gyfer y gyfradd is yn cael eu rhannu â chwmnïau cysylltiedig, ac rydych yn rhoi nifer gwahanol ohonynt i’r hyn sydd yn eich cofnodion.",
+  "ch.tax-difference.reason-balancing-charge":
+    "Mae’r daenlen yn codi tâl am werthiant yn erbyn yr un ased hwnnw, ond dim ond pan fydd eich gwerthiannau’n fwy na’r gronfa gyfan y mae’r gyfraith yn codi’r tâl, a byth ar fwy na chost yr ased.",
+  "ch.tax-difference.reason-deferred-tax":
+    "Mae treth ohiriedig yn cael ei chyfrifo o’r hyn sydd ar ôl yn y cronfeydd at ddibenion treth ac o gyfradd dreth y flwyddyn, ac mae’r rheini’n wahanol yma.",
+  "ch.tax-difference.reason-donations":
+    "Mae’r daenlen yn tynnu rhoddion i elusen oddi ar eich elw masnachu, ac mae’r Ffurflen Dreth yn eu tynnu oddi ar gyfanswm eich elw, mewn blwch eu hunain.",
+  "ch.tax-difference.reason-earlier-losses":
+    "Nid oes gan y daenlen le ar gyfer colledion blynyddoedd cynharach, ac rydych yn dweud bod gennych rai i’w gosod yn erbyn elw masnachu eleni.",
+  "ch.tax-difference.reason-gain-on-sale":
+    "Mae’r daenlen yn gadael yr enillion o {amount} ar asedau a werthoch yn yr elw y mae’n ei drethu, ond mae’r gwerthiant eisoes yn dod oddi ar eich lwfansau cyfalaf, felly mae’r enillion yn cael eu tynnu allan.",
+  "ch.tax-difference.reason-long-funding-lease":
+    "Nid yw’r daenlen yn rhoi lwfans buddsoddi blynyddol ar ased yr ydych yn ei brydlesu, ond mae prydles ariannu hir yn rhoi’r lwfansau i’ch cwmni fel ei berchennog, ar {amount}.",
+  "ch.tax-difference.reason-loss-follows": "Mae’r golled a osodwyd yn erbyn eich elw arall yn dilyn {causes}.",
+  "ch.tax-difference.reason-loss-on-sale":
+    "Mae’r daenlen yn gadael y golled o {amount} ar asedau a werthoch yn yr elw y mae’n ei drethu, ond lwfansau cyfalaf yn unig sy’n rhoi rhyddhad am gost ased, felly mae’r golled yn cael ei hychwanegu’n ôl.",
+  "ch.tax-difference.reason-no-loss-claim":
+    "Mae’r daenlen yn gosod colled fasnachu eleni yn erbyn eich llog, ond dewis y mae eich cwmni yn ei wneud drwy hawliad yw hynny, ac nid oes hawliad yma.",
+  "ch.tax-difference.reason-pool-over-limit":
+    "Mae’r hyn a warioch uwchlaw’r lwfans buddsoddi blynyddol yn mynd i’r gronfa ac yn cael lwfans yno.",
+  "ch.tax-difference.reason-pool-period": "Mae’r daenlen yn cyfrifo lwfans blwyddyn gyfan, ond {period}.",
+  "ch.tax-difference.reason-pool-period-part":
+    "Mae’r daenlen yn cyfrifo lwfans blwyddyn gyfan, ond {period}, sef {amount} o’r gwahaniaeth.",
+  "ch.tax-difference.reason-pool-sale":
+    "Mae’r daenlen yn cau lwfansau ased yn y flwyddyn yr ydych yn ei werthu, ond mae’r gyfraith yn rhoi eich asedau mewn un gronfa ac yn tynnu’r gwerthiant oddi ar y gronfa, ac mae gwerth yr hyn sydd ar ôl yn lleihau tra byddwch yn dal i fasnachu.",
+  "ch.tax-difference.reason-pool-special":
+    "Mae’r daenlen yn lleihau gwerth pob ased ar y brif gyfradd, ac mae eich cofnodion yn rhoi ased yn y gronfa cyfradd arbennig, sydd â chyfradd is.",
+  "ch.tax-difference.reason-special-pool":
+    "Nid oes gan y daenlen gronfa cyfradd arbennig, ac mae eich cofnodion yn rhoi ased ynddi, lle mae ei werth yn lleihau ar y gyfradd is.",
+  "ch.tax-difference.reason-tax-follows": "Mae’r dreth yn dilyn yr elw sy’n cael ei drethu.",
+  "ch.tax-difference.reason-tax-period": "Mae’r daenlen yn codi treth am un flwyddyn gyfan, ond {period}.",
+  "ch.tax-difference.reason-taxed-profit": "Mae’r elw sy’n cael ei drethu yn dilyn {causes}.",
+  "ch.tax-difference.reason-trading-profit": "Mae’r elw masnachu yn dilyn {causes}.",
+  "ch.tax-difference.special-rate-pool": "Lwfansau’r gronfa cyfradd arbennig",
+  "ch.tax-difference.taxable-profits": "Yr elw sy’n cael ei drethu",
+  "ch.tax-difference.trading-profit": "Elw masnachu",
   "ch.type.charitable-incorporated-organisation": "Sefydliad corfforedig elusennol",
   "ch.type.european-public-limited-liability-company-se": "Cwmni atebolrwydd cyfyngedig cyhoeddus Ewropeaidd (SE)",
   "ch.type.industrial-and-provident-society": "Cymdeithas ddiwydiannol a darbodus",

@@ -14,11 +14,11 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { calculatedResultsFor } from "@diy-accounting-uk/diya-gl/dist/app/bin/export.js";
 import { decodeBookFragment } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-link.js";
 import { diyaGlToScenario } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-loader.js";
-import { loadTaxDataForBook, productOf } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
+import { productOf } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
 
+import { companyBookResults } from "../../app/services/companyBookResults.js";
 import { buildMicroEntityAccounts } from "../../app/services/microEntityAccountsIxbrl.js";
 import {
   BALANCE_SHEET_LINES,
@@ -61,7 +61,7 @@ describe("derive_micro_entity_accounts", () => {
       beforeAll(async () => {
         session = createSession();
         await openBook(session, { path: join(FIXTURES, example.dir) });
-        results = calculatedResultsFor(session.book, session.lines, await loadTaxDataForBook(session.book));
+        ({ results } = await companyBookResults(session.book, session.lines));
         opening = diyaGlToScenario(session.book, session.lines, productOf(session.book)).opening_balance;
         answer = await deriveMicroEntityAccounts(session);
       });
@@ -82,8 +82,9 @@ describe("derive_micro_entity_accounts", () => {
         const year = answer.balanceSheet.currentYear;
         expect(Object.keys(year).sort()).toEqual([...BALANCE_SHEET_LINES].sort());
         expect(year.fixedAssets).toBe(Math.round(sheet.F6));
-        expect(year.currentAssets).toBe(Math.round(sheet.E13));
-        expect(year.creditorsWithinOneYear).toBe(Math.round(sheet.E20));
+        // A line with pence can stand on its other pound, so that the reserve is the one the profit and loss account leads to.
+        expect(Math.abs(year.currentAssets - sheet.E13)).toBeLessThan(1);
+        expect(Math.abs(year.creditorsWithinOneYear - sheet.E20)).toBeLessThan(1);
         expect(year.creditorsAfterOneYear).toBe(Math.round(sheet.F31) || 0);
         expect(year.calledUpShareCapital).toBe(Math.round(sheet.F36));
         expect(Math.abs(year.capitalAndReserves - sheet.F39)).toBeLessThan(2.5);
@@ -230,7 +231,7 @@ describe("derive_micro_entity_accounts", () => {
 });
 
 describe("derive_company_tax_return", () => {
-  it("answers the figures file the Company Tax Return card reads, from the book's own working sheet", async () => {
+  it("answers the figures file the Company Tax Return card reads, from the package's Corporation Tax computation", async () => {
     const session = createSession();
     await openBook(session, { path: join(FIXTURES, EXAMPLES[0].dir) });
     const answer = await deriveCompanyTaxReturn(session);
@@ -241,6 +242,7 @@ describe("derive_company_tax_return", () => {
     expect(answer.figures.depreciation).toBe(1200);
     expect(answer.figures.workingSheet.tradingProfit).toBe(7969);
     expect(answer.figures.profitAndLoss.current).toBeDefined();
+    expect(answer.workbookDifferences).toEqual([]);
   });
 
   it("writes the answer as JSON when given a path", async () => {
@@ -251,6 +253,12 @@ describe("derive_company_tax_return", () => {
     expect(answer.path).toBe(path);
     const written = JSON.parse(readFileSync(path, "utf8"));
     expect(written.kind).toBe("ct600");
+    expect(written.workbookDifferences).toContainEqual({
+      figure: "corporationTax",
+      workbook: 29263.56,
+      amount: 31774.9,
+      reason: "The tax follows the profit that is taxed.",
+    });
     expect(written.path).toBeUndefined();
   });
 

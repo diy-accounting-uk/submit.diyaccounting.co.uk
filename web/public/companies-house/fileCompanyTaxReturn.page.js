@@ -62,7 +62,6 @@ import {
   microId,
   noteId,
   noteSheetCell,
-  parsePounds,
   profitAndLossId,
   regimeOf,
   repaymentId,
@@ -70,6 +69,8 @@ import {
   reviewAnswers,
   targetOfModelProblem,
 } from "../lib/ct600-fields.js";
+import { parsePounds } from "../lib/pounds.js";
+import { BOOK_TAX_ANSWERS, followBookTax } from "../lib/company-tax-follow.js";
 import "../lib/guard-once.js";
 import { applyComparativesRule, companyFromProfile } from "../lib/first-accounts.js";
 import { hasRegisterEntry, labelWithReference, noteOf, sourceDisclosure } from "../lib/field-detail.js";
@@ -89,7 +90,7 @@ import {
 } from "../lib/company-tax-second-return.js";
 import { canSendAgain, isSettled, noAnswerText, returnStatusWord, returnWaitText } from "../lib/company-tax-wait.js";
 import { noTokensText } from "../lib/accounts-filing-failure.js";
-import { longDateText, returnDueDate, taxDueDate } from "../lib/long-period.js";
+import { addDays, isIsoDate, longDateText, returnDueDate, taxDueDate } from "../lib/long-period.js";
 import { SECTION_413_URL, followedTerms } from "../lib/advance-terms.js";
 import { STANDARD_WORDING_FIELDS, offerStandardWordings } from "../lib/standard-wording.js";
 import {
@@ -199,6 +200,8 @@ const state = {
   touched: new Set(),
   edited: new Set(),
   workingSheet: undefined,
+  followAnswers: undefined,
+  following: undefined,
   problems: [],
 };
 
@@ -937,7 +940,10 @@ function allowanceClasses(fields) {
     }),
   );
   const ungrouped = [...byId].filter(([id]) => !ALLOWANCE_CLASSES.some(({ ids }) => ids.includes(id))).map(([, group]) => group);
-  return [fold("foldAllowances", SECTION_TITLE.allowances, [...grouped, ...ungrouped])];
+  return [
+    create("p", { id: "allowancesBookNote", class: "hint", hidden: "" }),
+    fold("foldAllowances", SECTION_TITLE.allowances, [...grouped, ...ungrouped]),
+  ];
 }
 
 // --- Folds: a block most returns leave at 0, closed until it holds an answer ----------------------
@@ -1282,6 +1288,7 @@ function renderForm() {
   state.touched = new Set();
   state.edited = new Set();
   state.workingSheet = undefined;
+  state.followAnswers = undefined;
   applyRegime();
   setDefaults();
   refresh();
@@ -1628,10 +1635,6 @@ function today() {
   return new Date().toISOString().slice(0, 10);
 }
 
-function isIsoDate(text) {
-  return /^\d{4}-\d{2}-\d{2}$/.test(text ?? "") && !Number.isNaN(Date.parse(text));
-}
-
 // The terms of an advance to a director: a common arrangement while the advance has an amount and
 // the field is empty, until the customer types in it. The amount owed at the end is worked out for
 // micro-entity accounts and is the balance sheet's amount owed by directors for small company ones.
@@ -1933,7 +1936,7 @@ function workedItems(derived) {
       `£${formatPounds(derived.computationLines.adjustedProfit)}`,
       siteText(
         "ch.ct.worked-adjusted-rule",
-        "Profit per the accounts, less bank interest, plus depreciation, amortisation, entertaining and donations, less capital allowances. A loss shows in brackets.",
+        "Profit per the accounts, less bank interest, plus depreciation, amortisation, entertaining, a loss on assets sold and donations, less capital allowances. A loss shows in brackets.",
       ),
     ),
   ];
@@ -2287,7 +2290,7 @@ function periodHintText(id, period) {
   }
   const data = taxDataByYear();
   const years = new Map();
-  for (let day = period.periodStart; day <= period.periodEnd; day = addDay(day))
+  for (let day = period.periodStart; day <= period.periodEnd; day = addDays(day, 1))
     years.set(financialYearOf(day), (years.get(financialYearOf(day)) ?? 0) + 1);
   const rates = [...years].map(([year, days]) => ({ year, days, rate: data[year]?.capital_allowances?.writing_down_allowance_main }));
   if (rates.some(({ rate }) => rate === undefined)) return "";
@@ -2304,12 +2307,6 @@ function periodHintText(id, period) {
       rate: percentText(hybrid),
     },
   );
-}
-
-function addDay(isoDate) {
-  const date = new Date(`${isoDate}T00:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + 1);
-  return date.toISOString().slice(0, 10);
 }
 
 // A period of account over 12 months shows its panel, the second column of each per-period field, the donations paid and the second set of loans.
@@ -2385,6 +2382,7 @@ function handleFormInput(event) {
   if (control.id === "periodStart") toggleSections();
   setDefaults();
   refresh();
+  if (event.isTrusted && BOOK_TAX_ANSWERS.includes(control.id)) followBookTax(state, readValues(), refresh);
   answersSaver.schedule();
 }
 
@@ -2442,9 +2440,11 @@ function mountBooksCard() {
     clientId: () => agentClient?.clientId,
     lookUpCompany,
     filingUnderWay: () => Boolean(readSavedJoint()),
-    onFilled: (workingSheet) => {
+    onFilled: (workingSheet, followAnswers) => {
       state.workingSheet = workingSheet;
+      state.followAnswers = followAnswers;
       refresh();
+      followBookTax(state, readValues(), refresh);
     },
   });
 }
@@ -2924,6 +2924,7 @@ async function handleReturnFormSubmit(event) {
   window.hideStatus();
   try {
     await ensureBundle();
+    await state.following;
     for (const target of state.targets) state.touched.add(target);
     refresh();
     if (state.problems.length > 0) {
@@ -3646,6 +3647,7 @@ function readSavedJoint() {
 }
 
 function fillValues(values) {
+  state.followAnswers = undefined;
   for (const part of PARTS) {
     const missingRow = (numbers, container, attribute) =>
       numbers.find((row) => !element(container).querySelector(`[${attribute}="${row}"]`));

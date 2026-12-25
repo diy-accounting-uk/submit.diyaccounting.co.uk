@@ -67,6 +67,8 @@ const LIBRARIES = [
   "balance-sheet-headings.js",
   "micro-profit-and-loss.js",
   "company-size.js",
+  "company-tax-differences.js",
+  "pounds.js",
   "long-period.js",
   "accounts-revision.js",
   "first-accounts.js",

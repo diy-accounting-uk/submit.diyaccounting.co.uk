@@ -236,6 +236,9 @@ const MICRO_ENTITY_FIGURE_NAMES = [
   "dormant",
   "profitAndLoss",
   "balanceSheet",
+  "workbookDifferences",
+  "sideUnclear",
+  "sideUnclearCount",
 ];
 const SMALL_COMPANY_FIGURE_NAMES = [
   "companyNumber",
@@ -249,14 +252,25 @@ const SMALL_COMPANY_FIGURE_NAMES = [
   "profitAndLossFormat2",
   "balanceSheet",
   "fixedAssetNote",
+  "workbookDifferences",
+  "sideUnclear",
+  "sideUnclearCount",
 ];
+
+// A link carries the first entries on the side of a refund and the count of them all, so that it stays short enough to open.
+const MOST_UNCLEAR_IN_A_LINK = 20;
+
+function withUnclearEntriesCapped({ sideUnclear, ...answer }) {
+  if (sideUnclear.length === 0) return answer;
+  return { ...answer, sideUnclear: sideUnclear.slice(0, MOST_UNCLEAR_IN_A_LINK), sideUnclearCount: sideUnclear.length };
+}
 
 function pick(accounts, names) {
   return Object.fromEntries(names.filter((name) => accounts[name] !== undefined).map((name) => [name, accounts[name]]));
 }
 
 async function accountsHandoff(session, { kind, formPath, accounts, names }) {
-  const figures = pick(accounts, names);
+  const figures = pick(withUnclearEntriesCapped(accounts), names);
   const period = { periodStart: accounts.periodStart, periodEnd: accounts.periodEnd };
   const link = handoffLink(
     formPath,
@@ -313,6 +327,6 @@ export async function prepareSmallCompanyAccounts(session) {
  */
 export async function prepareCompanyTaxReturn(session) {
   const { entity, ...handoff } = await deriveCompanyTaxReturn(session, {});
-  const link = handoffLink(COMPANY_TAX_RETURN_FORM_PATH, sampleMarked(session, handoff), session.client);
+  const link = handoffLink(COMPANY_TAX_RETURN_FORM_PATH, sampleMarked(session, withUnclearEntriesCapped(handoff)), session.client);
   return { link, entity, period: handoff.period, instruction: instructionFor(session, COMPANY_TAX_RETURN_FILING_SENTENCE) };
 }

@@ -7,8 +7,7 @@ import { describe, test, expect, beforeAll } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { loadDiyaGlData } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-loader.js";
-import { calculatedResultsFor } from "@diy-accounting-uk/diya-gl/dist/app/bin/export.js";
-import { loadTaxDataForBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
+import { companyBookResults } from "@app/services/companyBookResults.js";
 import { deriveCt600FromFigures, validateCt600Figures, ct600FiguresFromResults } from "@app/services/ct600Figures.js";
 import { ACCOUNTING_PERIOD_FIELDS, deriveLongPeriodReturns } from "@app/services/ct600LongPeriod.js";
 import { ltdTaxDataForPeriodEnd } from "@app/services/ct600Xml.js";
@@ -56,12 +55,12 @@ import {
   formEntriesFromBook,
   formProblems,
   loansFromValues,
-  parsePounds,
   rateFromPercent,
   requestFigures,
   reviewAnswers,
   targetOfModelProblem,
 } from "../public/lib/ct600-fields.js";
+import { parsePounds } from "../public/lib/pounds.js";
 import { microProfitAndLossFromSmall } from "../public/lib/micro-profit-and-loss.js";
 
 const builderSource = readFileSync(join(process.cwd(), "app/services/ct600Xml.js"), "utf8");
@@ -96,8 +95,8 @@ let microBookEntries;
 beforeAll(async () => {
   const { book, lines } = loadDiyaGlData(BOOK_DIRECTORY);
   const accounts = await deriveSmallCompanyAccounts({ book, lines });
-  const results = calculatedResultsFor(book, lines, await loadTaxDataForBook(book));
-  bookFigures = ct600FiguresFromResults(results, accounts);
+  const { results, companyTax } = await companyBookResults(book, lines);
+  bookFigures = ct600FiguresFromResults(results, accounts, companyTax);
   const tradeName = book.entityInformation?.organizationDescription || accounts.companyName;
   bookEntries = formEntriesFromBook(bookFigures, { ...accounts, tradeName });
   smallAccounts = accounts;
@@ -875,6 +874,7 @@ describe("a period of account longer than 12 months", () => {
       depreciation: "6000",
       amortisation: "0",
       entertaining: "0",
+      lossOnAssetsSold: "0",
       donations: "2000",
       donationsPaid: "2000",
       donationsPaidAp2: "0",
@@ -1045,6 +1045,7 @@ describe("the label register", () => {
     "form fields: depreciation",
     "form fields: amortisation",
     "form fields: entertaining",
+    "form fields: lossOnAssetsSold",
     "form fields: specialRatePoolAnnualInvestmentAllowance",
     "form fields: ownCorporationTax",
     "form fields: otherPagesNeeded",

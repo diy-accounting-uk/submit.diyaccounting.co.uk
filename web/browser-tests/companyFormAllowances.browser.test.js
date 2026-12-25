@@ -43,7 +43,7 @@ test("a car of £20,000 gets 18%", async ({ page }) => {
   expect([boxes[690], boxes[705], boxes[155]]).toEqual([undefined, 3600, 96400]);
 });
 
-test.fixme("a car in the special rate pool gets 6%, in box 695", async ({ page }) => {
+test("a car in the special rate pool gets 6%, in box 695", async ({ page }) => {
   const asset = { cost: 20000, car: true, capitalAllowancePool: "special", acquiredDate: "2025-06-01" };
   const boxes = await boxesOf(page, [turnover, bought(20000)], asset);
   expect([boxes[695], boxes[705], boxes[155]]).toEqual([1200, undefined, 98800]);
@@ -54,7 +54,7 @@ test("a van held from last year gets 18% of what is left", async ({ page }) => {
   expect([boxes[705], boxes[155]]).toEqual([540, 99460]);
 });
 
-test.fixme("a van sold at a loss: the loss in the accounts is not deducted as well as the allowance", async ({ page }) => {
+test("a van sold at a loss: the loss in the accounts is not deducted as well as the allowance", async ({ page }) => {
   // The pool of £3,000 less £1,000 gives 18% of £2,000. Trading profit £100,000 - £360.
   const asset = { ...held, disposedDate: "2025-09-01", disposalProceeds: 1000 };
   const boxes = await boxesOf(page, [turnover, ...heldLines, sold("2025-09-01", 4006, 1000, { "diya-gl:assetID": "A-1" })], asset);
@@ -62,7 +62,7 @@ test.fixme("a van sold at a loss: the loss in the accounts is not deducted as we
   expect(boxes[155]).toBe(99640);
 });
 
-test.fixme("a van sold at a gain: the gain in the accounts is not taxed as well as the balancing charge", async ({ page }) => {
+test("a van sold at a gain: the gain in the accounts is not taxed as well as the balancing charge", async ({ page }) => {
   // The pool of £3,000 less £3,500 gives a charge of £500. Trading profit £100,000 + £500.
   const asset = { ...held, disposedDate: "2025-09-01", disposalProceeds: 3500 };
   const boxes = await boxesOf(page, [turnover, ...heldLines, sold("2025-09-01", 4006, 3500, { "diya-gl:assetID": "A-1" })], asset);

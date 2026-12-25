@@ -279,9 +279,7 @@ import { parse as parseToml } from "smol-toml";
 import { readFileSync } from "node:fs";
 import { registerPayrollYear } from "@diy-accounting-uk/diya-gl/dist/app/lib/payroll-year.js";
 for (const payroll of ${PAYROLL_YEARS_SOURCE}) registerPayrollYear(payroll);
-import { diyaGlToScenario } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-loader.js";
-import { calculateFromDiyaGl } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-calculator.js";
-import { loadTaxDataForBook, productOf } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
+import { companyBookResults } from "./app/services/companyBookResults.js";
 import { ct600FiguresFromResults } from "./app/services/ct600Figures.js";
 import { smallCompanyAccountsFromResults } from "./app/services/smallCompanyAccountsFromResults.js";
 import { microEntityAccountsFromResults } from "./app/services/microEntityAccountsFromResults.js";
@@ -316,24 +314,31 @@ export { accountingPeriodsOf, deriveLongPeriodReturns, splitLongPeriodFigures } 
 export async function ltdTaxData(financialYear) {
   return parseToml(readFileSync("data/ltd-" + financialYear + ".toml", "utf8"));
 }
-function calculatedResultsFor(book, lines, taxData) {
-  const packageName = productOf(book);
-  return calculateFromDiyaGl(book, lines, packageName, taxData, diyaGlToScenario(book, lines, packageName));
-}
-export async function ct600FiguresFromBook(book, lines) {
-  const results = calculatedResultsFor(book, lines, await loadTaxDataForBook(book));
-  return ct600FiguresFromResults(results, { profitAndLoss: {} });
+export async function companyFormFiguresFromBook(book, lines, answers) {
+  const { results, scenario, companyTax } = await companyBookResults(book, lines, answers);
+  const small = smallCompanyAccountsFromResults(book, results, scenario, { requireDirectorsNote: false });
+  return {
+    figures: ct600FiguresFromResults(results, { profitAndLoss: {} }, companyTax),
+    accounts: { ...small, tradeName: book.entityInformation?.organizationDescription || small.companyName },
+    microAccounts: microEntityAccountsFromResults(book, results, scenario, { requireDirectorsNote: false }),
+    workbookDifferences: companyTax.workbookDifferences,
+    sideUnclear: companyTax.sideUnclear,
+  };
 }
 export async function smallCompanyAccountsFromBook(book, lines) {
-  const results = calculatedResultsFor(book, lines, await loadTaxDataForBook(book));
-  const scenario = diyaGlToScenario(book, lines, productOf(book));
+  const { results, scenario, companyTax } = await companyBookResults(book, lines);
   const accounts = smallCompanyAccountsFromResults(book, results, scenario, { requireDirectorsNote: false });
-  return { ...accounts, tradeName: book.entityInformation?.organizationDescription || accounts.companyName };
+  return {
+    ...accounts,
+    tradeName: book.entityInformation?.organizationDescription || accounts.companyName,
+    workbookDifferences: companyTax.workbookDifferences,
+    sideUnclear: companyTax.sideUnclear,
+  };
 }
 export async function microEntityAccountsFromBook(book, lines) {
-  const results = calculatedResultsFor(book, lines, await loadTaxDataForBook(book));
-  const scenario = diyaGlToScenario(book, lines, productOf(book));
-  return microEntityAccountsFromResults(book, results, scenario, { requireDirectorsNote: false });
+  const { results, scenario, companyTax } = await companyBookResults(book, lines);
+  const accounts = microEntityAccountsFromResults(book, results, scenario, { requireDirectorsNote: false });
+  return { ...accounts, workbookDifferences: companyTax.workbookDifferences, sideUnclear: companyTax.sideUnclear };
 }
 `;
 

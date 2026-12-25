@@ -479,6 +479,7 @@ export function computationsDocumentCase() {
       depreciation: 500,
       amortisation: 0,
       entertaining: 0,
+      lossOnAssetsSold: 0,
       donations: 0,
       adjustedProfitBeforeCapitalAllowances: 5500,
       totalCapitalAllowances: 1000,

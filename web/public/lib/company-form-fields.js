@@ -48,7 +48,9 @@ const AUDIT_STATEMENTS = idsOf(
 
 const COMPANY_TAX_RETURN = {
   book: [
-    ...idsOf("periodStart periodEnd includeFixedAssetNote nonTradingLoanRelationshipCredits depreciation amortisation entertaining"),
+    ...idsOf(
+      "periodStart periodEnd includeFixedAssetNote nonTradingLoanRelationshipCredits depreciation amortisation entertaining lossOnAssetsSold",
+    ),
     ...idsOf("donations annualInvestmentAllowance mainPoolAllowances mainPoolBalancingCharges incomeTaxDeducted"),
     ...ids(PROFIT_AND_LOSS_FIELDS).map((id) => profitAndLossId("current", id)),
     ...ids(BALANCE_SHEET_FIELDS).map((id) => balanceSheetId("current", id)),
@@ -56,7 +58,7 @@ const COMPANY_TAX_RETURN = {
     ...NOTE_IDS,
   ],
   stated: idsOf(
-    "associatedCompanies frankedInvestmentIncome lossesBroughtForward averageEmployees directors directorName declarantName directorsAdvanceName directorsAdvanceAtStart directorsAdvanceMade directorsAdvanceRepaid",
+    "associatedCompanies frankedInvestmentIncome lossesBroughtForward specialRatePoolAllowances specialRatePoolAnnualInvestmentAllowance specialRatePoolBalancingCharges donationsPaid averageEmployees directors directorName declarantName directorsAdvanceName directorsAdvanceAtStart directorsAdvanceMade directorsAdvanceRepaid",
   ),
   prior: [
     ...ids(PROFIT_AND_LOSS_FIELDS).map((id) => profitAndLossId("prior", id)),
@@ -66,11 +68,9 @@ const COMPANY_TAX_RETURN = {
   words: idsOf("principalActivity accountingPolicies tradeName"),
   figure: [
     ...idsOf("fullExpensingAllowances fullExpensingBalancingCharges specialRateAllowances specialRateBalancingCharges"),
-    ...idsOf("specialRateAllowanceExpenditure specialRatePoolAllowances specialRatePoolAnnualInvestmentAllowance"),
-    ...idsOf("specialRatePoolBalancingCharges annualInvestmentAllowanceOutsideTrade firstYearAllowanceExpenditure"),
+    ...idsOf("specialRateAllowanceExpenditure annualInvestmentAllowanceOutsideTrade firstYearAllowanceExpenditure"),
     ...idsOf("otherMachineryAndPlantExpenditure lossAgainstTotalProfits lossesBroughtForwardAgainstTotalProfits lossCarriedBack"),
     ...idsOf("priorPeriodChargeableProfits lossOutsideUk taxAlreadyPaid ownCorporationTax"),
-    DONATIONS_PAID_FIELD.id,
   ],
   person: [
     ...idsOf("sendToHmrc sendToBoth utr companyTypeNo companyTypeYes otherPagesNeededNo otherPagesNeededYes firstPeriodStartNo"),
@@ -154,8 +154,8 @@ const FORMS = {
 
 /**
  * The kind of a field, or undefined for one that the list does not name. A row that the person added carries its list's
- * first id with a hyphen and a number after it. A book covers one accounting period, so it fills the first column of a long period and
- * the second period's own column is "stated".
+ * first id with a hyphen and a number after it. Only a book of more than twelve months fills the second column of a long period,
+ * so that column is "stated".
  * @param {"ct600"|"micro-entity-accounts"|"small-company-accounts"} form
  * @param {string} id
  */

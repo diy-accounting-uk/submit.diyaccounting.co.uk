@@ -38,6 +38,8 @@ const REAL_MODULES = [
   "lib/first-accounts.js",
   "lib/balance-sheet-headings.js",
   "lib/company-size.js",
+  "lib/company-tax-differences.js",
+  "lib/pounds.js",
   "lib/itsa-field-detail.js",
   "lib/self-employment-fields.js",
   "lib/self-employment-field-detail.js",

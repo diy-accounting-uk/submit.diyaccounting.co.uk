@@ -48,6 +48,7 @@ export const TRADING_LINES = [
   { key: "depreciation", concept: "AdjustmentsDepreciation", effect: 1, label: "Adjustments, depreciation" },
   { key: "amortisation", concept: "AdjustmentsAmortisation", effect: 1, label: "Adjustments, amortisation" },
   { key: "entertaining", concept: "AdjustmentsEntertaining", effect: 1, label: "Adjustments, entertaining" },
+  { key: "lossOnAssetsSold", concept: "AdjustmentsLossOrProfitOnSale", effect: 1, label: "Adjustments, loss or profit on sale" },
   { key: "donations", concept: "AdjustmentsDonations", effect: 1, label: "Adjustments, donations" },
 ];
 
@@ -86,44 +87,6 @@ export const COMPUTATIONS_CONCEPTS = [
   "AdjustedProfitForThePeriod",
   "AdjustedLossOfPeriod",
 ];
-
-function wholePounds(value) {
-  return Math.round(value || 0);
-}
-
-function positiveWholePounds(value) {
-  return value > 0 ? Math.round(value) : 0;
-}
-
-/**
- * The computation lines in whole pounds, from a Company book's calculated results. Each line is
- * rounded on its own and the totals are summed from the rounded lines, so the computation adds up
- * exactly; the adjusted profit is what CT600 box 155 carries.
- * @param {object} results - diya-gl calculatedResultsFor output
- * @returns {{profitLossPerAccounts: number, nonTradingLoanRelationshipCredits: number, depreciation: number, amortisation: number, entertaining: number, adjustedProfitBeforeCapitalAllowances: number, totalCapitalAllowances: number, adjustedProfit: number}}
- */
-export function computationLinesFromResults(results) {
-  const workingSheet = results.CorporationTax;
-  const profitAndLoss = results["PubP&L"];
-  if (!workingSheet || !profitAndLoss) {
-    throw new Error(
-      "The book carries no CorporationTax working sheet or published profit and loss account; only a Company (ltd) book has a tax computation",
-    );
-  }
-  const lines = {
-    profitLossPerAccounts: wholePounds(profitAndLoss.F49),
-    nonTradingLoanRelationshipCredits: positiveWholePounds(workingSheet.K24),
-    depreciation: positiveWholePounds(workingSheet.I8),
-    amortisation: positiveWholePounds(workingSheet.I7),
-    entertaining: positiveWholePounds(workingSheet.I9),
-    donations: positiveWholePounds(results["MnthP&L"]?.B37),
-    totalCapitalAllowances: wholePounds(workingSheet.K20),
-  };
-  lines.adjustedProfitBeforeCapitalAllowances =
-    lines.profitLossPerAccounts + TRADING_LINES.reduce((total, line) => total + line.effect * lines[line.key], 0);
-  lines.adjustedProfit = lines.adjustedProfitBeforeCapitalAllowances - lines.totalCapitalAllowances;
-  return lines;
-}
 
 function monetaryFact(concept, contextRef, value) {
   const sign = value < 0 ? ' sign="-"' : "";

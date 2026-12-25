@@ -8,6 +8,7 @@
 
 import { foldBalanceSheetHeadings } from "./balance-sheet-headings.js";
 import * as companySizes from "./company-size.js";
+import { clearTaxDifferences, showTaxDifferences } from "./company-tax-differences.js";
 
 // page-chrome.js gives the text in the reader's language; without it the English stands.
 function siteText(id, english, values) {
@@ -36,25 +37,26 @@ export function companyFills(card) {
 
   async function fillCt600({ bundle, source, fileName, hooks }) {
     if (source.ixbrl) return fillCt600FromIxbrl({ bundle, source, fileName, hooks });
-    let figures;
-    let accounts;
-    let microAccounts;
+    const derive = (answers) => bundle.companyFormFiguresFromBook(source.book, source.lines, answers);
+    let derived;
     try {
-      figures = await bundle.ct600FiguresFromBook(source.book, source.lines);
-      accounts = await bundle.smallCompanyAccountsFromBook(source.book, source.lines);
-      microAccounts = await bundle.microEntityAccountsFromBook(source.book, source.lines);
+      derived = await derive();
     } catch (error) {
       throw noAccounts(error);
     }
+    const { figures, accounts, microAccounts, workbookDifferences } = derived;
     refuseEmptyBook(accounts, fileName);
     refuseLargerCompany(companySizes.sizeOfBookCompany(microAccounts), fileName, "ct600");
     await refuseOtherCompany(accounts, fileName);
+    await refuseRefunds(derived);
     const { formEntriesFromBook, applyFormEntries } = await import("./ct600-fields.js");
     const { associatedCompaniesText } = await loadFormFill();
+    const entriesOf = (from) => formEntriesFromBook(from.figures, from.accounts, from.microAccounts);
     const { result: filled, keptSentence } = await loadIntoForm("ct600", { fileName, wholeBook: true }, () =>
-      applyFormEntries(formEntriesFromBook(figures, accounts, microAccounts)),
+      applyFormEntries(entriesOf(derived)),
     );
-    hooks.onFilled(figures.workingSheet);
+    showTaxDifferences(workbookDifferences);
+    hooks.onFilled(figures.workingSheet, taxFollower({ derive, derived, entriesOf, fileName, applyFormEntries }));
     const filledText = siteText(
       "ch.books-filled-ct-book",
       "Filled {fields} from {file} for the period {start} to {end}. Check them, add the UTR, the going concern answer, the statements and the declaration, then preview.",
@@ -63,16 +65,43 @@ export function companyFills(card) {
     return [filledText, associatedCompaniesText(figures), keptSentence].filter(Boolean).join(" ");
   }
 
-  // The figures file is derive_company_tax_return's answer: { kind: "ct600", sourceFileName, packageVersion, period, figures }.
+  // Works the book's tax again when the person gives an answer that the book does not hold: the number of associated
+  // companies, the losses of earlier years, or a claim for this year's loss. Only a field that still holds what the book
+  // gave it takes the new figure.
+  function taxFollower({ derive, derived, entriesOf, fileName, applyFormEntries }) {
+    let shown = new Map(entriesOf(derived));
+    let latest = 0;
+    const stated = derived.figures.associatedCompanies ?? derived.figures.accountingPeriods?.[0].associatedCompanies ?? 0;
+    let worked = JSON.stringify({ associatedCompanies: stated, lossesBroughtForward: 0, claimLossAgainstTotalProfits: false });
+    return async (answers, isCurrent) => {
+      const turn = ++latest;
+      if (JSON.stringify(answers) === worked) return null;
+      const next = await derive(answers);
+      if (turn !== latest || !isCurrent()) return null;
+      worked = JSON.stringify(answers);
+      const entries = new Map(entriesOf(next));
+      const changed = Array.from(entries).filter(([id, value]) => value !== shown.get(id) && fieldValue(id) === shown.get(id));
+      const { loadIntoForm: load } = await loadFormFill();
+      await load("ct600", { fileName, wholeBook: false, addsToLast: true }, () => applyFormEntries(changed));
+      shown = entries;
+      showTaxDifferences(next.workbookDifferences);
+      return { workingSheet: next.figures.workingSheet };
+    };
+  }
+
+  // The figures file is derive_company_tax_return's answer: { kind: "ct600", sourceFileName, packageVersion, period, figures,
+  // workbookDifferences }.
   async function applyCt600Figures(parsed, fileName, hooks) {
     if (!window.handoffArrival.isPlainObject(parsed.figures) || !parsed.figures.periodStart || !parsed.figures.periodEnd) {
       throw new Refusal(`${fileName} names no period in its figures. Nothing filled.`);
     }
     await refuseOtherCompany(parsed.figures, fileName);
+    await refuseRefunds(parsed);
     const { formEntriesFromFigures, applyFormEntries } = await import("./ct600-fields.js");
     const { result: filled } = await loadIntoForm("ct600", { fileName, wholeBook: false }, () =>
       applyFormEntries(formEntriesFromFigures(parsed.figures)),
     );
+    showTaxDifferences(parsed.workbookDifferences);
     hooks.onFilled(parsed.figures.workingSheet);
     return siteText(
       "ch.books-filled-ct-figures",
@@ -106,6 +135,20 @@ export function companyFills(card) {
         book,
         form,
       }),
+    );
+  }
+
+  // An entry on the side of a refund is counted as a sale or a purchase, so the person says that it is one first.
+  async function refuseRefunds({ sideUnclear = [], sideUnclearCount }) {
+    if (sideUnclear.length === 0) return;
+    const { noneIsARefund } = await import("./book-side-question.js");
+    const entries = { lines: sideUnclear, count: sideUnclearCount, dayText };
+    if (await noneIsARefund(document.getElementById("booksImportStatus"), entries)) return;
+    throw new Refusal(
+      siteText(
+        "vat.side-unclear-record",
+        "Enter each refund in your records as a credit note, then load your records again. Nothing filled.",
+      ),
     );
   }
 
@@ -420,6 +463,7 @@ export function companyFills(card) {
 
   // One file at a time fills a company form: lib/company-form-fill.js empties what the file before it left.
   async function loadIntoForm(form, file, apply) {
+    clearTaxDifferences();
     return (await loadFormFill()).loadIntoForm(form, file, apply);
   }
 
@@ -432,12 +476,14 @@ export function companyFills(card) {
     refuseLargerCompany(size, fileName);
     refuseOtherPeriod(accounts, fileName);
     await refuseOtherCompany(accounts, fileName);
+    await refuseRefunds(accounts);
     const { microEntityFill } = await import("./company-accounts-fill.js");
     const page = { ...ACCOUNTS_PAGE, overMicroFileText: companySizes.overMicroFileText };
     const file = { fileName, wholeBook: true };
     const { result, keptSentence } = await loadIntoForm("micro-entity-accounts", file, () =>
       microEntityFill(page, accounts, fileName, size),
     );
+    showTaxDifferences(accounts.workbookDifferences);
     return withKeptSentence(result, keptSentence);
   }
 
@@ -445,11 +491,13 @@ export function companyFills(card) {
     refuseEmptyBook(accounts, fileName);
     refuseOtherPeriod(accounts, fileName);
     await refuseOtherCompany(accounts, fileName);
+    await refuseRefunds(accounts);
     const { smallCompanyFill } = await import("./company-accounts-fill.js");
     const file = { fileName, wholeBook: true };
     const { result, keptSentence } = await loadIntoForm("small-company-accounts", file, () =>
       smallCompanyFill(ACCOUNTS_PAGE, accounts, fileName),
     );
+    showTaxDifferences(accounts.workbookDifferences);
     return withKeptSentence(result, keptSentence);
   }
 

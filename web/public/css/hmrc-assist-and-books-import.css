@@ -197,3 +197,31 @@ input.hmrc-assist-highlight {
   flex-wrap: wrap;
   gap: var(--space-2);
 }
+
+.book-side-entries {
+  margin: var(--space-3) 0;
+  padding-left: var(--space-5);
+}
+
+/* The figures of a book's Corporation Tax that are not the spreadsheet's own, under the card's line. */
+.tax-differences {
+  margin-top: var(--space-5);
+}
+
+.tax-differences__table {
+  border-collapse: collapse;
+  min-width: 36rem;
+}
+
+.tax-differences__table th,
+.tax-differences__table td {
+  border-bottom: 1px solid var(--c-rule-subtle);
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  vertical-align: top;
+}
+
+.tax-differences__table .amount {
+  text-align: right;
+  white-space: nowrap;
+}

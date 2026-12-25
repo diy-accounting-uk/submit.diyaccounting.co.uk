@@ -23,6 +23,7 @@ export const LOCKED_LONG_FIELDS = [
   "depreciation",
   "amortisation",
   "entertaining",
+  "lossOnAssetsSold",
   "donations",
   "lossOutsideUk",
   "lossesBroughtForward",

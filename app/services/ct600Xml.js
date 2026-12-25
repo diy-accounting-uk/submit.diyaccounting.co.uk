@@ -12,10 +12,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { parse as parseToml } from "@iarna/toml";
-import { calculatedResultsFor } from "@diy-accounting-uk/diya-gl/dist/app/bin/export.js";
-import { loadTaxDataForBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
 import { financialYearNumber } from "@diy-accounting-uk/diya-gl/dist/app/lib/tax/corporation-tax.js";
 import { escapeXmlText } from "../lib/xmlDom.js";
+import { companyBookResults } from "./companyBookResults.js";
 import { ct600FiguresFromResults, deriveCt600FromFigures } from "./ct600Figures.js";
 
 // eslint-disable-next-line sonarjs/no-clear-text-protocols -- XML namespace, compared byte for byte, not fetched
@@ -305,18 +304,22 @@ export function buildCt600IrEnvelope({ boxes, ct600a, accountsIxbrl, computation
  */
 export async function deriveCompanyTaxReturn(session, company, options) {
   if (!session.book || !session.lines) throw new Error("No book is loaded. Call open_book first.");
-  const taxData = await loadTaxDataForBook(session.book);
-  const results = calculatedResultsFor(session.book, session.lines, taxData);
+  const { associatedCompanies } = company;
+  const { results, companyTax } = await companyBookResults(
+    session.book,
+    session.lines,
+    associatedCompanies === undefined ? {} : { associatedCompanies },
+  );
   // The return reads the profit and loss account alone, so a balance sheet line the accounts paths
   // do not file yet (deferred tax among them) does not stop it.
   const priorYear = options?.priorYearProfitAndLoss;
   const figures = {
-    ...ct600FiguresFromResults(results, { profitAndLoss: priorYear ? { priorYear } : {} }),
+    ...ct600FiguresFromResults(results, { profitAndLoss: priorYear ? { priorYear } : {} }, companyTax),
     companyName: company.companyName,
     companyNumber: company.companyNumber,
     utr: company.utr,
     companyType: company.companyType,
-    ...(company.associatedCompanies === undefined ? {} : { associatedCompanies: company.associatedCompanies }),
+    ...(associatedCompanies === undefined ? {} : { associatedCompanies }),
     declarantName: company.declarantName,
     declarantStatus: company.declarantStatus,
     taxAlreadyPaid: company.taxAlreadyPaid ?? 0,

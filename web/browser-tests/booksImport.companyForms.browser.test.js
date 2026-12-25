@@ -230,11 +230,11 @@ test.describe("books import on the micro-entity accounts page", () => {
     await expect(page.locator("#periodEnd")).toHaveValue("2026-03-31");
     await expect(page.locator("#currentFixedAssets")).toHaveValue("208990");
     await expect(page.locator("#currentCurrentAssets")).toHaveValue("206175");
-    await expect(page.locator("#currentCreditorsWithinOneYear")).toHaveValue("61888");
+    await expect(page.locator("#currentCreditorsWithinOneYear")).toHaveValue("64432");
     await expect(page.locator("#currentCreditorsAfterOneYear")).toHaveValue("46650");
     await expect(page.locator("#currentCalledUpShareCapital")).toHaveValue("100");
-    await expect(page.locator("#currentProfitAndLossAccount")).toHaveValue("306527");
-    await expect(page.locator("#currentCapitalAndReserves")).toHaveValue("306627");
+    await expect(page.locator("#currentProfitAndLossAccount")).toHaveValue("303983");
+    await expect(page.locator("#currentCapitalAndReserves")).toHaveValue("304083");
     await expect(page.locator("#priorFixedAssets")).toHaveValue("182902");
     await expect(page.locator("#priorCapitalAndReserves")).toHaveValue("180802");
     await expect(page.locator("#averageEmployees")).toHaveValue("3");
@@ -305,14 +305,14 @@ test.describe("books import on the small company accounts page", () => {
     await expect(page.locator("#currentCostOfSales")).toHaveValue("18787");
     await expect(page.locator("#currentAdministrativeExpenses")).toHaveValue("153625");
     await expect(page.locator("#currentInterestReceivable")).toHaveValue("275");
-    await expect(page.locator("#currentTax")).toHaveValue("28738");
-    await expect(page.locator("#currentProfitAndLossTotals")).toContainText("Profit for the year: 140825.");
+    await expect(page.locator("#currentTax")).toHaveValue("31282");
+    await expect(page.locator("#currentProfitAndLossTotals")).toContainText("Profit for the year: 138281.");
     await expect(page.locator("#currentFixedAssets")).toHaveValue("208990");
     await expect(page.locator("#currentCashAtBank")).toHaveValue("192995");
     await expect(page.locator("#currentBankLoansOverdrafts")).toHaveValue("0");
     await expect(page.locator("#currentTaxationSocialSecurity")).toHaveValue("10618");
     await expect(page.locator("#currentAccruals")).toHaveValue("");
-    await expect(page.locator("#currentProfitAndLossAccount")).toHaveValue("306527");
+    await expect(page.locator("#currentProfitAndLossAccount")).toHaveValue("303983");
     await expect(page.locator("#currentBalanceSheetTotals")).toContainText("Matches share capital plus the profit and loss reserve.");
     await expect(page.locator("#includeFixedAssetNote")).toBeChecked();
     await expect(page.locator("#noteLandBuildingsCostAtStart")).toHaveValue("200000");
@@ -807,7 +807,7 @@ test.describe("books import of a Company book's package on the accounts forms", 
 
     await expect(page.locator("#booksImportStatus")).toContainText("for the period 1 April 2025 to 31 March 2026.", { timeout: 120_000 });
     await expect(page.locator("#currentFixedAssets")).toHaveValue("208990");
-    await expect(page.locator("#currentCapitalAndReserves")).toHaveValue("306627");
+    await expect(page.locator("#currentCapitalAndReserves")).toHaveValue("304083");
   });
 
   test("a package zip fills the small company form", async ({ page }) => {
