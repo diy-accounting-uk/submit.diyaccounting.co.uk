@@ -118,7 +118,7 @@ State: pending.
 
 The batches `journey` and `buttons` change the text that `mcp/lib/help-index.json` is built from: the integrator builds it again (`npm run build:mcp-help-index`).
 
-State: building since 2026-12-24 17:20Z. Both waves are one branch, `claude/ukulele-w02`, head 80dbea7d7; every landing goes there, and the pin is the library's third pack in `vendor/diya-gl`. Landed: every task but these. To land: `epoch` (company-forms-one-tax: the return, the accounts and the tools on `deriveCompanyTax`), `indigo` (nmk11-se-last: the check page of the four self-employment forms, which send at once until then; the one total of expenses), `kestrel` (se-left-out), `garnet` (the server's refusal of the mixed £1,000 allowance, look-foreign-property), `jasper` (look-uk-property), `bugle` (look-company), `lantern` (nmk14-self-employment, after the check page). Gates that run beside: `anvil` (static, on 12d2d138a), `cyclone` (Income Tax browser files), `harbour` (simulator suites on 1689d0f17), `dusk` (company and VAT suites). Then the last gate on the final head, split over the workers.
+State: building since 2026-12-24 17:20Z. Both waves are one branch, `claude/ukulele-w02`, head 396e1fa71, on `@diy-accounting-uk/diya-gl` 1.2.123 from npm. The image builds, and `submitVatBehaviour-proxy` passes on that head. To land: `garnet` (look-foreign-property), `bugle` (look-company), `jasper` (look-uk-property), `kestrel` (look-self-employment), `dusk` (the figures of one accounts journey), `lantern` (nmk14-self-employment, the scripts). Then the last gate on the final head, split in eleven parts: `target/ukulele/tasks/gate-*.md`.
 
 **W2** (after spreadsheets W3; the pin is a packed diya-gl of that wave until npm has the release)
 
