@@ -111,7 +111,7 @@ Not in the set:
 | sheet | JNL5, JNL1, WCT1, RYT1, JNL6 | Opus; JNL5 and JNL6 Sonnet | `app/templates/ltd/`, `app/lib/diya-gl-roll-forward.js`, `app/lib/derivations/company-tax.js`, `app/templates-1/` (new), `app/products/ltd/`, `app/lib/calculators/ltd.js`, `app/lib/anchors/ltd.js`, `app/lib/app-resources.js`, `app/lib/diya-gl-view-server.js`, `scripts/build-diya-gl-bundle.mjs`, `scripts/build-runner.mjs`, `app/bin/write-sweep-set.js`, `diya-gl/README.md`, `diya-gl-docs.md` |
 | faults | SPF1, SPF2 | Sonnet; SPF2 Haiku | `app/products/se/`, `.githooks/`, `app/test/written-workbook-stored-today.test.js` |
 
-State: on prod since 2026-12-25 21:59Z (PR #273, a6032f19a, `deploy` run 51853243813), with the proofs of the push on ci and on prod passed. The Excel sweep is clean (227 of 227) and npm serves diya-gl 1.2.124 since 22:23Z. The generators run; a deploy of their packages follows.
+State: on prod since 2026-12-25 21:59Z (PR #273, a6032f19a, `deploy` run 51853243813), with the proofs of the push on ci and on prod passed. The Excel sweep is clean (227 of 227) and npm serves diya-gl 1.2.124 since 22:23Z. The packages are on the site since 23:12Z (`deploy` run 51860736640).
 
 **W2**
 
@@ -120,7 +120,7 @@ State: on prod since 2026-12-25 21:59Z (PR #273, a6032f19a, `deploy` run 5185324
 | names-library | JNL7 | Sonnet | the files of its brief, all in `app/lib/` |
 | names-pages | JNL8 | Sonnet | the files of its brief: the checks, `app/products/`, the iXBRL files, `web/diya-gl.co.uk/public/products/`, `diya-gl-engine.js` |
 
-State: on prod since 2026-12-25 21:59Z (PR #273, a6032f19a, `deploy` run 51853243813), with the proofs of the push on ci and on prod passed. The Excel sweep is clean (227 of 227) and npm serves diya-gl 1.2.124 since 22:23Z. The generators run; a deploy of their packages follows.
+State: on prod since 2026-12-25 21:59Z (PR #273, a6032f19a, `deploy` run 51853243813), with the proofs of the push on ci and on prod passed. The Excel sweep is clean (227 of 227) and npm serves diya-gl 1.2.124 since 22:23Z. The packages are on the site since 23:12Z (`deploy` run 51860736640).
 
 **W3**
 
@@ -128,7 +128,7 @@ State: on prod since 2026-12-25 21:59Z (PR #273, a6032f19a, `deploy` run 5185324
 |---|---|---|---|
 | codes | JNL2, JNL9, JNL10 (two agents after its script, one for `app/test/` and one for `web/browser-tests/`), JNL11 | Opus for JNL2, then Sonnet | the whole repository, alone in its wave |
 
-State: on prod since 2026-12-25 21:59Z (PR #273, a6032f19a, `deploy` run 51853243813), with the proofs of the push on ci and on prod passed. The Excel sweep is clean (227 of 227) and npm serves diya-gl 1.2.124 since 22:23Z. The generators run; a deploy of their packages follows.
+State: on prod since 2026-12-25 21:59Z (PR #273, a6032f19a, `deploy` run 51853243813), with the proofs of the push on ci and on prod passed. The Excel sweep is clean (227 of 227) and npm serves diya-gl 1.2.124 since 22:23Z. The packages are on the site since 23:12Z (`deploy` run 51860736640).
 
 **W4 (look wave)**
 
@@ -136,7 +136,7 @@ State: on prod since 2026-12-25 21:59Z (PR #273, a6032f19a, `deploy` run 5185324
 |---|---|---|---|
 | look | the reconciliation pages; `visual-review` of the Journals sheet's picture, the manual's section, the pickers and the trial balance, at 1440, 390 and 320, light and dark; `ui-ux-pro-max` | Sonnet | the pages and pictures, the fixes that the review finds |
 
-State: on prod since 2026-12-25 21:59Z (PR #273, a6032f19a, `deploy` run 51853243813), with the proofs of the push on ci and on prod passed. The Excel sweep is clean (227 of 227) and npm serves diya-gl 1.2.124 since 22:23Z. The generators run; a deploy of their packages follows.
+State: on prod since 2026-12-25 21:59Z (PR #273, a6032f19a, `deploy` run 51853243813), with the proofs of the push on ci and on prod passed. The Excel sweep is clean (227 of 227) and npm serves diya-gl 1.2.124 since 22:23Z. The packages are on the site since 23:12Z (`deploy` run 51860736640).
 
 ### submit
 
