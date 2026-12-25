@@ -2,7 +2,7 @@
   "$schema": "./scene-script.schema.json",
   "name": "itsa-quarterly-from-excel-taxi",
   "title": "Send your Making Tax Digital quarterly update from your Excel spreadsheet (taxi drivers)",
-  "description": "A taxi driver enters three days' takings, a fuel receipt and a service bill in the Taxi Driver Excel workbook, saves it, drops the saved package on Submit's quarterly update form, checks the figures it fills and sends the update to HMRC's test service. The workbook is shown in Collabora Online, which runs the real .xlsx file.",
+  "description": "A taxi driver enters three days' takings, a fuel receipt and a service bill in the Taxi Driver Excel workbook, saves it, drops the saved package on Submit's quarterly update form, checks the figures it fills and sends the update to a local simulator of HMRC. The workbook is shown in Collabora Online, which runs the real .xlsx file.",
   "auth": "user",
   "hmrcServices": ["mtd-vat", "mtd-income-tax"],
   "environments": ["simulator"],
@@ -286,9 +286,9 @@
           "action": "goto",
           "url": "/",
           "waitFor": "#mainContent",
-          "caption": "Now Submit, against HMRC's test service. Nothing here is a live filing.",
+          "caption": "Now Submit, on a local simulator of HMRC. Nothing here is a live filing.",
           "headline": "Now the quarterly update",
-          "keyWord": "test"
+          "keyWord": "quarterly"
         },
         {
           "action": "point",

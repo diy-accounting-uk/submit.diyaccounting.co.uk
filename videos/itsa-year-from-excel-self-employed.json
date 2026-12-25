@@ -2,7 +2,7 @@
   "$schema": "./scene-script.schema.json",
   "name": "itsa-year-from-excel-self-employed",
   "title": "Finish your Making Tax Digital year from your Excel spreadsheet (self-employed)",
-  "description": "A self-employed builder enters the year's last sale, purchase and bank lines in the Self Employed Excel package, saves it, drops the saved package on Submit's annual submission page, saves the year's figures with HMRC's test service, has HMRC calculate the year and makes the final declaration. The workbooks are shown in Collabora Online, which runs the real .xlsx files.",
+  "description": "A self-employed builder enters the year's last sale, purchase and bank lines in the Self Employed Excel package, saves it, drops the saved package on Submit's annual submission page, saves the year's figures with a local simulator of HMRC, has it calculate the year and makes the final declaration. The workbooks are shown in Collabora Online, which runs the real .xlsx files.",
   "auth": "user",
   "hmrcServices": ["mtd-vat", "mtd-income-tax"],
   "environments": ["simulator"],
@@ -705,9 +705,9 @@
           "action": "goto",
           "url": "/",
           "waitFor": "#mainContent",
-          "caption": "Now Submit, against HMRC's test service. Nothing here is a live filing.",
+          "caption": "Now Submit, on a local simulator of HMRC. Nothing here is a live filing.",
           "headline": "Now the year end",
-          "keyWord": "test"
+          "keyWord": "year"
         },
         {
           "action": "point",
@@ -1037,7 +1037,7 @@
           "action": "fill",
           "target": "#basisAdjustment",
           "value": "",
-          "caption": "HMRC's test service loads an example claim. Clear one that is not yours.",
+          "caption": "The simulator loads an example claim. Clear one that is not yours.",
           "headline": "Clear a claim not yours",
           "keyWord": "Clear",
           "instruction": "Clear any claim on the form that is not yours."

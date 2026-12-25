@@ -2,7 +2,7 @@
   "$schema": "./scene-script.schema.json",
   "name": "vat-from-excel-self-employed",
   "title": "File your VAT return from your Excel spreadsheet (self-employed)",
-  "description": "A self-employed builder enters two sales, a purchase and two bank lines in the Self Employed Excel package, saves it, drops the saved package on Submit's VAT return form, checks the nine boxes it fills and files the return with HMRC's test service. The workbooks are shown in Collabora Online, which runs the real .xlsx files.",
+  "description": "A self-employed builder enters two sales, a purchase and two bank lines in the Self Employed Excel package, saves it, drops the saved package on Submit's VAT return form, checks the nine boxes it fills and files the return with a local simulator of HMRC. The workbooks are shown in Collabora Online, which runs the real .xlsx files.",
   "auth": "user",
   "environments": ["simulator"],
   "pages": [
@@ -450,9 +450,9 @@
           "action": "goto",
           "url": "/",
           "waitFor": "#mainContent",
-          "caption": "Now Submit, against HMRC's test service. Nothing here is a live filing.",
+          "caption": "Now Submit, on a local simulator of HMRC. Nothing here is a live filing.",
           "headline": "Now the VAT return",
-          "keyWord": "test"
+          "keyWord": "VAT"
         },
         {
           "action": "point",

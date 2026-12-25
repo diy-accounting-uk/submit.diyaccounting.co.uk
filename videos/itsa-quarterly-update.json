@@ -130,11 +130,11 @@
       "steps": [
         {
           "action": "caption",
-          "text": "This is a sandbox preview against HMRC's test service, not a live filing.",
+          "text": "This is recorded on a local simulator of HMRC. It is not a live filing.",
           "holdMs": 1200,
-          "headline": "A sandbox preview",
-          "keyWord": "sandbox",
-          "instruction": "Read the sandbox notice: this page talks to HMRC's test service and files nothing live."
+          "headline": "A local simulator",
+          "keyWord": "simulator",
+          "instruction": "Read the notice at the top of the page: nothing you send reaches your real HMRC record."
         },
         {
           "action": "caption",
@@ -379,7 +379,7 @@
           "scrollTo": "#booksImport",
           "action": "dropFile",
           "target": "#booksImportDrop",
-          "file": "videos/books/brickwork-pro-se-vat-2024-25.json",
+          "file": "videos/books/hill-street-builders-2024-25.json",
           "caption": "The figures come from your records. Drop your DIYA-GL book on the form.",
           "headline": "Load your records",
           "keyWord": "records",
@@ -387,7 +387,7 @@
         },
         {
           "action": "await",
-          "until": "#booksImportStatus:has-text('brickwork-pro-se-vat-2024-25.json'):not(:has-text('Reading'))",
+          "until": "#booksImportStatus:has-text('hill-street-builders-2024-25.json'):not(:has-text('Reading'))",
           "label": "Reading the book",
           "timeoutMs": 30000,
           "caption": "The income and expenses fill from the book.",

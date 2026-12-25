@@ -55,9 +55,9 @@
           "action": "goto",
           "url": "/",
           "waitFor": "#mainContent",
-          "caption": "A sandbox preview against HMRC's test service.",
-          "headline": "A sandbox preview",
-          "keyWord": "sandbox"
+          "caption": "Recorded on a local simulator of HMRC.",
+          "headline": "A local simulator",
+          "keyWord": "simulator"
         },
         {
           "action": "caption",
@@ -751,7 +751,7 @@
           "action": "click",
           "target": "#submitReturnBtn",
           "scrollTo": "#sendStepHeading",
-          "caption": "Send return 1 and then return 2 to HMRC's test service.",
+          "caption": "Send return 1 and then return 2 to the simulator.",
           "headline": "Send two returns",
           "keyWord": "two",
           "instruction": "Choose Submit to HMRC to send return 1 and then return 2."

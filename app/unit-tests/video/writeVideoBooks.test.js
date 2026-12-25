@@ -5,6 +5,7 @@
 
 import fs from "node:fs";
 import { describe, expect, test } from "vitest";
+import { DEFAULT_TRADING_NAME } from "@app/http-simulator/scenarios/business-details.js";
 import { videoBooks } from "../../../scripts/write-video-books.js";
 
 // The stamp of the engine that wrote the file: a new diya-gl release changes these and nothing a video shows.
@@ -27,7 +28,7 @@ describe("the DIYA-GL books the videos drop", () => {
     "brickwork-pro-ltd-vat",
     "brickwork-pro-se-vat",
     "brickwork-pro-se-vat-2026-27",
-    "brickwork-pro-se-vat-2024-25",
+    "hill-street-builders-2024-25",
     "brickwork-pro-se-vat-2026-27-corrected",
     "brickwork-pro-se-vat-2026-27-year-end",
     "hollis-lettings-2026-27",
@@ -37,5 +38,10 @@ describe("the DIYA-GL books the videos drop", () => {
   ])("%s is what the writer writes, in the current format", (bookName) => {
     const committed = fs.readFileSync(`videos/books/${bookName}.json`, "utf8");
     expect(withoutEngineStamp(committed)).toEqual(withoutEngineStamp(written[bookName]));
+  });
+
+  test("the book of the quarterly update has the name of the business that the simulator lists", () => {
+    const { book } = JSON.parse(written["hill-street-builders-2024-25"]);
+    expect(book.entityInformation.organizationIdentifier).toBe(DEFAULT_TRADING_NAME);
   });
 });

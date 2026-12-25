@@ -58,9 +58,9 @@
           "action": "goto",
           "url": "/",
           "waitFor": "#mainContent",
-          "caption": "This is a sandbox preview against HMRC's test service, not a live filing.",
-          "headline": "A sandbox preview",
-          "keyWord": "sandbox"
+          "caption": "This is recorded on a local simulator of HMRC. It is not a live filing.",
+          "headline": "A local simulator",
+          "keyWord": "simulator"
         },
         {
           "action": "point",

@@ -233,7 +233,7 @@
     },
     {
       "id": "business-details",
-      "chapter": "Both businesses",
+      "chapter": "The businesses",
       "still": true,
       "steps": [
         {
@@ -241,10 +241,10 @@
           "action": "goto",
           "url": "/hmrc/itsa/dashboard.html",
           "waitFor": "#businessPickerForm",
-          "caption": "This year has a self-employment and a UK property business.",
-          "headline": "Two businesses this year",
+          "caption": "This video files for a self-employment and a UK property business.",
+          "headline": "Two businesses to file for",
           "keyWord": "Two",
-          "instruction": "Choose Go to business details to list both businesses."
+          "instruction": "Choose Go to business details to list every business."
         },
         {
           "action": "click",
@@ -266,7 +266,7 @@
           "action": "testScenario",
           "target": "#testScenario",
           "value": "BUSINESS_AND_PROPERTY",
-          "caption": "This sandbox account holds a self-employment and a property business.",
+          "caption": "This sandbox account holds a self-employment, a UK and a foreign property business.",
           "headline": "Self-employment and property",
           "keyWord": "property",
           "instruction": "Choose the BUSINESS_AND_PROPERTY test scenario in the Test scenario list."
@@ -295,10 +295,10 @@
           "until": "#businessDetailsResults",
           "label": "Waiting for HMRC",
           "timeoutMs": 60000,
-          "caption": "HMRC answers with both businesses and their IDs.",
-          "headline": "Both businesses, two IDs",
-          "keyWord": "IDs",
-          "instruction": "Read both businesses and their business IDs in the results table."
+          "caption": "HMRC answers with every business and its ID.",
+          "headline": "Each business has an ID",
+          "keyWord": "ID",
+          "instruction": "Read each business and its business ID in the results table."
         },
         {
           "action": "scroll",
@@ -604,8 +604,8 @@
           "until": "#ukPropertyPeriodResults",
           "label": "Waiting for HMRC",
           "timeoutMs": 60000,
-          "caption": "Both businesses now have this quarter on file.",
-          "headline": "Both businesses now filed",
+          "caption": "The self-employment and the UK property now have this quarter on file.",
+          "headline": "Both updates now filed",
           "keyWord": "filed",
           "instruction": "Read the result to check that HMRC accepted the property update as well."
         },

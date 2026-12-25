@@ -21,8 +21,15 @@ const outputDirectory = path.join(repoRoot, "videos/books");
 const FIXTURE_BOOKS = ["brickwork-pro-ltd-vat", "brickwork-pro-se-vat"];
 // The same business a year on, for a video that files the period HMRC holds open now.
 const LATER_YEAR_BOOKS = [{ fixtureName: "brickwork-pro-se-vat", years: 1, bookName: "brickwork-pro-se-vat-2026-27" }];
-// The same business a year before, for a video whose HMRC test service holds the quarters of 2024-25 open.
-const EARLIER_YEAR_BOOKS = [{ fixtureName: "brickwork-pro-se-vat", years: -1, bookName: "brickwork-pro-se-vat-2024-25" }];
+// The builder's book a year before, for a video whose HMRC holds the quarters of 2024-25 open. The video picks the business
+// from HMRC's list first, so the book has the name on that list.
+const HMRC_LISTED_BUSINESS = "Hill Street Builders";
+
+function hmrcListedBusinessBook(load) {
+  const { book, lines } = shiftBookYears(load("brickwork-pro-se-vat"), -1);
+  const entityInformation = { ...book.entityInformation, organizationIdentifier: HMRC_LISTED_BUSINESS };
+  return { bookName: "hill-street-builders-2024-25", data: { book: { ...book, entityInformation }, lines } };
+}
 
 // The builder's book as the year goes on: a bill for bricks that the first update left out, then the journal at the year
 // end that takes out an invoice counted twice.
@@ -146,10 +153,11 @@ export function videoBooks() {
   const load = (fixtureName) => loadDiyaGlData(path.join(fixturesDirectory, fixtureName));
   const books = [
     ...FIXTURE_BOOKS.map((fixtureName) => ({ bookName: fixtureName, data: load(fixtureName) })),
-    ...[...LATER_YEAR_BOOKS, ...EARLIER_YEAR_BOOKS].map(({ fixtureName, years, bookName }) => ({
+    ...LATER_YEAR_BOOKS.map(({ fixtureName, years, bookName }) => ({
       bookName,
       data: shiftBookYears(load(fixtureName), years),
     })),
+    hmrcListedBusinessBook(load),
     ...builderBooks(load),
     ...landlordBooks(load),
     foreignPropertyBook(),

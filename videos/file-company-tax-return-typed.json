@@ -2,7 +2,7 @@
   "$schema": "./scene-script.schema.json",
   "name": "file-company-tax-return-typed",
   "title": "Type a Company Tax Return and let the checks catch a mistake",
-  "description": "A signed-in walk through typing a Company Tax Return by hand: sign in, take out Resident Ltd, look up a company, type the figures, see the live check catch a wrong figure, correct it, preview the CT600 and file it with HMRC's test service.",
+  "description": "A signed-in walk through typing a Company Tax Return by hand: sign in, take out Resident Ltd, look up a company, type the figures, see the live check catch a wrong figure, correct it, preview the CT600 and file it with a local simulator of HMRC.",
   "auth": "user",
   "pages": [
     "web/public/index.html",
@@ -54,9 +54,9 @@
           "action": "goto",
           "url": "/",
           "waitFor": "#mainContent",
-          "caption": "A sandbox preview against HMRC's test service.",
-          "headline": "A sandbox preview",
-          "keyWord": "sandbox"
+          "caption": "Recorded on a local simulator of HMRC.",
+          "headline": "A local simulator",
+          "keyWord": "simulator"
         },
         {
           "action": "caption",
@@ -613,7 +613,7 @@
           "target": "#submissionCost",
           "scrollTo": "#submissionCost",
           "dwellMs": 700,
-          "caption": "Filing costs one token. Submit the return to HMRC's test service.",
+          "caption": "Filing costs one token. Submit the return to the simulator.",
           "headline": "Submit for one token",
           "keyWord": "token",
           "instruction": "Enter the Government Gateway password, then check the cost: filing uses one token."
