@@ -174,7 +174,8 @@ State: pending.
 
 ## For the next set
 
-- **First: the next year opens on the tax that the accounts charge.** `diya-gl-roll-forward.js` takes last year's tax and reserves from the workbook's Corporation Tax, and Submit's accounts now charge `deriveCompanyTax`. For the example Precision Code the next year opens with reserves of 306,627, and the filed accounts say 304,083. A `test.todo` in `rolledBookPriorYear.test.js` holds it. It must be live before accounts are filed from a rolled year.
+Wave set `venture` (`WAVE_SET_VENTURE.md`) carries the rolled year's tax (RYT1), the Corporation Tax sheet (WCT1), three spreadsheets faults (SPF1, SPF2) and the video captions below (CAP1). The rest waits for a set.
+
 - **A long period with two numbers of associated companies, or a claim for part of a loss,** changes the return's tax and not the accounts'.
 - **The marginal relief limits of a year of 365 days that spans 1 April 2023.** The return scales them by 365/366, as HMRC's calculator does; the library gives the full limits. Box 440 and the accounts' charge differ by £7.69 on a profit of £60,000. No later year up to 2027 differs.
 - **The filing view takes a start date.** The view on diya-gl.co.uk reads whole quarters, so a first VAT period opens the VAT form and is not checked there with its lines. It needs `?from=` in the spreadsheets repository.
@@ -192,24 +193,18 @@ State: pending.
 - Receipts: a rejected accounts filing has no period and sorts last; a refused row looks like a pending one; the Welsh page does not mark HMRC's English reasons.
 - The edge access log keeps the path of a sealed book link, which ends after 15 minutes (`CloudFrontAccessLogs.java:81`).
 - `deploy-mcp` runs before `deploy-api`, so for a few minutes of a deploy that changes both, a tool can ask the old API.
-- **The Company workbook's Corporation Tax sheet** has four wrong figures, which the forms correct for the return and the accounts and name to the person: a loss or a gain on a disposal is not taken out of the profit; a balancing allowance is given while the trade goes on; an asset in the special rate pool gets the main rate; a period under 12 months gets the limits of a full year. A change of the template needs the operator's yes to that exact change.
 - A director's loan to the company with no term stands as due after more than one year; one that is repayable on demand is due within one year (FRS 102 and FRS 105: read the paragraph first).
 - The three Income Tax adjustment pages send with no check page; the quarterly, amend and annual pages have one.
 - VAT that has no value of its own has no way into a DIYA-GL book: bad debt relief, an import VAT certificate, a correction of an earlier return. A purchase claimed on a later return of the same year is refused, and a VAT period of one month or a year is not worked out.
 - The VAT Cash Accounting Scheme: the library counts each invoice on its date and says so; it does not count by payment.
 - A DIYA-GL book holds no day of VAT registration, so a first return takes its first day from the person.
-- The cloud environment's setup script gets the JDK from api.adoptium.net, which is offline after an incident of 2026-12-24. Take it from another source with a checksum, and paste the script into the environment again. Until then a worker whose machine is rebuilt cannot start (`maple`; `onyx`, `nimbus` and `pebble` are left asleep).
+- The cloud environment's setup script gets the JDK from api.adoptium.net with no checksum. The address was offline on 2026-12-24 and answers again since 2026-12-25. Name one version with its checksum, and paste the script into the environment again. `maple` is dead; `onyx`, `nimbus` and `pebble` are asleep.
 - A company may write off a capital allowances pool of £1,000 or less in full (CAA 2001 s.56A). The computation claims the pool's rate, as the workbook does.
-- A Self Employed book that buys a car fails three pool checks, with or without a sale. An asset bought on two purchase lines has two rows, and its sale goes on the first.
 - Losses brought forward against interest (box 285): the computation has no claim for it.
 - Nothing deletes the CloudTrail audit logs on prod; the privacy page says so.
-- The reconciliation pages of the spreadsheets site hold figures of September and November; `npm run build:reconciliation-pages` makes them again.
-- `.githooks/pre-push` of spreadsheets refuses a push at random where gitleaks is absent: `secret-scan.sh` exits before it reads its input.
 - The annual submission and the property answers name no `sideUnclear`; the book check does.
 - The hand-off of a practice client's book does not name the client; Submit's form could open that client's account from it.
 - VAT, the library: a first VAT period of more than three months is refused. An old `tax.vat.flatRateScheme` is not read. VAT with no value (relief of a bad debt, a C79 certificate, a correction) has no way in. `Math.round` takes a negative half pound up. Boxes 6 to 9 of two files are the sum of rounded figures, so each can be £1 from the exact total.
-- `app/test/written-workbook-stored-today.test.js` of spreadsheets fails when a run crosses midnight UTC: it reads the day after the workbook is written.
-- npm restricts the tokens that bypass two-factor sign-in, for direct publishing too (the notice in the publish log of 1.2.123, https://gh.io/npm-gat-bypass2fa-deprecation). `publish-diya-gl.yml` needs npm's trusted publishing, or the next release can be refused.
 - The assistant's tools for a quarterly Income Tax update do not ask about an entry on the side of a refund before they file, as the VAT ones do. `notRefunds` and the VAT form's `fillSource` are not in the OpenAPI page.
 - A director's loan within one year in the company accounts: two cases are `fixme` in the companyForm browser files, with the figure that each needs.
 - **One business name through `itsa-quarterly-update`.** The video picks "Hill Street Builders" from HMRC's list, and its check page names "BrickWork Pro Trading", the business of the book it drops. Give the simulator's business and the book one name when the video is next recorded.
