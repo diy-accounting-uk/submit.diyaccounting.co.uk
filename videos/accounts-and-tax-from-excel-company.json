@@ -610,6 +610,20 @@
         },
         {
           "action": "await",
+          "until": "#bookCompanyYes",
+          "label": "Reading the workbooks",
+          "timeoutMs": 180000
+        },
+        {
+          "action": "click",
+          "target": "#bookCompanyYes",
+          "caption": "The spreadsheet gives no company number. Say that it is for this company.",
+          "headline": "Is it this company's?",
+          "keyWord": "company's",
+          "instruction": "Check the company named under On this form, then choose Yes, fill the form."
+        },
+        {
+          "action": "await",
           "until": "#booksImportStatus:text-matches('^Filled')",
           "label": "Reading the workbooks",
           "scrollTo": "#accountsRegime",
