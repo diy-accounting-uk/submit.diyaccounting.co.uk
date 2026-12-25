@@ -62,6 +62,7 @@ path = [
   "accounts-deadline-late-filing-penalty",
   "short-file-micro-entity-accounts",
   "file-micro-entity-accounts",
+  "company-accounts-from-scratch",
   "file-dormant-accounts",
   "micro-entity-accounts-by-software-2028",
   "short-file-small-company-accounts",

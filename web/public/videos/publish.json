@@ -22463,6 +22463,57 @@
           "fullHeight": 790
         }
       ]
+    },
+    {
+      "id": "company-accounts-from-scratch",
+      "catalogueActivity": "file-micro-entity-accounts",
+      "group": "companies-house",
+      "publish": false,
+      "pipelineVersion": 11,
+      "sourceRun": null,
+      "sourceArtifact": "video-company-accounts-from-scratch-simulator",
+      "videoFile": "target/videos/video-company-accounts-from-scratch-simulator/company-accounts-from-scratch.mp4",
+      "captionFile": "target/videos/video-company-accounts-from-scratch-simulator/company-accounts-from-scratch.vtt",
+      "activity": "file-micro-entity-accounts",
+      "title": "How to file UK micro-entity accounts from scratch, Companies House",
+      "description": "Do this now: https://submit.diyaccounting.co.uk/go/company-accounts-from-scratch\n\nA small UK limited company can file its micro-entity accounts from one year's records. This video starts with nothing: start a DIYA-GL book in your browser at https://diya-gl.co.uk/ltd.html with no account, type the sales, the costs and the bank lines, and read the accounts that the book makes. Then it files them with DIY Accounting Submit: sign in, take out Resident Ltd at 99p a month or £9.99 a year, add the shares and the director's answers, preview the accounts and file them with Companies House. The free day pass is for VAT, not for accounts. It is a real recording of the product against a local simulator, and not a live filing. The company and the people are made up. Try it yourself at https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video.",
+      "localizations": {
+        "no": {
+          "title": "Slik leverer du micro-entity-regnskap i Storbritannia helt fra begynnelsen",
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/company-accounts-from-scratch\n\nEt lite britisk aksjeselskap kan levere micro-entity-regnskapet sitt med bilagene fra ett år. Videoen begynner uten noe: start en DIYA-GL-bok i nettleseren på https://diya-gl.co.uk/ltd.html uten konto, skriv inn salg, kostnader og banklinjer, og les regnskapet som boken lager. Deretter leveres det med DIY Accounting Submit: logg inn, ta Resident Ltd for 99p i måneden eller £9.99 i året, legg til aksjene og direktørens svar, forhåndsvis regnskapet og lever det til Companies House. Det gratis dagspasset gjelder VAT, ikke regnskap. Dette er et ekte opptak av produktet, gjort mot en lokal simulator, og ikke en virkelig innlevering. Selskapet og menneskene er oppdiktet. Prøv selv på https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video."
+        },
+        "nl": {
+          "title": "Een Britse micro-entity-jaarrekening indienen, helemaal vanaf nul",
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/company-accounts-from-scratch\n\nEen kleine Britse limited company kan haar micro-entity-jaarrekening indienen op basis van de administratie van één jaar. Deze video begint met niets: start een DIYA-GL-boek in de browser op https://diya-gl.co.uk/ltd.html zonder account, typ de verkopen, kosten en bankregels in, en lees de jaarrekening die het boek maakt. Daarna volgt de indiening met DIY Accounting Submit: inloggen, Resident Ltd nemen voor 99p per maand of £9.99 per jaar, de aandelen en de antwoorden van de bestuurder toevoegen, een voorbeeld bekijken en indienen bij Companies House. De gratis dagpas is voor VAT, niet voor de jaarrekening. Dit is een echte opname van het product tegen een lokale simulator, geen echte indiening. Het bedrijf en de mensen zijn verzonnen. Probeer het zelf op https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video."
+        },
+        "es": {
+          "title": "Cómo presentar las cuentas de una micro-entity en el Reino Unido desde cero",
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/company-accounts-from-scratch\n\nUna pequeña limited company del Reino Unido puede presentar sus cuentas de micro-entity a partir de los registros de un año. Este vídeo empieza sin nada: abra un libro DIYA-GL en el navegador en https://diya-gl.co.uk/ltd.html sin cuenta, escriba las ventas, los gastos y los movimientos del banco, y lea las cuentas que prepara el libro. Después se presentan con DIY Accounting Submit: iniciar sesión, contratar Resident Ltd por 99p al mes o £9.99 al año, añadir las acciones y las respuestas del administrador, ver las cuentas y presentarlas en Companies House. El pase de un día gratis es para VAT, no para las cuentas. Es una grabación real del producto con un simulador local, no una presentación real. La empresa y las personas son inventadas. Pruébelo usted mismo en https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video."
+        },
+        "zh-CN": {
+          "title": "从零开始：如何在英国提交微型企业（micro-entity）账目",
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/company-accounts-from-scratch\n\n英国的小型有限公司可以用一年的记录提交 micro-entity 账目。本视频从零开始：无需账户，在浏览器中打开 https://diya-gl.co.uk/ltd.html 新建一个 DIYA-GL 账簿，输入销售、成本和银行流水，然后查看账簿生成的账目。接着用 DIY Accounting Submit 提交：登录，订购 Resident Ltd（每月 99p 或每年 £9.99），补充股份和董事的回答，预览账目并提交给 Companies House。免费日通行证用于 VAT，不用于账目。这是产品的真实录制，使用本地模拟器，并非真实提交。公司和人物均为虚构。亲自试用： https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video."
+        },
+        "ur": {
+          "title": "برطانیہ میں مائیکرو اینٹیٹی اکاؤنٹس بالکل شروع سے کیسے جمع کرائیں",
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/company-accounts-from-scratch\n\nبرطانیہ کی ایک چھوٹی limited company اپنے ایک سال کے ریکارڈ سے micro-entity اکاؤنٹس جمع کرا سکتی ہے۔ یہ ویڈیو بالکل شروع سے چلتی ہے: بغیر اکاؤنٹ کے براؤزر میں https://diya-gl.co.uk/ltd.html پر DIYA-GL بک شروع کریں، فروخت، اخراجات اور بینک کی لائنیں لکھیں، اور بک کے بنائے ہوئے اکاؤنٹس پڑھیں۔ پھر DIY Accounting Submit سے جمع کرائیں: سائن اِن کریں، Resident Ltd لیں جو 99p ماہانہ یا £9.99 سالانہ ہے، شیئرز اور ڈائریکٹر کے جوابات شامل کریں، پری ویو دیکھیں اور Companies House میں جمع کرائیں۔ مفت ڈے پاس VAT کے لیے ہے، اکاؤنٹس کے لیے نہیں۔ یہ پروڈکٹ کی اصل ریکارڈنگ ہے جو مقامی سمیولیٹر پر کی گئی، یہ حقیقی فائلنگ نہیں۔ کمپنی اور لوگ فرضی ہیں۔ خود آزمائیں: https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video ۔"
+        },
+        "sv": {
+          "title": "Så lämnar du in ett brittiskt micro-entity-bokslut helt från början",
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/company-accounts-from-scratch\n\nEtt litet brittiskt limited company kan lämna in sitt micro-entity-bokslut utifrån ett års bokföring. Videon börjar från noll: starta en DIYA-GL-bok i webbläsaren på https://diya-gl.co.uk/ltd.html utan konto, skriv in försäljning, kostnader och bankrader, och läs bokslutet som boken gör. Sedan lämnas det in med DIY Accounting Submit: logga in, ta Resident Ltd för 99p i månaden eller £9.99 om året, lägg till aktierna och styrelseledamotens svar, förhandsgranska bokslutet och lämna in det till Companies House. Det kostnadsfria dagspasset gäller VAT, inte bokslut. Det är en riktig inspelning av produkten mot en lokal simulator, inte en verklig inlämning. Företaget och personerna är påhittade. Prova själv på https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video."
+        }
+      },
+      "landingPath": "/micro-entity-accounts.html",
+      "tags": [
+        "DIY Accounting",
+        "micro-entity accounts",
+        "how to file company accounts",
+        "Companies House",
+        "limited company accounts",
+        "DIYA-GL"
+      ],
+      "categoryId": "27",
+      "videoId": null
     }
   ]
 }

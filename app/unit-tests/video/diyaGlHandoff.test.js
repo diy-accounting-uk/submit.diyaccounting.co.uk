@@ -35,7 +35,34 @@ describe("the Submit origin of a diya-gl.co.uk hand-off in a recording", () => {
     expect(context.addInitScript).toHaveBeenCalledWith(diyaGlSubmitOriginInitScript, {
       hosts: DIYA_GL_HOSTS,
       origin: "https://ci-abc.submit.diyaccounting.co.uk",
+      filings: null,
     });
+  });
+
+  test("a recording of a site on this machine gives the page that site's filings", async () => {
+    const text = '{"formatVersion":1,"kinds":["vat","ct600"]}';
+    const asked = vi.fn(async () => new Response(text));
+    vi.stubGlobal("fetch", asked);
+    const context = { addInitScript: vi.fn(async () => {}) };
+    await installDiyaGlSubmitOrigin(context, "http://localhost:3000/");
+    expect(asked).toHaveBeenCalledWith("http://localhost:3000/diya-gl-filings.json");
+    const [, options] = context.addInitScript.mock.calls[0];
+    expect(options.filings).toEqual({ address: "http://localhost:3000/diya-gl-filings.json", text });
+
+    const network = vi.fn(async () => new Response("from the network"));
+    const page = { location: { hostname: "diya-gl.co.uk" }, fetch: network };
+    vi.stubGlobal("window", page);
+    diyaGlSubmitOriginInitScript(options);
+    expect(await (await page.fetch(options.filings.address, {})).json()).toEqual(JSON.parse(text));
+    expect(network).not.toHaveBeenCalled();
+    expect(await (await page.fetch("/shell.js")).text()).toBe("from the network");
+  });
+
+  test("a site on this machine with no filings file gives the page none", async () => {
+    vi.stubGlobal("fetch", async () => new Response("", { status: 404 }));
+    const context = { addInitScript: vi.fn(async () => {}) };
+    await installDiyaGlSubmitOrigin(context, "http://localhost:8080");
+    expect(context.addInitScript.mock.calls[0][1].filings).toBeNull();
   });
 
   test("no init script for a recording of diya-gl.co.uk", async () => {

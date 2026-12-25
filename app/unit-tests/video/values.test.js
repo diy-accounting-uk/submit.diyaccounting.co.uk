@@ -92,6 +92,9 @@ describe("register placeholders", () => {
     expect(substituteValues("{{register:00000001:periodStart:-3}}", {}, now)).toBe("2025-01-01");
     expect(substituteValues("{{register:00000001:periodEnd:+6}}", {}, now)).toBe("2026-09-30");
     expect(() => substituteValues("{{register:00000001:name:-3}}", {}, now)).toThrow(/not a date/);
+    expect(substituteValues("{{register:00000001:periodEnd:words}}", {}, now)).toBe("31 Mar 2026");
+    expect(substituteValues("{{register:00000001:periodEnd:-6:words}}", {}, now)).toBe("30 Sep 2025");
+    expect(() => substituteValues("{{register:00000001:name:words}}", {}, now)).toThrow(/not a date/);
   });
 
   test("resolves a register placeholder beside a clock placeholder", () => {

@@ -100,6 +100,7 @@ on:
           - 'micro-entity-accounts-by-software-2028'
           - 'vat-return-due-date'
           - 'vat-return-welsh'
+          - 'company-accounts-from-scratch'
           - 'timer-check'
         default: 'tour'
       environment-name:
