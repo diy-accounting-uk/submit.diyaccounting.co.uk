@@ -301,11 +301,12 @@ test.describe("foreign property annual: Structures and Buildings Allowance claim
     await page.locator("#fa-2-sba-1-buildingName").fill("Zone block");
     await page.locator("#fa-2-sba-1-postcode").fill("LS1 1AA");
     await fillFromForeignBook(page, { lines: [posting("6560", 41.25, "NICE")] });
-    await expect(page.locator("#fa-1-costOfReplacingDomesticItems")).toHaveValue("41.25");
+    await expect(page.locator("#fa-1-costOfReplacingDomesticItems")).toHaveValue("£41.25");
     await fileFromCheckPage(page, "saveBtn");
 
     await expect.poll(() => writesOf(calls).length).toBe(1);
     const { foreignProperty } = writesOf(calls)[0].body;
+    expect(foreignProperty[0].allowances.costOfReplacingDomesticItems).toBe(41.25);
     expect(foreignProperty[0].allowances.structuredBuildingAllowance).toEqual([
       {
         amount: 300,

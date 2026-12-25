@@ -3,7 +3,7 @@
 
 // web/browser-tests/companyFormFigures.browser.test.js
 // One company's year worked out by hand, and the two accounts forms and the Company Tax Return compared with it and with
-// each other. A test marked fixme waits for the diya-gl library, and holds the figure that it is to give.
+// each other.
 
 import { test, expect } from "@playwright/test";
 import { FIRST_ACCOUNTS_PROFILE, accountsSent, bank, bookFile, cost, fill, open, opening, returnSent, sale, sold } from "./companyBook.js";

@@ -2,8 +2,7 @@
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
 // web/browser-tests/companyFormAllowances.browser.test.js
-// The capital allowances in the Company Tax Return from a DIYA-GL book's asset lines and register, worked by hand. A test
-// marked fixme waits for the diya-gl library, and holds the figure that it is to give.
+// The capital allowances in the Company Tax Return from a DIYA-GL book's asset lines and register, worked by hand.
 
 import { test, expect } from "@playwright/test";
 import { bookFile, cost, fill, journal, open, returnSent, sale, sold } from "./companyBook.js";
