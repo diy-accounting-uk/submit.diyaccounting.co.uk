@@ -59,6 +59,8 @@ export class CdpScreencastCapture {
     this.paused = false;
     this.pausedAtMs = null;
     this.pausedTotalMs = 0;
+    this.held = false;
+    this.notBeforeMs = 0;
   }
 
   setCompression(active, factor) {
@@ -82,6 +84,18 @@ export class CdpScreencastCapture {
     this.pausedAtMs = null;
   }
 
+  // While a page is held (settledPage.js) no frame is written and the clock runs on, so the video
+  // stays on the frame before it. A frame painted before the release can arrive after it, so the
+  // release names the moment from which a frame counts.
+  hold() {
+    this.held = true;
+  }
+
+  release(fromMs) {
+    this.held = false;
+    this.notBeforeMs = fromMs;
+  }
+
   async start() {
     fs.mkdirSync(this.framesDir, { recursive: true });
     this.t0 = performance.now();
@@ -103,7 +117,8 @@ export class CdpScreencastCapture {
     const session = await this.page.context().newCDPSession(this.page);
     this.session = session;
     session.on("Page.screencastFrame", async ({ data, metadata, sessionId }) => {
-      if (!this.paused && isPageAtItsOwnSize(metadata, this.page.viewportSize()) && this.gate.shouldWrite()) {
+      const onShow = !this.paused && !this.held && (metadata.timestamp ?? Infinity) * 1000 >= this.notBeforeMs;
+      if (onShow && isPageAtItsOwnSize(metadata, this.page.viewportSize()) && this.gate.shouldWrite()) {
         this.writeIndex += 1;
         const filePath = path.join(this.framesDir, frameFileName(this.writeIndex));
         fs.writeFileSync(filePath, Buffer.from(data, "base64"));
@@ -144,6 +159,8 @@ export class ScreenshotCadenceCapture {
     this.paused = false;
     this.pausedAtMs = null;
     this.pausedTotalMs = 0;
+    this.held = false;
+    this.notBeforeMs = 0;
   }
 
   setCompression(active, factor) {
@@ -164,13 +181,22 @@ export class ScreenshotCadenceCapture {
     this.pausedAtMs = null;
   }
 
+  // See CdpScreencastCapture.hold/release. A screenshot is of the page as it stands, so none is late.
+  hold() {
+    this.held = true;
+  }
+
+  release() {
+    this.held = false;
+  }
+
   async start() {
     fs.mkdirSync(this.framesDir, { recursive: true });
     this.t0 = performance.now();
     this.capturing = true;
     const tick = async () => {
       if (!this.capturing) return;
-      if (this.paused) {
+      if (this.paused || this.held) {
         // Dropped outright: no write, no index bump — nothing here is a frame the video ever
         // scrubs past, unlike the compression gate's thinned-but-still-numbered skips.
       } else if (this.gate.shouldWrite()) {

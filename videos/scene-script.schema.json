@@ -335,6 +335,20 @@
                 "description": "With opensTab: the tab the click opens carries the rest of the tour, and the page the click was made on closes. For a hand-off to another site, such as diya-gl.co.uk's \"File with DIY Accounting Submit\", after which the tour goes on in Submit."
               },
               "timeoutMs": { "type": "number", "exclusiveMinimum": 0 },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The words on the wait timer while the click is answered. A click with no label and no caption shows no timer."
+              },
+              "waitFor": {
+                "type": "string",
+                "minLength": 1,
+                "description": "CSS selector of content that the page this step opens fills after it opens, such as a list. The recording stays on the page before until it shows."
+              },
+              "headlineBeside": {
+                "type": "boolean",
+                "description": "Place the headline in the margin left of the target, level with it. See the point step."
+              },
               "caption": { "type": "string" },
               "instruction": {
                 "type": "string",
@@ -397,6 +411,10 @@
               "text": { "$ref": "#/definitions/substitutedText" },
               "clear": { "type": "boolean" },
               "secret": { "$ref": "#/definitions/secret" },
+              "headlineBeside": {
+                "type": "boolean",
+                "description": "Place the headline in the margin left of the target, level with it. See the point step."
+              },
               "caption": { "type": "string" },
               "instruction": {
                 "type": "string",
@@ -428,6 +446,10 @@
               "value": { "$ref": "#/definitions/substitutedText" },
               "holdMs": { "type": "number", "minimum": 0 },
               "secret": { "$ref": "#/definitions/secret" },
+              "headlineBeside": {
+                "type": "boolean",
+                "description": "Place the headline in the margin left of the target, level with it. See the point step."
+              },
               "caption": { "type": "string" },
               "instruction": {
                 "type": "string",
@@ -540,6 +562,10 @@
                 "type": "string",
                 "minLength": 1,
                 "description": "The option's name as the page shows it, without an account's code: Advertising picks \"5500 \u2014 Advertising\". Use it in place of value where the value is a code."
+              },
+              "headlineBeside": {
+                "type": "boolean",
+                "description": "Place the headline in the margin left of the target, level with it. See the point step."
               },
               "caption": { "type": "string" },
               "instruction": {
@@ -1195,6 +1221,16 @@
               "hidden": {
                 "type": "boolean",
                 "description": "The bundle is not in the catalogue and only ever appears under the account's current bundles."
+              },
+              "waitFor": {
+                "type": "string",
+                "minLength": 1,
+                "description": "CSS selector of content that the page this step opens fills after it opens, such as a list. The recording stays on the page before until it shows."
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The words on the wait timer while the bundle is granted. A step with no label and no caption shows no timer."
               },
               "caption": { "type": "string" },
               "instruction": {

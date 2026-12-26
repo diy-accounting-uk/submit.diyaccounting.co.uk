@@ -13,10 +13,10 @@
 
 // @capability OPS-88 Orchestrate demo-video recording journeys
 // - **Use when:** a new or changed product journey needs a recorded demo video driven end to end by Playwright.
-// - **Does:** site-video-capture.js drives Playwright through a scene script (videos/*.json) end to end. journey.js stands up the local services and mints the HMRC sandbox test user a logged-in scene needs. localApp.js starts a scene script's declared `localApp` instead — a command, the url its web UI serves, and a readiness pattern — for a script whose target is a different local tool entirely rather than the submit site (videos/mcp-diya-gl.json records MCP Inspector driving diya-gl's MCP server this way). A localApp with `besideSite` runs beside the submit site instead, which stays the base url (videos/vat-from-excel-self-employed.json fills the Self Employed workbooks in Collabora, then files from them on the site). behaviourSteps.js bridges into the same step functions the behaviour tests use, via appAliasHook.js's @app/* resolution. actions.js dispatches each scene step to a Playwright locator, waitPhase.js brackets the real network wait, pacing.js computes the pause and wait-compression timing, and values.js resolves placeholders such as VAT number, NINO and dates.
+// - **Does:** site-video-capture.js drives Playwright through a scene script (videos/*.json) end to end. journey.js stands up the local services and mints the HMRC sandbox test user a logged-in scene needs. localApp.js starts a scene script's declared `localApp` instead — a command, the url its web UI serves, and a readiness pattern — for a script whose target is a different local tool entirely rather than the submit site (videos/mcp-diya-gl.json records MCP Inspector driving diya-gl's MCP server this way). A localApp with `besideSite` runs beside the submit site instead, which stays the base url (videos/vat-from-excel-self-employed.json fills the Self Employed workbooks in Collabora, then files from them on the site). behaviourSteps.js bridges into the same step functions the behaviour tests use, via appAliasHook.js's @app/* resolution. actions.js dispatches each scene step to a Playwright locator, waitPhase.js brackets the real network wait, settledPage.js keeps a page out of the frames until its status line has settled, pacing.js computes the pause and wait-compression timing, and values.js resolves placeholders such as VAT number, NINO and dates.
 // - **Run:** `node scripts/site-video-capture.js --script videos/<name>.json`; `npm run video:record -- <scene> <simulator|proxy|ci|prod>`; `npm run video:record -- tour proxy`; `npm run video:record -- view-obligations ci`; `npm run video:mcp-diya-gl`; `npm run video:accounting-diya-gl-profit`
 // - **Entry:** `scripts/site-video-capture.js`; `scripts/lib/video/journey.js`
-// - **Files:** scripts/site-video-capture.js, scripts/lib/video/capture.js, scripts/lib/video/journey.js, scripts/lib/video/localApp.js, scripts/lib/video/behaviourSteps.js, scripts/lib/video/appAliasHook.js, scripts/lib/video/actions.js, scripts/lib/video/waitPhase.js, scripts/lib/video/pacing.js, scripts/lib/video/values.js, app/unit-tests/video/journey.test.js, app/unit-tests/video/localApp.test.js, app/unit-tests/video/pacing.test.js, app/unit-tests/video/waitPhase.test.js, app/unit-tests/video/values.test.js
+// - **Files:** scripts/site-video-capture.js, scripts/lib/video/capture.js, scripts/lib/video/journey.js, scripts/lib/video/localApp.js, scripts/lib/video/behaviourSteps.js, scripts/lib/video/appAliasHook.js, scripts/lib/video/actions.js, scripts/lib/video/waitPhase.js, scripts/lib/video/settledPage.js, scripts/lib/video/pacing.js, scripts/lib/video/values.js, app/unit-tests/video/journey.test.js, app/unit-tests/video/localApp.test.js, app/unit-tests/video/pacing.test.js, app/unit-tests/video/waitPhase.test.js, app/unit-tests/video/values.test.js
 // - **Keywords:** video capture, playwright, scene script, demo video, journey, hmrc sandbox test user, recording, mcp inspector, local app
 // - **Related:** OPS-89, OPS-90, OPS-91, OPS-92
 // @end-capability
@@ -59,6 +59,7 @@ import { createWaitPhase, WAIT_CAPABLE_ACTIONS } from "./lib/video/waitPhase.js"
 import { isFastForward } from "./lib/video/fastForward.js";
 import { headlineMoment } from "./lib/video/headlineMoment.js";
 import { createCapture } from "./lib/video/capture.js";
+import { holdFramesUntilSettled, paintOnce } from "./lib/video/settledPage.js";
 import { clickOpeningTab, openFollowedTab, returnFromTab } from "./lib/video/newTab.js";
 import { writeManifest, resolveFfmpegBinary, encodeVideo, buildContactSheet, mixNarrationTrack, muxNarration } from "./lib/video/encode.js";
 import { writeVtt, writeTranscript, writeTimeline, captionTextForStep } from "./lib/video/captions.js";
@@ -456,7 +457,9 @@ async function main() {
   page.setDefaultTimeout(60000);
   if (addOnPageLogging) addOnPageLogging(page);
   const catalogue = TOML.parse(fs.readFileSync(path.resolve("web/public/submit.catalogue.toml"), "utf8"));
-  const overlayConfig = captureOverlayConfig(script, catalogue, journey ? journey.signedInAddress : null);
+  const overlayConfig = captureOverlayConfig(script, catalogue, journey ? journey.signedInAddress : null, {
+    onSimulator: process.env.TEST_HTTP_SIMULATOR === "run",
+  });
   await installOverlay(page, overlayConfig);
   if (installCredentialFieldMask) await installCredentialFieldMask(page, args.baseUrl);
   const prepareFollowedTab = async (tab) => {
@@ -485,6 +488,13 @@ async function main() {
       })
     : null;
   if (capture) await capture.start();
+  // One for each page the steps act on: a followed tab and the workbook page settle on their own.
+  const settledPages = new Map();
+  const settledPageOf = (shown) => {
+    if (!settledPages.has(shown)) settledPages.set(shown, holdFramesUntilSettled(shown, capture));
+    return settledPages.get(shown);
+  };
+  settledPageOf(page);
 
   const stepRecords = [];
   const captionEvents = [];
@@ -604,6 +614,21 @@ async function main() {
           waitPhase: waitPhaseCtl.run,
           onTargetRect: null,
           readBeforeLeaving: null,
+          // Runs fn with the recording and the timeline both stopped, as an off-camera scene does.
+          cutFromRecording: async (fn) => {
+            if (offCamera) return fn();
+            const cutStartedAt = Date.now();
+            if (capture) capture.pause();
+            try {
+              const result = await fn();
+              await settledPageOf(page).ready();
+              return result;
+            } finally {
+              if (capture) capture.resume();
+              pausedMs += Date.now() - cutStartedAt;
+              await page.evaluate(paintOnce).catch(() => {});
+            }
+          },
         };
         const startMs = elapsed();
         const frameStart = capture?.frames.length ?? null;
@@ -726,6 +751,8 @@ async function main() {
             await new Promise((resolve) => setTimeout(resolve, pauseForGroup(3, pacing)));
           }
           const urlBeforeAction = page.url();
+          // The video opens on its first page, with no page before it to stay on.
+          settledPageOf(page).waitForContent(opensFirstPage ? null : (step.waitFor ?? null));
           let result;
           if (step.opensTab) {
             const clicked = page;
@@ -743,6 +770,8 @@ async function main() {
           } else {
             result = await executeAction(page, step, ctx);
           }
+          // The caption and the headline of the page the step lands on count from when it is on show.
+          if (!offCamera) await settledPageOf(page).ready();
           if (moment === "after") await holdHeadline(step.headline, step.keyWord, null);
           waitMs = result.waitMs;
           timerShown = waitPhaseCtl.shown;
@@ -852,6 +881,7 @@ async function main() {
         // An off-camera scene's navigations reinstall the overlay without its suppress rules, and the
         // next on-camera scene may start on that document with no navigation of its own.
         await overlaySuppress(page, overlayConfig.suppress);
+        await settledPageOf(page).ready();
         if (capture) capture.resume();
         pausedMs += Date.now() - offCameraStartedAt;
       }

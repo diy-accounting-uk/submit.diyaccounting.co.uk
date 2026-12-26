@@ -233,6 +233,9 @@ function validateStep(step, scenePath, sceneId, stepIndex, auth, stepCount) {
   if ("option" in step && (typeof step.option !== "string" || step.option.trim() === ""))
     fail(`${path}.option`, "must be a non-empty name");
   if ("headlineBeside" in step && typeof step.headlineBeside !== "boolean") fail(`${path}.headlineBeside`, "must be true or false");
+  if ("waitFor" in step && (typeof step.waitFor !== "string" || step.waitFor.trim() === "")) {
+    fail(`${path}.waitFor`, "must be a CSS selector");
+  }
   validateKeyWord(step, path);
   if ("scrollTo" in step) {
     if (NO_SCROLL_TO_ACTIONS.has(step.action)) fail(`${path}.scrollTo`, `a "${step.action}" step has no page to scroll`);

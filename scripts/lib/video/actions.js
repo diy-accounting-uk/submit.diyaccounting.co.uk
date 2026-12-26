@@ -614,6 +614,16 @@ function requireJourney(step, ctx) {
   return ctx.journey;
 }
 
+// The pages of the local site's test identity provider are not on the real site, so the recording
+// goes from the sign-in page to the page after it. The sign-in page stays up long enough to be seen,
+// also in a scene at zero pacing.
+export const SIGN_IN_PAGE_MS = 1000;
+const TEST_IDENTITY_PROVIDERS = new Set(["mock", "simulator"]);
+
+function isTestIdentityProvider(authProvider) {
+  return TEST_IDENTITY_PROVIDERS.has(authProvider);
+}
+
 // The identity provider comes from the run, not the script. Credentials are typed by the
 // behaviour test's own step function, so they never appear in the scene script, the timeline or
 // the transcript.
@@ -622,6 +632,20 @@ async function doLogin(page, step, ctx) {
   const journey = requireJourney(step, ctx);
   const capturePage = withoutDebugScreenshots(page, ctx.readerViewIgnore);
   if (ctx.readBeforeLeaving) await ctx.readBeforeLeaving();
+  if (isTestIdentityProvider(journey.authProvider)) {
+    await new Promise((resolve) => setTimeout(resolve, SIGN_IN_PAGE_MS));
+    await ctx.cutFromRecording(async () => {
+      await steps.loginWithCognitoOrMockAuth(
+        capturePage,
+        journey.authProvider,
+        journey.authUsername,
+        ctx.stepScreenshotDir,
+        journey.authPassword,
+      );
+      await steps.verifyLoggedInStatus(capturePage, ctx.stepScreenshotDir);
+    });
+    return { waitMs: 0, rect: null };
+  }
   const start = Date.now();
   // Entering credentials is on-camera content, a person filling in a form, not a wait. Only the
   // round trip back to the app once they are submitted has nothing to show on screen.

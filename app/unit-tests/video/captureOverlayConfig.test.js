@@ -7,6 +7,7 @@ import { describe, it, expect } from "vitest";
 import {
   captureOverlayConfig,
   unlistedNavTabSelectors,
+  LIVE_STATUS_SELECTOR,
   SHOWN_SIGN_IN_ADDRESS,
   TEST_EQUIPMENT_SELECTORS,
 } from "../../../scripts/lib/video/captureOverlayConfig.js";
@@ -28,13 +29,19 @@ describe("captureOverlayConfig", () => {
     expect(config.replaceText).toBeUndefined();
   });
 
+  it("hides a live status on the simulator, and keeps it in a recording of a deployment", () => {
+    expect(captureOverlayConfig({}, { activities }, null, { onSimulator: true }).suppress).toContain(LIVE_STATUS_SELECTOR);
+    expect(captureOverlayConfig({}, { activities }, null).suppress).not.toContain(LIVE_STATUS_SELECTOR);
+  });
+
   it("carries the script's chapter position", () => {
     expect(captureOverlayConfig({ chapterPosition: "top-center" }, { activities }, null).chapterPosition).toBe("top-center");
     expect(captureOverlayConfig({}, { activities }, null).chapterPosition).toBeUndefined();
   });
 
-  it("conceals the developer mode toggle in every capture, whatever the scene file suppresses", () => {
+  it("conceals the developer mode toggle and the test identity provider in every capture, whatever the scene file suppresses", () => {
     expect(TEST_EQUIPMENT_SELECTORS).toContain(".developer-mode-toggle");
+    expect(TEST_EQUIPMENT_SELECTORS).toContain("#mock-auth-container");
     expect(captureOverlayConfig({}, { activities }, null).conceal).toEqual(TEST_EQUIPMENT_SELECTORS);
     expect(captureOverlayConfig({ suppress: ["#syntheticIndicator"] }, { activities }, "user").conceal).toContain(".developer-mode-toggle");
   });

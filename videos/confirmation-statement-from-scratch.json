@@ -61,12 +61,14 @@
           "keyWord": "simulator"
         },
         {
-          "action": "caption",
-          "text": "A confirmation statement says that Companies House has the company's details right.",
-          "holdMs": 1500,
-          "headline": "What a confirmation statement is",
-          "keyWord": "statement",
-          "instruction": "A confirmation statement tells Companies House that the details it holds for the company are right."
+          "action": "point",
+          "target": "#mainContent p",
+          "dwellMs": 300,
+          "caption": "A confirmation statement says that Companies House has the company's details right.",
+          "headline": "What this filing is",
+          "keyWord": "filing",
+          "instruction": "A confirmation statement tells Companies House that the details it holds for the company are right.",
+          "headlineBeside": true
         },
         {
           "action": "point",
@@ -97,7 +99,8 @@
           "caption": "Have the company number ready, and a Google or Microsoft account.",
           "headline": "The company number",
           "keyWord": "number",
-          "instruction": "Have your company number, and a Google or Microsoft account to sign in with."
+          "instruction": "Have your company number, and a Google or Microsoft account to sign in with.",
+          "headlineBeside": true
         },
         {
           "action": "point",
@@ -107,14 +110,17 @@
           "caption": "The Resident Ltd bundle covers this filing, for 99p a month.",
           "headline": "99p a month",
           "keyWord": "99p",
-          "instruction": "Read the price: the Resident Ltd bundle, and the cost of each filing."
+          "instruction": "Read the price: the Resident Ltd bundle, and the cost of each filing.",
+          "headlineBeside": true
         },
         {
-          "action": "caption",
-          "text": "Each filing also costs £61.35, which includes Companies House's fee.",
-          "holdMs": 1500,
-          "headline": "£61.35 for each filing",
-          "keyWord": "filing"
+          "action": "point",
+          "target": "#price",
+          "dwellMs": 300,
+          "caption": "Each filing also costs £61.35, which includes Companies House's fee.",
+          "headline": "£61.35 a filing",
+          "keyWord": "filing",
+          "headlineBeside": true
         },
         {
           "action": "hold",
@@ -160,7 +166,8 @@
           },
           "caption": "Open Bundles to add the one this filing needs.",
           "headline": "Open Bundles",
-          "keyWord": "Bundles"
+          "keyWord": "Bundles",
+          "waitFor": "#catalogBundles .service-item"
         },
         {
           "action": "await",
@@ -178,13 +185,16 @@
           "caption": "Resident Ltd is 99p a month or £9.99 a year. Subscribe opens Stripe's checkout.",
           "headline": "Resident Ltd",
           "keyWord": "Ltd",
-          "instruction": "Choose Bundles, find Resident Ltd and choose Subscribe, by the month or by the year."
+          "instruction": "Choose Bundles, find Resident Ltd and choose Subscribe, by the month or by the year.",
+          "headlineBeside": true
         },
         {
           "action": "ensureBundle",
           "bundle": "Resident Ltd",
           "testPass": true,
-          "fastForward": true
+          "fastForward": true,
+          "label": "Adding the bundle",
+          "waitFor": "#catalogBundles .service-item"
         },
         {
           "action": "point",
@@ -291,7 +301,8 @@
           "caption": "You need the company's authentication code and each director's personal code.",
           "headline": "Two kinds of code",
           "keyWord": "code",
-          "instruction": "Have the company's authentication code, and the personal code that Companies House gave each director."
+          "instruction": "Have the company's authentication code, and the personal code that Companies House gave each director.",
+          "headlineBeside": true
         },
         {
           "action": "hold",
@@ -426,7 +437,8 @@
           "caption": "Read the register data, to fill in the statement.",
           "headline": "Read the register data",
           "keyWord": "register",
-          "instruction": "Choose Read register data. The statement is filled in from the register."
+          "instruction": "Choose Read register data. The statement is filled in from the register.",
+          "headlineBeside": true
         },
         {
           "action": "await",
@@ -527,7 +539,8 @@
           "caption": "Tick to confirm that what the company plans to do is lawful.",
           "headline": "Lawful purpose",
           "keyWord": "lawful",
-          "instruction": "Read the lawful purpose statement and tick it."
+          "instruction": "Read the lawful purpose statement and tick it.",
+          "headlineBeside": true
         },
         {
           "action": "click",
@@ -631,7 +644,8 @@
           "caption": "The fee for this filing is £61.35. It is paid by card.",
           "headline": "The filing fee",
           "keyWord": "fee",
-          "instruction": "Read the fee for this filing."
+          "instruction": "Read the fee for this filing.",
+          "headlineBeside": true
         },
         {
           "action": "click",
@@ -667,7 +681,6 @@
       "id": "codes-again",
       "chapter": "The codes again",
       "still": true,
-      "fastForward": true,
       "steps": [
         {
           "action": "type",
@@ -677,16 +690,19 @@
           "secret": true,
           "caption": "The same codes and the same ticks go in again.",
           "headline": "The same codes again",
-          "keyWord": "again"
+          "keyWord": "again",
+          "headlineBeside": true
         },
         {
           "action": "click",
-          "target": "#authSubmitBtn"
+          "target": "#authSubmitBtn",
+          "fastForward": true
         },
         {
           "action": "await",
           "until": "#reviewView",
-          "label": "Reading the register data"
+          "label": "Reading the register data",
+          "fastForward": true
         },
         {
           "action": "click",
@@ -694,7 +710,8 @@
           "scrollTo": {
             "role": "heading",
             "name": "Lawful purpose statement"
-          }
+          },
+          "fastForward": true
         },
         {
           "action": "click",
@@ -702,7 +719,8 @@
           "scrollTo": {
             "role": "heading",
             "name": "Lawful purpose statement"
-          }
+          },
+          "fastForward": true
         },
         {
           "action": "type",
@@ -712,36 +730,42 @@
             "name": "Director identity verification"
           },
           "text": "JANE",
-          "clear": true
+          "clear": true,
+          "fastForward": true
         },
         {
           "action": "type",
           "target": "#directorPersonalCode-0",
           "text": "KJHLP471925",
           "clear": true,
-          "secret": true
+          "secret": true,
+          "fastForward": true
         },
         {
           "action": "type",
           "target": "#directorOtherForenames-1",
           "text": "OLIVER",
-          "clear": true
+          "clear": true,
+          "fastForward": true
         },
         {
           "action": "type",
           "target": "#directorPersonalCode-1",
           "text": "WMRTB508264",
           "clear": true,
-          "secret": true
+          "secret": true,
+          "fastForward": true
         },
         {
           "action": "click",
-          "target": "#previewBtn"
+          "target": "#previewBtn",
+          "fastForward": true
         },
         {
           "action": "await",
           "until": "#previewView",
-          "label": "Rendering the preview"
+          "label": "Rendering the preview",
+          "fastForward": true
         }
       ]
     },
@@ -750,9 +774,6 @@
       "chapter": "The filing",
       "still": true,
       "steps": [
-        {
-          "action": "nextVideo"
-        },
         {
           "action": "click",
           "target": "#submitFilingBtn",
@@ -798,7 +819,8 @@
           "caption": "Your copy has the submission number. It stays on your Receipts page.",
           "headline": "Your copy of the filing",
           "keyWord": "copy",
-          "instruction": "Read your copy with its submission number. It stays on your Receipts page."
+          "instruction": "Read your copy with its submission number. It stays on your Receipts page.",
+          "headlineBeside": true
         },
         {
           "action": "hold",
@@ -807,6 +829,9 @@
         {
           "action": "still",
           "name": "confirmation-statement-from-scratch-result"
+        },
+        {
+          "action": "nextVideo"
         },
         {
           "action": "subscribeAsk"
