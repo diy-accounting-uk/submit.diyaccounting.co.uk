@@ -823,6 +823,7 @@ test.describe("Filings page - a Company Tax Return HMRC has not answered", () =>
       "lib/hmrc-display-format.js",
       "lib/presenter-poll-schedule.js",
       "lib/long-period.js",
+      "lib/company-tax-error-line.js",
       "lib/refused-tax-return.js",
       "lib/second-return-standing.js",
       "companies-house/filings.page.js",

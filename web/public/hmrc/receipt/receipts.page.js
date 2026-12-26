@@ -62,6 +62,7 @@ async function fetchReceipts() {
   const { accountingPeriodDates, longDateText } = await import("../../lib/long-period.js");
   ({ savedBookAddress } = await import("../../lib/diya-gl-site.js"));
   ({ receiptKindTitle, receiptDetail, receiptPeriodText, compareReceiptRows } = await import("../../lib/receipt-kind.js"));
+  ({ companyTaxErrorLine } = await import("../../lib/company-tax-error-line.js"));
   receiptDateText = longDateText;
   describeLongPeriodReturn = (longPeriod) => {
     const periods = accountingPeriodDates(longPeriod.periodOfAccountStart, longPeriod.periodOfAccountEnd)?.periods;
@@ -246,15 +247,7 @@ function ctReturnInProgressEntry(ctReturn) {
   const errors = [...(ctReturn.errors ?? []), ...(ctReturn.businessErrors ?? [])];
   if (ctReturn.status === "rejected" && errors.length) {
     const reasons = document.createElement("ul");
-    for (const { number, text } of errors) {
-      const reason = document.createElement("li");
-      const words = document.createElement("span");
-      words.lang = "en";
-      words.textContent = text;
-      const [before, after] = siteText("ch.ct.error-line", "Error {number}: {text}", { number, text: "{text}" }).split("{text}");
-      reason.append(before, words, after);
-      reasons.appendChild(reason);
-    }
+    reasons.append(...errors.map(companyTaxErrorLine));
     entry.appendChild(reasons);
   }
   return entry;
@@ -292,13 +285,14 @@ function groupByJointFiling(items) {
   return groups;
 }
 
-// Loaded with the list, from lib/receipt-kind.js and lib/long-period.js.
+// Loaded with the list, from lib/receipt-kind.js, lib/long-period.js and lib/company-tax-error-line.js.
 let receiptKindTitle;
 let receiptDetail;
 let receiptPeriodText;
 let compareReceiptRows;
 let receiptDateText;
 let savedBookAddress;
+let companyTaxErrorLine;
 
 function receiptEntry(it, inJointFiling) {
   const entry = document.createElement("div");

@@ -25,6 +25,7 @@ export async function serveHmrcFieldTableAssets(page) {
   await serveFile(page, "**/lib/hmrc-field-table.css", "lib/hmrc-field-table.css", "text/css");
   await serveFile(page, "**/lib/long-period.js", "lib/long-period.js", "application/javascript");
   await serveFile(page, "**/lib/receipt-kind.js", "lib/receipt-kind.js", "application/javascript");
+  await serveFile(page, "**/lib/company-tax-error-line.js", "lib/company-tax-error-line.js", "application/javascript");
 }
 
 // The real filing result record and the Companies House lane banner, for a Companies House filing page whose other scripts are stubbed out.
@@ -226,6 +227,7 @@ export async function servePageScripts(page) {
   await serveFile(page, "**/lib/balance-sheet-headings.js", "lib/balance-sheet-headings.js", "application/javascript");
   await serveFile(page, "**/lib/long-period.js", "lib/long-period.js", "application/javascript");
   await serveFile(page, "**/lib/receipt-kind.js", "lib/receipt-kind.js", "application/javascript");
+  await serveFile(page, "**/lib/company-tax-error-line.js", "lib/company-tax-error-line.js", "application/javascript");
   await serveFile(page, "**/lib/accounts-revision-register.js", "lib/accounts-revision-register.js", "application/javascript");
   await serveFile(page, "**/lib/accounts-filing-failure.js", "lib/accounts-filing-failure.js", "application/javascript");
   await serveFile(page, "**/lib/accounts-filing-result.js", "lib/accounts-filing-result.js", "application/javascript");
