@@ -30,9 +30,9 @@ const CONTENT_TYPES = {
 
 // A company of the register in each jurisdiction: England and Wales, Scotland, Wales, Northern Ireland.
 const JOINERY = registerCompany(REGISTER_COMPANY_NUMBERS[0]);
-const GLENMORE = registerCompany(REGISTER_COMPANY_NUMBERS[10]);
+const GLENMORE = registerCompany("SC000001");
 const TEIFI = registerCompany(REGISTER_COMPANY_NUMBERS[5]);
-const LOUGH_ERNE = registerCompany(REGISTER_COMPANY_NUMBERS[11]);
+const LOUGH_ERNE = registerCompany("NI000001");
 const COMPANIES = Object.fromEntries(
   [JOINERY, GLENMORE, TEIFI, LOUGH_ERNE].map((company) => [
     company.number,

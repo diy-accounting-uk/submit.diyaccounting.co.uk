@@ -18,7 +18,10 @@ const RECORDS = "videos/assets/assistant-vat";
 const ORIGIN = "https://submit.example";
 
 const handoffOf = (address) => JSON.parse(Buffer.from(new URL(address, ORIGIN).hash.slice("#books=".length), "base64url").toString("utf8"));
-const bookOf = ({ bookDeflated }) => JSON.parse(inflateRawSync(Buffer.from(bookDeflated, "base64url")).toString("utf8"));
+// The engine that made the book is no part of what the link opens.
+const withoutEngineStamp = (key, value) => (key === "diya-gl:engineVersion" ? undefined : value);
+const bookOf = ({ bookDeflated }) =>
+  JSON.parse(inflateRawSync(Buffer.from(bookDeflated, "base64url")).toString("utf8"), withoutEngineStamp);
 
 let made;
 beforeAll(async () => {

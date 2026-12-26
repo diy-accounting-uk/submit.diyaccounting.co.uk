@@ -33,7 +33,7 @@ const CONTENT_TYPES = {
 // Four companies of the register, one of them dissolved, with their next dates computed from the day.
 const JOINERY = registerCompany(REGISTER_COMPANY_NUMBERS[0]);
 const BAKERY = registerCompany(REGISTER_COMPANY_NUMBERS[2]);
-const GLENMORE = registerCompany(REGISTER_COMPANY_NUMBERS[10]);
+const GLENMORE = registerCompany("SC000001");
 const NORTHGATE = registerCompany(REGISTER_COMPANY_NUMBERS[1]);
 
 const COMPANIES = Object.fromEntries(
