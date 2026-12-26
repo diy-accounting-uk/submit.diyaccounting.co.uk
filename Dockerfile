@@ -36,6 +36,9 @@ LABEL org.opencontainers.image.licenses="LicenseRef-PolyForm-Internal-Use-1.0.0"
       org.opencontainers.image.documentation="https://submit.diyaccounting.co.uk/docs/api/" \
       org.opencontainers.image.url="https://submit.diyaccounting.co.uk"
 
+# The DIYA-GL engine downloads the workbook templates into the user cache, and /tmp is the one folder that a Lambda can write to
+ENV XDG_CACHE_HOME=/tmp/.cache
+
 # Copy dependencies from builder (pure JS, architecture-independent)
 COPY --from=builder /build/node_modules ./node_modules
 COPY --from=builder /build/package.json ./package.json

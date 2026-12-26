@@ -234,6 +234,20 @@ export async function callSubmitApi(page, path, { method = "GET", headers = {}, 
   );
 }
 
+/** Downloads the newest version of the one book in the account, built on the server in the format given. */
+export async function downloadSavedBook(page, format) {
+  return test.step(`The account's book downloads as ${format}`, async () => {
+    const listed = await callSubmitApi(page, "diya-gl");
+    expect(listed.body.books, `list response: ${JSON.stringify(listed.body)}`).toHaveLength(1);
+    const [{ bookId }] = listed.body.books;
+    const link = await callSubmitApi(page, `books/${encodeURIComponent(bookId)}/versions/latest/download?format=${format}`);
+    expect(link.status, `download response: ${JSON.stringify(link.body)}`).toBe(200);
+    const file = await page.request.get(link.body.url);
+    expect(file.status()).toBe(200);
+    return { filename: link.body.filename, bytes: await file.body() };
+  });
+}
+
 export function savedBookBody(zipBase64) {
   return {
     title: "Behaviour Probe Book",
