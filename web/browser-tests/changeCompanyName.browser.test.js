@@ -1037,3 +1037,60 @@ test.describe("a fee check that does not allow the fee offers no checkout", () =
     expect(checkouts).toHaveLength(1);
   });
 });
+
+for (const [language, prefix, words] of [
+  [
+    "English",
+    "",
+    {
+      lookUp: "Look up the company",
+      pending: "then try again",
+      tryAgain: "Try again",
+      fileAgain: "File again",
+      accepted: "accepted your earlier filing",
+    },
+  ],
+  [
+    "Welsh",
+    "/cy",
+    {
+      lookUp: "Chwilio am y cwmni",
+      pending: "rhowch gynnig arall arni",
+      tryAgain: "Rhowch gynnig arall arni",
+      fileAgain: "Ffeilio eto",
+      accepted: "Derbyniodd",
+    },
+  ],
+]) {
+  test(`an earlier change of name that is pending offers the button that its words name, which sends nothing, in ${language}`, async ({
+    page,
+  }) => {
+    const filings = [];
+    const body = { code: "COMPANIES_HOUSE_FILING_IN_PROGRESS", message: "held" };
+    const filingAnswer = { status: 409, body };
+    const outcome = { statusCode: "PENDING", rejections: [] };
+    await serveSite(page, { filings, filingAnswer, outcome });
+    await page.goto(`${SITE}${prefix}/companies-house/changeCompanyName.html`, { waitUntil: "networkidle" });
+    await lookUpAndFill(page, { lookUp: words.lookUp, proposedName: "Bramwell Tennant Trading Limited" });
+    await page.locator("#changeForm button[type=submit]").click();
+    await page.locator("#submitFilingBtn").click();
+
+    // With no submission number there is nothing to ask about, so the button files again.
+    const result = page.locator("#filingResult");
+    await expect(result.locator("#tryAgainBtn")).toHaveText(words.fileAgain);
+    body.submissionNumber = "000123";
+    await result.locator("#tryAgainBtn").click();
+    await expect(result).toContainText(words.pending);
+    expect(filings).toHaveLength(2);
+
+    await expect(result.locator("#tryAgainBtn")).toHaveText(words.tryAgain);
+    outcome.statusCode = "ACCEPT";
+    await result.locator("#tryAgainBtn").click();
+    await expect(result).toContainText(words.accepted);
+    await expect(result.locator("button")).toHaveCount(0);
+    expect(filings).toHaveLength(2);
+
+    const [card, licence] = [await page.locator("#resultView").boundingBox(), await page.locator(".licence-line").boundingBox()];
+    expect(licence.y - (card.y + card.height)).toBeGreaterThanOrEqual(12);
+  });
+}

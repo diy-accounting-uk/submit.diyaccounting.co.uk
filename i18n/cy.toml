@@ -27902,27 +27902,27 @@ cy = '''person y mae Tŷ’r Cwmnïau yn diogelu ei fanylion'''
 
 [strings."ch.drill.band-25"]
 hash = "3eb1fef3d757"
-cy = '''25 i 50 y cant'''
+cy = '''mwy na 25% ond dim mwy na 50%'''
 
 [strings."ch.drill.band-50"]
 hash = "dbf2f905d42e"
-cy = '''50 i 75 y cant'''
+cy = '''mwy na 50% ond llai na 75%'''
 
 [strings."ch.drill.band-75"]
 hash = "a6218631bcad"
-cy = '''75 i 100 y cant'''
+cy = '''75% neu fwy'''
 
 [strings."ch.drill.nature-shares"]
 hash = "a5603c4401e6"
-cy = '''Perchnogaeth cyfranddaliadau {band}'''
+cy = '''Perchnogaeth ar gyfrannau: {band}'''
 
 [strings."ch.drill.nature-votes"]
 hash = "4f2bb19e4878"
-cy = '''Hawliau pleidleisio {band}'''
+cy = '''Perchnogaeth dros hawliau pleidleisio: {band}'''
 
 [strings."ch.drill.nature-directors"]
 hash = "e525b73958e9"
-cy = '''Yr hawl i benodi a diswyddo cyfarwyddwyr'''
+cy = '''Yr hawl i benodi neu ddiswyddo cyfarwyddwyr'''
 
 [strings."ch.drill.nature-influence"]
 hash = "f726f4b44bc2"
@@ -27934,7 +27934,7 @@ cy = '''{nature} drwy ymddiriedolaeth'''
 
 [strings."ch.drill.nature-as-firm"]
 hash = "9bbca5be3dc0"
-cy = '''{nature} drwy ffyrm'''
+cy = '''{nature} drwy fusnes'''
 
 # == The drill-down's officer roles in Welsh ==
 
@@ -36250,6 +36250,10 @@ cy = '''Mae eich ffeilio cynharach (cyflwyniad {number}) yn dal gyda Thŷ’r Cw
 [strings."ch.held.accepted"]
 hash = "bd92016e2403"
 cy = '''Derbyniodd Tŷ’r Cwmnïau eich ffeilio cynharach (cyflwyniad {number}). Nid oes dim mwy wedi’i anfon.'''
+
+[strings."ch.held.try-again"]
+hash = "d8b8392e2c54"
+cy = '''Rhowch gynnig arall arni'''
 
 [strings."ch.held.refile"]
 hash = "6832a7e68824"

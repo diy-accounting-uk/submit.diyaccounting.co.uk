@@ -103,3 +103,25 @@ h2 + form > .form-section:first-child {
 #expenseBasisGroup legend {
   padding: 0;
 }
+
+/* In the rows of share classes, holdings, holders and transfers, a button stands clear of the field above it and of the
+   button beside it. */
+[data-share-class-row] > .btn-small,
+[data-shareholding-row] > .btn-small,
+[data-shareholder-row] > .btn-small,
+[data-transfer-row] > .btn-small {
+  margin-top: var(--space-3);
+}
+
+.add-joint-holder-row {
+  margin-right: var(--space-3);
+}
+
+.add-transfer-row + .joint-holders-container {
+  margin-top: var(--space-4);
+}
+
+/* The licence of the public information that a form quotes, under the form's last card. */
+.licence-line {
+  margin-top: var(--space-5);
+}

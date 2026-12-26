@@ -1959,4 +1959,72 @@ test.describe("File Confirmation Statement page", () => {
       await page.screenshot({ path: recordScreenshotPath("confirmation-statement-transfers-preview", width), fullPage: true });
     }
   });
+
+  test("the Welsh page and the filed copy give officers' roles and natures of control in Welsh, and the statement sent has neither", async ({
+    page,
+  }) => {
+    setupPage(page);
+    await setupRoutes(page);
+    await loadWelshPage(page);
+    await reachPreview(page);
+    const nature = "Perchnogaeth ar gyfrannau: mwy na 25% ond dim mwy na 50%";
+    await expect(page.locator("#publicPscsBody")).toContainText(nature);
+    await expect(page.locator("#publicOfficersBody")).toContainText("Cyfarwyddwr");
+    await page.click("#submitFilingBtn");
+    const copy = page.locator("#filingRecord");
+    await expect(copy).toContainText(nature);
+    await expect(copy).toContainText("Cyfarwyddwr.");
+    await expect(copy).not.toContainText(/Ownership of shares|Director/);
+    expect(JSON.stringify(await page.evaluate(() => window.__submitCalls))).not.toMatch(/gyfrannau|Cyfarwyddwr/);
+  });
+
+  for (const width of [1280, 320]) {
+    test(`each button of the share classes, holdings, holders and transfers stands clear of what is beside it at ${width} px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      setupPage(page);
+      await setupRoutes(page);
+      await loadPage(page);
+      await lookUpCompany(page);
+      await enterAuthCode(page);
+      await page.click("#addShareClassBtn");
+      await page.click("#addShareholdingBtn");
+      await page.click('.add-transfer-row[data-holding-index="0"]');
+      const gaps = await page.evaluate(() =>
+        [...document.querySelectorAll("[data-share-class-row] .btn-small, [data-shareholding-row] .btn-small")].map((button) => {
+          const box = button.getBoundingClientRect();
+          let before = button.previousElementSibling;
+          while (before && before.getBoundingClientRect().height === 0) before = before.previousElementSibling;
+          const beside = before.getBoundingClientRect();
+          return { button: button.className, gap: Math.max(box.top - beside.bottom, box.left - beside.right) };
+        }),
+      );
+      expect(gaps.length).toBeGreaterThanOrEqual(6);
+      for (const { button, gap } of gaps) expect(gap, button).toBeGreaterThanOrEqual(8);
+    });
+  }
+
+  test("after a rejected earlier filing the preview has one button that files, and it gives the page's own back", async ({ page }) => {
+    setupPage(page);
+    const body = { code: "COMPANIES_HOUSE_FILING_IN_PROGRESS", submissionNumber: "CS0001" };
+    await setupRoutes(page, { submitError: { message: "held", status: 409, body } });
+    await loadPage(page);
+    await reachPreview(page);
+    const poll = (statusCode) =>
+      page.evaluate((status) => {
+        window.pollConfirmationStatement = (submissionNumber) => Promise.resolve({ submissionNumber, statusCode: status, rejections: [] });
+      }, statusCode);
+    await poll("REJECT");
+    await page.click("#submitFilingBtn");
+    await expect(page.locator("#refileBtn")).toBeVisible();
+    await expect(page.locator("#submitFilingBtn")).toBeHidden();
+
+    await poll("PENDING");
+    await page.click("#refileBtn");
+    await expect(page.locator("#heldFiling")).toContainText("is still with Companies House");
+    await expect(page.locator("#refileBtn")).toHaveCount(0);
+    await expect(page.locator("#submitFilingBtn")).toBeVisible();
+    expect(await page.evaluate(() => window.__submitCalls.length)).toBe(2);
+  });
 });

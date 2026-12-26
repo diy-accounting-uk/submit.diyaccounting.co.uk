@@ -60,6 +60,20 @@ function paragraph(text, className) {
   return element;
 }
 
+// A button of the box, pressed once.
+function actionButton(id, text, onPress) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "btn";
+  button.id = id;
+  button.textContent = text;
+  button.addEventListener("click", () => {
+    button.disabled = true;
+    onPress();
+  });
+  return button;
+}
+
 /**
  * Write what the page learnt about the earlier filing into a container. A rejected filing, or one
  * Companies House never received, gets its reasons and a File again button; an accepted one says
@@ -69,9 +83,11 @@ function paragraph(text, className) {
  * @param {{submissionNumber: string|null, outcome: object|null, decided: boolean}} held
  * @param {Error & {body?: object}} error - the refusal
  * @param {function(): void} onRefile - files again
+ * @param {function(): void} [onTryAgain] - for a page with no other button to press while the filing is pending: asks for
+ *   the result of the earlier filing again, or files again when it has no submission number to ask about
  * @returns {boolean} whether File again is offered
  */
-export function showHeldFiling(container, held, error, onRefile) {
+export function showHeldFiling(container, held, error, onRefile, onTryAgain) {
   const { submissionNumber, outcome, decided } = held;
   container.hidden = false;
   if (!decided) {
@@ -90,6 +106,15 @@ export function showHeldFiling(container, held, error, onRefile) {
             ),
         "outcome__title",
       ),
+      ...(onTryAgain
+        ? [
+            actionButton(
+              "tryAgainBtn",
+              submissionNumber ? siteText("ch.held.try-again", "Try again") : siteText("ch.held.refile", "File again"),
+              onTryAgain,
+            ),
+          ]
+        : []),
     );
     return false;
   }
@@ -107,17 +132,6 @@ export function showHeldFiling(container, held, error, onRefile) {
   }
   const notReceived = window.companiesHouseRejections.notReceived(outcome.rejections);
   container.className = "outcome outcome--error";
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "btn";
-  button.id = "refileBtn";
-  button.textContent = siteText("ch.held.refile", "File again");
-  button.addEventListener("click", () => {
-    button.disabled = true;
-    container.className = "";
-    container.replaceChildren();
-    onRefile();
-  });
   container.replaceChildren(
     paragraph(
       notReceived
@@ -134,7 +148,28 @@ export function showHeldFiling(container, held, error, onRefile) {
     ...(notReceived
       ? []
       : (outcome.rejections || []).map((rejection) => paragraph(window.companiesHouseRejections.rejectionText(rejection)))),
-    button,
+    actionButton("refileBtn", siteText("ch.held.refile", "File again"), () => {
+      container.className = "";
+      container.replaceChildren();
+      onRefile();
+    }),
   );
   return true;
+}
+
+/**
+ * Write what the page learnt about the earlier filing beside the page's own button that files. The person has one button to
+ * press: File again in the box once the earlier filing is rejected, the page's own while it is pending, and none once it is
+ * accepted.
+ * @param {HTMLElement} container
+ * @param {{submissionNumber: string|null, outcome: object|null, decided: boolean}} held
+ * @param {Error & {body?: object}} error - the refusal
+ * @param {HTMLButtonElement} fileButton - the page's own button
+ */
+export function showHeldFilingByButton(container, held, error, fileButton) {
+  const offersRefile = showHeldFiling(container, held, error, () => {
+    fileButton.style.display = "";
+    fileButton.click();
+  });
+  fileButton.style.display = offersRefile || isHeldFilingAccepted(held) ? "none" : "";
 }

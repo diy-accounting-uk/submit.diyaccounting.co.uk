@@ -151,13 +151,12 @@ function textOrDash(value) {
   return value === undefined || value === null || value === "" ? "-" : String(value);
 }
 
-function slugLabel(slug) {
-  const words = String(slug).replace(/-/g, " ");
-  return words.charAt(0).toUpperCase() + words.slice(1);
+function officerRoleText(role) {
+  return role ? window.companiesHouseLabels.officerRoleLabel(role) : "-";
 }
 
-function slugOrDash(slug) {
-  return slug === undefined || slug === null || slug === "" ? "-" : slugLabel(slug);
+function naturesOfControlText(psc) {
+  return textOrDash((psc.naturesOfControl || []).map(window.companiesHouseLabels.natureOfControlLabel).join(", "));
 }
 
 function officerDisplayName(officer) {
@@ -179,7 +178,7 @@ function renderPublicOfficers(officers) {
       .map((officer) =>
         tableRow(
           officerDisplayName(officer),
-          slugOrDash(officer.officerRole),
+          officerRoleText(officer.officerRole),
           textOrDash(window.companiesHouseLabels.formatCompanyDate(officer.appointedOn)),
           officer.identityVerificationDetails
             ? window.siteText("ch.cs.verified", "Verified")
@@ -197,7 +196,7 @@ function renderPublicPscs(pscs) {
       .map((psc) =>
         tableRow(
           textOrDash(psc.name),
-          textOrDash((psc.naturesOfControl || []).map(slugLabel).join(", ")),
+          naturesOfControlText(psc),
           textOrDash(window.companiesHouseLabels.formatCompanyDate(psc.notifiedOn)),
         ),
       ),
@@ -1456,7 +1455,7 @@ async function checkOutcome(submission, headers, payload) {
 function confirmedOfficers() {
   return currentOfficers.map((officer) => ({
     name: textOrDash(officerDisplayName(officer)),
-    role: slugOrDash(officer.officerRole),
+    role: officerRoleText(officer.officerRole),
     verification: officer.identityVerificationDetails
       ? window.siteText("ch.cs.identity-verified", "Identity verified")
       : window.siteText("ch.cs.identity-not-verified", "Identity not verified"),
@@ -1466,7 +1465,7 @@ function confirmedOfficers() {
 function confirmedPscs() {
   return currentPscs.map((psc) => ({
     name: textOrDash(psc.name),
-    control: textOrDash((psc.naturesOfControl || []).map(slugLabel).join(", ")),
+    control: naturesOfControlText(psc),
     notifiedOn: textOrDash(window.companiesHouseLabels.formatCompanyDate(psc.notifiedOn)),
   }));
 }
@@ -1552,11 +1551,9 @@ async function handleSubmitFiling() {
         window.pollConfirmationStatement(submissionNumber, { ...govTestScenarioHeaders, ...ownPresenterHeaders() }),
       );
       hideStatus();
-      heldFiling.showHeldFiling(document.getElementById("heldFiling"), held, error, () =>
-        document.getElementById("submitFilingBtn").click(),
-      );
+      heldFiling.showHeldFilingByButton(document.getElementById("heldFiling"), held, error, document.getElementById("submitFilingBtn"));
       if (heldFiling.isHeldFilingAccepted(held)) {
-        for (const id of ["previewIntro", "submitFilingBtn", "previewFeeMessage"]) document.getElementById(id).style.display = "none";
+        for (const id of ["previewIntro", "previewFeeMessage"]) document.getElementById(id).style.display = "none";
       }
       return;
     }
