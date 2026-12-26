@@ -19,7 +19,18 @@
 
 > being the topic of an active wave set for a subtaintial number of tasks, these two plans are no longer "Plans held off the board": PLAN_GROWTH_YOUTUBE.md PLAN_GROWTH_MARKETING_SCREENSHOTS.md (operator, 2026-12-25)
 
+> I'm signed in to this now and you take a pre-approved yes and get on  with it https://studio.youtube.com/channel/UC1IV4kXDeI02dWM4gg0iK2w (operator, 2026-12-26)
+
 ## Status
+
+**YouTube Studio steps, 2026-12-26** (the operator's yes above covers each save of YT6, YT12, YT18, YT20 and YT21):
+
+- YT20's watermark is on the channel, at the end of each video.
+- YT21 and YT6: 36 videos have an end screen (the next video on the path, the path's playlist, Subscribe). Left: the 28 videos that are recorded again, when their new versions are up, and the 10 whose next video is one of those: `view-obligations`, `itsa-business-details`, `file-micro-entity-accounts`, `mcp-diya-gl`, `vat-from-books`, `accounting-spreadsheet-profit`, `file-small-company-accounts`, `itsa-foreign-property-year`, `manual-taxi-driver`, `micro-entity-accounts-by-software-2028`. Copy with "Import from video": from `submit-return` (4uy7TRmWahQ) for a recording with an end card, from `change-registered-office` (1dLr2i1tzUk) for one with none.
+- YT6: a pinned comment with the `/go/` link is on the five most-watched videos: `file-confirmation-statement`, `accounting-spreadsheet-profit`, `file-micro-entity-accounts`, `change-registered-office`, `change-registered-email`.
+- YT12: four of the five Shorts have their related video. Left: `short-file-small-company-accounts`, which is recorded again.
+- YT18 waits for views: the most-watched video has 34 in all, and a test of titles compares watch time over days, so none would give a result.
+- `accounting-diya-gl-profit` (1cGaOT-Xwwk) has its end card in a narrow column in the middle of the frame: record it again when its script next changes.
 
 Not held off the board since 2026-12-25 (operator): a task goes on `NEXT.md` when it is dispatched. Wave set `venture` (`WAVE_SET_VENTURE.md`, defined 2026-12-25) carries YT23 without its Self Assessment video, VMF1 and VMF2, and names the YouTube Studio steps of YT6, YT12, YT18, YT20 and YT21 for one sitting with the operator. YT22's four course videos and their 23 lesson parts are on YouTube (2026-12-25); a live filing at the end of each lesson is not made. On prod since prod-db7bf8f (PR #988, 2026-12-21). YT11, YT19 and YT20 are done (prod proofs, private 0d82f9d). YT21's playlists and YT24's translations are on YouTube (2026-12-22; plans and results in `../private.diyaccounting.co.uk/engineering/submit/evidence/quartz/`); YT21's end screens in YouTube Studio are left. YT3, YT4 and YT13 are done (every video on prod plays, 2026-12-22). YT10 is done (74 thumbnails set, 2026-12-23), and the 19 replaced videos are unlisted.
 
