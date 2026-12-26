@@ -20,7 +20,7 @@
     },
     "entityInformation": {
       "organizationIdentifier": "Hollis Lettings",
-      "organizationDescription": "Residential lettings",
+      "organizationDescription": "Lettings of homes and a shop",
       "taxAuthorityIdentifier": "HMRC",
       "diya-gl:product": "SelfEmployed",
       "diya-gl:vatRegistered": false,
@@ -77,7 +77,7 @@
           "diya-gl:accountClass": "expense"
         },
         "uk-property-plant-and-machinery": {
-          "accountMainDescription": "Boiler",
+          "accountMainDescription": "Shop boiler",
           "diya-gl:ukPropertyField": "allowances.annualInvestmentAllowance",
           "diya-gl:accountClass": "expense"
         }

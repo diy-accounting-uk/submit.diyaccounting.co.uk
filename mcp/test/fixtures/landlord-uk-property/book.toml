@@ -11,7 +11,7 @@ entriesComment = "A landlord's book: rent, expenses, adjustments and allowances 
 
 [entityInformation]
 organizationIdentifier = "Hollis Lettings"
-organizationDescription = "Residential lettings"
+organizationDescription = "Lettings of homes and a shop"
 taxAuthorityIdentifier = "HMRC"
 "diya-gl:product" = "SelfEmployed"
 "diya-gl:vatRegistered" = false
@@ -55,5 +55,5 @@ accountMainDescription = "New appliances"
 "diya-gl:ukPropertyField" = "allowances.costOfReplacingDomesticItems"
 
 [accounts.purchases."6511"]
-accountMainDescription = "Boiler"
+accountMainDescription = "Shop boiler"
 "diya-gl:ukPropertyField" = "allowances.annualInvestmentAllowance"

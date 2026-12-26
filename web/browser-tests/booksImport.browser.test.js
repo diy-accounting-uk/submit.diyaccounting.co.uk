@@ -719,7 +719,7 @@ test.describe("books import on the UK property annual submission page", () => {
     await chooseFile(page, "landlord.diya-gl.zip", await zippedBook("landlord-uk-property"));
 
     await expect(page.locator("#booksImportStatus")).toHaveText(
-      /^Imported 4 figures .* Choose Itemised allowances to send these in its place: New appliances, Boiler\.$/,
+      /^Imported 4 figures .* Choose Itemised allowances to send these in its place: New appliances, Shop boiler\.$/,
     );
     await expect(page.locator("#allowanceTypePropertyIncome")).toBeChecked();
     await expect(page.locator("#annualInvestmentAllowance")).toBeHidden();

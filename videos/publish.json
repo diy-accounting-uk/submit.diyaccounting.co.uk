@@ -7379,8 +7379,8 @@
         {
           "scene": "file-uk-property-quarter",
           "step": 21,
-          "headline": "HMRC accepts the quarter",
-          "caption": "HMRC accepts the quarterly update.",
+          "headline": "The sandbox accepts it",
+          "caption": "HMRC's sandbox accepts the quarterly update.",
           "instruction": "Read the result to check that HMRC accepted the quarterly update."
         },
         {
@@ -7433,58 +7433,65 @@
         },
         {
           "scene": "amend-quarter",
-          "step": 8,
+          "step": 6,
+          "headline": "Clear the sample's two boxes",
+          "caption": "The sample fills two boxes that this landlord does not use. Clear both.",
+          "instruction": "Clear any amount in the two boxes that you type and that is not your own claim."
+        },
+        {
+          "scene": "amend-quarter",
+          "step": 10,
           "headline": "Load the corrected book",
           "caption": "Drop the corrected book on the form.",
           "instruction": "Drop the corrected DIYA-GL book on the box that says Drop a file here."
         },
         {
           "scene": "amend-quarter",
-          "step": 10,
+          "step": 12,
           "headline": "The repair is in",
           "caption": "Repairs now hold the £85 gutter repair, £535.25 for the year so far.",
           "instruction": "Check that the figure you corrected is right for the year so far."
         },
         {
           "scene": "amend-quarter",
-          "step": 11,
+          "step": 13,
           "headline": "Check the change",
           "caption": "Press Amend period summary to check the change.",
           "instruction": "Choose Amend period summary. The check page opens."
         },
         {
           "scene": "amend-quarter",
-          "step": 14,
+          "step": 16,
           "headline": "Nothing is sent yet",
           "caption": "The check page: nothing has gone to HMRC yet.",
           "instruction": "Read the check page. HMRC gets nothing until you file from it."
         },
         {
           "scene": "amend-quarter",
-          "step": 15,
+          "step": 17,
           "headline": "The corrected figures",
           "caption": "The corrected figures, with the account behind each.",
           "instruction": "Check each corrected figure."
         },
         {
           "scene": "amend-quarter",
-          "step": 16,
+          "step": 18,
           "headline": "Confirm the change",
           "caption": "Confirm that these replace the figures you sent before.",
           "instruction": "Tick the box to confirm that the corrected figures replace the ones you sent before."
         },
         {
           "scene": "amend-quarter",
-          "step": 17,
+          "step": 19,
           "headline": "Send the correction",
           "caption": "Send the correction to HMRC.",
           "instruction": "Choose File amendment."
         },
         {
           "scene": "amend-quarter",
-          "step": 18,
-          "headline": "HMRC accepts it",
-          "caption": "HMRC accepts the amendment.",
+          "step": 21,
+          "headline": "The sandbox accepts it",
+          "caption": "HMRC's sandbox accepts the amendment.",
           "instruction": "Read the result to check that HMRC accepted the amendment."
         },
         {
@@ -7511,8 +7518,8 @@
         {
           "scene": "annual-submission",
           "step": 10,
-          "headline": "The boiler's allowance",
-          "caption": "The new boiler is claimed as an annual investment allowance.",
+          "headline": "The shop boiler's allowance",
+          "caption": "The shop's boiler is claimed as an annual investment allowance. One in a home is not.",
           "instruction": "Check the allowances against your records."
         },
         {
@@ -7553,8 +7560,8 @@
         {
           "scene": "annual-submission",
           "step": 18,
-          "headline": "HMRC accepts the year",
-          "caption": "HMRC accepts the annual submission.",
+          "headline": "The sandbox accepts it",
+          "caption": "HMRC's sandbox accepts the annual submission.",
           "instruction": "Read the result to check that HMRC accepted the annual submission."
         },
         {

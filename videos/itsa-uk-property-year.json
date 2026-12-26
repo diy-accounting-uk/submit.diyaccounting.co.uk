@@ -543,6 +543,21 @@
         },
         {
           "action": "fill",
+          "target": "#rentARoomAmountClaimed",
+          "value": "",
+          "caption": "The sample fills two boxes that this landlord does not use. Clear both.",
+          "headline": "Clear the sample's two boxes",
+          "keyWord": "Clear",
+          "instruction": "Clear any amount in the two boxes that you type and that is not your own claim.",
+          "headlineBeside": true
+        },
+        {
+          "action": "fill",
+          "target": "#residentialFinancialCostsCarriedForward",
+          "value": ""
+        },
+        {
+          "action": "fill",
           "target": "#fromDate",
           "value": "2026-04-06"
         },
@@ -641,11 +656,17 @@
           "action": "await",
           "until": "#periodAmendResults",
           "label": "Waiting for HMRC",
-          "timeoutMs": 60000,
+          "timeoutMs": 60000
+        },
+        {
+          "action": "point",
+          "target": "#periodAmendResults .filing-result h3",
+          "dwellMs": 600,
           "caption": "HMRC's sandbox accepts the amendment.",
           "headline": "The sandbox accepts it",
           "keyWord": "accepts",
-          "instruction": "Read the result to check that HMRC accepted the amendment."
+          "instruction": "Read the result to check that HMRC accepted the amendment.",
+          "headlineBeside": true
         },
         {
           "action": "still",
@@ -734,8 +755,8 @@
           "action": "point",
           "target": ".form-group:has(#annualInvestmentAllowance)",
           "dwellMs": 700,
-          "caption": "The new boiler is claimed as an annual investment allowance.",
-          "headline": "The boiler's allowance",
+          "caption": "The shop's boiler is claimed as an annual investment allowance. One in a home is not.",
+          "headline": "The shop boiler's allowance",
           "keyWord": "allowance",
           "instruction": "Check the allowances against your records.",
           "headlineBeside": true
