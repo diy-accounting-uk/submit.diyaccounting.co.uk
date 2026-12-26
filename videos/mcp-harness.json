@@ -293,7 +293,7 @@
             "role": "button",
             "name": "Next turn"
           },
-          "caption": "Claude lists the VAT periods that HMRC holds open.",
+          "caption": "Claude lists the VAT periods that are open.",
           "headline": "The open periods",
           "keyWord": "open",
           "instruction": "Choose Next turn to let Claude list the open VAT periods.",
@@ -418,10 +418,10 @@
           "action": "await",
           "until": ".harness-turn[data-turn-id='liabilities'][data-outcome]",
           "label": "liabilities",
-          "caption": "HMRC lists the liabilities. These are HMRC's test examples, from 2018.",
+          "caption": "The simulator lists the liabilities. They are examples, from 2018.",
           "headline": "The liabilities",
           "keyWord": "liabilities",
-          "instruction": "Read the liabilities that HMRC lists."
+          "instruction": "Read the liabilities in the list."
         },
         {
           "action": "click",
@@ -439,10 +439,10 @@
           "action": "await",
           "until": ".harness-turn[data-turn-id='payments'][data-outcome]",
           "label": "payments",
-          "caption": "HMRC lists the payments it has received: test examples again, from 2018.",
+          "caption": "The simulator lists the payments received: examples again, from 2018.",
           "headline": "The payments",
           "keyWord": "payments",
-          "instruction": "Read the payments that HMRC lists."
+          "instruction": "Read the payments in the list."
         },
         {
           "action": "click",
@@ -611,10 +611,10 @@
           "action": "await",
           "until": ".harness-turn[data-turn-id='accountsOutcome'][data-outcome]",
           "label": "accountsOutcome",
-          "caption": "Companies House reports the outcome.",
+          "caption": "The simulator reports the outcome.",
           "headline": "The outcome",
           "keyWord": "outcome",
-          "instruction": "Wait for Companies House to report the outcome."
+          "instruction": "Wait for the outcome of the accounts."
         },
         {
           "action": "point",
