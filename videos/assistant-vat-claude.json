@@ -82,6 +82,11 @@
           "testPass": true
         },
         {
+          "action": "picture",
+          "file": "videos/assets/assistant-vat/claude-1.png",
+          "note": "The recording starts on the chat, not on the Bundles page."
+        },
+        {
           "action": "hold",
           "ms": 500
         }
@@ -178,9 +183,9 @@
           "file": "videos/assets/assistant-vat/diya-gl-3.png",
           "zoom": {
             "x": 2024,
-            "y": 356,
-            "width": 656,
-            "height": 730
+            "y": 372,
+            "width": 1112,
+            "height": 580
           },
           "instruction": "Press File with DIY Accounting Submit.",
           "caption": "All correct? Press “File with DIY Accounting Submit”.",

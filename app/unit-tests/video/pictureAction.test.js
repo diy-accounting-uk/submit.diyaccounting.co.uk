@@ -13,7 +13,7 @@ import { PICTURE_TOP_STRIP_PX, placePicture } from "../../../scripts/lib/video/p
 import { validateScript } from "../../../scripts/lib/video/scriptSchema.js";
 import handoffScript from "../../../videos/assistant-vat-handoff.json" with { type: "json" };
 
-const FILE = "videos/assets/assistant-vat/claude-1.png";
+const FILE = "videos/assets/assistant-vat/claude-2.png";
 const SIZE = { width: 1568, height: 701 };
 const FRAME = { width: 1920, height: 1080 };
 
@@ -61,7 +61,7 @@ describe("the picture action", () => {
   test("fails on a zoom rectangle past the picture's edge", async () => {
     const zoom = { x: 1000, y: 0, width: 600, height: 100 };
     await expect(executeAction(fakePage(), { action: "picture", file: FILE, zoom }, context())).rejects.toThrow(
-      /claude-1\.png.*past the edge of the picture, which is 1568x701/,
+      /claude-2\.png.*past the edge of the picture, which is 1568x701/,
     );
   });
 });
