@@ -5816,6 +5816,8 @@ window.WELSH_TEXT = {
   "vat.books-answer-question": "Atebwch y cwestiwn am {file} a bydd y blychau’n cael eu llenwi. Ni lenwyd dim eto.",
   "vat.books-choose-period": "Dewiswch y cyfnod TAW yn gyntaf a bydd y blychau’n cael eu llenwi o {file}.",
   "vat.books-filled": "Llenwyd y naw blwch o {file} ar gyfer y cyfnod {start} hyd at {end}. Gwiriwch nhw, yna cyflwynwch.",
+  "vat.books-flat-rate-unsaid":
+    "Mae’r llyfr yn rhoi canran cyfradd unffurf ac nid yw’n dweud a yw’r busnes ar Gynllun Cyfradd Unffurf TAW, felly ni ellir cyfrifo ei Ffurflen TAW",
   "vat.books-named-no-flat-rate":
     "Mae’r llyfr yn dweud bod {business} ar Gynllun Cyfradd Unffurf TAW ac nid yw’n rhoi canran cyfradd unffurf, felly ni ellir cyfrifo ei Ffurflen TAW",
   "vat.books-named-not-registered":

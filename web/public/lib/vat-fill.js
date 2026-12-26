@@ -77,6 +77,8 @@ function dayOfWords(words) {
 const PERIODS_OF_BOOK = /Its VAT periods end on a month end from (\d+ \w+ \d+) to (\d+ \w+ \d+)\.$/;
 
 const FLAT_RATE_WITHOUT_PERCENTAGE = /^The book declares (.+) on the VAT Flat Rate Scheme but states no flat rate percentage \(/;
+const FLAT_RATE_UNSAID =
+  /^The records of (.+) give a flat rate percentage \(.+\) and do not say whether the business is on the VAT Flat Rate Scheme \(/;
 
 // The engine refuses in English, so the page says each refusal again in the reader's language.
 const ENGINE_REFUSALS = [
@@ -138,6 +140,14 @@ const ENGINE_REFUSALS = [
             "The book says that {business} is on the VAT Flat Rate Scheme and gives no flat rate percentage, so its VAT return cannot be worked out",
             { business },
           ),
+  ],
+  [
+    FLAT_RATE_UNSAID,
+    () =>
+      siteText(
+        "vat.books-flat-rate-unsaid",
+        "The book gives a flat rate percentage and does not say whether the business is on the VAT Flat Rate Scheme, so its VAT return cannot be worked out",
+      ),
   ],
   [
     /^The book does not declare (.+) VAT registered \(/,
@@ -360,14 +370,14 @@ export async function otherFileAnswer({ bundle, source, fileName, fileSha256 }, 
 }
 
 // The return that the DIYA-GL book of a link gives for the link's period, or null when the book gives none for it. Figures at
-// the standard rates are wrong for a book on the VAT Flat Rate Scheme, so a book with no percentage for it refuses the link.
+// the standard rates are wrong for a book on the VAT Flat Rate Scheme, so a book that leaves the scheme or its percentage out refuses the link.
 async function returnOfCarriedBook(bundle, document, { periodStart, periodEnd }, page) {
   try {
     const bytes = new TextEncoder().encode(JSON.stringify(document));
     const { book, lines } = await bundle.readBookSource(bytes, "book.json");
     return returnOfDerived(await bundle.deriveVatReturn(book, lines, { periodStart, periodEnd }), vatNumberOf(book));
   } catch (error) {
-    if (FLAT_RATE_WITHOUT_PERCENTAGE.test(error.message)) {
+    if ([FLAT_RATE_WITHOUT_PERCENTAGE, FLAT_RATE_UNSAID].some((refusal) => refusal.test(error.message))) {
       throw page.refusal(`${refusalText(error.message)}. ${siteText("widget.books-nothing-filled", "Nothing filled.")}`);
     }
     console.warn("The link's figures could not be checked against its DIYA-GL book:", error);

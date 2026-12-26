@@ -41079,3 +41079,7 @@ cy = '''Mae’r llyfr yn dweud bod {business} ar Gynllun Cyfradd Unffurf TAW ac 
 [strings."ch.ct600.bs-other-creditors-source"]
 hash = "d4d8a6573de9"
 cy = '''Mae’r daenlen yn dangos cyfrif benthyciad y cyfarwyddwr ymhlith y credydwyr sy’n ddyledus ar ôl mwy na blwyddyn. Mae Submit yn rhoi’r hyn sydd ar y cwmni i gyfarwyddwr (E29 yn uwch na 0) yma, am fod benthyciad heb gyfnod penodol yn ad-daladwy ar gais. Os yw ei delerau’n rhoi mwy na 12 mis i’r cwmni dalu, symudwch y swm i’r credydwyr sy’n ddyledus ar ôl mwy na blwyddyn.'''
+
+[strings."vat.books-flat-rate-unsaid"]
+hash = "6e54d2e3ffdc"
+cy = '''Mae’r llyfr yn rhoi canran cyfradd unffurf ac nid yw’n dweud a yw’r busnes ar Gynllun Cyfradd Unffurf TAW, felly ni ellir cyfrifo ei Ffurflen TAW'''

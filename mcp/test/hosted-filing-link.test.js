@@ -32,6 +32,12 @@ const PERIOD = { periodEnd: "2025-06-30" };
 const OVER_THE_YEAR_END = { periodEnd: "2026-04-30" };
 const BOXES = "5610.00,0.00,5610.00,3789.00,1821.00,28050.00,18945.00,0.00,0.00";
 
+// A first VAT period opens on the day of registration, inside the quarter or in a month before it.
+const OTHER_PERIODS = [
+  ["shorter", { periodStart: "2025-05-06", periodEnd: "2025-06-30" }, "3660.00,0.00,3660.00,2538.00,1122.00,18300.00,12690.00,0.00,0.00"],
+  ["longer", { periodStart: "2025-04-20", periodEnd: "2025-07-31" }, "5985.00,0.00,5985.00,3354.00,2631.00,29925.00,16770.00,0.00,0.00"],
+];
+
 const credentials = { accessToken: async () => "bearer", idToken: async () => null };
 const newSession = () => createSession({ credentials, client: "claude" });
 const prepare = (session, params) => HOSTED_OVERRIDES.prepare_vat_return.handler(session, { ...PERIOD, ...params });
@@ -119,20 +125,19 @@ describe("prepare_vat_return on the hosted connector", () => {
       expect(store.linked).toEqual([`/api/v1/books/${BOOK_ID}/versions/latest/link`]);
     });
 
-    it.each([
-      ["shorter", "2025-05-06", "2025-06-30", 3660],
-      ["longer", "2025-04-01", "2025-08-31", 9300],
-    ])("answers the VAT form's link for a first VAT period %s than a quarter", async (_size, periodStart, periodEnd, vatDueSales) => {
+    it.each(OTHER_PERIODS)("opens the filing view on the first day of a VAT period %s than a quarter", async (_size, period, boxes) => {
       storage();
       await saveVersion();
       const session = newSession();
       await openBook(session, { cloud: true, bookId: BOOK_ID });
-      const answer = await HOSTED_OVERRIDES.prepare_vat_return.handler(session, { periodStart, periodEnd });
-      expect(new URL(answer.link).pathname).toBe("/hmrc/vat/submitVat.html");
-      expect(answer.period).toEqual({ periodStart, periodEnd });
-      expect(answer.figures.vatDueSales).toBe(vatDueSales);
-      expect(answer.instruction).toContain("which is not the three months to its last day");
-      expect(answer).not.toHaveProperty("expiresAt");
+      const answer = await HOSTED_OVERRIDES.prepare_vat_return.handler(session, period);
+      expect(answer.period).toEqual(period);
+      expect(answer.link).toContain(
+        `/ltd.html?view=file-vat&from=${period.periodStart}&to=${period.periodEnd}&utm_source=claude&utm_medium=mcp&book=`,
+      );
+      expect(answer.link).toMatch(new RegExp(`#bookId=${BOOK_ID}&boxes=${boxes.replaceAll(".", "\\.")}`));
+      expect(answer.expiresAt).toBe(EXPIRES_AT);
+      expect(new URL(answer._meta[FORM_LINK_META]).pathname).toBe("/hmrc/vat/submitVat.html");
     });
 
     it("names the client whose DIYA-GL book it is, for a practice's client only", async () => {
@@ -229,6 +234,24 @@ describe("prepare_vat_return on the hosted connector", () => {
       const link = answer._meta[FILING_LINK_META];
       expect(link).toMatch(
         /^https:\/\/ci\.diya-gl\.co\.uk\/ltd\.html\?view=file-vat&to=2025-06-30&utm_source=claude&utm_medium=mcp#boxes=5610\.00,0\.00,5610\.00,3789\.00,1821\.00,28050\.00,18945\.00,0\.00,0\.00&book=[\w-]+$/,
+      );
+    });
+
+    it.each(OTHER_PERIODS)(
+      "opens the card's filing view on the first day of a VAT period %s than a quarter",
+      async (_size, period, boxes) => {
+        const answer = await prepare(newSession(), { ...attached, ...period });
+        expect(answer.instruction).toMatch(/^If a VAT return card shows, press See your records and file on it/);
+        const { search, hash } = new URL(answer._meta[FILING_LINK_META]);
+        expect(search).toBe(`?view=file-vat&from=${period.periodStart}&to=${period.periodEnd}&utm_source=claude&utm_medium=mcp`);
+        expect(new URLSearchParams(hash.slice(1)).get("boxes")).toBe(boxes);
+        expect(handoffOf(answer.link).period).toEqual(period);
+      },
+    );
+
+    it("refuses a period that opens before the DIYA-GL book's months, in the library's words", async () => {
+      await expect(prepare(newSession(), { ...attached, periodStart: "2025-03-20", periodEnd: "2025-07-31" })).rejects.toThrow(
+        /^This DIYA-GL book's months start on 1 April 2025, so the VAT period from 20 March 2025 to 31 July 2025 is not one that it can answer\./,
       );
     });
 

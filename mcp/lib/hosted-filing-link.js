@@ -46,10 +46,6 @@ const CHAT_BOOK_SENTENCE =
   `If no card shows, open this link: it fills the VAT form with the figures, without the lines. ${LINES_FROM_A_FILE_SENTENCE}`;
 const LARGE_CHAT_BOOK_SENTENCE = `Open this link: it fills the VAT form with the figures, without the lines. ${LINES_FROM_A_FILE_SENTENCE}`;
 
-const OTHER_PERIOD_SENTENCE =
-  "Open this link: it fills the VAT form with the figures of this VAT period, which is not the three months to its last day. " +
-  "Nothing has been filed.";
-
 // How often a link is asked for again when the stored book changes between the link and the read.
 const STORED_VERSION_ATTEMPTS = 3;
 
@@ -77,15 +73,16 @@ function boxesOf(figures) {
     .join(",");
 }
 
-// The filing view takes the period's last day alone and works out the whole quarter, so the figures of a period that is
-// shorter or longer, as a first VAT period can be, go to the VAT form.
-function isNotTheQuarter({ periodStart, periodEnd }) {
+// The filing view works out the whole quarter to the period's last day, unless it is given the first day of a period that
+// is shorter or longer, as a first VAT period can be.
+function daysOf({ periodStart, periodEnd }) {
   const [year, month] = periodEnd.split("-").map(Number);
-  return periodStart !== new Date(Date.UTC(year, month - 3, 1)).toISOString().slice(0, 10);
+  const isQuarter = periodStart === new Date(Date.UTC(year, month - 3, 1)).toISOString().slice(0, 10);
+  return { ...(isQuarter ? {} : { from: periodStart }), to: periodEnd };
 }
 
-function filingViewAddress(page, session, { periodEnd, query = {}, fragment }) {
-  const search = new URLSearchParams({ view: FILING_VIEW, to: periodEnd, ...campaignOf(session), ...query });
+function filingViewAddress(page, session, { period, query = {}, fragment }) {
+  const search = new URLSearchParams({ view: FILING_VIEW, ...daysOf(period), ...campaignOf(session), ...query });
   // The view reads the boxes with commas between them, which an address may hold as they are.
   return `${page}?${search}#${new URLSearchParams(fragment).toString().replaceAll("%2C", ",")}`;
 }
@@ -106,14 +103,10 @@ async function linkSavedBook(session, params, openBookLink) {
   const prepared = await prepareVatReturn(session, params);
   if (!prepared.link)
     return { ...prepared, instruction: [takeNewerVersionNotice(session), prepared.instruction].filter(Boolean).join(" ") };
-  if (isNotTheQuarter(prepared.period)) {
-    const words = [takeNewerVersionNotice(session), OTHER_PERIOD_SENTENCE].filter(Boolean).join(" ");
-    return { ...prepared, instruction: instructionFor(session, words) };
-  }
   const page = new URL(sealed.openUrl);
   const { bookId, clientId } = session.cloud;
   const link = filingViewAddress(page.origin + page.pathname, session, {
-    periodEnd: prepared.period.periodEnd,
+    period: prepared.period,
     query: { book: sealed.url },
     fragment: { bookId, ...(clientId ? { clientId } : {}), boxes: boxesOf(prepared.figures) },
   });
@@ -132,7 +125,7 @@ function wholeBookLink(session, { period, figures }) {
   const carried = { bookId: newCloudBookId(), product, book: JSON.parse(writeBookJson(session.book, session.lines)) };
   const book = deflateRawSync(Buffer.from(JSON.stringify(carried), "utf8"), { level: 9 }).toString("base64url");
   return filingViewAddress(`${diyaGlBaseUrl()}/${product}.html`, session, {
-    periodEnd: period.periodEnd,
+    period,
     fragment: { boxes: boxesOf(figures), book },
   });
 }
@@ -140,7 +133,6 @@ function wholeBookLink(session, { period, figures }) {
 async function linkChatBook(session, params) {
   const prepared = await prepareVatReturn(session, params);
   if (!prepared.link) return prepared;
-  if (isNotTheQuarter(prepared.period)) return { ...prepared, instruction: instructionFor(session, OTHER_PERIOD_SENTENCE) };
   const filingLink = wholeBookLink(session, prepared);
   if (filingLink.length > CARD_LINK_MAX_CHARACTERS) {
     return {
