@@ -17,7 +17,8 @@
 // `{{register:<companyNumber>:<field>}}` types a value of a company of the simulator's register
 // (app/http-simulator/fixtures/register.js) on the run's day, so a scene types the dates the simulator
 // serves and they do not age: REGISTER_FIELDS names each field. `{{register:<n>:<field>:-3}}` moves a
-// date field by that many months. An unknown company or field fails the run.
+// date field by that many months, and `{{register:<n>:<field>:-3:words}}` types it as a person does,
+// 31 May 2025. An unknown company or field fails the run.
 //
 // Pure: the clock is a parameter.
 
@@ -64,10 +65,14 @@ export const REGISTER_FIELDS = {
   confirmationStatementDue: (company) => company.confirmationStatementDates.due,
 };
 
-const REGISTER_PLACEHOLDER = /\{\{register:([A-Z0-9]+):([A-Za-z]+)(?::([+-]\d+))?\}\}/g;
+const REGISTER_PLACEHOLDER = /\{\{register:([A-Z0-9]+):([A-Za-z]+)(?::([+-]\d+))?(:words)?\}\}/g;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-function registerValue(whole, companyNumber, field, monthsOffset, now) {
+const IN_WORDS = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+// ICU writes September as Sept; the DIYA-GL pages write every month with three letters.
+const dateInWords = (isoDay) => IN_WORDS.format(new Date(`${isoDay}T00:00:00Z`)).replace("Sept", "Sep");
+
+function registerValue(whole, companyNumber, field, monthsOffset, words, now) {
   const company = registerCompany(companyNumber, now);
   if (!company) throw new Error(`scene script placeholder "${whole}" names a company the register does not hold`);
   const read = REGISTER_FIELDS[field];
@@ -77,17 +82,18 @@ function registerValue(whole, companyNumber, field, monthsOffset, now) {
     );
   const value = read(company);
   if (value === undefined) throw new Error(`scene script placeholder "${whole}" has no value for this company`);
-  if (monthsOffset === undefined) return value;
+  if (monthsOffset === undefined && !words) return value;
   if (!ISO_DATE.test(value)) throw new Error(`scene script placeholder "${whole}" moves a field that is not a date`);
-  return addMonths(value, Number(monthsOffset));
+  const moved = monthsOffset === undefined ? value : addMonths(value, Number(monthsOffset));
+  return words ? dateInWords(moved) : moved;
 }
 
 // Replaces every {{name}} and {{name:count}} in `text`. An unknown placeholder, or one whose
 // value the run never resolved, is a hard failure: a script that silently types "{{vrn}}" into
 // HMRC is worse than one that refuses to record.
 export function substituteValues(text, values, now = new Date()) {
-  const withRegister = String(text).replace(REGISTER_PLACEHOLDER, (whole, companyNumber, field, monthsOffset) =>
-    registerValue(whole, companyNumber, field, monthsOffset, now),
+  const withRegister = String(text).replace(REGISTER_PLACEHOLDER, (whole, companyNumber, field, monthsOffset, words) =>
+    registerValue(whole, companyNumber, field, monthsOffset, words, now),
   );
   return withRegister.replace(PLACEHOLDER, (whole, name, count) => {
     const clock = CLOCK_PLACEHOLDERS[name];

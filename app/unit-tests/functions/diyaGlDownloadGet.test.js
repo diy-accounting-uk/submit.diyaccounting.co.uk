@@ -153,12 +153,9 @@ describe("diyaGlDownloadGet", () => {
   test("refuses to build a file from a DIYA-GL book in a later format, says what to download, and still links its zip", async () => {
     const zip = await JSZip.loadAsync(FIXTURE_ZIP);
     const toml = await zip.file("book.toml").async("string");
-    zip.file(
-      "book.toml",
-      toml
-        .replace("[documentInfo]", '[documentInfo]\n"diya-gl:formatVersion" = "diya-gl/6"')
-        .replace('"diya-gl:formatVersion" = "diya-gl/4"\n', ""),
-    );
+    const later = toml.replace(/"diya-gl\/\d+"/, '"diya-gl/6"');
+    expect(later).not.toBe(toml);
+    zip.file("book.toml", later);
     storeHolding(metadata(), { zip: await zip.generateAsync({ type: "nodebuffer" }) });
 
     const refused = await ingestHandler(downloadEvent({ format: "json" }));

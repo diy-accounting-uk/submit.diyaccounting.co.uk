@@ -58,6 +58,23 @@ function updateSubmissionModelUI() {
   loadCurrentTotalGroup.style.display = isCumulative ? "block" : "none";
 }
 
+// The period end names its tax year, so a person who gives the date does not choose the year as well. A year that the
+// person chose stays; one that an earlier period end gave follows the date.
+let taxYearOfPeriodEnd = "";
+function fillTaxYearFromPeriodEnd() {
+  const taxYear = document.getElementById("taxYear");
+  const periodEnd = document.getElementById("periodEndDate").value;
+  if (!periodEnd || (taxYear.value && taxYear.value !== taxYearOfPeriodEnd)) return;
+  const { currentTaxYear, taxYearOptions, remember } = window.CarriedIdentifiers;
+  const yearOfPeriodEnd = currentTaxYear(new Date(`${periodEnd}T12:00:00`));
+  // A date that is still being typed can hold a year such as 0202.
+  if (!taxYearOptions().includes(yearOfPeriodEnd)) return;
+  taxYear.value = yearOfPeriodEnd;
+  taxYearOfPeriodEnd = yearOfPeriodEnd;
+  remember("taxYear", yearOfPeriodEnd);
+  updateSubmissionModelUI();
+}
+
 function hideSearchCriteria() {
   const container = document.getElementById("searchCriteriaContainer");
   const toggleBtn = document.getElementById("toggleSearchCriteriaBtn");
@@ -326,6 +343,7 @@ async function handleLoadCurrentTotal() {
 function readPeriodData(source) {
   const expenses = window.selfEmploymentExpenses.buildPeriodExpenses((id) => source[id], window.parseMoneyInput);
   if (expenses.problem) throw new Error(expenses.problem);
+  const other = window.parseMoneyInput(source.otherIncome);
   const taxTakenOffTradingIncome = window.parseMoneyInput(source.taxTakenOffTradingIncome);
   return {
     nino: (source.nino || "").replace(/\s+/g, "").toUpperCase(),
@@ -335,7 +353,7 @@ function readPeriodData(source) {
     periodEndDate: source.periodEndDate || undefined,
     periodIncome: {
       turnover: window.parseMoneyInput(source.turnover) ?? 0,
-      other: window.parseMoneyInput(source.otherIncome) ?? 0,
+      ...(other === null ? {} : { other }),
       ...(taxTakenOffTradingIncome === null ? {} : { taxTakenOffTradingIncome }),
     },
     periodExpenses: expenses.periodExpenses,
@@ -678,6 +696,7 @@ document.getElementById("nino").addEventListener("input", function (e) {
 });
 
 document.getElementById("taxYear").addEventListener("input", updateSubmissionModelUI);
+document.getElementById("periodEndDate").addEventListener("input", fillTaxYearFromPeriodEnd);
 
 document.getElementById("loadCurrentTotalBtn")?.addEventListener("click", handleLoadCurrentTotal);
 

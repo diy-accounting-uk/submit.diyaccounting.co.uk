@@ -147,7 +147,7 @@
           "expectsNavigation": true,
           "caption": "Open File Confirmation Statement to find the company.",
           "headline": "Open the activity",
-          "keyWord": "statement"
+          "keyWord": "activity"
         },
         {
           "action": "await",

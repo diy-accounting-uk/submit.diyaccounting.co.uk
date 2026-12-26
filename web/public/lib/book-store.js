@@ -7,7 +7,8 @@
 //   { bookId, product, book, receivedAt, source: "handoff" | "package" | "book-file" }
 // where book is the document the diya-gl download writes ({ format: "diya-gl", version,
 // product, book, lines }). A second record with the same bookId replaces the first, except in keepBook. The books stay
-// in this browser: nothing here reaches a server.
+// in this browser: nothing here reaches a server. A book kept in an earlier format, which names its accounts by number,
+// takes the format that this site writes the first time that it is read, so no reader meets an older form.
 
 import { inflatedJson } from "./diya-gl-link.js";
 
@@ -69,6 +70,46 @@ async function inStore(mode, act) {
 // Each read waits for the writes before it, so a link drawn just after a fill finds the book.
 let lastWrite = Promise.resolve();
 
+/** The number of the DIYA-GL format that the books bundle writes. */
+export const WRITTEN_FORMAT = 5;
+const formatOf = (book) => Number(/^diya-gl\/(\d+)$/.exec(book?.documentInfo?.["diya-gl:formatVersion"])?.[1] ?? 0);
+
+// A book that cannot be read stays as it is: each page that opens it says what is wrong with it.
+async function inWrittenFormat(record) {
+  if (!record?.book?.book || formatOf(record.book.book) >= WRITTEN_FORMAT) return record;
+  try {
+    const bundle = await import("./books-bundle.js");
+    const { book, lines } = await bundle.readBookSource(new TextEncoder().encode(JSON.stringify(record.book)), "book.json");
+    return { ...record, book: JSON.parse(bundle.writeBookJson(book, lines)) };
+  } catch (error) {
+    console.warn(`The DIYA-GL book ${record.bookId} stays in its earlier format:`, error);
+    return record;
+  }
+}
+
+// Puts a converted record in the place of the one it was made from, unless another write came between.
+async function replaceKept(record) {
+  const transaction = (await database()).transaction(STORE, "readwrite");
+  const store = transaction.objectStore(STORE);
+  const held = store.get(record.bookId);
+  held.onsuccess = () => {
+    if (held.result?.receivedAt === record.receivedAt) store.put(record);
+  };
+  return new Promise((resolve, reject) => {
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error);
+  });
+}
+
+async function convertedOnce(record) {
+  const converted = await inWrittenFormat(record);
+  if (converted !== record) {
+    lastWrite = lastWrite.catch(() => {}).then(() => replaceKept(converted));
+    await lastWrite.catch((error) => console.warn(`The converted DIYA-GL book ${record.bookId} was not kept:`, error));
+  }
+  return converted;
+}
+
 /**
  * Keeps a book, replacing any record with the same bookId.
  * @param {{bookId: string, product: string, book: object, source: string}} record
@@ -86,10 +127,11 @@ export function saveBook({ bookId, product, book, source }) {
 /**
  * Keeps a book that arrived, and with it any other book that has the same bookId: the one that arrived takes the id,
  * which its return and the account name, and the one before it goes under a new id.
- * @param {{bookId: string, product: string, book: object, source: string}} record
+ * @param {{bookId: string, product: string, book: object, source: string}} arrived
  * @returns {Promise<void>}
  */
-export async function keepBook(record) {
+export async function keepBook(arrived) {
+  const record = await inWrittenFormat(arrived);
   const before = await readBook(record.bookId);
   if (before && JSON.stringify(before.book) !== JSON.stringify(record.book)) {
     const moved = { ...before, bookId: newBookId() };
@@ -127,11 +169,11 @@ export async function readBookFile(bundle, bytes, name) {
  */
 export async function readBook(bookId) {
   await lastWrite.catch(() => {});
-  return inStore("readonly", (store) => store.get(bookId));
+  return convertedOnce(await inStore("readonly", (store) => store.get(bookId)));
 }
 
 /** Every book kept in this browser. */
 export async function listBooks() {
   await lastWrite.catch(() => {});
-  return inStore("readonly", (store) => store.getAll());
+  return Promise.all((await inStore("readonly", (store) => store.getAll())).map(convertedOnce));
 }

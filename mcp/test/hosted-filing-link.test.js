@@ -287,7 +287,9 @@ describe("prepare_vat_return on the hosted connector", () => {
     });
 
     it("answers the figures-only link alone when the link would hold over 100,000 characters", async () => {
-      const { lines } = parseDiyaGlData(BOOK_TOML, LINES_JSONL);
+      const lines = LINES_JSONL.trim()
+        .split("\n")
+        .map((text) => JSON.parse(text));
       const line = lines.find(({ sourceJournalID }) => sourceJournalID === "purchases");
       // Text that does not repeat, so the compression leaves the book long.
       let seed = 7;

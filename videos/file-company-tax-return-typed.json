@@ -2,7 +2,7 @@
   "$schema": "./scene-script.schema.json",
   "name": "file-company-tax-return-typed",
   "title": "Type a Company Tax Return and let the checks catch a mistake",
-  "description": "A signed-in walk through typing a Company Tax Return by hand: sign in, take out Resident Ltd, look up a company, type the figures, see the live check catch a wrong figure, correct it, preview the CT600 and file it with HMRC's test service.",
+  "description": "A signed-in walk through typing a Company Tax Return by hand: sign in, take out Resident Ltd, look up a company, type the figures, see the live check catch a wrong figure, correct it, preview the CT600 and file it with a local simulator of HMRC.",
   "auth": "user",
   "pages": [
     "web/public/index.html",
@@ -48,31 +48,34 @@
       "id": "home",
       "chapter": "Home",
       "still": true,
-      "fastForward": true,
+      "walkthrough": false,
       "steps": [
         {
           "action": "goto",
           "url": "/",
           "waitFor": "#mainContent",
-          "caption": "A sandbox preview against HMRC's test service.",
-          "headline": "A sandbox preview",
-          "keyWord": "sandbox"
+          "caption": "This is recorded on a local simulator of HMRC. It is not a live filing.",
+          "headline": "A simulator, not a live filing",
+          "keyWord": "simulator"
         },
         {
           "action": "caption",
           "text": "See the full sign-in walkthrough in our sign-in video.",
           "holdMs": 1200,
           "headline": "Sign in, faster",
-          "keyWord": "faster"
+          "keyWord": "faster",
+          "fastForward": true
         },
         {
           "action": "point",
           "target": "#dynamicActivities",
-          "dwellMs": 300
+          "dwellMs": 300,
+          "fastForward": true
         },
         {
           "action": "hold",
-          "ms": 600
+          "ms": 600,
+          "fastForward": true
         }
       ]
     },
@@ -613,7 +616,7 @@
           "target": "#submissionCost",
           "scrollTo": "#submissionCost",
           "dwellMs": 700,
-          "caption": "Filing costs one token. Submit the return to HMRC's test service.",
+          "caption": "Filing costs one token. Submit the return to the simulator.",
           "headline": "Submit for one token",
           "keyWord": "token",
           "instruction": "Enter the Government Gateway password, then check the cost: filing uses one token."
@@ -713,10 +716,10 @@
         {
           "action": "scroll",
           "to": "bottom",
-          "caption": "It ends with HMRC's receipt, the status and the date filed.",
+          "caption": "It ends with HMRC's receipt: the IRmark and the date filed.",
           "headline": "HMRC's receipt",
           "keyWord": "receipt",
-          "instruction": "Scroll to the end of the filing to read HMRC's receipt, the status and the date filed."
+          "instruction": "Scroll to the end of the filing to read HMRC's receipt, the IRmark and the date filed."
         },
         {
           "action": "hold",

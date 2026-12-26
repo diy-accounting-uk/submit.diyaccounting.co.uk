@@ -1197,15 +1197,15 @@
         },
         {
           "action": "sheetClear",
-          "cells": "Journals!A5:G10"
+          "cells": "Journals!A19:G24"
         },
         {
           "action": "sheetCell",
-          "cell": "Journals!A5"
+          "cell": "Journals!A19"
         },
         {
           "action": "sheetCell",
-          "cell": "Journals!A5"
+          "cell": "Journals!A19"
         }
       ]
     },
@@ -1217,51 +1217,51 @@
       "steps": [
         {
           "action": "sheetCell",
-          "cell": "Journals!A5",
+          "cell": "Journals!A19",
           "caption": "The year end needs adjustments. Each one is a journal: a debit and an equal credit.",
           "headline": "Journals at the year end",
           "keyWord": "Journals",
           "instruction": "Open the Journals sheet of Financialaccounts.xlsx.",
           "crop": {
-            "cells": "Journals!A1:G14"
+            "cells": "Journals!A18:G31"
           }
         },
         {
           "action": "sheetType",
-          "text": "{{date:L7/Financialaccounts.xlsx!Journals!A5}}",
+          "text": "{{date:L7/Financialaccounts.xlsx!Journals!A19}}",
           "then": "Tab",
-          "caption": "Date each one {{day:L7/Financialaccounts.xlsx!Journals!A5}}, the last day of the year.",
+          "caption": "Date each one {{day:L7/Financialaccounts.xlsx!Journals!A19}}, the last day of the year.",
           "headline": "The last day of the year",
           "keyWord": "last",
           "crop": {
-            "cells": "Journals!A1:G14"
+            "cells": "Journals!A18:G31"
           }
         },
         {
           "action": "sheetType",
-          "text": "{{text:L7/Financialaccounts.xlsx!Journals!B5}}",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!B19}}",
           "then": "Tab"
         },
         {
           "action": "sheetType",
-          "text": "{{number:L7/Financialaccounts.xlsx!Journals!C5}}",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!C19}}",
           "then": "Tab",
           "caption": "The van's insurance was paid for a year, but half of that year is still to come.",
           "headline": "Insurance paid ahead",
           "keyWord": "ahead",
           "crop": {
-            "cells": "Journals!A1:G14"
+            "cells": "Journals!A18:G31"
           }
         },
         {
           "action": "sheetType",
-          "text": "{{number:L7/Financialaccounts.xlsx!Journals!D5}}",
+          "text": "{{number:L7/Financialaccounts.xlsx!Journals!D19}}",
           "then": "Tab",
-          "caption": "Debit {{pounds:L7/Financialaccounts.xlsx!Journals!D5}} to prepayments: a cost paid for next year.",
-          "headline": "Prepayment of {{pounds:L7/Financialaccounts.xlsx!Journals!D5}}",
+          "caption": "Debit {{pounds:L7/Financialaccounts.xlsx!Journals!D19}} to prepayments: a cost paid for next year.",
+          "headline": "Prepayment of {{pounds:L7/Financialaccounts.xlsx!Journals!D19}}",
           "keyWord": "Prepayment",
           "crop": {
-            "cells": "Journals!A1:G14"
+            "cells": "Journals!A18:G31"
           }
         },
         {
@@ -1271,43 +1271,43 @@
         },
         {
           "action": "sheetType",
-          "text": "{{text:L7/Financialaccounts.xlsx!Journals!F5}}",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!F19}}",
           "then": "Tab"
         },
         {
           "action": "sheetType",
-          "text": "{{date:L7/Financialaccounts.xlsx!Journals!G5}}",
+          "text": "{{date:L7/Financialaccounts.xlsx!Journals!G19}}",
           "then": "Enter",
           "caption": "On this date the entry reverses, because the cost belongs to the new year.",
           "headline": "It reverses next year",
           "keyWord": "reverses",
           "crop": {
-            "cells": "Journals!A1:G14"
+            "cells": "Journals!A18:G31"
           }
         },
         {
           "action": "sheetCell",
-          "cell": "Journals!A9"
+          "cell": "Journals!A23"
         },
         {
           "action": "sheetType",
-          "text": "{{date:L7/Financialaccounts.xlsx!Journals!A9}}",
+          "text": "{{date:L7/Financialaccounts.xlsx!Journals!A23}}",
           "then": "Tab",
           "caption": "The other side takes the same amount out of this year's insurance.",
           "headline": "The other side",
           "keyWord": "other",
           "crop": {
-            "cells": "Journals!A1:G14"
+            "cells": "Journals!A18:G31"
           }
         },
         {
           "action": "sheetType",
-          "text": "{{text:L7/Financialaccounts.xlsx!Journals!B9}}",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!B23}}",
           "then": "Tab"
         },
         {
           "action": "sheetType",
-          "text": "{{number:L7/Financialaccounts.xlsx!Journals!C9}}",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!C23}}",
           "then": "Tab"
         },
         {
@@ -1317,48 +1317,48 @@
         },
         {
           "action": "sheetType",
-          "text": "{{number:L7/Financialaccounts.xlsx!Journals!E9}}",
+          "text": "{{number:L7/Financialaccounts.xlsx!Journals!E23}}",
           "then": "Tab",
-          "caption": "Credit {{pounds:L7/Financialaccounts.xlsx!Journals!E9}} to insurance.",
-          "headline": "Credit insurance {{pounds:L7/Financialaccounts.xlsx!Journals!E9}}",
+          "caption": "Credit {{pounds:L7/Financialaccounts.xlsx!Journals!E23}} to insurance.",
+          "headline": "Credit insurance {{pounds:L7/Financialaccounts.xlsx!Journals!E23}}",
           "keyWord": "Credit",
           "crop": {
-            "cells": "Journals!A1:G14"
+            "cells": "Journals!A18:G31"
           }
         },
         {
           "action": "sheetType",
-          "text": "{{text:L7/Financialaccounts.xlsx!Journals!F9}}",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!F23}}",
           "then": "Tab"
         },
         {
           "action": "sheetType",
-          "text": "{{date:L7/Financialaccounts.xlsx!Journals!G9}}",
+          "text": "{{date:L7/Financialaccounts.xlsx!Journals!G23}}",
           "then": "Enter"
         },
         {
           "action": "sheetCell",
-          "cell": "Journals!A6"
+          "cell": "Journals!A20"
         },
         {
           "action": "sheetType",
-          "text": "{{date:L7/Financialaccounts.xlsx!Journals!A6}}",
+          "text": "{{date:L7/Financialaccounts.xlsx!Journals!A20}}",
           "then": "Tab",
           "caption": "An accrual adds a cost that is owed but not yet invoiced: here, the accountant's fee.",
           "headline": "An accrual",
           "keyWord": "accrual",
           "crop": {
-            "cells": "Journals!A1:G14"
+            "cells": "Journals!A18:G31"
           }
         },
         {
           "action": "sheetType",
-          "text": "{{text:L7/Financialaccounts.xlsx!Journals!B6}}",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!B20}}",
           "then": "Tab"
         },
         {
           "action": "sheetType",
-          "text": "{{number:L7/Financialaccounts.xlsx!Journals!C6}}",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!C20}}",
           "then": "Tab"
         },
         {
@@ -1368,53 +1368,53 @@
         },
         {
           "action": "sheetType",
-          "text": "{{number:L7/Financialaccounts.xlsx!Journals!E6}}",
+          "text": "{{number:L7/Financialaccounts.xlsx!Journals!E20}}",
           "then": "Tab",
-          "caption": "Credit {{pounds:L7/Financialaccounts.xlsx!Journals!E6}} to accruals: the company owes it.",
-          "headline": "Accrual of {{pounds:L7/Financialaccounts.xlsx!Journals!E6}}",
+          "caption": "Credit {{pounds:L7/Financialaccounts.xlsx!Journals!E20}} to accruals: the company owes it.",
+          "headline": "Accrual of {{pounds:L7/Financialaccounts.xlsx!Journals!E20}}",
           "keyWord": "Accrual",
           "crop": {
-            "cells": "Journals!A1:G14"
+            "cells": "Journals!A18:G31"
           }
         },
         {
           "action": "sheetType",
-          "text": "{{text:L7/Financialaccounts.xlsx!Journals!F6}}",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!F20}}",
           "then": "Tab"
         },
         {
           "action": "sheetType",
-          "text": "{{date:L7/Financialaccounts.xlsx!Journals!G6}}",
+          "text": "{{date:L7/Financialaccounts.xlsx!Journals!G20}}",
           "then": "Enter"
         },
         {
           "action": "sheetCell",
-          "cell": "Journals!A10"
+          "cell": "Journals!A24"
         },
         {
           "action": "sheetType",
-          "text": "{{date:L7/Financialaccounts.xlsx!Journals!A10}}",
+          "text": "{{date:L7/Financialaccounts.xlsx!Journals!A24}}",
           "then": "Tab"
         },
         {
           "action": "sheetType",
-          "text": "{{text:L7/Financialaccounts.xlsx!Journals!B10}}",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!B24}}",
           "then": "Tab"
         },
         {
           "action": "sheetType",
-          "text": "{{number:L7/Financialaccounts.xlsx!Journals!C10}}",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!C24}}",
           "then": "Tab"
         },
         {
           "action": "sheetType",
-          "text": "{{number:L7/Financialaccounts.xlsx!Journals!D10}}",
+          "text": "{{number:L7/Financialaccounts.xlsx!Journals!D24}}",
           "then": "Tab",
-          "caption": "Debit {{pounds:L7/Financialaccounts.xlsx!Journals!D10}} to legal and professional fees.",
-          "headline": "Debit fees {{pounds:L7/Financialaccounts.xlsx!Journals!D10}}",
+          "caption": "Debit {{pounds:L7/Financialaccounts.xlsx!Journals!D24}} to legal and professional fees.",
+          "headline": "Debit fees {{pounds:L7/Financialaccounts.xlsx!Journals!D24}}",
           "keyWord": "Debit",
           "crop": {
-            "cells": "Journals!A1:G14"
+            "cells": "Journals!A18:G31"
           }
         },
         {
@@ -1424,37 +1424,37 @@
         },
         {
           "action": "sheetType",
-          "text": "{{text:L7/Financialaccounts.xlsx!Journals!F10}}",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!F24}}",
           "then": "Tab"
         },
         {
           "action": "sheetType",
-          "text": "{{date:L7/Financialaccounts.xlsx!Journals!G10}}",
+          "text": "{{date:L7/Financialaccounts.xlsx!Journals!G24}}",
           "then": "Enter"
         },
         {
           "action": "sheetCell",
-          "cell": "Journals!A7"
+          "cell": "Journals!A21"
         },
         {
           "action": "sheetType",
-          "text": "{{date:L7/Financialaccounts.xlsx!Journals!A7}}",
+          "text": "{{date:L7/Financialaccounts.xlsx!Journals!A21}}",
           "then": "Tab",
           "caption": "National Insurance on the directors' car and van is owed at the year end too.",
           "headline": "National Insurance owed",
           "keyWord": "owed",
           "crop": {
-            "cells": "Journals!A1:G14"
+            "cells": "Journals!A18:G31"
           }
         },
         {
           "action": "sheetType",
-          "text": "{{text:L7/Financialaccounts.xlsx!Journals!B7}}",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!B21}}",
           "then": "Tab"
         },
         {
           "action": "sheetType",
-          "text": "{{number:L7/Financialaccounts.xlsx!Journals!C7}}",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!C21}}",
           "then": "Tab"
         },
         {
@@ -1464,53 +1464,53 @@
         },
         {
           "action": "sheetType",
-          "text": "{{number:L7/Financialaccounts.xlsx!Journals!E7}}",
+          "text": "{{number:L7/Financialaccounts.xlsx!Journals!E21}}",
           "then": "Tab",
-          "caption": "Credit {{pounds:L7/Financialaccounts.xlsx!Journals!E7}} to accruals.",
-          "headline": "Accrual of {{pounds:L7/Financialaccounts.xlsx!Journals!E7}}",
+          "caption": "Credit {{pounds:L7/Financialaccounts.xlsx!Journals!E21}} to accruals.",
+          "headline": "Accrual of {{pounds:L7/Financialaccounts.xlsx!Journals!E21}}",
           "keyWord": "Accrual",
           "crop": {
-            "cells": "Journals!A1:G14"
+            "cells": "Journals!A18:G31"
           }
         },
         {
           "action": "sheetType",
-          "text": "{{text:L7/Financialaccounts.xlsx!Journals!F7}}",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!F21}}",
           "then": "Tab"
         },
         {
           "action": "sheetType",
-          "text": "{{date:L7/Financialaccounts.xlsx!Journals!G7}}",
+          "text": "{{date:L7/Financialaccounts.xlsx!Journals!G21}}",
           "then": "Enter"
         },
         {
           "action": "sheetCell",
-          "cell": "Journals!A8"
+          "cell": "Journals!A22"
         },
         {
           "action": "sheetType",
-          "text": "{{date:L7/Financialaccounts.xlsx!Journals!A8}}",
+          "text": "{{date:L7/Financialaccounts.xlsx!Journals!A22}}",
           "then": "Tab"
         },
         {
           "action": "sheetType",
-          "text": "{{text:L7/Financialaccounts.xlsx!Journals!B8}}",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!B22}}",
           "then": "Tab"
         },
         {
           "action": "sheetType",
-          "text": "{{number:L7/Financialaccounts.xlsx!Journals!C8}}",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!C22}}",
           "then": "Tab"
         },
         {
           "action": "sheetType",
-          "text": "{{number:L7/Financialaccounts.xlsx!Journals!D8}}",
+          "text": "{{number:L7/Financialaccounts.xlsx!Journals!D22}}",
           "then": "Tab",
-          "caption": "Debit {{pounds:L7/Financialaccounts.xlsx!Journals!D8}} to directors' wages. The debits now equal the credits.",
+          "caption": "Debit {{pounds:L7/Financialaccounts.xlsx!Journals!D22}} to directors' wages. The debits now equal the credits.",
           "headline": "Debits equal credits",
           "keyWord": "equal",
           "crop": {
-            "cells": "Journals!A1:G14"
+            "cells": "Journals!A18:G31"
           }
         },
         {
@@ -1520,12 +1520,12 @@
         },
         {
           "action": "sheetType",
-          "text": "{{text:L7/Financialaccounts.xlsx!Journals!F8}}",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!F22}}",
           "then": "Tab"
         },
         {
           "action": "sheetType",
-          "text": "{{date:L7/Financialaccounts.xlsx!Journals!G8}}",
+          "text": "{{date:L7/Financialaccounts.xlsx!Journals!G22}}",
           "then": "Enter"
         },
         {

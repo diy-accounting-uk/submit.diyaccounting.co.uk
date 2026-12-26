@@ -34,6 +34,25 @@ describe("the DIYA-GL book read tools", () => {
     await expect(async () => BOOK_READ_TOOLS[name].handler(createSession(), {})).rejects.toThrow(/Call open_book first/);
   });
 
+  it.each([
+    ["trial_balance", { account: "1300" }],
+    ["lines", { accountMainID: ["1300", "trade-debtors"] }],
+    ["ledger", { report: "nominal", account: "1300" }],
+    ["ledger", { report: "cashFlow", bankAccountID: "1300" }],
+  ])("%s refuses an account that the book does not have, naming the chart tool: %o", async (name, params) => {
+    const asked = async () => BOOK_READ_TOOLS[name].handler(session, params);
+    await expect(asked).rejects.toThrow(/^The (open DIYA-GL )?book has no account "1300"\. .*chart tool/);
+  });
+
+  it("trial_balance and a nominal ledger answer for an account that the engine works out and no chart declares", async () => {
+    const account = "corporation-tax-charge";
+    expect(Object.values(session.book.accounts).flatMap(Object.keys)).not.toContain(account);
+    const balance = await BOOK_READ_TOOLS.trial_balance.handler(session, { account });
+    const nominal = await BOOK_READ_TOOLS.ledger.handler(session, { report: "nominal", account });
+    expect(balance.accounts.map((row) => row.account)).toContain(account);
+    expect(nominal).toMatchObject({ account, name: expect.any(String) });
+  });
+
   it("report answers the open book's figures and its book checks", async () => {
     const answer = await BOOK_READ_TOOLS.report.handler(session, {});
     expect(answer.report.values.length).toBeGreaterThan(0);
@@ -109,9 +128,9 @@ describe("the DIYA-GL book read tools", () => {
   });
 
   it("ledger's nominal ledger of an account closes on that account's trial balance figure", async () => {
-    const nominal = await BOOK_READ_TOOLS.ledger.handler(session, { report: "nominal", account: "1300" });
+    const nominal = await BOOK_READ_TOOLS.ledger.handler(session, { report: "nominal", account: "trade-debtors" });
     const trialBalance = await BOOK_READ_TOOLS.trial_balance.handler(session, {});
-    const debtors = trialBalance.accounts.find((row) => row.account === "1300");
+    const debtors = trialBalance.accounts.find((row) => row.account === "trade-debtors");
     expect(nominal.rows.length).toBeGreaterThan(0);
     expect(nominal.closingBalance).toBe(debtors.debit - debtors.credit);
     expect(nominal.rows.at(-1).balance).toBe(nominal.closingBalance);
@@ -120,7 +139,7 @@ describe("the DIYA-GL book read tools", () => {
   it("ledger's aged debtors total the trade debtors' trial balance figure, each item in its bucket of days past due", async () => {
     const aged = await BOOK_READ_TOOLS.ledger.handler(session, { report: "aged", side: "customer" });
     const trialBalance = await BOOK_READ_TOOLS.trial_balance.handler(session, {});
-    const debtors = trialBalance.accounts.find((row) => row.account === "1300");
+    const debtors = trialBalance.accounts.find((row) => row.account === "trade-debtors");
     expect(aged.total).toBe(debtors.debit - debtors.credit);
     expect(aged.buckets.map((bucket) => bucket.key)).toEqual(["current", "days1to30", "days31to60", "days61to90", "over90"]);
     expect(aged.items.length).toBeGreaterThan(0);
@@ -166,7 +185,7 @@ describe("the DIYA-GL book read tools", () => {
     expect(all.months.at(-1).closingBalance).toBe(all.closingBalance);
     expect(all).toHaveProperty("runwayMonths");
     expect(all.averagedOverMonths).toBe(3);
-    const one = await BOOK_READ_TOOLS.ledger.handler(session, { report: "cashFlow", bankAccountID: "1200", months: 6 });
+    const one = await BOOK_READ_TOOLS.ledger.handler(session, { report: "cashFlow", bankAccountID: "current-account", months: 6 });
     expect(one.averagedOverMonths).toBe(6);
     expect(one.openingBalance).not.toBe(all.openingBalance);
   });
@@ -185,13 +204,13 @@ describe("the DIYA-GL book read tools", () => {
     budgeted.book = {
       ...session.book,
       budget: [
-        { accountMainID: "4000", month: "2025-04", amount: 30000 },
-        { accountMainID: "4000", month: "2025-04", amount: 50000, kind: "forecast" },
+        { accountMainID: "sales-product-a", month: "2025-04", amount: 30000 },
+        { accountMainID: "sales-product-a", month: "2025-04", amount: 50000, kind: "forecast" },
       ],
     };
     const budget = await BOOK_READ_TOOLS.ledger.handler(budgeted, { report: "budget" });
     expect(budget.kind).toBe("budget");
-    expect(budget.accounts.map((account) => account.accountMainID)).toEqual(["4000"]);
+    expect(budget.accounts.map((account) => account.accountMainID)).toEqual(["sales-product-a"]);
     const forecast = await BOOK_READ_TOOLS.ledger.handler(budgeted, { report: "budget", kind: "forecast" });
     expect(forecast.kind).toBe("forecast");
     expect(forecast.totals).not.toEqual(budget.totals);
@@ -215,7 +234,7 @@ describe("the DIYA-GL book read tools", () => {
 
   it("directors_loan carries the brought forward balance through every posting to the carried forward balance, with the s455 and beneficial loan answers", async () => {
     const answer = await BOOK_READ_TOOLS.directors_loan.handler(session, {});
-    expect(answer.account).toBe("2500");
+    expect(answer.account).toBe("directors-loan-account");
     expect(answer.rows.length).toBeGreaterThan(0);
     expect(answer.rows.at(-1).balance).toBe(answer.carriedForward);
     expect(answer.owedBy).toBe("company");

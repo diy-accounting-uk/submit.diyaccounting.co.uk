@@ -99,7 +99,7 @@ test.describe("foreign property annual submission: countries", () => {
     await addCountry(page, "fa-2", "ESP");
     await page.locator("#fa-2-allowanceTypeItemised").check();
     await page.locator("#fa-2-otherCapitalAllowance").fill("1000");
-    await fillFromForeignBook(page, { lines: [posting("6560", 41.25, "NICE")] });
+    await fillFromForeignBook(page, { lines: [posting("foreign-property-replacing-domestic-items", 41.25, "NICE")] });
     await expect(page.locator("#fa-1-costOfReplacingDomesticItems")).toHaveValue("£41.25");
     await shoot(page, "annual-countries");
     await save(page);
@@ -191,7 +191,7 @@ test.describe("foreign property annual submission: countries", () => {
     };
     await expectRefused();
     await page.locator("#fa-2-privateUseAdjustment").fill("");
-    await fillFromForeignBook(page, { lines: [posting("6560", 41.25, "MALAGA")] });
+    await fillFromForeignBook(page, { lines: [posting("foreign-property-replacing-domestic-items", 41.25, "MALAGA")] });
     await expectRefused();
     await shoot(page, "annual-allowance-mixed");
     await refusal.click();
@@ -239,7 +239,7 @@ test.describe("foreign property annual submission: countries", () => {
     await loadSubmission(page, "2025-26");
     await addCountry(page, "fa-1", "FRA");
     await page.locator("#fa-1-balancingCharge").fill("120.5");
-    await fillFromForeignBook(page, { lines: [posting("6560", 41.25, "NICE")] });
+    await fillFromForeignBook(page, { lines: [posting("foreign-property-replacing-domestic-items", 41.25, "NICE")] });
     await expect(page.locator("#fa-1-allowanceTypeItemised")).toBeChecked();
     await page.locator("#fa-1-annualInvestmentAllowance").fill("500");
     await page.locator("#saveBtn").click();
@@ -260,7 +260,7 @@ test.describe("foreign property annual submission: countries", () => {
     await expect(page.locator("#fa-1-heldByHmrc")).toHaveText("HMRC holds £640.00 now.");
     await page.locator("#saveBtn").click();
     await expect(page.locator("#form-error-summary")).toContainText("Fill the figures from your records");
-    await fillFromForeignBook(page, { lines: [posting("4150", 700, "NICE")] });
+    await fillFromForeignBook(page, { lines: [posting("foreign-property-rents-and-other-receipts", 700, "NICE")] });
     await expect(page.locator("#booksImportStatus")).toContainText("no cost of replacing domestic items for 2025-26, so none goes to HMRC");
     await save(page);
     const details = await savedDetails(page, calls);
@@ -271,7 +271,7 @@ test.describe("foreign property annual submission: countries", () => {
     const annual = { foreignProperty: [{ countryCode: "FRA", allowances: { propertyIncomeAllowance: 1000 } }] };
     const calls = await openPage(page, { annual });
     await loadSubmission(page, "2025-26");
-    await fillFromForeignBook(page, { lines: [posting("6560", 210, "NICE")] });
+    await fillFromForeignBook(page, { lines: [posting("foreign-property-replacing-domestic-items", 210, "NICE")] });
     await expect(page.locator("#booksImportStatus")).toContainText("France claims the property income allowance");
     await page.locator("#fa-1-allowanceTypeItemised").check();
     await save(page);
@@ -284,7 +284,7 @@ test.describe("foreign property annual submission: countries", () => {
     await loadSubmission(page, "2025-26");
     await addCountry(page, "fa-1", "FRA");
     await page.locator("#fa-1-balancingCharge").fill("120.5");
-    await fillFromForeignBook(page, { lines: [posting("6560", 41.25, "NICE")] });
+    await fillFromForeignBook(page, { lines: [posting("foreign-property-replacing-domestic-items", 41.25, "NICE")] });
     await page.evaluate(() => sessionStorage.setItem("hmrcTokenScope", "read:self-assessment"));
     await save(page);
     await page.waitForURL((url) => url.hostname !== "localhost");
@@ -342,7 +342,7 @@ test.describe("foreign property annual submission: countries", () => {
     await page.locator("#fa-2-sba-1-postcode").fill("EF3 4GH");
     await page.locator("#fa-2-sba-2-amount").fill("30");
     await page.locator("#fa-2-sba-2-postcode").fill("IJ5 6KL");
-    await fillFromForeignBook(page, { lines: [posting("4150", 700, "NICE")] });
+    await fillFromForeignBook(page, { lines: [posting("foreign-property-rents-and-other-receipts", 700, "NICE")] });
     await save(page);
 
     const details = await savedDetails(page, calls);
@@ -458,7 +458,7 @@ test.describe("foreign property annual submission: 2024-25 and before", () => {
     await page.locator("#fa-1-allowanceTypeItemised").check();
     await page.locator("#fa-1-zeroEmissionsGoodsVehicleAllowance").fill("11");
     await page.locator("#fa-1-electricChargePointAllowance").fill("22");
-    await fillFromForeignBook(page, { taxYear: "2024-25", lines: [posting("4150", 700, "NICE")] });
+    await fillFromForeignBook(page, { taxYear: "2024-25", lines: [posting("foreign-property-rents-and-other-receipts", 700, "NICE")] });
     await shoot(page, "annual-dated");
     await save(page);
 
@@ -524,7 +524,11 @@ test.describe("foreign property annual submission: properties", () => {
     await page.locator("#fa-2-sba-add").click();
     await page.locator("#fa-2-sba-1-amount").fill("40");
     await page.locator("#fa-2-sba-1-postcode").fill("AB1 2CD");
-    await fillFromForeignBook(page, { taxYear: "2026-27", hmrcIds: { NICE: "FP1" }, lines: [posting("4150", 700, "NICE")] });
+    await fillFromForeignBook(page, {
+      taxYear: "2026-27",
+      hmrcIds: { NICE: "FP1" },
+      lines: [posting("foreign-property-rents-and-other-receipts", 700, "NICE")],
+    });
     await shoot(page, "annual-properties");
     await save(page);
 

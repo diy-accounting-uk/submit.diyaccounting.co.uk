@@ -27,12 +27,12 @@ describe("books-bundle.js", () => {
     expect(bundle.reportOfBook(book, [], product).values.length).toBeGreaterThan(0);
   });
 
-  it("exposes the book reader, the register book builder, the book writers and the report builder, the seven filing derivations, the self-employment adjustments and sources, the CT600 figures and long period model, the two accounts derivations, the workbook cell reader and the finder of the VAT Flat Rate Scheme", async () => {
+  it("exposes the book reader, the register book builder, the book writers and the report builder, the seven filing derivations, the self-employment adjustments and sources, the names of accounts, the CT600 figures and long period model, the two accounts derivations, the workbook cell reader and the finder of the VAT Flat Rate Scheme", async () => {
     const bundle = await import(bundleUrl);
     expect(Object.keys(bundle).sort()).toEqual([
-      "PROPERTY_ACCOUNT_WELSH_NAMES",
-      "PROPERTY_CHARTS",
       "RegisterBookError",
+      "accountName",
+      "accountNameFromSentence",
       "accountingPeriodsOf",
       "annualInvestmentAllowanceMaximum",
       "buildBookFromRegister",
@@ -189,13 +189,13 @@ async function zippedBook(bookToml) {
 }
 
 describe("books-bundle.js with a v3 book", () => {
-  it("reads a v3 book's account class, summary concept, Welsh label and register of filings, as a diya-gl/4 book", async () => {
+  it("reads a v3 book's account class, summary concept, Welsh label and register of filings, as a diya-gl/5 book", async () => {
     const source = await zippedBook(bookWithVersion("diya-gl/3"));
-    expect(source.book.documentInfo["diya-gl:formatVersion"]).toBe("diya-gl/4");
-    expect({ ...source.book.accounts.sales["4000"] }).toEqual(
+    expect(source.book.documentInfo["diya-gl:formatVersion"]).toBe("diya-gl/5");
+    expect({ ...source.book.accounts.sales["sales-product-a"] }).toEqual(
       expect.objectContaining({ "diya-gl:accountClass": "income", "diya-gl:summaryConcept": "TurnoverRevenue" }),
     );
-    expect({ ...source.book.accounts.sales["4000"]["diya-gl:labels"] }).toEqual({ cy: "Gwerthiant" });
+    expect({ ...source.book.accounts.sales["sales-product-a"]["diya-gl:labels"] }).toEqual({ cy: "Gwerthiant" });
     const [filing] = source.book["diya-gl:filings"];
     expect(filing.kind).toBe("vat");
     expect(filing.reference).toBe("123456789012");
@@ -215,7 +215,7 @@ describe("books-bundle.js with a v3 book", () => {
 
   it("opens a book saved at diya-gl/4", async () => {
     const source = await zippedBook(bookWithVersion("diya-gl/4"));
-    expect(source.book.documentInfo["diya-gl:formatVersion"]).toBe("diya-gl/4");
+    expect(source.book.documentInfo["diya-gl:formatVersion"]).toBe("diya-gl/5");
     expect(source.lines).toHaveLength(171);
   });
 

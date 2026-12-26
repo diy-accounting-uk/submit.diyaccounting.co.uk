@@ -72,9 +72,7 @@ export const taxYearDates = (taxYear) => ({ periodStart: `${startYearOf(taxYear)
 function foreignAccounts(book) {
   const charts = Object.values(book.accounts ?? {}).flatMap((chart) => Object.entries(chart ?? {}));
   return new Map(
-    charts
-      .filter(([, account]) => account?.[PROPERTY_FIELD])
-      .map(([code, account]) => [code, { field: account[PROPERTY_FIELD], name: account.accountMainDescription ?? code }]),
+    charts.filter(([, account]) => account?.[PROPERTY_FIELD]).map(([code, account]) => [code, { field: account[PROPERTY_FIELD] }]),
   );
 }
 
@@ -160,20 +158,14 @@ function dottedFigures(figures, prefix = "") {
   );
 }
 
-const accountName = (name, code) =>
-  globalThis.document?.documentElement.lang === "cy" ? (name.welsh?.[code] ?? name.english) : name.english;
-
-function sourceText(lines, accounts, properties, welshNames) {
-  const names = distinct(lines.map((line) => line.account)).map((code) =>
-    accountName({ english: accounts.get(code)?.name ?? code, welsh: welshNames }, code),
-  );
+function sourceText(lines, { bundle, book }, properties) {
+  const names = distinct(lines.map((line) => line.account)).map((code) => bundle.accountName(book, code));
   const places = distinct(lines.map((line) => line.propertyRef)).map((ref) => properties.get(ref)?.name ?? ref);
   return `${names.join("; ")}: ${places.join("; ")}`;
 }
 
 // The derivation's entries as the page holds them: a key, a name, and each figure with its source.
 function entriesOf(derived, { bundle, book }) {
-  const accounts = foreignAccounts(book);
   const { keyName, properties, keyOf, nameOf } = keysOf(book, derived.taxYear);
   const linesOf = (key) => derived.lines.filter((line) => keyOf(properties.get(line.propertyRef)) === key);
   return derived.entries.map((entry) => {
@@ -184,7 +176,7 @@ function entriesOf(derived, { bundle, book }) {
         const own = lines.filter((line) => line.field === field);
         // One total that the library added up has the lines of each kind of expense that it adds.
         const added = own.length > 0 ? own : lines.filter((line) => line.field.startsWith("expenses.") && line.field !== RESIDENTIAL_COST);
-        return [field, { amount, source: sourceText(added, accounts, properties, bundle.PROPERTY_ACCOUNT_WELSH_NAMES) }];
+        return [field, { amount, source: sourceText(added, { bundle, book }, properties) }];
       }),
     );
     return { key, name: nameOf([...properties.values()].find((property) => keyOf(property) === key)), figures };
@@ -280,7 +272,7 @@ export async function foreignPeriodOfBook({ bundle, book, lines, fileName }, for
   const notes = [
     mixed ? mixedText : "",
     inFormWords(leftOutText(book, lines, daysOf(book, form)), { ...source, lines }),
-    ...derived.warnings.map((warning) => inFormWords(warningText(warning), source)),
+    ...derived.warnings.map((warning) => inFormWords(warningText(warning, source), source)),
   ];
   return { entries, totalEntries, givesTotal: holdsTotal, notes: notes.filter(Boolean) };
 }
@@ -297,7 +289,7 @@ export async function foreignAnnualOfBook({ bundle, book, lines, fileName }, { t
     entries,
     notes: [
       inFormWords(leftOutText(book, lines, daysOf(book, year)), { ...source, lines }),
-      ...derived.warnings.map((warning) => inFormWords(warningText(warning), source)),
+      ...derived.warnings.map((warning) => inFormWords(warningText(warning, source), source)),
     ].filter(Boolean),
   };
 }
@@ -397,10 +389,7 @@ export function foreignAdjustmentsOfBook({ bundle, book, lines, fileName }, { ta
       figures: Object.fromEntries(
         [...figures]
           .filter(([, { pence }]) => pence !== 0)
-          .map(([name, figure]) => [
-            name,
-            { amount: figure.pence / 100, source: sourceText(figure.lines, accounts, properties, bundle.PROPERTY_ACCOUNT_WELSH_NAMES) },
-          ]),
+          .map(([name, figure]) => [name, { amount: figure.pence / 100, source: sourceText(figure.lines, { bundle, book }, properties) }]),
       ),
     }))
     .filter(({ figures }) => Object.keys(figures).length > 0);

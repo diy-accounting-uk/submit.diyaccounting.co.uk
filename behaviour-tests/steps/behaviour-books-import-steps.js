@@ -67,12 +67,12 @@ export function writeLandlordBookFile(startYear, outputDirectory) {
 
 // The account of a landlord's book that holds each foreign property figure.
 const FOREIGN_ACCOUNTS = {
-  rentAmount: "4150",
-  premisesRunningCosts: "6550",
-  repairsAndMaintenance: "6551",
-  residentialFinancialCost: "6553",
-  consolidatedExpenses: "6558",
-  costOfReplacingDomesticItems: "6560",
+  rentAmount: "foreign-property-rents-and-other-receipts",
+  premisesRunningCosts: "foreign-property-rent-rates-insurance-and-ground-rents",
+  repairsAndMaintenance: "foreign-property-repairs-and-maintenance",
+  residentialFinancialCost: "foreign-property-residential-finance-costs",
+  consolidatedExpenses: "foreign-property-expenses-as-one-total",
+  costOfReplacingDomesticItems: "foreign-property-replacing-domestic-items",
 };
 
 /**

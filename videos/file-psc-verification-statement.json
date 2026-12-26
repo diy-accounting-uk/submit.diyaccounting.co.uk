@@ -403,7 +403,7 @@
           "timeoutMs": 180000,
           "caption": "Companies House accepts the statement.",
           "headline": "The statement is accepted",
-          "keyWord": "accepts",
+          "keyWord": "accepted",
           "instruction": "Choose Submit to Companies House, then read the result that says Companies House accepted the statement."
         },
         {

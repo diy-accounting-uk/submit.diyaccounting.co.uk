@@ -17,7 +17,7 @@ const rowOf = (page, name) =>
     .locator("tbody tr")
     .filter({ has: page.getByRole("rowheader", { name, exact: true }) });
 
-// The example company that sold an asset in its year: the spreadsheet gives the rest of its tax value at once.
+// The example company that sold an asset in its year and gave to charity, which the spreadsheet takes off the trading profit.
 function bookWithSale() {
   const { book, lines } = loadDiyaGlData("fixtures/diya-gl/precision-code-ltd");
   return Buffer.from(writeBookJson(book, lines), "utf8");
@@ -31,9 +31,10 @@ test("the return and both sets of accounts hold the computation's tax, and each 
   const book = bookWithSale();
   const previews = await open(page, "tax");
   await fill(page, book);
-  await expect(rowOf(page, "Corporation Tax")).toHaveText(/£28,737\.59\s*£31,282\.12\s*The tax follows the profit that is taxed\./);
-  await expect(rowOf(page, "Main pool allowances")).toContainText("the law puts your assets in one pool");
-  await expect(rowOf(page, "Loss or profit on assets sold")).toContainText("the loss of £172.00");
+  await expect(rowOf(page, "Trading profit")).toHaveText(
+    /£131,921\.68\s*£132,421\.68\s*The trading profit follows your donations to charity\./,
+  );
+  await expect(rowOf(page, "Corporation Tax")).toHaveCount(0);
   await expect(page.locator("#lossOnAssetsSold")).toHaveValue("172");
   await expect(page.locator("#mainPoolAllowances")).toHaveValue("2070");
   const { boxes, request, problems } = await returnSent(page, previews, { regime: "small" });
@@ -45,7 +46,7 @@ test("the return and both sets of accounts hold the computation's tax, and each 
     const accountsPage = await context.newPage();
     await open(accountsPage, form);
     await fill(accountsPage, book);
-    await expect(rowOf(accountsPage, "Corporation Tax")).toContainText("£31,282.12");
+    await expect(rowOf(accountsPage, "Trading profit")).toContainText("£132,421.68");
     const sent = await accountsSent(accountsPage);
     const sheet = (sent.smallCompany ?? sent).balanceSheet.currentYear;
     if (form === "small") expect([sent.smallCompany.profitAndLoss.currentYear.tax, sheet.corporationTax]).toEqual([31282, 31282]);
@@ -65,10 +66,7 @@ test("the table is in Welsh for a reader of Welsh, with each reason and its caus
   await page.addInitScript(() => localStorage.setItem("siteLanguage", "cy"));
   await open(page, "small");
   await page.locator("#booksImportFile").setInputFiles({ name: "precision.json", mimeType: "application/json", buffer: bookWithSale() });
-  await expect(panel(page)).toContainText("Treth Gorfforaeth", { timeout: 30_000 });
-  await expect(rowOf(page, "Elw masnachu")).toContainText(
-    "Mae’r elw masnachu yn dilyn yr asedau a werthoch, eich rhoddion i elusen, eich lwfansau cyfalaf.",
-  );
+  await expect(rowOf(page, "Elw masnachu")).toContainText("Mae’r elw masnachu yn dilyn eich rhoddion i elusen.", { timeout: 30_000 });
   await expect(panel(page)).not.toContainText("The ");
   await expect(panel(page).locator("[lang=en]")).toHaveCount(0);
 });
@@ -110,7 +108,13 @@ test("a book of fifteen months fills each return's own allowances, and the two a
   const set = (book) => {
     book.documentInfo.periodCoveredStart = "2025-01-01";
   };
-  await fill(page, bookFile([sale("2025-05-01", 160000), cost("2025-07-01", 5900, 10000), cost("2026-02-01", 5900, 4000)], { set }));
+  await fill(
+    page,
+    bookFile(
+      [sale("2025-05-01", 160000), cost("2025-07-01", "fixed-asset-purchases", 10000), cost("2026-02-01", "fixed-asset-purchases", 4000)],
+      { set },
+    ),
+  );
   await expect(page.locator("#annualInvestmentAllowance")).toHaveValue("10000");
   await expect(page.locator("#annualInvestmentAllowanceAp2")).toHaveValue("4000");
   await expect(page.locator("#longPeriodPanel")).not.toContainText("The book covers 12 months");
@@ -119,7 +123,7 @@ test("a book of fifteen months fills each return's own allowances, and the two a
 
 test("a purchase on the side of a refund is asked about before a figure fills", async ({ page }) => {
   await open(page, "small");
-  const book = bookFile([...profit, cost("2025-06-01", 5500, 120, { debitCreditCode: "C" })]);
+  const book = bookFile([...profit, cost("2025-06-01", "advertising", 120, { debitCreditCode: "C" })]);
   const status = page.locator("#booksImportStatus");
   const choose = () => page.locator("#booksImportFile").setInputFiles({ name: "side.json", mimeType: "application/json", buffer: book });
   await choose();
@@ -137,7 +141,7 @@ test("a purchase on the side of a refund is asked about before a figure fills", 
 test("plant above the annual investment allowance names what the company could claim, beside the allowances", async ({ page }) => {
   await open(page, "tax");
   await expect(page.locator("#allowancesBookNote")).toBeHidden();
-  await fill(page, bookFile([sale("2025-05-01", 3_000_000), cost("2025-07-01", 5900, 1_500_000)]));
+  await fill(page, bookFile([sale("2025-05-01", 3_000_000), cost("2025-07-01", "fixed-asset-purchases", 1_500_000)]));
   await expect(page.locator("#allowancesBookNote")).toContainText("full expensing gives 100% of new plant");
   await expect(panel(page)).not.toContainText("full expensing");
   await fill(page, bookFile(profit), "plain.json");
@@ -146,7 +150,7 @@ test("plant above the annual investment allowance names what the company could c
 
 test("the accounts say once what the company could claim, beside the first figure that it is about", async ({ page }) => {
   await open(page, "small");
-  await fill(page, bookFile([sale("2025-05-01", 3_000_000), cost("2025-07-01", 5900, 1_500_000)]));
+  await fill(page, bookFile([sale("2025-05-01", 3_000_000), cost("2025-07-01", "fixed-asset-purchases", 1_500_000)]));
   expect((await panel(page).innerText()).split("full expensing gives 100% of new plant")).toHaveLength(2);
   await expect(rowOf(page, "Annual investment allowance")).toContainText("full expensing");
 });

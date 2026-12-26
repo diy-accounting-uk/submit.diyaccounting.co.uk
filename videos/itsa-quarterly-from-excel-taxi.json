@@ -2,7 +2,7 @@
   "$schema": "./scene-script.schema.json",
   "name": "itsa-quarterly-from-excel-taxi",
   "title": "Send your Making Tax Digital quarterly update from your Excel spreadsheet (taxi drivers)",
-  "description": "A taxi driver enters three days' takings, a fuel receipt and a service bill in the Taxi Driver Excel workbook, saves it, drops the saved package on Submit's quarterly update form, checks the figures it fills and sends the update to HMRC's test service. The workbook is shown in Collabora Online, which runs the real .xlsx file.",
+  "description": "A taxi driver enters three days' takings, a fuel receipt and a service bill in the Taxi Driver Excel workbook, saves it, drops the saved package on Submit's quarterly update form, checks the figures it fills and sends the update to a local simulator of HMRC. The workbook is shown in Collabora Online, which runs the real .xlsx file.",
   "auth": "user",
   "hmrcServices": ["mtd-vat", "mtd-income-tax"],
   "environments": ["simulator"],
@@ -220,7 +220,7 @@
           "cell": "PurchasesApr!A6",
           "caption": "A service at the garage: letter R, repairs and servicing.",
           "headline": "A service: £120",
-          "keyWord": "R",
+          "keyWord": "120",
           "instruction": "Enter each cost on its own row.",
           "crop": {
             "cells": "PurchasesApr!A1:J8"
@@ -261,18 +261,26 @@
           "cell": "PurchasesApr!G1",
           "caption": "The workbook puts each cost in its column: fuel here.",
           "headline": "Costs sorted",
-          "keyWord": "fuel",
+          "keyWord": "sorted",
           "instruction": "Read the column totals at the top of the sheet.",
           "crop": {
             "cells": "PurchasesApr!A1:J8"
           }
         },
         {
-          "action": "sheetSave",
+          "action": "sheetPoint",
+          "cell": "PurchasesApr!B12",
           "caption": "Save the workbook.",
           "headline": "Save",
           "keyWord": "Save",
-          "instruction": "Save the workbook."
+          "instruction": "Save the workbook.",
+          "note": "The pointer waits on an empty row, so the headline and the save timer cover no total.",
+          "crop": {
+            "cells": "PurchasesApr!A1:J8"
+          }
+        },
+        {
+          "action": "sheetSave"
         }
       ]
     },
@@ -280,52 +288,43 @@
       "id": "home",
       "chapter": "Home",
       "still": true,
-      "fastForward": true,
+      "walkthrough": false,
       "steps": [
         {
           "action": "goto",
           "url": "/",
           "waitFor": "#mainContent",
-          "caption": "Now Submit, against HMRC's test service. Nothing here is a live filing.",
-          "headline": "Now the quarterly update",
-          "keyWord": "test"
+          "caption": "Now Submit, on a local simulator of HMRC. Nothing here is a live filing.",
+          "headline": "A simulator, not a live filing",
+          "keyWord": "simulator"
         },
         {
           "action": "point",
           "target": "#dynamicActivities",
-          "dwellMs": 300
+          "dwellMs": 300,
+          "fastForward": true
         },
         {
           "action": "hold",
-          "ms": 400
+          "ms": 400,
+          "fastForward": true
         }
       ]
     },
     {
       "id": "sign-in",
       "chapter": "Sign in",
-      "still": true,
-      "fastForward": true,
+      "offCamera": true,
       "steps": [
         {
           "action": "click",
-          "target": "a.login-link",
-          "caption": "Sign in with the account you already use.",
-          "headline": "Sign in first",
-          "keyWord": "Sign"
+          "target": "a.login-link"
         },
         {
-          "action": "login",
-          "caption": "Your account keeps your submissions in one place.",
-          "headline": "Confirm your identity",
-          "keyWord": "identity"
+          "action": "login"
         },
         {
           "action": "consent"
-        },
-        {
-          "action": "hold",
-          "ms": 400
         }
       ]
     },
@@ -341,7 +340,7 @@
             "role": "link",
             "name": "Bundles"
           },
-          "caption": "Bundles decide which activities you can run.",
+          "caption": "Signed in, as our sign-in video shows. Bundles decide which activities you can run.",
           "headline": "Open your bundles",
           "keyWord": "bundles"
         },
@@ -384,7 +383,7 @@
           "secret": true,
           "caption": "Type the National Insurance number.",
           "headline": "Enter your NI number",
-          "keyWord": "National",
+          "keyWord": "NI",
           "instruction": "Enter your National Insurance number."
         },
         {
@@ -397,12 +396,14 @@
           "instruction": "Enter the Business ID of the business the update is for."
         },
         {
+          "scrollTo": ".form-group:has(#businessId)",
           "action": "fill",
           "target": "#periodEndDate",
           "value": "2026-07-05",
           "caption": "Choose the quarter: 6 April to 5 July.",
           "headline": "Choose the quarter end",
-          "keyWord": "ends",
+          "keyWord": "quarter",
+          "headlineBeside": true,
           "instruction": "Enter the Period end date of the quarter."
         },
         {
@@ -429,7 +430,7 @@
           "note": "The sheet host writes the saved package to this path after each sheetSave."
         },
         {
-          "scrollTo": "h1",
+          "scrollTo": "#booksImport",
           "action": "await",
           "until": "#booksImportStatus:has-text('from GB Accounts Taxi Driver 2027-04-05 (Apr27) Excel 2007.zip')",
           "label": "Reading the workbook",
@@ -538,18 +539,15 @@
           "action": "click",
           "target": "#itsaCheckFileBtn",
           "expectsNavigation": true,
-          "caption": "File it. The first time, HMRC asks you to give permission.",
+          "caption": "File it. HMRC asks for permission the first time, as our authorisation video shows.",
           "headline": "File the quarter",
           "keyWord": "File",
           "instruction": "Choose File quarterly update on the check page. The first filing sends you to HMRC to give permission."
         },
         {
           "action": "hmrcAuthorise",
-          "timeoutMs": 60000,
-          "caption": "Sign in to HMRC and say yes.",
-          "headline": "Grant HMRC access",
-          "keyWord": "HMRC",
-          "instruction": "Sign in to HMRC and give permission."
+          "fastForward": true,
+          "timeoutMs": 60000
         },
         {
           "action": "await",

@@ -99,7 +99,6 @@ function generatePermissionPage(clientId, redirectUri, scope, state) {
     <p id="appNameParagraph">DIY Accounting Submit</p>
     <p>is requesting permission to access ${wording.subject}.</p>
     <div class="scope-list">
-      <div class="scope-item"><strong>Scope:</strong> ${scope || "read:vat write:vat"}</div>
 ${wording.permissions.map((permission) => `      <div class="scope-item">${permission}</div>`).join("\n")}
     </div>
     <form method="POST" action="/oauth/authorize">

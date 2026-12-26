@@ -67,6 +67,7 @@ import { buildCaptureManifest, writeCaptureManifest } from "./lib/video/pipeline
 import { collectSecrets, assertNoSecrets } from "./lib/video/secrets.js";
 import { writeCardFreeStill, prepareStillsDir } from "./lib/video/stepStill.js";
 import { viewportForScene, largestViewport, stillClip } from "./lib/video/sceneFrame.js";
+import { PHONE_CONTEXT, drivesWorkbook, phoneScript } from "./lib/video/phoneRun.js";
 import { captureOverlayConfig } from "./lib/video/captureOverlayConfig.js";
 import { captureBrowserEnv } from "./lib/video/browserLocale.js";
 import { consentAnswerFor } from "./lib/video/consentAnswer.js";
@@ -90,6 +91,7 @@ function parseArgs(argv) {
     keepFrames: false,
     headed: false,
     narration: true,
+    phone: false,
   };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -130,6 +132,9 @@ function parseArgs(argv) {
       case "--no-narration":
         args.narration = false;
         break;
+      case "--phone":
+        args.phone = true;
+        break;
       case "--help":
         printHelp();
         process.exit(0);
@@ -151,7 +156,7 @@ function printHelp() {
 Options:
   --script <path>      scene script JSON (required)
   --base-url <url>     site to record (required, or DIY_SUBMIT_BASE_URL, unless the script declares "localApp")
-  --out <dir>           output directory (default: target/videos/<name>)
+  --out <dir>           output directory (default: target/videos/<name>, or target/videos/<name>-phone with --phone)
   --fps <n>              override the output frame rate
   --speed <x>           scale all three pacing groups (default 1.0)
   --scene <ids>          comma-separated scene ids to run at full pace; others run fast
@@ -161,6 +166,7 @@ Options:
   --keep-frames          do not delete frames/ after encode
   --headed               watch it run locally
   --no-narration         skip Amazon Polly narration (default: on, unless --stills-only)
+  --phone                play the script at a phone's layout: 390x844, touch, 3x; workbook scenes run off camera
   --help                 this message`);
 }
 
@@ -209,7 +215,7 @@ function describeStep(step, waitMs, values, now) {
     case "rest":
       return "moves the pointer off the content";
     case "select":
-      return `selects "${step.value}" in ${describeTarget(step.target)}`;
+      return `selects "${step.option ?? step.value}" in ${describeTarget(step.target)}`;
     case "dropFile":
       return `drops ${step.name || path.basename(step.file)} onto ${describeTarget(step.target)}`;
     case "createPass":
@@ -290,7 +296,8 @@ async function main() {
   // The engagement steps play as caption and hold steps with a banner or an end card, so everything
   // after this line sees only steps it already knows. The "Next:" line and the end card name the next
   // video on the path that youtube.toml gives this one.
-  const validScript = fillScriptFromCells(validateScript(rawScript));
+  const desktopScript = fillScriptFromCells(validateScript(rawScript));
+  const validScript = args.phone ? phoneScript(desktopScript) : desktopScript;
   const script = expandEngagementSteps(validScript, needsPath(validScript) ? loadNextOnPath(validScript.name) : null);
 
   // A scene script whose target is not the submit site at all (an MCP Inspector session, say)
@@ -312,7 +319,7 @@ async function main() {
     throw new Error('--base-url <url> is required (or set DIY_SUBMIT_BASE_URL, or declare "localApp" in the scene script)');
   }
 
-  const outDir = path.resolve(args.out || path.join("target/videos", script.name));
+  const outDir = path.resolve(args.out || path.join("target/videos", args.phone ? `${script.name}-phone` : script.name));
   const framesDir = path.join(outDir, "frames");
   const stillsDir = path.join(outDir, "stills");
   const narrationDir = path.join(outDir, "narration");
@@ -401,17 +408,18 @@ async function main() {
   }
 
   const browser = await chromium.launch({ headless: !args.headed, env: captureBrowserEnv(process.env) });
-  const context = await browser.newContext({
-    viewport: script.viewport,
+  const contextOptions = {
+    viewport: desktopScript.viewport,
     locale: "en-GB",
     timezoneId: "Europe/London",
-    deviceScaleFactor: scaleFactor,
+    deviceScaleFactor: effectiveScaleFactor(desktopScript),
     // Same marker playwright.config.js appends for every behaviour-test and probe run
     // (app/lib/visitorClassifier.js), so a recording against a real deployment tags as
     // synthetic rather than a human visitor.
     userAgent:
       "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 DIYAccountingProbe/1",
-  });
+  };
+  const context = await browser.newContext(args.phone ? { ...contextOptions, ...PHONE_CONTEXT } : contextOptions);
   await installDiyaGlSubmitOrigin(context, args.baseUrl);
   const consentAnswer = consentAnswerFor(script);
   if (consentAnswer) {
@@ -454,6 +462,15 @@ async function main() {
     if (addOnPageLogging) addOnPageLogging(tab);
     await installOverlay(tab, overlayConfig);
   };
+
+  // On a touch page the spreadsheet editor stops answering cell moves once an entry is typed, so a phone
+  // run fills the workbooks on a desktop page. They reach the site as the saved package on disk.
+  let workbookPage = null;
+  if (args.phone && script.scenes.some(drivesWorkbook)) {
+    workbookPage = await (await browser.newContext(contextOptions)).newPage();
+    await prepareFollowedTab(workbookPage);
+  }
+  let sitePage = page;
 
   const captureEnabled = !args.stillsOnly;
   const encodeEnabled = !args.stillsOnly && !args.noEncode;
@@ -528,6 +545,13 @@ async function main() {
         lastReadEventCount = openerEventCount;
         if (capture) await capture.follow(page);
       }
+      if (workbookPage && drivesWorkbook(scene) && page !== workbookPage) {
+        sitePage = page;
+        page = workbookPage;
+      } else if (page === workbookPage && !drivesWorkbook(scene)) {
+        page = sitePage;
+        hasNavigated = page.url() !== "about:blank";
+      }
       // A script can mark a scene fastForward: true so it always runs sped up on every
       // recording (a repeated preamble such as sign-in and day pass) — the same zero-pacing
       // treatment --scene gives an unselected scene, but never turned off by omitting --scene.
@@ -577,6 +601,7 @@ async function main() {
           readerViewIgnore: script.readerViewIgnore ?? [],
           waitPhase: waitPhaseCtl.run,
           onTargetRect: null,
+          readBeforeLeaving: null,
         };
         const startMs = elapsed();
         const frameStart = capture?.frames.length ?? null;
@@ -610,11 +635,45 @@ async function main() {
         // Every other step's headline (if it has one) shows immediately against no target at
         // all, the same as goto's own caption does after its navigation lands.
         let headlineHideAt = null;
-        const holdHeadline = (text, keyWord, rect) => {
+        const holdHeadline = (text, keyWord, rect, { clearOfText = false } = {}) => {
           const minMs = fastForward ? 0 : captionMinMs(text, script.captions);
           headlineHideAt = () => elapsed() + minMs;
-          return overlayHeadline(page, text, keyWord, rect, currentViewport, { beside: step.headlineBeside === true });
+          return overlayHeadline(page, text, keyWord, rect, currentViewport, { beside: step.headlineBeside === true, clearOfText });
         };
+        // Holds the caption and the headline until they are read, then takes the headline down.
+        const holdUntilRead = async () => {
+          if (captionHideAt) {
+            const remaining = captionHideAt() - elapsed();
+            if (remaining > 0) await new Promise((resolve) => setTimeout(resolve, remaining));
+            const last = captionEvents[captionEvents.length - 1];
+            last.endMs = elapsed();
+            captionHideAt = null;
+          }
+          if (headlineHideAt) {
+            const remaining = headlineHideAt() - elapsed();
+            if (remaining > 0) await new Promise((resolve) => setTimeout(resolve, remaining));
+            await overlayHeadline(page, null, null, null, currentViewport);
+            headlineHideAt = null;
+          }
+        };
+        // The still is the page as the action left it, before the pause and the headline's hold, in which a request
+        // the action started can answer and show the next step's result.
+        const takeStepStill = async () => {
+          if (!headlineHideAt || fastForward) return;
+          const clip = step.crop ? await stillClip(page, step.crop, currentViewport) : null;
+          await writeCardFreeStill(page, stillsDir, scene.id, stepIndex, clip);
+        };
+        // An authorisation or a sign-in ends on a page that its caption and headline do not describe, so
+        // its action has them read out on its own pages and the page it ends on shows neither.
+        let readOut = false;
+        if (!offCamera) {
+          ctx.readBeforeLeaving = async () => {
+            if (step.headline) await holdHeadline(step.headline, step.keyWord, null, { clearOfText: true });
+            await takeStepStill();
+            await holdUntilRead();
+            readOut = true;
+          };
+        }
         const moment = !offCamera && step.headline ? headlineMoment(step.action) : null;
         if (moment === "before") {
           await holdHeadline(step.headline, step.keyWord, null);
@@ -699,7 +758,7 @@ async function main() {
             if (!offCamera) {
               await overlayChapter(page, scene.chapter);
               await overlaySuppress(page, overlayConfig.suppress);
-              if (step.caption) {
+              if (step.caption && !readOut) {
                 if (!captionHideAt) {
                   const hold = fastForward ? { minMs: 0, audioPath: null } : await resolveCaptionHold(step.caption, scene.id);
                   if (hold.audioPath) narrationClips.push({ path: hold.audioPath, startMs });
@@ -719,17 +778,12 @@ async function main() {
               // gone from the fresh one and has to be put back, the same as the chapter label
               // above. Against no target: whatever box a locator resolved to on
               // the old page means nothing on the new one.
-              if (step.headline) await holdHeadline(step.headline, step.keyWord, null);
+              if (step.headline && !readOut) await holdHeadline(step.headline, step.keyWord, null, { clearOfText: true });
             }
           }
         }
 
-        // The still is the page as the action left it, before the pause and the headline's hold, in which a request
-        // the action started can answer and show the next step's result.
-        if (headlineHideAt && !fastForward) {
-          const clip = step.crop ? await stillClip(page, step.crop, currentViewport) : null;
-          await writeCardFreeStill(page, stillsDir, scene.id, stepIndex, clip);
-        }
+        await takeStepStill();
 
         let residualMs = null;
         if (group === 2 || group === 3) {
@@ -738,18 +792,7 @@ async function main() {
           await new Promise((resolve) => setTimeout(resolve, residualMs));
         }
 
-        if (captionHideAt) {
-          const remaining = captionHideAt() - elapsed();
-          if (remaining > 0) await new Promise((resolve) => setTimeout(resolve, remaining));
-          const last = captionEvents[captionEvents.length - 1];
-          last.endMs = elapsed();
-        }
-
-        if (headlineHideAt) {
-          const remaining = headlineHideAt() - elapsed();
-          if (remaining > 0) await new Promise((resolve) => setTimeout(resolve, remaining));
-          await overlayHeadline(page, null, null, null, currentViewport);
-        }
+        await holdUntilRead();
 
         // Only a WAIT_CAPABLE_ACTIONS step can navigate or draw the timer pill, so this is the
         // only place a flush is needed — every other action leaves the current document alone,
@@ -837,7 +880,10 @@ async function main() {
   writeTimeline(path.join(outDir, `${script.name}.timeline.json`), stepRecords);
   fs.writeFileSync(path.join(outDir, `${script.name}.overlay-events.json`), JSON.stringify(overlayEvents, null, 2));
   writeVtt(path.join(outDir, `${script.name}.vtt`), captionEvents);
-  writeCaptureManifest(path.join(outDir, `${script.name}.manifest.json`), buildCaptureManifest({ scriptName: script.name }));
+  writeCaptureManifest(
+    path.join(outDir, `${script.name}.manifest.json`),
+    buildCaptureManifest({ scriptName: script.name, phone: args.phone }),
+  );
   writeTranscript(path.join(outDir, `${script.name}.transcript.md`), {
     title: script.title,
     description: script.description,

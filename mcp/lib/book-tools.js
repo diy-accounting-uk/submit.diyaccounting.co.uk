@@ -580,7 +580,7 @@ export async function saveBook(session, { path, format, cloud, bookId, clientId,
     const stamped = refuseUnlessValid(book, lines);
     mkdirSync(resolved, { recursive: true });
     const bookToml = canonicalBookToml(stamped);
-    const linesJsonl = canonicalLinesJsonl(lines);
+    const linesJsonl = canonicalLinesJsonl(lines, stamped);
     writeFileSync(resolvePath(resolved, "book.toml"), bookToml);
     writeFileSync(resolvePath(resolved, "lines.jsonl"), linesJsonl);
     return {

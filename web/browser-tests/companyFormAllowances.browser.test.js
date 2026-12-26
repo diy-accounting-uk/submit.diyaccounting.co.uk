@@ -10,17 +10,17 @@ import { bookFile, cost, fill, journal, open, returnSent, sale, sold } from "./c
 const VAN = { assetID: "A-1", class: "motorVehicles", description: "Vehicle" };
 const register = (asset) => (book) => {
   book.fixedAssets = [{ ...VAN, ...asset }];
-  book.accounts.assets = { "0040": { "accountMainDescription": "Motor vehicles", "diya-gl:accountClass": "asset" } };
-  book.accounts.sales["4006"] ??= { "accountMainDescription": "Fixed asset disposals", "diya-gl:accountClass": "income" };
+  book.accounts.assets = { "motor-vehicles": { "accountMainDescription": "Motor vehicles", "diya-gl:accountClass": "asset" } };
+  book.accounts.sales["fixed-asset-sales"] ??= { "accountMainDescription": "Fixed asset disposals", "diya-gl:accountClass": "income" };
 };
-const bought = (amount) => cost("2025-06-01", 5900, amount, { "diya-gl:assetID": "A-1" });
+const bought = (amount) => cost("2025-06-01", "fixed-asset-purchases", amount, { "diya-gl:assetID": "A-1" });
 // A van bought for £5,000, £1,000 of it written off, with £3,000 left for tax.
 const held = { cost: 5000, accumulatedDepreciation: 1000, taxWrittenDownValue: 3000 };
 const OB = { documentReference: "OB-001" };
 const heldLines = [
-  journal("2025-04-01", "0040", "D", 5000, OB),
-  journal("2025-04-01", "0040", "C", 1000, OB),
-  journal("2025-04-01", 3100, "C", 4000, OB),
+  journal("2025-04-01", "motor-vehicles", "D", 5000, OB),
+  journal("2025-04-01", "motor-vehicles", "C", 1000, OB),
+  journal("2025-04-01", "retained-earnings", "C", 4000, OB),
 ];
 const turnover = sale("2025-05-01", 100000);
 
@@ -56,7 +56,11 @@ test("a van held from last year gets 18% of what is left", async ({ page }) => {
 test("a van sold at a loss: the loss in the accounts is not deducted as well as the allowance", async ({ page }) => {
   // The pool of £3,000 less £1,000 gives 18% of £2,000. Trading profit £100,000 - £360.
   const asset = { ...held, disposedDate: "2025-09-01", disposalProceeds: 1000 };
-  const boxes = await boxesOf(page, [turnover, ...heldLines, sold("2025-09-01", 4006, 1000, { "diya-gl:assetID": "A-1" })], asset);
+  const boxes = await boxesOf(
+    page,
+    [turnover, ...heldLines, sold("2025-09-01", "fixed-asset-sales", 1000, { "diya-gl:assetID": "A-1" })],
+    asset,
+  );
   // With no other asset in the pool and the trade going on, there is no balancing allowance.
   expect(boxes[155]).toBe(99640);
 });
@@ -64,7 +68,11 @@ test("a van sold at a loss: the loss in the accounts is not deducted as well as 
 test("a van sold at a gain: the gain in the accounts is not taxed as well as the balancing charge", async ({ page }) => {
   // The pool of £3,000 less £3,500 gives a charge of £500. Trading profit £100,000 + £500.
   const asset = { ...held, disposedDate: "2025-09-01", disposalProceeds: 3500 };
-  const boxes = await boxesOf(page, [turnover, ...heldLines, sold("2025-09-01", 4006, 3500, { "diya-gl:assetID": "A-1" })], asset);
+  const boxes = await boxesOf(
+    page,
+    [turnover, ...heldLines, sold("2025-09-01", "fixed-asset-sales", 3500, { "diya-gl:assetID": "A-1" })],
+    asset,
+  );
   expect([boxes[710], boxes[155]]).toEqual([500, 100500]);
 });
 

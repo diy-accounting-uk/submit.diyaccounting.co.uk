@@ -348,3 +348,41 @@ test("A practice adds two clients and submits a VAT return for each through run_
   await expect(vatCell.locator(".auth-status")).toHaveText("Pending");
   await expect(vatCell.locator(".check-status-btn")).toBeEnabled();
 });
+
+test("The simulator's made-up practice lists two clients with an authority and one that is invited", async ({ page }) => {
+  test.skip(envName !== "simulator", "only the simulator lane has the route that makes the practice");
+  addOnPageLogging(page);
+
+  await goToHomePageExpectNotLoggedIn(page, baseUrl, screenshotPath);
+  await clickLogIn(page, screenshotPath);
+  await loginWithCognitoOrMockAuth(page, testAuthProvider, "practice-owner", screenshotPath, testAuthPassword);
+  await verifyLoggedInStatus(page, screenshotPath);
+  await consentToDataCollection(page, screenshotPath);
+  await goToBundlesPage(page, screenshotPath);
+  await ensureBundleViaCheckout(page, "resident-tax-agent", screenshotPath, { skipPass: true });
+  const practiceSub = await page.evaluate(() => JSON.parse(localStorage.getItem("userInfo")).sub);
+  const made = await page.request.post(new URL("/api/v1/simulator/practice", baseUrl).toString(), { data: { practiceSub } });
+  expect(made.ok(), await made.text()).toBe(true);
+
+  const agent = await createHmrcTestAgent(process.env.HMRC_SANDBOX_CLIENT_ID, process.env.HMRC_SANDBOX_CLIENT_SECRET);
+  await page.evaluate(() => sessionStorage.setItem("hmrcAccount", "synthetic"));
+  await page.goto(new URL("/practice.html", baseUrl).toString());
+  await connectPracticeToHmrcInBrowser(page, agent.userId, agent.password, screenshotPath);
+
+  const cell = (client, service) =>
+    page.locator("#clientsTableBody tr", { hasText: client }).locator(`.auth-cell[data-service="${service}"]`);
+  await expect(page.locator("#clientsTableBody tr")).toHaveCount(3);
+  for (const [client, service, status] of [
+    ["Harbour Lane Joinery Ltd", "MTD-VAT", "Authorised"],
+    ["Priya Nair Ceramics", "MTD-VAT", "Authorised"],
+    ["Priya Nair Ceramics", "MTD-IT", "Authorised"],
+    ["Fernhill Garden Design", "MTD-VAT", "Pending"],
+  ]) {
+    await expect(cell(client, service).locator(".auth-status")).toHaveText(status);
+    // HMRC's answer agrees with the status that the list was made with.
+    const answer = page.waitForResponse((response) => response.url().includes("/authorisation?service="));
+    await cell(client, service).locator(".check-status-btn").click();
+    expect((await answer).ok()).toBe(true);
+    await expect(cell(client, service).locator(".auth-status")).toHaveText(status);
+  }
+});

@@ -22,11 +22,26 @@ import { randomUUID } from "crypto";
 // every other in-memory store this simulator keeps.
 const invitations = new Map();
 
+// The registration numbers of the made-up practice's three clients. Each fails both of HMRC's check
+// digit rules, so no business can hold one.
+export const PRACTICE_CLIENT_IDS = {
+  harbourLaneJoinery: "482915637",
+  priyaNairCeramics: "615384207",
+  fernhillGardenDesign: "357290846",
+};
+
 // Deterministic set of client identifiers the simulator treats as already having a relationship
 // with any agent, so POST /agents/{arn}/relationships has something to answer besides 404 without
-// requiring an invitation to have been accepted first. Two VRNs, so a practice can file for two
-// distinct VAT clients in one run.
-export const PRE_AUTHORISED_CLIENT_IDS = new Set(["999999999", "999999998", "AB123456C"]);
+// requiring an invitation to have been accepted first. The first two VRNs let a practice file for
+// two distinct VAT clients in one run. The made-up practice's third client is left out, because its
+// invitation is still to be answered.
+export const PRE_AUTHORISED_CLIENT_IDS = new Set([
+  "999999999",
+  "999999998",
+  PRACTICE_CLIENT_IDS.harbourLaneJoinery,
+  PRACTICE_CLIENT_IDS.priyaNairCeramics,
+  "AB123456C",
+]);
 
 function isValidArn(arn) {
   return typeof arn === "string" && arn.length > 0;

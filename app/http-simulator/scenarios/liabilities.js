@@ -4,6 +4,8 @@
 // app/http-simulator/scenarios/liabilities.js
 // Gov-Test-Scenario handlers for VAT liabilities endpoint
 
+import { currentYearLiabilities } from "./current-year.js";
+
 /**
  * Named Gov-Test-Scenario liability sets, matching HMRC's VAT (MTD) 1.0 sandbox scenarios.
  */
@@ -147,6 +149,11 @@ export function getLiabilitiesForScenario(scenario) {
   if (errorScenarios[scenarioUpper]) {
     console.log(`[http-simulator:scenarios] Applying error scenario: ${scenario}`);
     return errorScenarios[scenarioUpper];
+  }
+
+  if (scenarioUpper === "CURRENT_YEAR") {
+    console.log(`[http-simulator:scenarios] Applying liability scenario: ${scenario}`);
+    return { liabilities: currentYearLiabilities() };
   }
 
   if (scenarioLiabilities[scenarioUpper]) {

@@ -84,6 +84,9 @@ async function expectNothingFilled(page) {
   expect(await page.evaluate(() => window.booksImport.vatFillSource().route)).toBe("typed");
 }
 
+// The page reads every workbook of a package in the browser.
+const PACKAGE_READ = { timeout: 120_000 };
+
 test.describe("records on the VAT Flat Rate Scheme", () => {
   test.setTimeout(180_000);
 
@@ -98,6 +101,7 @@ test.describe("records on the VAT Flat Rate Scheme", () => {
         "These records use the VAT Flat Rate Scheme, and Submit cannot work out that return from them yet. Nothing filled. " +
           `Your VAT workbook ${vatWorkbook} has the nine boxes. On the VAT form, open “Your own spreadsheet?” and load ${vatWorkbook}. ` +
           "Choose the sheet VATQtr1, and G9 as the cell that holds box 1.",
+        PACKAGE_READ,
       );
       await expectNothingFilled(page);
       // The picture over the message is of the same product, so its caption names the same workbook.
@@ -148,7 +152,7 @@ test.describe("records on the VAT Flat Rate Scheme", () => {
       await openVatForm(page);
       await enterPeriod(page, JUNE_QUARTER);
       await drop(page, "package.zip", packageBytes);
-      await expect(page.locator("#vatDueSales")).toHaveValue("5,610.00");
+      await expect(page.locator("#vatDueSales")).toHaveValue("5,610.00", PACKAGE_READ);
       await expect(page.locator("#vatLoadedLine")).toHaveText("The boxes are filled from package.zip.");
       await page.locator("#vatSchemes summary").click();
       await expect(page.locator("#vatRatesNote")).toBeVisible();
@@ -174,7 +178,7 @@ test.describe("records on the VAT Flat Rate Scheme", () => {
       await page.locator("#booksImportChoose").evaluate((button) => button.scrollIntoView({ block: "center" }));
       const status = page.locator("#booksImportStatus");
       await drop(page, "package.zip", packageBytes);
-      await expect(status).toContainText("Choose the sheet VATQtr1");
+      await expect(status).toContainText("Choose the sheet VATQtr1", PACKAGE_READ);
       await expect(status).toBeInViewport({ ratio: 0.99 });
 
       await page.locator("#periodEnd").evaluate((input) => input.scrollIntoView({ block: "center" }));
@@ -207,7 +211,7 @@ test.describe("records on the VAT Flat Rate Scheme", () => {
         window.scrollBy(0, line.top - (window.innerHeight - 20));
       });
       await page.locator("#booksImportFile").setInputFiles({ name: "package.zip", mimeType: "application/zip", buffer: packageBytes });
-      await expect(status).toContainText("Choose the sheet VATQtr1");
+      await expect(status).toContainText("Choose the sheet VATQtr1", PACKAGE_READ);
       const bottomOf = (locator) => locator.evaluate((node) => node.getBoundingClientRect());
       await expect.poll(async () => (await bottomOf(status)).bottom <= (await bottomOf(banner)).top).toBe(true);
       expect((await bottomOf(status)).top).toBeGreaterThanOrEqual(0);

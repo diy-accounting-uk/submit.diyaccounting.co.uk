@@ -6,7 +6,7 @@
 // came from. Pure, so the browser's books bundle runs it.
 
 import { isPosted } from "@diy-accounting-uk/diya-gl/dist/app/lib/posting-status.js";
-import { productOf } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
+import { accountName } from "./accountNames.js";
 import { summaryFieldOf } from "./selfEmploymentAdjustments.js";
 
 const TRADE_JOURNALS = ["sales", "purchases"];
@@ -21,22 +21,16 @@ const TRADE_JOURNALS = ["sales", "purchases"];
  * @returns {Object<string, string[]>}
  */
 export function selfEmploymentSourcesFromBook(book, lines, { periodStart, periodEnd }) {
-  const product = productOf(book);
   const from = periodStart.replace(/-04-06$/, "-04-01");
-  const names = new Map(
-    Object.values(book.accounts ?? {}).flatMap((chart) =>
-      Object.entries(chart).map(([account, { accountMainDescription }]) => [account, accountMainDescription]),
-    ),
-  );
   const sources = {};
   for (const line of lines) {
     if (!TRADE_JOURNALS.includes(line.sourceJournalID) || !isPosted(line)) continue;
     const day = String(line.postingDate).slice(0, 10);
     if (day < from || day > periodEnd) continue;
     const account = String(line.accountMainID);
-    const place = summaryFieldOf(product, account);
+    const place = summaryFieldOf(book, account);
     if (!place) continue;
-    const name = names.get(account) ?? account;
+    const name = accountName(book, account);
     sources[place.field] ??= [];
     if (!sources[place.field].includes(name)) sources[place.field].push(name);
   }

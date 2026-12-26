@@ -8,7 +8,7 @@ import { readBookSource } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-
 import { parseDiyaGlData } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-loader.js";
 import { sampleBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-sample-book.js";
 import { TUTORIALS } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-tutorials.js";
-import { stampV4 } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-v4.js";
+import { stampV5 } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-v5.js";
 import { PRODUCTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
 
 import { createSession } from "../lib/book-tools.js";
@@ -27,7 +27,7 @@ const call = (name, session, params) => HOSTED_TUTORIAL_OVERRIDES[name].handler(
 const signedIn = () => createSession({ credentials: { accessToken: async () => "bearer", idToken: async () => null } });
 
 function attached({ book, lines }) {
-  return { bookToml: canonicalBookToml(stampV4(book)), linesJsonl: canonicalLinesJsonl(lines, stampV4(book)) };
+  return { bookToml: canonicalBookToml(stampV5(book)), linesJsonl: canonicalLinesJsonl(lines, stampV5(book)) };
 }
 
 describe("the hosted tutorial tools", () => {

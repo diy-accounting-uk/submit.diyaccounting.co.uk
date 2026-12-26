@@ -219,9 +219,9 @@ test.describe("UK property quarterly update fields", () => {
   test("a book with a property mark on a trade account fills nothing, and the status says what to do", async ({ page }) => {
     await openPage(page, "ukPropertyPeriod.html");
     await fillIdentity(page, "2025-26", QUARTER);
-    await loadBook(page, landlordBook({ figures: { "income.periodAmount": 5 }, day: "2025-05-01", tradeAccount: "4000" }));
+    await loadBook(page, landlordBook({ figures: { "income.periodAmount": 5 }, day: "2025-05-01", tradeAccount: "sales-product-a" }));
     await expect(page.locator("#booksImportStatus")).toContainText(
-      "Account 4000 of this DIYA-GL book is a trade account with a property mark",
+      "Account Other sales of this DIYA-GL book is a trade account with a property mark",
     );
     await expect(page.locator("#periodAmount")).toHaveValue("");
   });

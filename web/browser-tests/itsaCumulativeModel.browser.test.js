@@ -148,7 +148,7 @@ test.describe("ITSA cumulative model - self-employment period", () => {
     await fileFromCheckPage(page);
     await expect.poll(() => page.evaluate(() => window.__sentRequests.length)).toBe(1);
     const cumulative = await page.evaluate(() => window.__sentRequests[0].body);
-    expect(cumulative.periodIncome).toEqual({ turnover: 5000, other: 0, taxTakenOffTradingIncome: 250.5 });
+    expect(cumulative.periodIncome).toEqual({ turnover: 5000, taxTakenOffTradingIncome: 250.5 });
   });
 
   test("sends taxTakenOffTradingIncome in periodIncome for a dated tax year", async ({ page }) => {
@@ -177,7 +177,31 @@ test.describe("ITSA cumulative model - self-employment period", () => {
     await fileFromCheckPage(page);
     await expect.poll(() => page.evaluate(() => window.__sentRequests.length)).toBe(1);
     const sent = await page.evaluate(() => window.__sentRequests[0].body);
-    expect(sent.periodIncome).toEqual({ turnover: 5000, other: 0 });
+    expect(sent.periodIncome).toEqual({ turnover: 5000 });
+  });
+
+  test("the period end gives its tax year, and a later period end changes it", async ({ page }) => {
+    await loadPage(page, html, "http://localhost:3000/hmrc/itsa/selfEmploymentPeriod.html");
+    await expect(page.locator("#taxYear")).toHaveValue("");
+
+    await page.locator("#periodEndDate").fill("2025-07-05");
+    await expect(page.locator("#taxYear")).toHaveValue("2025-26");
+    await expect(page.locator("#cumulativeMoneyNote")).toBeVisible();
+    await expect(page.locator("#periodStartDate")).not.toHaveAttribute("required", "");
+
+    await page.locator("#periodEndDate").fill("2025-04-05");
+    await expect(page.locator("#taxYear")).toHaveValue("2024-25");
+    await expect(page.locator("#cumulativeMoneyNote")).toBeHidden();
+  });
+
+  test("the period end leaves the tax year that the person chose, and a year it does not offer stays unset", async ({ page }) => {
+    await loadPage(page, html, "http://localhost:3000/hmrc/itsa/selfEmploymentPeriod.html");
+    await page.locator("#periodEndDate").fill("0202-07-05");
+    await expect(page.locator("#taxYear")).toHaveValue("");
+
+    await page.locator("#taxYear").selectOption("2024-25");
+    await page.locator("#periodEndDate").fill("2025-07-05");
+    await expect(page.locator("#taxYear")).toHaveValue("2024-25");
   });
 
   test("Load current total fills the taxTakenOffTradingIncome field", async ({ page }) => {

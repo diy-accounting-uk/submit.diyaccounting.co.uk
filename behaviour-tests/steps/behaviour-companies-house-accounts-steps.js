@@ -603,7 +603,7 @@ export async function downloadTheBookAndChangeOneLine(page, directory, screensho
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-01-revision-downloads.png`, readerView: true });
     const [download] = await Promise.all([page.waitForEvent("download"), page.click("#revisionDownloadBook")]);
     const book = JSON.parse(fs.readFileSync(await download.path(), "utf8"));
-    const sales = book.lines.find((line) => line.accountMainID === "4000");
+    const sales = book.lines.find((line) => line.accountMainID === "sales-product-a");
     expect(sales, "the book holds a line for the year's sales").toBeDefined();
     sales.amount = Math.round((sales.amount + 500) * 100) / 100;
     fs.mkdirSync(directory, { recursive: true });

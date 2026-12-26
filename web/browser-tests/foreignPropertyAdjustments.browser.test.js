@@ -68,7 +68,11 @@ const PROPERTY_SUMMARY = {
   },
 };
 
-const JOURNALS = [journal("4150", 500, "D", "NICE"), journal("6551", 49.5, "C", "LYON"), journal("6551", 20, "D", "MALAGA")];
+const JOURNALS = [
+  journal("foreign-property-rents-and-other-receipts", 500, "D", "NICE"),
+  journal("foreign-property-repairs-and-maintenance", 49.5, "C", "LYON"),
+  journal("foreign-property-repairs-and-maintenance", 20, "D", "MALAGA"),
+];
 
 function openPage(page, { summary, obligations = [], adjusted, properties = [], welsh, scopes } = {}) {
   return openForeignPage(page, "foreignPropertyAdjustments.html", {
@@ -184,7 +188,12 @@ test.describe("foreign property year-end adjustments", () => {
   test("says that HMRC leaves the residential finance costs out, and counts none in the totals", async ({ page }) => {
     await openPage(page, { summary: COUNTRY_SUMMARY });
     await trigger(page, "2025-26");
-    await fillFromForeignBook(page, { lines: [journal("6553", 10, "D", "NICE"), journal("6556", 5, "D", "NICE")] });
+    await fillFromForeignBook(page, {
+      lines: [
+        journal("foreign-property-residential-finance-costs", 10, "D", "NICE"),
+        journal("foreign-property-travel-expenses", 5, "D", "NICE"),
+      ],
+    });
     await expect(page.locator("#adjust-1-residentialFinancialCost-sum")).toHaveText(
       "HMRC leaves this figure out of the year-end summary, so your totals stay the same.",
     );
@@ -273,7 +282,10 @@ test.describe("foreign property year-end adjustments", () => {
       await trigger(tab, "2026-27");
       const name = welsh ? "Rue Verdi, Nice (Ffrainc)" : "Rue Verdi, Nice (France)";
       await expect(tab.locator(".foreign-summary-entry h4")).toHaveText([name]);
-      const lines = [journal("6553", 10, "D", "NICE"), journal("6556", 5, "D", "NICE")];
+      const lines = [
+        journal("foreign-property-residential-finance-costs", 10, "D", "NICE"),
+        journal("foreign-property-travel-expenses", 5, "D", "NICE"),
+      ];
       await fillFromForeignBook(tab, { taxYear: "2026-27", hmrcIds: { NICE: "FP1" }, lines });
       await expect(status(tab)).toContainText(welsh ? "Costau ariannol eiddo preswyl" : "Residential property finance costs");
       await expect(tab.locator("#adjust-1-residentialFinancialCost")).toHaveCount(0);
@@ -293,7 +305,10 @@ test.describe("foreign property year-end adjustments", () => {
     const calls = await openPage(page, { summary: COUNTRY_SUMMARY });
     await trigger(page, "2024-25");
     await expect(page.locator("#summaryContainer")).not.toContainText("Furnished holiday lettings");
-    await fillFromForeignBook(page, { taxYear: "2024-25", lines: [journal("4150", 100, "C", "NICE")] });
+    await fillFromForeignBook(page, {
+      taxYear: "2024-25",
+      lines: [journal("foreign-property-rents-and-other-receipts", 100, "C", "NICE")],
+    });
     await fileFromCheckPage(page, "submitAdjustmentBtn");
     const details = await sentAdjustment(page, calls);
     expect(details.foreignProperty).toEqual([{ countryCode: "FRA", income: { totalRentsReceived: 100 } }]);

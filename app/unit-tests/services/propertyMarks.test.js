@@ -30,21 +30,29 @@ describe("a property mark on a trade account", () => {
 
   test("names each account and where the rents and the costs go", () => {
     const book = bookWith([
-      ["sales", "4000", UK_MARK, "income.periodAmount"],
-      ["purchases", "5000", UK_MARK, "expenses.other"],
+      ["sales", "sales-product-a", UK_MARK, "income.periodAmount"],
+      ["purchases", "stock-and-materials", UK_MARK, "expenses.other"],
     ]);
     expect(refusalOf(deriveUkPropertyPeriod, book, "uk")).toMatch(
-      /^Accounts 4000, 5000 of this DIYA-GL book .* 4100 to 4107 .* 6500 to 6512/,
+      /^Accounts Sales Product A, Purchases after stock adjustment of this DIYA-GL book .* on the UK property accounts, in a DIYA-GL book that has them\.$/,
     );
   });
 
   test("names the foreign accounts for a foreign mark", () => {
-    const book = bookWith([["sales", "4000", "diya-gl:foreignPropertyField", "income.rentIncome.rentAmount"]]);
-    expect(refusalOf(deriveForeignPropertyPeriod, book, "foreign")).toMatch(/^Account 4000 .* 4150 to 4154 .* 6550 to 6560/);
+    const book = bookWith([["sales", "sales-product-a", "diya-gl:foreignPropertyField", "income.rentIncome.rentAmount"]]);
+    expect(refusalOf(deriveForeignPropertyPeriod, book, "foreign")).toMatch(
+      /^Account Sales Product A of .* on the foreign property accounts, in a DIYA-GL book that has them\.$/,
+    );
+  });
+
+  test("names an account by the person's own name for it", () => {
+    const book = bookWith([["sales", "sales-product-a", UK_MARK, "income.periodAmount"]]);
+    book.accounts.sales["sales-product-a"].accountMainDescription = "Cake sales";
+    expect(refusalOf(deriveUkPropertyPeriod, book, "uk")).toMatch(/^Account Cake sales of this DIYA-GL book/);
   });
 
   test("says nothing of a refusal for another reason", () => {
-    const book = bookWith([["sales", "4000", UK_MARK, "income.periodAmount"]]);
+    const book = bookWith([["sales", "sales-product-a", UK_MARK, "income.periodAmount"]]);
     expect(refusalOf(deriveUkPropertyPeriod, book, "uk", { periodStartDate: "2025-07-05", periodEndDate: "2025-04-06" })).toBeNull();
     const company = buildNewBook({ product: "ltd", businessName: "Marlow Lettings Ltd", yearEnd: "2026-03-31" });
     expect(refusalOf(deriveUkPropertyPeriod, company, "uk")).toBeNull();
@@ -52,7 +60,7 @@ describe("a property mark on a trade account", () => {
 
   test("takes its words from the page's language", () => {
     globalThis.siteText = (id, _english, values) => `${id}:${values?.account ?? ""}`;
-    const book = bookWith([["sales", "4000", UK_MARK, "income.periodAmount"]]);
-    expect(refusalOf(deriveUkPropertyPeriod, book, "uk")).toBe("itsa.property-mark-one:4000 itsa.property-mark-post-uk:");
+    const book = bookWith([["sales", "sales-product-a", UK_MARK, "income.periodAmount"]]);
+    expect(refusalOf(deriveUkPropertyPeriod, book, "uk")).toBe("itsa.property-mark-one:Sales Product A itsa.property-mark-post-uk:");
   });
 });

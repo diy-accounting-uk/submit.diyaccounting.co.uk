@@ -171,7 +171,7 @@ describe("functions/account/monthEndAlerts", () => {
       monthEnd: "2025-11-30",
       accounts: [
         {
-          account: "1200",
+          account: "current-account",
           name: "Current account",
           statementReach: "2025-11-30",
           reconciliation: { date: "2025-11-30", statementBalance: 1500, expectedStatement: 1250, difference: 250 },
@@ -179,7 +179,7 @@ describe("functions/account/monthEndAlerts", () => {
         },
       ],
     };
-    const of = (kind) => alertItem({ kind, account: "1200", message: "m" }, status);
+    const of = (kind) => alertItem({ kind, account: "current-account", message: "m" }, status);
 
     expect(of("reconciliation-difference")).toMatchObject({
       accountName: "Current account",
@@ -192,7 +192,7 @@ describe("functions/account/monthEndAlerts", () => {
     expect(of("provisional-refresh")).toMatchObject({ toAdd: 1, toDrop: 2 });
     expect(of("statement-missing")).toEqual({
       kind: "statement-missing",
-      account: "1200",
+      account: "current-account",
       message: "m",
       accountName: "Current account",
       monthEnd: "2025-11-30",

@@ -36,8 +36,8 @@ const ALWAYS = {
 function book() {
   const { book, lines } = loadDiyaGlData(path.join(process.cwd(), "mcp/test/fixtures/brickwork-pro-se-vat"));
   const legs = [
-    ["5800", "D"],
-    ["1200", "C"],
+    ["legal-and-professional", "D"],
+    ["current-account", "C"],
   ].map(([accountMainID, debitCreditCode], index) => ({
     entryNumber: `JNL-${index}`,
     sourceJournalID: "journal",

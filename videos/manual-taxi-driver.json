@@ -77,7 +77,7 @@
           "cell": "Home!C8",
           "caption": "The Taxi Driver workbook has a takings sheet and an expenses sheet for each month.",
           "headline": "The Taxi Driver workbook",
-          "keyWord": "Taxi Driver",
+          "keyWord": "workbook",
           "instruction": "Download the Taxi Driver workbook and open it in Excel.",
           "crop": {
             "cells": "Home!B6:E19"
@@ -95,7 +95,7 @@
           "cell": "Business Details!C5",
           "caption": "Enter your name, business and address on Business Details.",
           "headline": "Business Details",
-          "keyWord": "Business Details",
+          "keyWord": "Details",
           "instruction": "Fill in the Business Details sheet.",
           "crop": {
             "cells": "Business Details!A1:H29"
@@ -135,7 +135,7 @@
           "cell": "SalesApr!E1",
           "caption": "The month's takings total is at the top.",
           "headline": "The month's takings",
-          "keyWord": "total",
+          "keyWord": "takings",
           "crop": {
             "cells": "SalesApr!A1:F10"
           }
@@ -246,7 +246,7 @@
           "cell": "SE Short!D38",
           "caption": "SE Short gives the self-employment figures for your tax return.",
           "headline": "SE Short",
-          "keyWord": "SE Short",
+          "keyWord": "Short",
           "instruction": "Copy the SE Short figures to your Self Assessment return.",
           "crop": {
             "cells": "SE Short!A33:E39"
@@ -297,7 +297,7 @@
           "cell": "Profit & Loss Acc!A4",
           "caption": "The workbook runs from 6 April to 5 April, the tax year.",
           "headline": "The tax year",
-          "keyWord": "tax year",
+          "keyWord": "tax",
           "crop": {
             "cells": "Profit & Loss Acc!A1:F6"
           }

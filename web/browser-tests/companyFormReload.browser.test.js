@@ -8,7 +8,7 @@
 import { test, expect } from "@playwright/test";
 import { accountsSent, bank, bookFile, cost, fill, journal, open, opening, returnSent, sale } from "./companyBook.js";
 
-const trading = [sale("2025-05-01", 10000), cost("2025-05-02", 5800, 1000)];
+const trading = [sale("2025-05-01", 10000), cost("2025-05-02", "legal-and-professional", 1000)];
 const lentToDirector = [sale("2025-05-01", 10000), bank("2025-06-01", "DR", "D", 10000), bank("2025-07-01", "DL", "C", 3000)];
 
 async function answerLoanQuestions(page) {
@@ -66,7 +66,7 @@ test("the same loan in a corrected book keeps the repayments that the person gav
   await page.locator("#repaymentName1").selectOption("Alice Hartley");
   await page.locator("#repaymentDate1").fill("2026-06-30");
   await page.locator("#repaymentRepaid1").fill("1000");
-  await fill(page, bookFile([...lentToDirector, cost("2025-05-02", 5800, 500)]), "corrected.json");
+  await fill(page, bookFile([...lentToDirector, cost("2025-05-02", "legal-and-professional", 500)]), "corrected.json");
   const { ct600a, problems } = await returnSent(page, previews, { regime: "small" });
   expect(problems).toBeUndefined();
   expect([ct600a.partTwo.repaid, ct600a.taxPayable]).toEqual([1000, 675]);
@@ -81,7 +81,7 @@ test("losses, relief and policies that the person typed stay when a book is load
   await type(page, "taxAlreadyPaid", "100");
   await page.locator("#regimeSmall").check();
   await page.locator("#accountingPolicies").fill("Turnover is recognised when the work is done.");
-  const line = await fill(page, bookFile([...trading, cost("2025-05-03", 5800, 500)]), "corrected.json");
+  const line = await fill(page, bookFile([...trading, cost("2025-05-03", "legal-and-professional", 500)]), "corrected.json");
   expect(line).toMatch(/The DIYA-GL book does not give these, so they stay as they were: .*losses brought forward.*already paid/i);
   await expect(page.locator("#accountingPolicies")).toHaveValue("Turnover is recognised when the work is done.");
   const { boxes, problems } = await returnSent(page, previews, { regime: "small" });
@@ -106,12 +106,12 @@ test("a number of associated companies stays when the person gave it, and goes w
 
 // Equipment, an accrual, a charge on the overdraft, a dividend, and balances from last year.
 const full = [
-  ...opening("2025-04-01", { 1200: 600, 3000: -100, 3100: -500 }),
+  ...opening("2025-04-01", { "current-account": 600, "share-capital": -100, "retained-earnings": -500 }),
   ...trading,
-  cost("2025-06-01", 5900, 2000),
+  cost("2025-06-01", "fixed-asset-purchases", 2000),
   bank("2025-06-02", "CR", "C", 3000),
-  journal("2026-03-31", 5800, "D", 250, { documentReference: "J-1" }),
-  journal("2026-03-31", 2350, "C", 250, { documentReference: "J-1" }),
+  journal("2026-03-31", "legal-and-professional", "D", 250, { documentReference: "J-1" }),
+  journal("2026-03-31", "accruals-and-deferred-income", "C", 250, { documentReference: "J-1" }),
 ];
 const setRegisters = (book) => {
   book.charges = [{ description: "the company's assets", holder: "Example Bank", valuation: 5000 }];

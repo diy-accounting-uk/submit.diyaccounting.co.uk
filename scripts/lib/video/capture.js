@@ -37,6 +37,13 @@ class CompressionGate {
   }
 }
 
+// A page screenshot lays the page out again at its device pixel size for as long as it takes, and
+// the screencast can send a frame of that state: the page's top-left part, enlarged. Such a frame
+// reports a device width other than the page's own viewport.
+export function isPageAtItsOwnSize(metadata, viewport) {
+  return metadata.deviceWidth === viewport.width && metadata.deviceHeight === viewport.height;
+}
+
 export class CdpScreencastCapture {
   constructor({ page, framesDir, maxWidth = 1920, maxHeight = 1080, quality = 85 }) {
     this.page = page;
@@ -95,8 +102,8 @@ export class CdpScreencastCapture {
   async attach() {
     const session = await this.page.context().newCDPSession(this.page);
     this.session = session;
-    session.on("Page.screencastFrame", async ({ data, sessionId }) => {
-      if (!this.paused && this.gate.shouldWrite()) {
+    session.on("Page.screencastFrame", async ({ data, metadata, sessionId }) => {
+      if (!this.paused && isPageAtItsOwnSize(metadata, this.page.viewportSize()) && this.gate.shouldWrite()) {
         this.writeIndex += 1;
         const filePath = path.join(this.framesDir, frameFileName(this.writeIndex));
         fs.writeFileSync(filePath, Buffer.from(data, "base64"));

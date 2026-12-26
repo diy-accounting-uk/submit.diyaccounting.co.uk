@@ -42,7 +42,7 @@
     {
       "id": "learner-entry",
       "role": "user",
-      "text": "Add to my DIYA-GL book: sale TILL-01 on 4 April 2026, shop takings for the week's cheese sales over the counter, £1,840.00 to Sales (4000), paid by debit card."
+      "text": "Add to my DIYA-GL book: sale TILL-01 on 4 April 2026, shop takings for the week's cheese sales over the counter, £1,840.00 to Sales, paid by debit card."
     },
     {
       "id": "wrong-entry",
@@ -50,7 +50,7 @@
       "tool": "add_sale_line",
       "arguments": {
         "postingDate": "2026-04-04",
-        "accountMainID": "4000",
+        "accountMainID": "sales-product-a",
         "amount": 1840,
         "documentType": "receipt",
         "documentReference": "TILL-01",
@@ -88,7 +88,7 @@
       "tool": "add_purchase_line",
       "arguments": {
         "postingDate": "2026-04-06",
-        "accountMainID": "5200",
+        "accountMainID": "premises-costs",
         "amount": 850,
         "documentType": "invoice",
         "documentReference": "OR-RENT-01",

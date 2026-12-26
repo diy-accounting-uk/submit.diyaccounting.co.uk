@@ -1,0 +1,1151 @@
+{
+  "$schema": "./scene-script.schema.json",
+  "name": "company-accounts-from-scratch",
+  "title": "File a company's micro-entity accounts, from scratch",
+  "description": "A walk from no records to filed accounts: start a DIYA-GL book in the browser with no account, type a company's sales, costs and bank lines, read the accounts that the book makes, then sign in, take out Resident Ltd and file them with Companies House, on the simulator.",
+  "auth": "user",
+  "pages": [
+    "web/public/auth/login.html",
+    "web/public/bundles.html",
+    "web/public/companies-house/fileMicroEntityAccounts.html",
+    "web/public/hmrc/receipt/receipts.html"
+  ],
+  "environments": ["simulator"],
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "deviceScaleFactor": 3,
+  "fps": 30,
+  "pacing": {
+    "perCharMs": 90,
+    "betweenActionsMs": 700,
+    "aroundMotionMs": 600,
+    "minResidualMs": 150,
+    "timerThresholdMs": 250,
+    "timerFullScaleMs": 5000,
+    "waitCompressionAfterMs": 6000,
+    "waitCompressionFactor": 8
+  },
+  "captions": {
+    "fontPx": 40,
+    "lineHeightPx": 56,
+    "maxLines": 2,
+    "maxCharsPerLine": 46,
+    "charsPerSecond": 15,
+    "minMs": 1500,
+    "fadeMs": 250,
+    "safeArea": {
+      "topPct": 5,
+      "bottomPct": 5,
+      "sidePct": 12.5
+    }
+  },
+  "suppress": ["#syntheticIndicator", "#feedbackEngagementBanner", "#feedbackEngagementSection"],
+  "finalHoldMs": 3000,
+  "scenes": [
+    {
+      "id": "start",
+      "chapter": "Start with no account",
+      "still": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "https://diya-gl.co.uk/ltd.html",
+          "waitFor": "#new-book-btn",
+          "caption": "File a company's accounts. The filing goes to a local simulator and is not a live one.",
+          "headline": "From records to filing",
+          "keyWord": "filing",
+          "instruction": "Start with the company's records, then file its accounts from them."
+        },
+        {
+          "action": "callToAction"
+        },
+        {
+          "action": "point",
+          "target": "#new-book-btn",
+          "dwellMs": 600,
+          "caption": "The records come first. They stay in your browser, and you need no account.",
+          "headline": "No account needed",
+          "keyWord": "account",
+          "instruction": "Open diya-gl.co.uk/ltd.html. You need no account to type your records."
+        }
+      ]
+    },
+    {
+      "id": "new-book",
+      "chapter": "Start a new book",
+      "still": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": "#new-book-btn",
+          "caption": "A DIYA-GL book holds one business's sales, purchases and bank lines for a year.",
+          "headline": "Start a DIYA-GL book",
+          "keyWord": "book",
+          "instruction": "Choose Start a new book."
+        },
+        {
+          "action": "point",
+          "target": "label:has(input[name=\"business-kind\"]:checked)",
+          "dwellMs": 500,
+          "caption": "This business is a limited company.",
+          "headline": "A limited company",
+          "keyWord": "limited",
+          "instruction": "Choose Limited company."
+        },
+        {
+          "action": "type",
+          "target": "#new-book-name",
+          "text": "Bramwell Tennant Trading Limited",
+          "caption": "Type the company's name.",
+          "headline": "The company's name",
+          "keyWord": "name",
+          "instruction": "Type the company's name in Company name."
+        },
+        {
+          "action": "fill",
+          "target": "#new-book-year-end",
+          "value": "{{register:00000010:periodEnd}}",
+          "caption": "Then the last day of its financial year.",
+          "headline": "The year end",
+          "keyWord": "end",
+          "instruction": "Enter the last day of the company's financial year in Year end."
+        },
+        {
+          "action": "click",
+          "target": {
+            "role": "button",
+            "name": "Create book"
+          },
+          "caption": "Create the book. It opens on twelve empty months.",
+          "headline": "Create the book",
+          "keyWord": "Create",
+          "instruction": "Choose Create book."
+        },
+        {
+          "action": "await",
+          "until": "input[aria-label=\"Date for the new sales entry\"]",
+          "label": "Creating the book",
+          "timeoutMs": 30000
+        },
+        {
+          "action": "hold",
+          "ms": 800
+        }
+      ]
+    },
+    {
+      "id": "details",
+      "chapter": "The company number",
+      "still": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": {
+            "role": "button",
+            "name": "Details"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "role": "link",
+            "name": "Business details"
+          }
+        },
+        {
+          "action": "await",
+          "until": "#book-field-companyNumber",
+          "label": "Opening the business details"
+        },
+        {
+          "action": "type",
+          "target": {
+            "role": "textbox",
+            "name": "Company registration number"
+          },
+          "text": "00000010",
+          "caption": "Add the company number. It leads the filing to the right company.",
+          "headline": "The company number",
+          "keyWord": "number",
+          "instruction": "Choose Details, then Business details, and type the company number in Company registration number."
+        },
+        {
+          "action": "tab"
+        },
+        {
+          "action": "hold",
+          "ms": 800
+        }
+      ]
+    },
+    {
+      "id": "sales",
+      "chapter": "The sales",
+      "still": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": {
+            "role": "button",
+            "name": "Records"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "role": "link",
+            "name": "Months and entries"
+          }
+        },
+        {
+          "action": "await",
+          "until": "input[aria-label=\"Date for the new sales entry\"]",
+          "label": "Opening the months"
+        },
+        {
+          "action": "fill",
+          "target": "input[aria-label=\"Date for the new sales entry\"]",
+          "value": "{{register:00000010:periodEnd:-10:words}}",
+          "caption": "Each sale is one row. First, the date of the sale.",
+          "headline": "The date of the sale",
+          "keyWord": "date",
+          "instruction": "Choose Records, then Months and entries. In the row under Sales, type the date of the sale."
+        },
+        {
+          "action": "type",
+          "target": "input[aria-label=\"Invoice or receipt reference for the new sales entry\"]",
+          "text": "INV-001",
+          "caption": "Then the number of your invoice.",
+          "headline": "The invoice number",
+          "keyWord": "invoice",
+          "instruction": "Type the invoice number in Reference."
+        },
+        {
+          "action": "type",
+          "target": "input[aria-label=\"Detail for the new sales entry\"]",
+          "text": "Garden benches, Marsh Lane Bakery",
+          "caption": "What you sold, and who bought it.",
+          "headline": "What you sold",
+          "keyWord": "sold",
+          "instruction": "Type what you sold and who bought it in Detail."
+        },
+        {
+          "action": "type",
+          "target": "input[aria-label=\"Amount for the new sales entry\"]",
+          "text": "3600",
+          "caption": "And the amount: £3,600.",
+          "headline": "The amount it sold for",
+          "keyWord": "amount",
+          "instruction": "Type the amount."
+        },
+        {
+          "action": "click",
+          "target": "[data-add-entry=\"sales\"]",
+          "caption": "Add it.",
+          "headline": "Add the sale",
+          "keyWord": "Add",
+          "instruction": "Choose Add."
+        },
+        {
+          "action": "await",
+          "until": "#toast:has-text(\"Added a sales entry of £3,600.00\")",
+          "label": "Adding the entry",
+          "timeoutMs": 15000
+        },
+        {
+          "action": "point",
+          "target": "tr.year-row:has-text(\"May\")",
+          "dwellMs": 700,
+          "caption": "The date puts the sale in its month.",
+          "headline": "In its own month",
+          "keyWord": "month",
+          "instruction": "Find the amount in the month of the sale."
+        },
+        {
+          "action": "fill",
+          "target": "input[aria-label=\"Date for the new sales entry\"]",
+          "value": "{{register:00000010:periodEnd:-7:words}}",
+          "caption": "A second sale, in August, for £5,400. Give each of your own sales a row.",
+          "headline": "A second sale",
+          "keyWord": "second",
+          "instruction": "Add a row for each of your sales in the year."
+        },
+        {
+          "action": "type",
+          "target": "input[aria-label=\"Invoice or receipt reference for the new sales entry\"]",
+          "text": "INV-002"
+        },
+        {
+          "action": "type",
+          "target": "input[aria-label=\"Detail for the new sales entry\"]",
+          "text": "Shop fittings, Harbour Lane Joinery"
+        },
+        {
+          "action": "type",
+          "target": "input[aria-label=\"Amount for the new sales entry\"]",
+          "text": "5400"
+        },
+        {
+          "action": "click",
+          "target": "[data-add-entry=\"sales\"]"
+        },
+        {
+          "action": "await",
+          "until": "#toast:has-text(\"Added a sales entry of £5,400.00\")",
+          "label": "Adding the entry",
+          "timeoutMs": 15000
+        },
+        {
+          "action": "hold",
+          "ms": 600
+        }
+      ]
+    },
+    {
+      "id": "purchases",
+      "chapter": "The costs",
+      "still": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": ".month-detail-row button:text-is(\"Purchases\")",
+          "caption": "Now what the company bought. Choose Purchases.",
+          "headline": "Now the purchases",
+          "keyWord": "purchases",
+          "instruction": "Choose Purchases."
+        },
+        {
+          "action": "await",
+          "until": "input[aria-label=\"Date for the new purchases entry\"]",
+          "label": "Opening the purchases"
+        },
+        {
+          "action": "fill",
+          "target": "input[aria-label=\"Date for the new purchases entry\"]",
+          "value": "{{register:00000010:periodEnd:-11:words}}"
+        },
+        {
+          "action": "select",
+          "target": {
+            "role": "combobox",
+            "name": "Account for the new purchases entry"
+          },
+          "option": "Materials / Stock",
+          "caption": "Say what kind of cost it is. Wood for the benches is materials.",
+          "headline": "The kind of cost",
+          "keyWord": "cost",
+          "instruction": "Choose the kind of cost in Account."
+        },
+        {
+          "action": "type",
+          "target": "input[aria-label=\"Invoice or receipt reference for the new purchases entry\"]",
+          "text": "TVT-204"
+        },
+        {
+          "action": "type",
+          "target": "input[aria-label=\"Detail for the new purchases entry\"]",
+          "text": "Oak boards, Teifi Valley Timber",
+          "caption": "Then what you bought, and who from.",
+          "headline": "What you bought",
+          "keyWord": "bought",
+          "instruction": "Type what you bought and who from in Detail."
+        },
+        {
+          "action": "type",
+          "target": "input[aria-label=\"Amount for the new purchases entry\"]",
+          "text": "1900",
+          "caption": "It cost £1,900.",
+          "headline": "What it cost",
+          "keyWord": "cost",
+          "instruction": "Type the amount, then choose Add."
+        },
+        {
+          "action": "click",
+          "target": "[data-add-entry=\"purchases\"]"
+        },
+        {
+          "action": "await",
+          "until": "#toast:has-text(\"Added a purchases entry of £1,900.00\")",
+          "label": "Adding the entry",
+          "timeoutMs": 15000
+        },
+        {
+          "action": "fill",
+          "target": "input[aria-label=\"Date for the new purchases entry\"]",
+          "value": "{{register:00000010:periodEnd:-8:words}}"
+        },
+        {
+          "action": "select",
+          "target": {
+            "role": "combobox",
+            "name": "Account for the new purchases entry"
+          },
+          "option": "Insurance",
+          "caption": "A second cost: a year's insurance, for £420.",
+          "headline": "A second cost",
+          "keyWord": "second",
+          "instruction": "Add a row for each of your costs in the year."
+        },
+        {
+          "action": "type",
+          "target": "input[aria-label=\"Invoice or receipt reference for the new purchases entry\"]",
+          "text": "CSC-88"
+        },
+        {
+          "action": "type",
+          "target": "input[aria-label=\"Detail for the new purchases entry\"]",
+          "text": "Insurance for the year, Castle Street Cover"
+        },
+        {
+          "action": "type",
+          "target": "input[aria-label=\"Amount for the new purchases entry\"]",
+          "text": "420"
+        },
+        {
+          "action": "click",
+          "target": "[data-add-entry=\"purchases\"]"
+        },
+        {
+          "action": "await",
+          "until": "#toast:has-text(\"Added a purchases entry of £420.00\")",
+          "label": "Adding the entry",
+          "timeoutMs": 15000
+        },
+        {
+          "action": "hold",
+          "ms": 600
+        }
+      ]
+    },
+    {
+      "id": "bank",
+      "chapter": "The bank",
+      "still": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": ".month-detail-row button:text-is(\"Bank\")",
+          "caption": "Last, the bank: the money that came in, and the money that went out.",
+          "headline": "Now the bank",
+          "keyWord": "bank",
+          "instruction": "Choose Bank."
+        },
+        {
+          "action": "await",
+          "until": "input[aria-label=\"Date for the new bank entry\"]",
+          "label": "Opening the bank lines"
+        },
+        {
+          "action": "fill",
+          "target": "input[aria-label=\"Date for the new bank entry\"]",
+          "value": "{{register:00000010:periodEnd:-9:words}}"
+        },
+        {
+          "action": "select",
+          "target": {
+            "role": "combobox",
+            "name": "Direction for the new bank entry"
+          },
+          "option": "Receipt",
+          "caption": "Money in is a receipt.",
+          "headline": "Money that came in",
+          "keyWord": "in",
+          "instruction": "Choose Receipt in Direction for money that came in."
+        },
+        {
+          "action": "select",
+          "target": {
+            "role": "combobox",
+            "name": "Code for the new bank entry"
+          },
+          "option": "Amount received debtors",
+          "caption": "Debtors are customers who owe you. Choose Amount received debtors.",
+          "headline": "A customer paid",
+          "keyWord": "customer",
+          "instruction": "Choose Amount received debtors in Code when a customer pays you."
+        },
+        {
+          "action": "type",
+          "target": "input[aria-label=\"Invoice or receipt reference for the new bank entry\"]",
+          "text": "INV-001"
+        },
+        {
+          "action": "type",
+          "target": "input[aria-label=\"Detail for the new bank entry\"]",
+          "text": "Marsh Lane Bakery"
+        },
+        {
+          "action": "type",
+          "target": "input[aria-label=\"Amount for the new bank entry\"]",
+          "text": "3600",
+          "caption": "The first customer paid the whole £3,600.",
+          "headline": "The customer's payment",
+          "keyWord": "payment",
+          "instruction": "Type the amount that came in, then choose Add."
+        },
+        {
+          "action": "click",
+          "target": "[data-add-entry=\"bank\"]"
+        },
+        {
+          "action": "await",
+          "until": "#toast:has-text(\"Added a bank entry of £3,600.00\")",
+          "label": "Adding the entry",
+          "timeoutMs": 15000
+        },
+        {
+          "action": "fill",
+          "target": "input[aria-label=\"Date for the new bank entry\"]",
+          "value": "{{register:00000010:periodEnd:-6:words}}"
+        },
+        {
+          "action": "select",
+          "target": {
+            "role": "combobox",
+            "name": "Direction for the new bank entry"
+          },
+          "option": "Receipt"
+        },
+        {
+          "action": "select",
+          "target": {
+            "role": "combobox",
+            "name": "Code for the new bank entry"
+          },
+          "option": "Amount received debtors"
+        },
+        {
+          "action": "type",
+          "target": "input[aria-label=\"Invoice or receipt reference for the new bank entry\"]",
+          "text": "INV-002"
+        },
+        {
+          "action": "type",
+          "target": "input[aria-label=\"Detail for the new bank entry\"]",
+          "text": "Harbour Lane Joinery",
+          "caption": "So did the second, in September.",
+          "headline": "The second customer",
+          "keyWord": "second",
+          "instruction": "Add a row for each payment from a customer."
+        },
+        {
+          "action": "type",
+          "target": "input[aria-label=\"Amount for the new bank entry\"]",
+          "text": "5400"
+        },
+        {
+          "action": "click",
+          "target": "[data-add-entry=\"bank\"]"
+        },
+        {
+          "action": "await",
+          "until": "#toast:has-text(\"Added a bank entry of £5,400.00\")",
+          "label": "Adding the entry",
+          "timeoutMs": 15000
+        },
+        {
+          "action": "fill",
+          "target": "input[aria-label=\"Date for the new bank entry\"]",
+          "value": "{{register:00000010:periodEnd:-10:words}}"
+        },
+        {
+          "action": "select",
+          "target": {
+            "role": "combobox",
+            "name": "Direction for the new bank entry"
+          },
+          "option": "Payment",
+          "caption": "Money out is a payment, here to the timber supplier.",
+          "headline": "Money that went out",
+          "keyWord": "out",
+          "instruction": "Choose Payment in Direction for money that went out."
+        },
+        {
+          "action": "select",
+          "target": {
+            "role": "combobox",
+            "name": "Code for the new bank entry"
+          },
+          "option": "Amount paid creditors",
+          "caption": "Creditors are suppliers you owe. Choose Amount paid creditors.",
+          "headline": "A supplier paid",
+          "keyWord": "supplier",
+          "instruction": "Choose Amount paid creditors in Code when you pay a supplier."
+        },
+        {
+          "action": "type",
+          "target": "input[aria-label=\"Invoice or receipt reference for the new bank entry\"]",
+          "text": "TVT-204"
+        },
+        {
+          "action": "type",
+          "target": "input[aria-label=\"Detail for the new bank entry\"]",
+          "text": "Teifi Valley Timber"
+        },
+        {
+          "action": "type",
+          "target": "input[aria-label=\"Amount for the new bank entry\"]",
+          "text": "1900"
+        },
+        {
+          "action": "click",
+          "target": "[data-add-entry=\"bank\"]"
+        },
+        {
+          "action": "await",
+          "until": "#toast:has-text(\"Added a bank entry of £1,900.00\")",
+          "label": "Adding the entry",
+          "timeoutMs": 15000
+        },
+        {
+          "action": "fill",
+          "target": "input[aria-label=\"Date for the new bank entry\"]",
+          "value": "{{register:00000010:periodEnd:-8:words}}"
+        },
+        {
+          "action": "select",
+          "target": {
+            "role": "combobox",
+            "name": "Direction for the new bank entry"
+          },
+          "option": "Payment"
+        },
+        {
+          "action": "select",
+          "target": {
+            "role": "combobox",
+            "name": "Code for the new bank entry"
+          },
+          "option": "Amount paid creditors"
+        },
+        {
+          "action": "type",
+          "target": "input[aria-label=\"Invoice or receipt reference for the new bank entry\"]",
+          "text": "CSC-88"
+        },
+        {
+          "action": "type",
+          "target": "input[aria-label=\"Detail for the new bank entry\"]",
+          "text": "Castle Street Cover",
+          "caption": "And the insurance, in July.",
+          "headline": "The insurance paid",
+          "keyWord": "insurance",
+          "instruction": "Add a row for each payment to a supplier."
+        },
+        {
+          "action": "type",
+          "target": "input[aria-label=\"Amount for the new bank entry\"]",
+          "text": "420"
+        },
+        {
+          "action": "click",
+          "target": "[data-add-entry=\"bank\"]"
+        },
+        {
+          "action": "await",
+          "until": "#toast:has-text(\"Added a bank entry of £420.00\")",
+          "label": "Adding the entry",
+          "timeoutMs": 15000
+        },
+        {
+          "action": "hold",
+          "ms": 600
+        }
+      ]
+    },
+    {
+      "id": "accounts",
+      "chapter": "The accounts",
+      "still": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": "nav a:text-matches(\"^Checks\")",
+          "caption": "The book checks itself. A new entry can bring a warning, and it shows here.",
+          "headline": "The book checks itself",
+          "keyWord": "checks",
+          "instruction": "Choose Checks, and correct what needs attention."
+        },
+        {
+          "action": "await",
+          "until": "main:has-text(\"checks pass\")",
+          "label": "Checking the book",
+          "timeoutMs": 20000
+        },
+        {
+          "action": "hold",
+          "ms": 800
+        },
+        {
+          "action": "click",
+          "target": {
+            "role": "button",
+            "name": "Reports"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "role": "link",
+            "name": "Accounts"
+          }
+        },
+        {
+          "action": "await",
+          "until": "button:has-text(\"File these accounts\")",
+          "label": "Making the accounts",
+          "timeoutMs": 30000
+        },
+        {
+          "action": "point",
+          "target": "text=\"Current assets\"",
+          "dwellMs": 700,
+          "caption": "The book makes the accounts. There is £6,680 in the bank at the year end.",
+          "headline": "The accounts, worked out",
+          "keyWord": "accounts",
+          "instruction": "Choose Reports, then Accounts, and read the balance sheet."
+        },
+        {
+          "action": "point",
+          "target": "text=\"Creditors: amounts falling due within one year\"",
+          "dwellMs": 700,
+          "caption": "It works out the Corporation Tax you owe, £1,269.20, and counts it here.",
+          "headline": "The tax is counted",
+          "keyWord": "tax",
+          "instruction": "Check Creditors: amounts falling due within one year. It holds the Corporation Tax for the year."
+        },
+        {
+          "action": "click",
+          "target": "button:has-text(\"File these accounts\")",
+          "opensTab": true,
+          "staysOnTab": true,
+          "caption": "File these accounts. Your book goes with you to DIY Accounting Submit.",
+          "headline": "File these accounts",
+          "keyWord": "File",
+          "instruction": "Choose File these accounts."
+        }
+      ]
+    },
+    {
+      "id": "sign-in",
+      "chapter": "Sign in",
+      "still": true,
+      "fastForward": true,
+      "steps": [
+        {
+          "action": "await",
+          "until": "#signedOutPanel a",
+          "label": "Opening DIY Accounting Submit",
+          "timeoutMs": 30000
+        },
+        {
+          "action": "click",
+          "target": "#signedOutPanel a",
+          "caption": "The filing needs an account. Sign in, or create one.",
+          "headline": "Sign in to file",
+          "keyWord": "Sign",
+          "instruction": "Choose Sign in, and sign in or create an account."
+        },
+        {
+          "action": "login"
+        },
+        {
+          "action": "consent"
+        },
+        {
+          "action": "await",
+          "until": "#handoffArrivalBundles",
+          "label": "Filling the accounts",
+          "timeoutMs": 60000
+        },
+        {
+          "action": "hold",
+          "ms": 600
+        }
+      ]
+    },
+    {
+      "id": "subscription",
+      "chapter": "The bundle you need",
+      "still": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": "#handoffArrivalBundles",
+          "scrollTo": "#handoffArrival",
+          "caption": "The accounts are in the form. To file them you need a bundle.",
+          "headline": "You need a bundle",
+          "keyWord": "bundle",
+          "instruction": "Choose See the bundle that files this."
+        },
+        {
+          "action": "await",
+          "until": "button:has-text(\"Resident Ltd\")",
+          "label": "Opening Bundles",
+          "timeoutMs": 30000
+        },
+        {
+          "action": "point",
+          "target": "button:has-text(\"Resident Ltd\")",
+          "dwellMs": 700,
+          "caption": "Resident Ltd files company accounts. It is 99p a month or £9.99 a year.",
+          "headline": "99p a month",
+          "keyWord": "99p",
+          "instruction": "Subscribe to Resident Ltd, 99p a month or £9.99 a year. You can cancel at any time."
+        },
+        {
+          "action": "ensureBundle",
+          "bundle": "Resident Ltd",
+          "testPass": true
+        },
+        {
+          "action": "click",
+          "target": "#continueToFormLink",
+          "scrollTo": "h1",
+          "caption": "With the bundle in your account, go back to the accounts.",
+          "headline": "Back to the accounts",
+          "keyWord": "accounts",
+          "instruction": "Choose Continue to File micro-entity accounts."
+        },
+        {
+          "action": "await",
+          "until": "#formView",
+          "label": "Back to the accounts",
+          "timeoutMs": 60000
+        },
+        {
+          "action": "hold",
+          "ms": 600
+        }
+      ]
+    },
+    {
+      "id": "accounts-form",
+      "chapter": "Check the balance sheet",
+      "still": true,
+      "steps": [
+        {
+          "action": "point",
+          "target": "#formCompanyName",
+          "dwellMs": 600,
+          "caption": "Companies House confirms the company from the number in your book.",
+          "headline": "The right company",
+          "keyWord": "company",
+          "instruction": "Check that the company is yours."
+        },
+        {
+          "action": "point",
+          "target": "#currentCurrentAssets",
+          "scrollTo": "tr:has(#currentCurrentAssets)",
+          "dwellMs": 700,
+          "caption": "The figures from your book are in the form, in whole pounds.",
+          "headline": "Your figures are in",
+          "keyWord": "figures",
+          "instruction": "Check the figures against your book."
+        },
+        {
+          "action": "fill",
+          "target": "#currentCalledUpShareCapitalNotPaid",
+          "value": "2",
+          "scrollTo": "tr:has(#currentCalledUpShareCapitalNotPaid)",
+          "caption": "The book has no line for the shares. This company has two £1 shares, not paid for yet.",
+          "headline": "Add the shares",
+          "keyWord": "shares",
+          "instruction": "Type the shares that nobody has paid for yet in Called up share capital not paid. Leave it empty when every share is paid for."
+        },
+        {
+          "action": "fill",
+          "target": "#priorCalledUpShareCapitalNotPaid",
+          "value": "2"
+        },
+        {
+          "action": "fill",
+          "target": "#currentCalledUpShareCapital",
+          "value": "2",
+          "scrollTo": "tr:has(#currentCalledUpShareCapital)",
+          "caption": "So £2 goes in here too, for this year and last year.",
+          "headline": "Called up share capital",
+          "keyWord": "share",
+          "instruction": "Type the value of all the company's shares in Called up share capital, for this year and last year."
+        },
+        {
+          "action": "fill",
+          "target": "#priorCalledUpShareCapital",
+          "value": "2"
+        },
+        {
+          "action": "fill",
+          "target": "#currentCapitalAndReserves",
+          "value": "5413",
+          "caption": "Capital and reserves is the shares plus the profit kept: £5,413.",
+          "headline": "Shares plus profit",
+          "keyWord": "profit",
+          "instruction": "Type the shares and the profit and loss account added together in Capital and reserves."
+        },
+        {
+          "action": "fill",
+          "target": "#priorCapitalAndReserves",
+          "value": "2"
+        },
+        {
+          "action": "point",
+          "target": "#yearTotals",
+          "dwellMs": 700,
+          "caption": "The form says when the two sides match.",
+          "headline": "The two sides match",
+          "keyWord": "match",
+          "instruction": "Read the line under the balance sheet. It says when net assets match capital and reserves."
+        },
+        {
+          "action": "hold",
+          "ms": 700
+        }
+      ]
+    },
+    {
+      "id": "director",
+      "chapter": "The director's answers",
+      "still": true,
+      "steps": [
+        {
+          "action": "fill",
+          "target": "#averageEmployees",
+          "value": "2",
+          "scrollTo": {
+            "role": "heading",
+            "name": "Employees and director"
+          },
+          "caption": "The two directors were the only people working for the company, in both years.",
+          "headline": "People in the company",
+          "keyWord": "People",
+          "instruction": "Type the average number of people the company employed, directors included."
+        },
+        {
+          "action": "fill",
+          "target": "#averageEmployeesPriorYear",
+          "value": "2"
+        },
+        {
+          "action": "type",
+          "target": "#directorName",
+          "text": "{{register:00000010:director}}",
+          "clear": true,
+          "caption": "Name the director who approves the accounts.",
+          "headline": "The approving director",
+          "keyWord": "director",
+          "instruction": "Type the name of the director who approves the accounts."
+        },
+        {
+          "action": "fill",
+          "target": "#directorDateApproved",
+          "value": "{{today}}",
+          "caption": "And the day they approved them.",
+          "headline": "The day of approval",
+          "keyWord": "day",
+          "instruction": "Enter the date the accounts were approved."
+        },
+        {
+          "action": "click",
+          "target": "#goingConcernBasisYes",
+          "scrollTo": {
+            "role": "heading",
+            "name": "Going concern"
+          },
+          "caption": "Say that the company can keep going for the next twelve months.",
+          "headline": "Can it keep going?",
+          "keyWord": "going",
+          "instruction": "Answer the going concern question."
+        },
+        {
+          "action": "click",
+          "target": "#statementSection477Exemption",
+          "scrollTo": {
+            "role": "heading",
+            "name": "Statements"
+          }
+        },
+        {
+          "action": "click",
+          "target": "#statementMembersNotRequiredAudit"
+        },
+        {
+          "action": "click",
+          "target": "#statementDirectorsResponsibilities"
+        },
+        {
+          "action": "click",
+          "target": "#statementMicroEntityProvisions",
+          "caption": "Read the four statements, and tick each one that is true.",
+          "headline": "The four statements",
+          "keyWord": "statements",
+          "instruction": "Read the four statements, and tick each one that is true."
+        },
+        {
+          "action": "hold",
+          "ms": 700
+        }
+      ]
+    },
+    {
+      "id": "preview",
+      "chapter": "Read them before you file",
+      "still": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": "#previewBtn",
+          "caption": "Preview the accounts.",
+          "headline": "Preview the accounts",
+          "keyWord": "Preview",
+          "instruction": "Choose Preview accounts."
+        },
+        {
+          "action": "await",
+          "until": "#previewView",
+          "label": "Making the preview",
+          "timeoutMs": 60000
+        },
+        {
+          "action": "point",
+          "target": "#previewRendered",
+          "scrollTo": "#previewRendered",
+          "dwellMs": 700,
+          "caption": "This is what will be filed. Nothing has gone to Companies House yet.",
+          "headline": "Nothing filed yet",
+          "keyWord": "yet",
+          "instruction": "Read the accounts as they will be filed. Nothing has gone to Companies House yet."
+        },
+        {
+          "action": "hold",
+          "ms": 1500
+        }
+      ]
+    },
+    {
+      "id": "submit",
+      "chapter": "File them",
+      "still": true,
+      "steps": [
+        {
+          "action": "type",
+          "target": "#companyAuthCode",
+          "text": "SIMCS01",
+          "clear": true,
+          "secret": true,
+          "caption": "Type the authentication code. Companies House posts it to the registered office.",
+          "headline": "The authentication code",
+          "keyWord": "code",
+          "instruction": "Type the company's authentication code. Companies House posts it to the registered office."
+        },
+        {
+          "action": "point",
+          "target": "#submissionCost",
+          "scrollTo": "#submissionCost",
+          "dwellMs": 700,
+          "caption": "One filing uses one token. Resident Ltd gives you 100 a month.",
+          "headline": "One token a filing",
+          "keyWord": "token",
+          "instruction": "Check the cost: one filing uses one token."
+        },
+        {
+          "action": "click",
+          "target": "#submitFilingBtn",
+          "caption": "File them.",
+          "headline": "File the accounts",
+          "keyWord": "File",
+          "instruction": "Choose Submit to Companies House."
+        },
+        {
+          "action": "await",
+          "until": "#resultView",
+          "label": "Sending the accounts",
+          "timeoutMs": 60000
+        },
+        {
+          "action": "hold",
+          "ms": 500
+        }
+      ]
+    },
+    {
+      "id": "result",
+      "chapter": "The outcome",
+      "still": true,
+      "steps": [
+        {
+          "action": "companiesHouseAskAgain",
+          "until": "#filingResult .filing-result",
+          "button": "#checkAgainBtn",
+          "label": "Waiting for Companies House",
+          "timeoutMs": 180000,
+          "caption": "Companies House checks the accounts, here in the simulator.",
+          "headline": "Companies House checks them",
+          "keyWord": "checks",
+          "instruction": "Wait while Companies House checks the accounts."
+        },
+        {
+          "action": "nextVideo"
+        },
+        {
+          "action": "point",
+          "target": {
+            "role": "heading",
+            "name": "Filing result"
+          },
+          "dwellMs": 800,
+          "caption": "The result shows here.",
+          "headline": "Read the result here",
+          "keyWord": "result",
+          "instruction": "Read the result."
+        },
+        {
+          "action": "hold",
+          "ms": 1500
+        },
+        {
+          "action": "click",
+          "target": "#filingCopyLink",
+          "expectsNavigation": true,
+          "caption": "Open your copy of the accounts you filed.",
+          "headline": "Open your copy",
+          "keyWord": "copy",
+          "instruction": "Choose See your copy of this filing."
+        },
+        {
+          "action": "await",
+          "until": "#filingContent iframe.filed-document",
+          "label": "Opening your copy",
+          "timeoutMs": 30000
+        },
+        {
+          "action": "hold",
+          "ms": 2500
+        },
+        {
+          "action": "scroll",
+          "to": "bottom"
+        },
+        {
+          "action": "hold",
+          "ms": 1500
+        },
+        {
+          "action": "hold",
+          "ms": 2500,
+          "caption": "It stays with your receipts. HMRC still needs a Company Tax Return, a filing of its own.",
+          "headline": "The tax return is next",
+          "keyWord": "next",
+          "instruction": "Find your copy on the Receipts page. Then file the Company Tax Return with HMRC."
+        },
+        {
+          "action": "subscribeAsk"
+        },
+        {
+          "action": "endCard"
+        }
+      ]
+    }
+  ]
+}

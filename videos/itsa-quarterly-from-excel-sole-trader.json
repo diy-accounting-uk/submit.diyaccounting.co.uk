@@ -2,7 +2,7 @@
   "$schema": "./scene-script.schema.json",
   "name": "itsa-quarterly-from-excel-sole-trader",
   "title": "Send your Making Tax Digital quarterly update from your Excel spreadsheet (sole trader)",
-  "description": "A sole trader enters two sales and two purchases in April and May in the Basic Sole Trader Excel workbook, saves it, drops the saved package on Submit's quarterly update form, checks the figures it fills and sends the update to HMRC's test service. The workbook is shown in Collabora Online, which runs the real .xlsx.",
+  "description": "A sole trader enters two sales and two purchases in April and May in the Basic Sole Trader Excel workbook, saves it, drops the saved package on Submit's quarterly update form, checks the figures it fills and sends the update to a local simulator of HMRC. The workbook is shown in Collabora Online, which runs the real .xlsx.",
   "auth": "user",
   "environments": ["simulator"],
   "pages": [
@@ -98,7 +98,7 @@
           "target": "#spreadsheet-tab8",
           "caption": "This is the Basic Sole Trader workbook, a sheet a month for sales and one for purchases.",
           "headline": "Your Basic Sole Trader workbook",
-          "keyWord": "Basic Sole Trader",
+          "keyWord": "workbook",
           "instruction": "Download the Basic Sole Trader package from the spreadsheets site, open the workbook and choose April's sales sheet.",
           "crop": {
             "cells": "SalesApr!A1:F8"
@@ -315,24 +315,26 @@
       "id": "home",
       "chapter": "Home",
       "still": true,
-      "fastForward": true,
+      "walkthrough": false,
       "steps": [
         {
           "action": "goto",
           "url": "/",
           "waitFor": "#mainContent",
-          "caption": "Now Submit, against HMRC's test service. Nothing here is a live filing.",
-          "headline": "Now the quarterly update",
-          "keyWord": "test"
+          "caption": "Now Submit, on a local simulator of HMRC. Nothing here is a live filing.",
+          "headline": "A simulator, not a live filing",
+          "keyWord": "simulator"
         },
         {
           "action": "point",
           "target": "#dynamicActivities",
-          "dwellMs": 300
+          "dwellMs": 300,
+          "fastForward": true
         },
         {
           "action": "hold",
-          "ms": 400
+          "ms": 400,
+          "fastForward": true
         }
       ]
     },
@@ -419,7 +421,7 @@
           "secret": true,
           "caption": "Type the National Insurance number.",
           "headline": "Enter your NI number",
-          "keyWord": "National",
+          "keyWord": "NI",
           "instruction": "Enter your National Insurance number."
         },
         {
@@ -432,12 +434,14 @@
           "instruction": "Enter the Business ID of the business the update is for."
         },
         {
+          "scrollTo": ".form-group:has(#businessId)",
           "action": "fill",
           "target": "#periodEndDate",
           "value": "2026-07-05",
           "caption": "Choose the quarter: 6 April to 5 July.",
           "headline": "Choose the quarter end",
-          "keyWord": "ends",
+          "keyWord": "quarter",
+          "headlineBeside": true,
           "instruction": "Enter the Period end date of the quarter."
         },
         {
@@ -464,7 +468,7 @@
           "note": "The sheet host writes the saved package to this path after each sheetSave."
         },
         {
-          "scrollTo": "h1",
+          "scrollTo": "#booksImport",
           "action": "await",
           "until": "#booksImportStatus:text-matches('^Filled')",
           "label": "Reading the workbook",

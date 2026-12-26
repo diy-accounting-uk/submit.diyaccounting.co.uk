@@ -11,8 +11,15 @@ import { HOSTED_BANK_LINES_OVERRIDES } from "../lib/hosted-bank-lines-tools.js";
 import { HOSTED_OVERRIDES, HOSTED_TOOL_NAMES, hostedToolNames, REVIEWER_GROUP } from "../lib/hosted-tools.js";
 import { HOSTED_SOURCE_OVERRIDES, HOSTED_SOURCE_TOOL_NAMES, MAILBOX_ON_HOSTED_MESSAGE } from "../lib/hosted-source-tools.js";
 import { createServer } from "../lib/server.js";
+import { toolErrorText } from "../lib/tool-error-text.js";
+import { pullSource } from "@diy-accounting-uk/diya-gl/dist/app/lib/source-connectors.js";
 import { TOOLS as DIYA_GL_TOOLS } from "@diy-accounting-uk/diya-gl/dist/app/lib/mcp/diya-gl-tools.js";
 import { fakeBookStore } from "./helpers/fake-book-store.js";
+
+vi.mock("@diy-accounting-uk/diya-gl/dist/app/lib/source-connectors.js", async (importOriginal) => {
+  const connectors = await importOriginal();
+  return { ...connectors, pullSource: vi.fn(connectors.pullSource) };
+});
 
 const FIXTURES = resolve(dirname(fileURLToPath(import.meta.url)), "fixtures");
 const BASE = "https://ci.submit.diyaccounting.co.uk";
@@ -122,7 +129,7 @@ describe("the hosted source tools", () => {
         source: "stripe",
         from: "2025-06-01",
         to: "2025-06-30",
-        bankAccountID: "1200",
+        bankAccountID: "current-account",
       }),
     ).rejects.toThrow(/Stripe is not connected.*settings\.html#sources/);
     expect(store.calls.filter((call) => call.method === "PUT")).toHaveLength(0);
@@ -135,7 +142,7 @@ describe("the hosted source tools", () => {
       source: "stripe",
       from: "2025-06-01",
       to: "2025-06-30",
-      bankAccountID: "1200",
+      bankAccountID: "current-account",
       openingBalance: 0,
       closingBalance: 73.5,
     });
@@ -153,13 +160,31 @@ describe("the hosted source tools", () => {
     expect(answer).not.toHaveProperty("bookLines");
   });
 
+  it("pull_source refuses records after which the saved book would not open, and saves nothing", async () => {
+    const session = await openSavedBook(store, { stripe: { apiKey: STRIPE_KEY } });
+    const { book, lines } = session;
+    pullSource.mockImplementationOnce(async () => ({
+      source: "stripe",
+      accepted: true,
+      book,
+      lines: [{ ...lines[0], entryNumber: "TXN-9001", sourceJournalID: "no-such-journal" }],
+      sourceFiles: [],
+    }));
+    const refusal = await HOSTED_SOURCE_OVERRIDES.pull_source
+      .handler(session, { source: "stripe", from: "2025-06-01", to: "2025-06-30", bankAccountID: "current-account" })
+      .catch((error) => error);
+    expect(toolErrorText(refusal)).toMatch(/^Refused, because the saved DIYA-GL book would not open again\. .*Nothing was saved/);
+    expect(store.calls.filter((call) => call.method === "PUT")).toHaveLength(0);
+    expect([session.book, session.lines]).toEqual([book, lines]);
+  });
+
   it.each([
     ["new", 2],
     ["held", 1],
   ])("pull_source asks about a record close to a statement line of the book, and takes the answer %s", async (held, recordsRead) => {
     const session = await openSavedBook(store, { stripe: { apiKey: STRIPE_KEY } });
     await HOSTED_BANK_LINES_OVERRIDES.add_bank_lines.handler(session, {
-      bankAccountID: "1200",
+      bankAccountID: "current-account",
       openingBalance: 0,
       closingBalance: 50,
       lines: [{ date: "2025-06-03", description: "Card sale", paidIn: 50 }],
@@ -172,7 +197,7 @@ describe("the hosted source tools", () => {
           source: "stripe",
           from: "2025-06-01",
           to: "2025-06-30",
-          bankAccountID: "1200",
+          bankAccountID: "current-account",
           openingBalance: 0,
           closingBalance: 73.5,
           possiblyInBook,

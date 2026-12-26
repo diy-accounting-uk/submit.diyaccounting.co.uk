@@ -2,7 +2,7 @@
   "$schema": "./scene-script.schema.json",
   "name": "itsa-quarterly-from-books",
   "title": "Fill a quarterly update from a DIYA-GL book",
-  "description": "A signed-in walk through Making Tax Digital for Income Tax's quarterly update filled from a DIYA-GL book: drop the book on the form, check the quarter's figures it fills, and submit the update to HMRC's test service.",
+  "description": "A signed-in walk through Making Tax Digital for Income Tax's quarterly update filled from a DIYA-GL book: drop the book on the form, check the figures it fills, and submit the update to a local simulator of HMRC.",
   "auth": "user",
   "pages": [
     "web/public/index.html",
@@ -49,24 +49,26 @@
       "id": "home",
       "chapter": "Home",
       "still": true,
-      "fastForward": true,
+      "walkthrough": false,
       "steps": [
         {
           "action": "goto",
           "url": "/",
           "waitFor": "#mainContent",
-          "caption": "This is a sandbox preview against HMRC's test service, not a live filing.",
-          "headline": "A sandbox preview",
-          "keyWord": "sandbox"
+          "caption": "This is recorded on a local simulator of HMRC. It is not a live filing.",
+          "headline": "A simulator, not a live filing",
+          "keyWord": "simulator"
         },
         {
           "action": "point",
           "target": "#dynamicActivities",
-          "dwellMs": 300
+          "dwellMs": 300,
+          "fastForward": true
         },
         {
           "action": "hold",
-          "ms": 400
+          "ms": 400,
+          "fastForward": true
         }
       ]
     },
@@ -153,7 +155,7 @@
           "secret": true,
           "caption": "Type the National Insurance number.",
           "headline": "Enter your NI number",
-          "keyWord": "National",
+          "keyWord": "NI",
           "instruction": "Enter your National Insurance number."
         },
         {
@@ -166,12 +168,14 @@
           "instruction": "Enter the Business ID of the business the update is for."
         },
         {
+          "scrollTo": ".form-group:has(#businessId)",
           "action": "fill",
           "target": "#periodEndDate",
           "value": "2025-10-05",
           "caption": "Choose the date the quarter ends.",
           "headline": "Choose the quarter end",
-          "keyWord": "ends",
+          "keyWord": "quarter",
+          "headlineBeside": true,
           "instruction": "Enter the Period end date of the quarter."
         },
         {
@@ -196,12 +200,12 @@
           "instruction": "Drop your DIYA-GL book on the box that says Drop a file here."
         },
         {
-          "scrollTo": "h1",
+          "scrollTo": "#booksImport",
           "action": "await",
           "until": "#booksImportStatus:has-text('figures from brickwork-pro-se-vat.json')",
           "label": "Reading the book",
           "timeoutMs": 30000,
-          "caption": "The quarter's figures fill from the book.",
+          "caption": "The figures for the year so far fill from the book.",
           "headline": "The figures fill",
           "keyWord": "fill",
           "instruction": "Read the status line that says the figures are filled from the book."
@@ -218,7 +222,7 @@
           "action": "point",
           "target": "#taxYear",
           "dwellMs": 500,
-          "caption": "The tax year and quarter start come from the book.",
+          "caption": "The tax year and its first day come from the book.",
           "headline": "Tax year from the book",
           "keyWord": "tax",
           "instruction": "Check that the Tax year matches the book."
@@ -227,10 +231,10 @@
           "action": "point",
           "target": "#turnover",
           "dwellMs": 500,
-          "caption": "Turnover is the quarter's sales.",
+          "caption": "Turnover is the sales from 6 April to the end of the quarter.",
           "headline": "Turnover from the book",
           "keyWord": "Turnover",
-          "instruction": "Check that Turnover is the quarter's sales in your book."
+          "instruction": "Check that Turnover is the sales in your book from 6 April to the end of the quarter."
         },
         {
           "action": "point",

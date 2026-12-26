@@ -76,14 +76,14 @@ test("the VAT form fills the nine boxes of the same book with account numbers", 
   for (const id of FILLED_BOXES) await expect(page.locator(`#${id}`)).toHaveValue(vatBoxText(id, hmrc[id]));
 });
 
-test("the records page saves the book with its account numbers", async ({ page }) => {
+test("the records page saves the book with its long codes", async ({ page }) => {
   const puts = await openPage(page, "/records.html");
   await page.locator("#uploadFile").setInputFiles(await bookFile());
   await expect(page.locator("#uploadResult")).toContainText("Saved BrickWork Pro Ltd", { timeout: 60_000 });
   const saved = await JSZip.loadAsync(Buffer.from(puts[0].zipBase64, "base64"));
   const toml = await saved.file("book.toml").async("string");
-  expect(toml).toContain('"diya-gl/4"');
-  expect(toml).toContain('[accounts.sales."4000"]');
+  expect(toml).toContain('"diya-gl/5"');
+  expect(toml).toContain('[accounts.sales."sales-product-a"]');
 });
 
 test("the VAT form says what to do with a book in a later format", async ({ page }) => {

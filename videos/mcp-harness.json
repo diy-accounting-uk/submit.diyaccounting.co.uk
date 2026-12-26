@@ -221,10 +221,10 @@
           },
           "value": "mcp-grant-user",
           "secret": true,
-          "caption": "The sandbox user id.",
+          "caption": "A test user ID.",
           "headline": "HMRC user id",
           "keyWord": "user",
-          "instruction": "Enter the sandbox user ID."
+          "instruction": "Enter the test user ID."
         },
         {
           "action": "fill",
@@ -234,10 +234,10 @@
           },
           "value": "mcp-grant-password",
           "secret": true,
-          "caption": "The sandbox password.",
+          "caption": "And its password.",
           "headline": "HMRC password",
           "keyWord": "password",
-          "instruction": "Enter the sandbox password."
+          "instruction": "Enter the test user's password."
         },
         {
           "action": "click",
@@ -545,7 +545,7 @@
             "role": "button",
             "name": "Next turn"
           },
-          "caption": "Claude files the accounts with the Companies House test service.",
+          "caption": "Claude files the accounts. This is not a live filing.",
           "headline": "File the accounts",
           "keyWord": "accounts",
           "instruction": "Choose Next turn to let Claude file the accounts."
@@ -583,11 +583,11 @@
           "action": "point",
           "target": ".harness-turn[data-turn-id='accountsOutcome'] pre",
           "dwellMs": 600,
-          "caption": "Companies House's test service reports the filing as pending.",
+          "caption": "The answer reports the filing as pending.",
           "headline": "Filing pending",
           "keyWord": "pending",
           "headlineBeside": true,
-          "instruction": "Read the outcome: the test service reports the filing as pending."
+          "instruction": "Read the outcome: the filing is pending."
         },
         {
           "action": "click",

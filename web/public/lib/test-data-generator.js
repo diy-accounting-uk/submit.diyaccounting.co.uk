@@ -129,7 +129,7 @@ function generateTestVatBook({ periodStart, periodEnd }) {
         "periodCoveredStart": yearStart,
         "periodCoveredEnd": periodEnd,
         "defaultCurrency": "GBP",
-        "diya-gl:formatVersion": "diya-gl/4",
+        "diya-gl:formatVersion": "diya-gl/5",
       },
       "entityInformation": {
         "organizationIdentifier": "Developer Test Trading",
@@ -138,14 +138,14 @@ function generateTestVatBook({ periodStart, periodEnd }) {
         "diya-gl:vatRegistered": true,
       },
       "accounts": {
-        sales: { 4000: { "accountMainDescription": "Sales", "diya-gl:column": "O" } },
-        purchases: { 5000: { "accountMainDescription": "Purchases", "diya-gl:column": "O" } },
+        sales: { "sales-product-a": { "accountMainDescription": "Sales", "diya-gl:column": "O" } },
+        purchases: { "stock-and-materials": { "accountMainDescription": "Purchases", "diya-gl:column": "O" } },
       },
       "diya-gl:sample": { scenario: "developer-test-data", asOf: periodEnd },
     },
     lines: [
-      line("S1", "sales", "4000", salesExVat, "INV-1", "Test customer"),
-      line("P1", "purchases", "5000", purchasesExVat, "PUR-1", "Test supplier"),
+      line("S1", "sales", "sales-product-a", salesExVat, "INV-1", "Test customer"),
+      line("P1", "purchases", "stock-and-materials", purchasesExVat, "PUR-1", "Test supplier"),
     ],
   });
 }

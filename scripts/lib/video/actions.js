@@ -17,6 +17,7 @@ import fs from "fs";
 import path from "path";
 import * as overlay from "./overlay.js";
 import { substituteValues } from "./values.js";
+import { bookWithVatNumber } from "./bookVatNumber.js";
 import {
   waitForWorkbook,
   prepareWorkbook,
@@ -270,11 +271,32 @@ async function doTab(page) {
   return { waitMs: 0, rect: null };
 }
 
+// An account's option reads "5500 — Advertising" and a bank code's "Amount received debtors (DR)": the name is what is left
+// without the code.
+const optionNameOf = (label) =>
+  label
+    .replace(/^\S+ [\u2014\u2013-] /, "")
+    .replace(/ \([A-Z]{1,4}\)$/, "")
+    .trim();
+
+async function optionValueNamed(locator, name) {
+  const options = await locator.evaluate((el) => Array.from(el.options, ({ value, label }) => ({ value, label })));
+  const named = options.filter(({ label }) => label.trim() === name || optionNameOf(label) === name);
+  return named.length === 1 ? named[0].value : null;
+}
+
 async function doSelect(page, step, ctx) {
   const locator = await requireLocator(page, step, ctx);
   const rect = await pointAndReturnRect(page, locator, ctx.onTargetRect);
   await overlay.highlight(page, rect, 400);
-  const value = step.value;
+  const value = "option" in step ? await optionValueNamed(locator, step.option) : step.value;
+  if (value === null) {
+    await writeFailureStill(page, ctx);
+    throw new SceneStepError(
+      `scene "${ctx.sceneId}" step ${ctx.stepIndex} (select): ${JSON.stringify(step.target)} has no one option named ${JSON.stringify(step.option)}`,
+      { sceneId: ctx.sceneId, stepIndex: ctx.stepIndex, target: step.target },
+    );
+  }
   const listed = await locator.evaluate((el, wanted) => Array.from(el.options).some((option) => option.value === wanted), value);
   if (listed) {
     await locator.selectOption(value);
@@ -331,7 +353,8 @@ async function doDropFile(page, step, ctx) {
       target: step.target,
     });
   }
-  const buffer = fs.readFileSync(filePath);
+  const file = fs.readFileSync(filePath);
+  const buffer = step.vatNumber ? bookWithVatNumber(file, substituteValues(step.vatNumber, ctx.values, ctx.now)) : file;
   const name = step.name || path.basename(filePath);
   const mimeType = MIME_TYPES[path.extname(name).toLowerCase()] || "application/octet-stream";
   const locator = await requireLocator(page, step, ctx);
@@ -567,6 +590,7 @@ async function doLogin(page, step, ctx) {
   const steps = await behaviourSteps();
   const journey = requireJourney(step, ctx);
   const capturePage = withoutDebugScreenshots(page, ctx.readerViewIgnore);
+  if (ctx.readBeforeLeaving) await ctx.readBeforeLeaving();
   const start = Date.now();
   // Entering credentials is on-camera content, a person filling in a form, not a wait. Only the
   // round trip back to the app once they are submitted has nothing to show on screen.
@@ -687,12 +711,12 @@ async function doCreatePass(page, step, ctx) {
   return { waitMs: Date.now() - start, rect: null };
 }
 
-// The redirect to HMRC's own authorise pages, followed by cookies, continue, sign in, grant
-// permission, back to the app. Shared by doHmrcAuthorise and doSubmitReturn, which each trigger
+// The redirect to HMRC's own authorise pages, followed by cookies, continue and sign in, up to the
+// page that grants permission. Shared by doHmrcAuthorise and doSubmitReturn, which each trigger
 // their own scope's redirect with a preceding click but walk HMRC's pages the same way. Only the
 // redirect wait has nothing on screen yet; the behaviour steps that follow put HMRC's own pages
 // on camera — a person signing in and granting access, not a wait.
-async function waitForHmrcRedirectAndAuthorise(page, step, ctx, journey, actionName, tokenDescription) {
+async function signInAtHmrcToGrantPage(page, step, ctx, journey, actionName, tokenDescription) {
   const steps = await behaviourSteps();
   const capturePage = withoutDebugScreenshots(page, ctx.readerViewIgnore);
   const appOrigin = new URL(ctx.baseUrl).origin;
@@ -711,13 +735,20 @@ async function waitForHmrcRedirectAndAuthorise(page, step, ctx, journey, actionN
   await steps.initHmrcAuth(capturePage, ctx.stepScreenshotDir);
   await steps.fillInHmrcAuth(capturePage, journey.hmrcUser.username, journey.hmrcUser.password, ctx.stepScreenshotDir);
   await steps.submitHmrcAuth(capturePage, ctx.stepScreenshotDir);
-  await steps.grantPermissionHmrcAuth(capturePage, ctx.stepScreenshotDir);
+}
+
+async function grantPermissionAtHmrc(page, ctx) {
+  const steps = await behaviourSteps();
+  await steps.grantPermissionHmrcAuth(withoutDebugScreenshots(page, ctx.readerViewIgnore), ctx.stepScreenshotDir);
 }
 
 async function doHmrcAuthorise(page, step, ctx) {
   const journey = requireJourney(step, ctx);
   const start = Date.now();
-  await waitForHmrcRedirectAndAuthorise(page, step, ctx, journey, "hmrcAuthorise", "an HMRC token");
+  await signInAtHmrcToGrantPage(page, step, ctx, journey, "hmrcAuthorise", "an HMRC token");
+  // The grant goes back to the app, whose page the step's caption and headline do not describe.
+  if (ctx.readBeforeLeaving) await ctx.readBeforeLeaving();
+  await grantPermissionAtHmrc(page, ctx);
   return { waitMs: Date.now() - start, rect: null };
 }
 
@@ -744,6 +775,7 @@ async function doCompaniesHouseAuthorise(page, step, ctx) {
     );
   }
   const credentials = steps.resolveCompaniesHouseSignInCredentials(ctx.values.companiesHouseAuthCode, process.env.DIY_SUBMIT_ENV_FILEPATH);
+  if (ctx.readBeforeLeaving) await ctx.readBeforeLeaving();
   await steps.authoriseWithCompaniesHouse(capturePage, credentials, ctx.stepScreenshotDir);
   return { waitMs: Date.now() - start, rect: null };
 }
@@ -810,7 +842,8 @@ async function doSubmitReturn(page, step, ctx) {
   await publishSubmittedPeriod(page, ctx);
   await steps.submitFormVat(capturePage, ctx.stepScreenshotDir);
 
-  await waitForHmrcRedirectAndAuthorise(page, step, ctx, journey, "submitReturn", "a write:vat token");
+  await signInAtHmrcToGrantPage(page, step, ctx, journey, "submitReturn", "a write:vat token");
+  await grantPermissionAtHmrc(page, ctx);
 
   await steps.completeVat(capturePage, ctx.baseUrl, null, ctx.stepScreenshotDir);
   await steps.verifyVatSubmission(capturePage, null, ctx.stepScreenshotDir);

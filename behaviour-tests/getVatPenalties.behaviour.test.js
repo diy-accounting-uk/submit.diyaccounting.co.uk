@@ -366,6 +366,10 @@ test("Click through: View VAT penalties from HMRC", async ({ page }, testInfo) =
     if (usingHttpSimulator) {
       await requestAndVerifyPenalties(page, {
         hmrcVatNumber: testVatNumber,
+        testScenario: "CURRENT_YEAR",
+      });
+      await requestAndVerifyPenalties(page, {
+        hmrcVatNumber: testVatNumber,
         testScenario: "SUBMIT_API_HTTP_500",
       });
       await requestAndVerifyPenalties(page, {

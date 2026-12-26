@@ -103,7 +103,7 @@ describe("a DIYA-GL book that names its accounts by long codes", () => {
       const path = join(scratch, name);
       await saveBook(await opened(LONG_CODES), { path, format });
       const again = await opened(path);
-      expect(again.book.documentInfo["diya-gl:formatVersion"]).toBe("diya-gl/4");
+      expect(again.book.documentInfo["diya-gl:formatVersion"]).toBe("diya-gl/5");
       expect(again.lines).toEqual(numbered.lines);
     });
   }

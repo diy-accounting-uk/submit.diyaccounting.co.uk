@@ -52,6 +52,15 @@ describe("the simulated HMRC grant pages", () => {
     expect(first.text).toContain("access your VAT information");
   });
 
+  test("show the permissions in words, with the scope for the form alone", async () => {
+    const scope = "read:self-assessment write:self-assessment";
+    for (const page of [permissionPage, grantPage]) {
+      const { text } = await page(scope);
+      expect(text).toContain(`<input type="hidden" name="scope" value="${scope}">`);
+      expect(text.replaceAll(/<[^>]*>/g, "")).not.toMatch(/(read|write):/);
+    }
+  });
+
   test("name both taxes when the scope holds both", async () => {
     const response = await grantPage("read:vat read:self-assessment");
     expect(response.text).toContain("Submit VAT returns on your behalf");

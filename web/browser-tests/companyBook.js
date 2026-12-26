@@ -29,7 +29,7 @@ const line = (sourceJournalID, postingDate, account, amount, more) => ({
   entryNumber: `E-${++entry}`,
   sourceJournalID,
   postingDate,
-  accountMainID: String(account),
+  accountMainID: account,
   amount,
   documentType: "invoice",
   documentReference: `R-${entry}`,
@@ -38,12 +38,12 @@ const line = (sourceJournalID, postingDate, account, amount, more) => ({
   taxRate: 0,
   ...more,
 });
-export const sale = (day, amount, more = {}) => line("sales", day, 4000, amount, more);
+export const sale = (day, amount, more = {}) => line("sales", day, "sales-product-a", amount, more);
 export const sold = (day, account, amount, more = {}) => line("sales", day, account, amount, more);
 export const cost = (day, account, amount, more = {}) => line("purchases", day, account, amount, more);
 export const journal = (day, account, side, amount, more = {}) =>
   line("journal", day, account, amount, { debitCreditCode: side, documentType: "journal", ...more });
-export const bank = (day, code, side, amount, account = "1200") =>
+export const bank = (day, code, side, amount, account = "current-account") =>
   line("bank", day, account, amount, {
     "debitCreditCode": side,
     "documentType": "bank-statement",
@@ -64,12 +64,15 @@ export function bookFile(
   const book = buildNewBook({ product: "ltd", businessName: name, yearEnd, ...options });
   const balance = (name, accountClass) => ({ "accountMainDescription": name, "diya-gl:accountClass": accountClass });
   book.accounts.liabilities = {
-    2100: balance("Trade creditors", "liability"),
-    2300: balance("Corporation Tax", "liability"),
-    2350: balance("Accruals", "liability"),
-    2500: balance("Directors loan account", "liability"),
+    "trade-creditors": balance("Trade creditors", "liability"),
+    "corporation-tax-liability": balance("Corporation Tax", "liability"),
+    "accruals-and-deferred-income": balance("Accruals", "liability"),
+    "directors-loan-account": balance("Directors loan account", "liability"),
   };
-  book.accounts.capital = { 3000: balance("Share capital", "equity"), 3100: balance("Retained earnings", "equity") };
+  book.accounts.capital = {
+    "share-capital": balance("Share capital", "equity"),
+    "retained-earnings": balance("Retained earnings", "equity"),
+  };
   book.directors = [{ name: "Alice Hartley", role: "Director" }];
   if (number) book.entityInformation["diya-gl:companyNumber"] = number;
   set(book);

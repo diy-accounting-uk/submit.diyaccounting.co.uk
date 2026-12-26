@@ -18,12 +18,17 @@ const nonZero = (figures) => Object.fromEntries(Object.entries(figures ?? {}).fi
 // Profit 29,460 - 5,331 = 24,129. Kept 4,400 + 24,129 - 3,000 = 25,529. Tax due 500 + 5,331 = 5,831.
 // Bank 5,000 + 40,000 - 8,000 - 2,000 - 400 - 2,000 + 60 - 3,000 = 29,660. Net assets 1,800 + 29,660 - 5,831 = 25,629.
 const YEAR = [
-  ...opening("2025-04-01", { 1200: 5000, 2300: -500, 3000: -100, 3100: -4400 }),
+  ...opening("2025-04-01", {
+    "current-account": 5000,
+    "corporation-tax-liability": -500,
+    "share-capital": -100,
+    "retained-earnings": -4400,
+  }),
   sale("2025-05-01", 40000),
-  cost("2025-05-02", 5000, 8000),
-  cost("2025-05-02", 5800, 2000),
-  cost("2025-05-02", 5502, 400),
-  cost("2025-05-02", 5900, 2000),
+  cost("2025-05-02", "stock-and-materials", 8000),
+  cost("2025-05-02", "legal-and-professional", 2000),
+  cost("2025-05-02", "business-entertainment", 400),
+  cost("2025-05-02", "fixed-asset-purchases", 2000),
   bank("2025-06-01", "DR", "D", 40000),
   bank("2025-06-01", "CR", "C", 12400),
   bank("2025-07-01", "K", "D", 60),
@@ -128,7 +133,7 @@ test("a grant and bank interest paid stand on the same lines in the return's acc
   page,
   context,
 }) => {
-  const lines = [sale("2025-05-01", 10000), sold("2025-05-01", 4004, 500), bank("2025-05-01", "J", "C", 40)];
+  const lines = [sale("2025-05-01", 10000), sold("2025-05-01", "investment-grants-received", 500), bank("2025-05-01", "J", "C", 40)];
   const { request, filed, problems } = await bothSmall(page, context, bookFile(lines));
   expect(problems).toBeUndefined();
   const inReturn = nonZero(request.smallCompany.profitAndLoss.currentYear);
@@ -137,7 +142,7 @@ test("a grant and bank interest paid stand on the same lines in the return's acc
 
 test("a loss with bank interest: the tax in the accounts is the tax in the return", async ({ page, context }) => {
   // A trading loss of £1,000 and £300 of interest.
-  const lines = [sale("2025-05-01", 1000), cost("2025-05-02", 5800, 2000), bank("2025-05-01", "K", "D", 300)];
+  const lines = [sale("2025-05-01", 1000), cost("2025-05-02", "legal-and-professional", 2000), bank("2025-05-01", "K", "D", 300)];
   const { boxes, filed, problems } = await bothSmall(page, context, bookFile(lines));
   expect(problems).toBeUndefined();
   expect(boxes[525]).toBe(filed.profitAndLoss.currentYear.tax);

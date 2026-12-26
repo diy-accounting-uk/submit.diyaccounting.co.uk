@@ -68,10 +68,9 @@ function figuresWithNoField(page, { periodExpenses = {} }) {
 
 function fillQuarter(page, figures, filledText) {
   // HMRC requires the turnover, so it shows 0 when the records have none. A nil figure is not counted.
-  const income = [figures.periodIncome?.turnover ?? 0, figures.periodIncome?.other ?? 0];
-  page.setField("turnover", page.figureText(income[0]));
-  page.setField("otherIncome", page.figureText(income[1]));
-  const count = income.filter((figure) => figure !== 0).length + fillExpenses(page, figures);
+  const { turnover = 0, other } = figures.periodIncome ?? {};
+  page.setField("turnover", page.figureText(turnover));
+  const count = (turnover === 0 ? 0 : 1) + fillBox(page, "otherIncome", other) + fillExpenses(page, figures);
   const lacking = figuresWithNoField(page, figures);
   const lackingText = lacking.length
     ? ` ${siteText("itsa.books-no-field", "The form has no field for these figures from the book: {figures}.", { figures: page.namedList(lacking) })}`

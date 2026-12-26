@@ -48,7 +48,7 @@ const STEP_REQUIRED_FIELDS = {
   fill: ["target", "value"],
   press: ["key"],
   tab: [],
-  select: ["target", "value"],
+  select: ["target"],
   dropFile: ["target", "file"],
   testScenario: ["value"],
   checkHidden: ["target"],
@@ -195,6 +195,19 @@ function validateFrameChoice(frame, path, stepCount) {
   }
 }
 
+const bareWord = (word) => word.replace(/^[^0-9a-z]+|[^0-9a-z]+$/gi, "").toLowerCase();
+
+// The overlay lights the word of the headline that is the key word (headline() in overlay-runtime.js), so a phrase,
+// a part of a word and a word of the caption alone light nothing.
+function validateKeyWord(step, path) {
+  if (!("keyWord" in step)) return;
+  if (typeof step.keyWord !== "string" || step.keyWord.trim() === "") fail(`${path}.keyWord`, "must be one word of the headline");
+  const words = (step.headline ?? "").split(/\s+/).map(bareWord);
+  if (!words.includes(step.keyWord.toLowerCase())) {
+    fail(`${path}.keyWord`, `"${step.keyWord}" is not one word of the headline "${step.headline ?? ""}", so no word lights`);
+  }
+}
+
 function validateStep(step, scenePath, sceneId, stepIndex, auth, stepCount) {
   const path = `${scenePath}.steps[${stepIndex}]`;
   if (!step || typeof step !== "object") fail(path, "step must be an object");
@@ -202,7 +215,13 @@ function validateStep(step, scenePath, sceneId, stepIndex, auth, stepCount) {
   if (!(step.action in STEP_REQUIRED_FIELDS)) fail(path, `unknown action "${step.action}"`);
   requireKeys(step, STEP_REQUIRED_FIELDS[step.action], path);
   if ("target" in step) validateTarget(step.target, `${path}.target`);
+  if (step.action === "select" && "value" in step === "option" in step) {
+    fail(path, "a select step names its choice by value or by option, the name on the page, and not by both");
+  }
+  if ("option" in step && (typeof step.option !== "string" || step.option.trim() === ""))
+    fail(`${path}.option`, "must be a non-empty name");
   if ("headlineBeside" in step && typeof step.headlineBeside !== "boolean") fail(`${path}.headlineBeside`, "must be true or false");
+  validateKeyWord(step, path);
   if ("scrollTo" in step) {
     if (NO_SCROLL_TO_ACTIONS.has(step.action)) fail(`${path}.scrollTo`, `a "${step.action}" step has no page to scroll`);
     validateTarget(step.scrollTo, `${path}.scrollTo`);
@@ -326,6 +345,12 @@ function validateScene(scene, index, auth) {
     fail(`${path}.lesson`, "must be the anchor of a course page's lesson, such as introduction-to-bookkeeping-1");
   }
   if ("framePerCaption" in scene && typeof scene.framePerCaption !== "boolean") fail(`${path}.framePerCaption`, "must be a boolean");
+  if ("walkthrough" in scene) {
+    if (typeof scene.walkthrough !== "boolean") fail(`${path}.walkthrough`, "must be a boolean");
+    if (scene.walkthrough === false && scene.framePerCaption === true) {
+      fail(`${path}.framePerCaption`, "gives pictures to a scene that the walkthrough leaves out");
+    }
+  }
   if ("viewport" in scene) {
     const { viewport } = scene;
     const positive = (value) => Number.isInteger(value) && value > 0;

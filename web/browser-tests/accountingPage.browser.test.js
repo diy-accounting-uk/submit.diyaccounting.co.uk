@@ -14,6 +14,8 @@ import JSZip from "jszip";
 import { buildNewBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-new-book.js";
 import { writeBookJson, writeDiyaGlZip } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
 import { loadTaxDataForBook, savePackageZip, saveWorkbook } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
+import { ACCOUNT_CODES } from "@diy-accounting-uk/diya-gl/dist/app/lib/account-codes.js";
+import { withAccountsRenamed } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-v5.js";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
 import { serveRealSite, SITE_ORIGIN } from "./serveRealSite.js";
 
@@ -91,7 +93,7 @@ const TAXI_IN_DIYA_GL_STORE = {
 };
 
 // The calls that the page makes of the DIYA-GL pages' autosave.js, over the records given. A copy's fingerprint here
-// is its business's name with its number of lines. notes: by book id, what the browser noted. isOlder: the script
+// is its business's name with its number of lines, and says when they name their accounts by number. notes: by book id, what the browser noted. isOlder: the script
 // before it kept notes for the list.
 function autosaveCopy(records, { keepsBooks = false, notes = {}, isOlder = false } = {}) {
   return `(function (records, notes) {
@@ -111,7 +113,9 @@ function autosaveCopy(records, { keepsBooks = false, notes = {}, isOlder = false
       },
     };
     if (${isOlder}) return;
-    const fingerprintOf = async ({ book, lines }) => book.entityInformation.organizationIdentifier + "/" + lines.length;
+    const inNumbers = ({ accountMainID }) => /^[0-9]+$/.test(accountMainID);
+    const fingerprintOf = async ({ book, lines }) =>
+      book.entityInformation.organizationIdentifier + "/" + lines.length + (lines.some(inNumbers) ? "/in numbers" : "");
     Object.assign(window.DiyaGlAutosave, {
       fingerprintOf,
       noteOf: (bookId) => notes[bookId] ?? { account: null, download: null },
@@ -763,6 +767,21 @@ test.describe("where each DIYA-GL book is", () => {
 
   test("with nothing noted, the same content is in the account, and it is noted for the next visit", async ({ page }) => {
     await openAccounting(page, inBoth(undefined, { accountZips: { [SHOP_ID]: await zipOf(SHOP_NOW) } }));
+
+    await expect(tagOf(page, SHOP_ID)).toHaveText("In your account");
+    expect(await page.evaluate(() => window.notedInAccount)).toEqual([[SHOP_ID, 4]]);
+  });
+
+  test("with nothing noted, a copy that names its accounts by number is the book that the account holds in long codes", async ({
+    page,
+  }) => {
+    const [sale] = SHOP_NOW.lines;
+    const numberOf = Object.fromEntries(ACCOUNT_CODES.se.map(({ account, longCode }) => [longCode, account]));
+    const inNumbers = withAccountsRenamed(SHOP_NOW.book, SHOP_NOW.lines, (id) => numberOf[id] ?? id);
+    inNumbers.book.documentInfo = { ...inNumbers.book.documentInfo, "diya-gl:formatVersion": "diya-gl/4" };
+    expect(inNumbers.lines[0].accountMainID).toBe(numberOf[sale.accountMainID]);
+    const browser = pagesRecord(SHOP_ID, "se", inNumbers, "2026-12-22T08:05:00.000Z");
+    await openAccounting(page, inBoth(undefined, { diyaGlStore: [browser], accountZips: { [SHOP_ID]: await zipOf(SHOP_NOW) } }));
 
     await expect(tagOf(page, SHOP_ID)).toHaveText("In your account");
     expect(await page.evaluate(() => window.notedInAccount)).toEqual([[SHOP_ID, 4]]);

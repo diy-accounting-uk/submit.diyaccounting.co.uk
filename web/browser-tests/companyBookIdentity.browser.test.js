@@ -8,7 +8,7 @@
 import { test, expect } from "@playwright/test";
 import { accountsSent, bookFile, cardLine, choose, cost, fill, open, sale } from "./companyBook.js";
 
-const trading = [sale("2025-05-01", 10000), cost("2025-05-02", 5800, 1000)];
+const trading = [sale("2025-05-01", 10000), cost("2025-05-02", "legal-and-professional", 1000)];
 const noNumber = (name = "Other Ltd") => bookFile(trading, { number: null, name });
 const FIRST_FIGURE = { micro: "#currentCurrentAssets", small: "#currentTurnover", tax: "#currentTurnover" };
 const question = (page) => page.locator("#booksImportStatus .book-company-names");

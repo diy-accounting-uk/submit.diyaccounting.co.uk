@@ -77,7 +77,7 @@
           "cell": "Business Details!C5",
           "caption": "The Self Employed package is nine workbooks. Choose Enable Editing in each one.",
           "headline": "Nine workbooks",
-          "keyWord": "Enable Editing",
+          "keyWord": "Nine",
           "instruction": "Unzip the package into one folder, open Financialaccounts.xlsx and choose Enable Editing.",
           "crop": {
             "cells": "Business Details!A1:H20"
@@ -88,7 +88,7 @@
           "cell": "Business Details!C17",
           "caption": "Business Details holds your name, business and address for the tax pages.",
           "headline": "Business Details",
-          "keyWord": "Business Details",
+          "keyWord": "Details",
           "crop": {
             "cells": "Business Details!A1:H20"
           }
@@ -127,7 +127,7 @@
           "cell": "Apr!A15",
           "caption": "Each sale goes on the next empty row of the month's sheet in Sales.xlsx.",
           "headline": "April's sales",
-          "keyWord": "sale",
+          "keyWord": "sales",
           "instruction": "Open Sales.xlsx, choose the month's sheet and go to the first empty row.",
           "crop": {
             "cells": "Apr!A1:I17"
@@ -209,7 +209,7 @@
           "cell": "Apr!H2",
           "caption": "If you are VAT registered, the VAT rate goes at the top of each month's sales.",
           "headline": "The VAT rate",
-          "keyWord": "VAT rate",
+          "keyWord": "rate",
           "instruction": "Enter your VAT rate in cell H2 of each month's sheet, or leave it blank if you are not registered.",
           "crop": {
             "cells": "Apr!A1:I8"
@@ -273,7 +273,7 @@
           "cell": "VATQtr1!G5",
           "caption": "Vat.xlsx works out each quarter's return. The quarter end goes here.",
           "headline": "The quarter's VAT return",
-          "keyWord": "VAT return",
+          "keyWord": "return",
           "instruction": "Open Vat.xlsx and enter the quarter's end date in cell G5.",
           "crop": {
             "cells": "VATQtr1!B2:G23"
@@ -284,7 +284,7 @@
           "cell": "VATQtr1!G17",
           "caption": "It fills boxes 1 to 7 of the return. Box 5 is the VAT you pay.",
           "headline": "Box 5: VAT to pay",
-          "keyWord": "Box 5",
+          "keyWord": "5",
           "crop": {
             "cells": "VATQtr1!B2:G23"
           }
@@ -334,7 +334,7 @@
           "cell": "Schedule!M38",
           "caption": "Enter each vehicle's private use as a percentage. It reduces the allowance.",
           "headline": "Private use",
-          "keyWord": "private use",
+          "keyWord": "Private",
           "crop": {
             "cells": "Schedule!B36:M44"
           }
@@ -428,7 +428,7 @@
           "cell": "Wagesinterface!C2",
           "caption": "The Wages Interface takes each month's pay into the accounts.",
           "headline": "The Wages Interface",
-          "keyWord": "Wages Interface",
+          "keyWord": "Wages",
           "instruction": "Copy each month's wages totals to the Wagesinterface sheet.",
           "crop": {
             "cells": "Wagesinterface!B2:I10"
@@ -447,7 +447,7 @@
           "cell": "Income Tax!E5",
           "caption": "The Income Tax sheet gives an estimate of the tax on the year's profit.",
           "headline": "Income tax estimate",
-          "keyWord": "Income Tax",
+          "keyWord": "estimate",
           "instruction": "Open the Income Tax sheet to read the estimate.",
           "crop": {
             "cells": "Income Tax!B2:E12"

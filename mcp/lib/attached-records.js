@@ -14,7 +14,7 @@ import {
 import { writeBookJson } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
 import { readDiyaGlFiles } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-loader.js";
 import { isUnknownField, validateBook, validateLines } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-schema.js";
-import { migrateToV4 } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-v4.js";
+import { migrateToV5 } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-v5.js";
 
 const FAULTS_SHOWN = 10;
 
@@ -155,7 +155,7 @@ export async function readRecordTexts({ bookToml, linesJsonl }) {
   const { book, lines } = read;
   await refuseFaults(book, lines);
   try {
-    const records = migrateToV4(book, lines);
+    const records = migrateToV5(book, lines);
     // Every link and hand-off writes the book again, and the writer holds it to more than the schema does.
     writeBookJson(records.book, records.lines);
     return records;

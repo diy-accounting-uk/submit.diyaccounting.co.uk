@@ -1,0 +1,957 @@
+{
+  "$schema": "./scene-script.schema.json",
+  "name": "vat-return-from-scratch",
+  "title": "How to submit a VAT return in the UK, from scratch",
+  "description": "Someone with no records yet starts a DIYA-GL book in the browser with no account, types a quarter's sales and purchases, reads the VAT return the book works out, then signs in, takes the day pass and files the return on the simulator.",
+  "auth": "user",
+  "environments": ["simulator"],
+  "pages": ["web/public/index.html", "web/public/auth/login.html", "web/public/bundles.html", "web/public/hmrc/vat/submitVat.html"],
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "deviceScaleFactor": 2,
+  "fps": 30,
+  "pacing": {
+    "perCharMs": 80,
+    "betweenActionsMs": 600,
+    "aroundMotionMs": 600,
+    "minResidualMs": 150,
+    "timerThresholdMs": 250,
+    "timerFullScaleMs": 5000,
+    "waitCompressionAfterMs": 6000,
+    "waitCompressionFactor": 8
+  },
+  "captions": {
+    "fontPx": 40,
+    "lineHeightPx": 56,
+    "maxLines": 2,
+    "maxCharsPerLine": 46,
+    "charsPerSecond": 15,
+    "minMs": 1500,
+    "fadeMs": 250,
+    "safeArea": {
+      "topPct": 5,
+      "bottomPct": 5,
+      "sidePct": 12.5
+    }
+  },
+  "suppress": ["#syntheticIndicator", "#feedbackEngagementBanner", "#feedbackEngagementSection"],
+  "finalHoldMs": 3000,
+  "consentAnswer": "declined",
+  "scenes": [
+    {
+      "id": "start",
+      "chapter": "Start with no account",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "https://diya-gl.co.uk/se.html",
+          "waitFor": "#new-book-btn",
+          "caption": "A practice run: this VAT return goes to a local simulator. It is not a live filing.",
+          "headline": "A practice run, not live",
+          "keyWord": "practice",
+          "instruction": "Open diya-gl.co.uk and choose Sole trader with bank and VAT."
+        },
+        {
+          "action": "point",
+          "target": ".start-lede",
+          "dwellMs": 600,
+          "caption": "From nothing to a filed VAT return. First the records, in your browser, with no account.",
+          "headline": "Start with your records",
+          "keyWord": "records",
+          "instruction": "Read what DIYA-GL does: it keeps the records of a small UK business in your browser."
+        },
+        {
+          "action": "hold",
+          "ms": 600
+        }
+      ]
+    },
+    {
+      "id": "new-book",
+      "chapter": "Start a DIYA-GL book",
+      "steps": [
+        {
+          "action": "click",
+          "target": {
+            "role": "button",
+            "name": "Start a new book"
+          },
+          "caption": "Start a new book. A DIYA-GL book holds one business's sales, purchases and bank lines.",
+          "headline": "Start a new book",
+          "keyWord": "new",
+          "instruction": "Start a new book. A DIYA-GL book holds one business's sales, purchases and bank lines."
+        },
+        {
+          "action": "type",
+          "target": "#new-book-name",
+          "text": "Juniper Lane Pottery",
+          "scrollTo": {
+            "text": "Basic Sole Trader: sales and costs"
+          },
+          "caption": "Type the name of the business.",
+          "headline": "Name the business",
+          "keyWord": "business",
+          "instruction": "Type the name of the business."
+        },
+        {
+          "action": "fill",
+          "target": "#new-book-year-end",
+          "value": "2027-04-05",
+          "caption": "A sole trader's year ends on 5 April.",
+          "headline": "The year end",
+          "keyWord": "year",
+          "instruction": "Enter the 5 April that ends the year."
+        },
+        {
+          "action": "click",
+          "target": {
+            "role": "checkbox",
+            "name": "VAT registered"
+          },
+          "caption": "Tick VAT registered, so each entry keeps its VAT.",
+          "headline": "Tick VAT registered",
+          "keyWord": "VAT",
+          "instruction": "Tick VAT registered, so each entry keeps its VAT."
+        },
+        {
+          "action": "hold",
+          "ms": 500
+        },
+        {
+          "action": "click",
+          "target": {
+            "role": "button",
+            "name": "Create book"
+          },
+          "instruction": "Choose Create book."
+        },
+        {
+          "action": "await",
+          "until": "tr.year-row[data-month=\"2026-07\"]",
+          "label": "Opening the new book"
+        },
+        {
+          "action": "hold",
+          "ms": 600
+        }
+      ]
+    },
+    {
+      "id": "sales",
+      "chapter": "Type the sales",
+      "framePerCaption": true,
+      "steps": [
+        {
+          "action": "point",
+          "target": "tr.year-row[data-month=\"2026-07\"]",
+          "scrollTo": ".month-summary-item:first-child .value",
+          "dwellMs": 300,
+          "caption": "This return covers July, August and September. Open July.",
+          "headline": "Open the first month",
+          "keyWord": "month",
+          "instruction": "Choose the first month of your VAT quarter."
+        },
+        {
+          "action": "click",
+          "target": "tr.year-row[data-month=\"2026-07\"]"
+        },
+        {
+          "action": "click",
+          "target": "#entries-toggle"
+        },
+        {
+          "action": "hold",
+          "ms": 400
+        },
+        {
+          "action": "fill",
+          "target": {
+            "role": "textbox",
+            "name": "Date for the new sales entry"
+          },
+          "value": "10 Jul 2026",
+          "scrollTo": ".month-summary-item:first-child .value",
+          "caption": "The first sale. Enter the date on the invoice.",
+          "headline": "The date of the sale",
+          "keyWord": "date",
+          "instruction": "The first sale. Enter the date on the invoice."
+        },
+        {
+          "action": "type",
+          "target": {
+            "role": "textbox",
+            "name": "Invoice or receipt reference for the new sales entry"
+          },
+          "text": "INV-101",
+          "caption": "Then the invoice number, so the sale can be matched to its invoice.",
+          "headline": "The invoice number",
+          "keyWord": "invoice",
+          "instruction": "Then the invoice number, so the sale can be matched to its invoice."
+        },
+        {
+          "action": "type",
+          "target": {
+            "role": "textbox",
+            "name": "Detail for the new sales entry"
+          },
+          "text": "Mugs, Harbour Lane Cafe",
+          "caption": "Then what was sold, and to whom.",
+          "headline": "What was sold",
+          "keyWord": "sold",
+          "instruction": "Then what was sold, and to whom."
+        },
+        {
+          "action": "type",
+          "target": {
+            "role": "textbox",
+            "name": "Net for the new sales entry"
+          },
+          "text": "600",
+          "caption": "Then the price before VAT: £600.",
+          "headline": "The price before VAT",
+          "keyWord": "before",
+          "instruction": "Then the price before VAT: £600."
+        },
+        {
+          "action": "tab",
+          "caption": "The book works out the VAT at 20%: £120.",
+          "headline": "VAT: £120",
+          "keyWord": "120",
+          "instruction": "Check the VAT that the book works out."
+        },
+        {
+          "action": "click",
+          "target": "[data-add-entry=\"sales\"]",
+          "caption": "Add the sale.",
+          "headline": "Add the sale",
+          "keyWord": "Add",
+          "instruction": "Choose Add."
+        },
+        {
+          "action": "hold",
+          "ms": 700
+        },
+        {
+          "action": "fill",
+          "target": {
+            "role": "textbox",
+            "name": "Date for the new sales entry"
+          },
+          "value": "14 Aug 2026",
+          "scrollTo": ".month-summary-item:first-child .value",
+          "caption": "Next, a sale in August. The book files it under its own month.",
+          "headline": "A sale in August",
+          "keyWord": "August",
+          "instruction": "Enter the next sale. Its date puts it under its own month."
+        },
+        {
+          "action": "type",
+          "target": {
+            "role": "textbox",
+            "name": "Invoice or receipt reference for the new sales entry"
+          },
+          "text": "INV-102"
+        },
+        {
+          "action": "type",
+          "target": {
+            "role": "textbox",
+            "name": "Detail for the new sales entry"
+          },
+          "text": "Craft fair stall"
+        },
+        {
+          "action": "type",
+          "target": {
+            "role": "textbox",
+            "name": "Net for the new sales entry"
+          },
+          "text": "450"
+        },
+        {
+          "action": "tab"
+        },
+        {
+          "action": "click",
+          "target": "[data-add-entry=\"sales\"]"
+        },
+        {
+          "action": "hold",
+          "ms": 500
+        },
+        {
+          "action": "fill",
+          "target": {
+            "role": "textbox",
+            "name": "Date for the new sales entry"
+          },
+          "value": "18 Sep 2026",
+          "scrollTo": ".month-summary-item:first-child .value",
+          "caption": "And one in September, for £800 before VAT.",
+          "headline": "A sale in September",
+          "keyWord": "September",
+          "instruction": "Enter the last sale of the quarter."
+        },
+        {
+          "action": "type",
+          "target": {
+            "role": "textbox",
+            "name": "Invoice or receipt reference for the new sales entry"
+          },
+          "text": "INV-103"
+        },
+        {
+          "action": "type",
+          "target": {
+            "role": "textbox",
+            "name": "Detail for the new sales entry"
+          },
+          "text": "Dinner set, Rowan House"
+        },
+        {
+          "action": "type",
+          "target": {
+            "role": "textbox",
+            "name": "Net for the new sales entry"
+          },
+          "text": "800"
+        },
+        {
+          "action": "tab"
+        },
+        {
+          "action": "click",
+          "target": "[data-add-entry=\"sales\"]"
+        },
+        {
+          "action": "hold",
+          "ms": 700
+        }
+      ]
+    },
+    {
+      "id": "purchases",
+      "chapter": "Type the purchases",
+      "framePerCaption": true,
+      "steps": [
+        {
+          "action": "point",
+          "target": {
+            "role": "button",
+            "name": "Purchases"
+          },
+          "scrollTo": ".month-summary-item:first-child .value",
+          "dwellMs": 300,
+          "caption": "Purchases go in the same way. VAT you paid comes off what you owe.",
+          "headline": "Then the purchases",
+          "keyWord": "purchases",
+          "instruction": "Choose Purchases."
+        },
+        {
+          "action": "click",
+          "target": {
+            "role": "button",
+            "name": "Purchases"
+          }
+        },
+        {
+          "action": "fill",
+          "target": {
+            "role": "textbox",
+            "name": "Date for the new purchases entry"
+          },
+          "value": "20 Jul 2026",
+          "caption": "Clay and glazes, £200 before VAT. Take the figures from the supplier's receipt.",
+          "headline": "Clay and glazes: £200",
+          "keyWord": "200",
+          "instruction": "Enter the date, the reference and the price before VAT from the supplier's receipt."
+        },
+        {
+          "action": "type",
+          "target": {
+            "role": "textbox",
+            "name": "Invoice or receipt reference for the new purchases entry"
+          },
+          "text": "KY-2207"
+        },
+        {
+          "action": "type",
+          "target": {
+            "role": "textbox",
+            "name": "Detail for the new purchases entry"
+          },
+          "text": "Clay and glazes, Kiln Yard"
+        },
+        {
+          "action": "type",
+          "target": {
+            "role": "textbox",
+            "name": "Net for the new purchases entry"
+          },
+          "text": "200"
+        },
+        {
+          "action": "tab"
+        },
+        {
+          "action": "click",
+          "target": "[data-add-entry=\"purchases\"]"
+        },
+        {
+          "action": "hold",
+          "ms": 500
+        },
+        {
+          "action": "fill",
+          "target": {
+            "role": "textbox",
+            "name": "Date for the new purchases entry"
+          },
+          "value": "3 Sep 2026",
+          "scrollTo": ".month-summary-item:first-child .value",
+          "caption": "Then posters for the craft fair, £150 before VAT.",
+          "headline": "Posters: £150",
+          "keyWord": "150",
+          "instruction": "Enter each other purchase of the quarter."
+        },
+        {
+          "action": "type",
+          "target": {
+            "role": "textbox",
+            "name": "Invoice or receipt reference for the new purchases entry"
+          },
+          "text": "PP-0915"
+        },
+        {
+          "action": "type",
+          "target": {
+            "role": "textbox",
+            "name": "Detail for the new purchases entry"
+          },
+          "text": "Craft fair posters"
+        },
+        {
+          "action": "select",
+          "target": {
+            "role": "combobox",
+            "name": "Account for the new purchases entry"
+          },
+          "option": "Advertising & Promotion",
+          "caption": "Choose the kind of cost, so the book sorts it for your accounts.",
+          "headline": "The kind of cost",
+          "keyWord": "cost",
+          "instruction": "Choose the account that names the kind of cost."
+        },
+        {
+          "action": "type",
+          "target": {
+            "role": "textbox",
+            "name": "Net for the new purchases entry"
+          },
+          "text": "150"
+        },
+        {
+          "action": "tab"
+        },
+        {
+          "action": "click",
+          "target": "[data-add-entry=\"purchases\"]"
+        },
+        {
+          "action": "hold",
+          "ms": 700
+        }
+      ]
+    },
+    {
+      "id": "vat-figures",
+      "chapter": "The VAT return, worked out",
+      "framePerCaption": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": {
+            "role": "button",
+            "name": "Tax and filing"
+          },
+          "caption": "The book has worked the return out already. Open Tax and filing.",
+          "headline": "Open Tax and filing",
+          "keyWord": "filing",
+          "instruction": "The book has worked the return out already. Open Tax and filing."
+        },
+        {
+          "action": "click",
+          "target": {
+            "role": "link",
+            "name": "VAT returns"
+          },
+          "caption": "Then VAT returns.",
+          "headline": "Choose VAT returns",
+          "keyWord": "VAT",
+          "instruction": "Then VAT returns."
+        },
+        {
+          "action": "point",
+          "target": ".form-render:has([data-filing-period-end=\"2026-09-30\"]) .form-row:has-text(\"VAT due in the period on sales\")",
+          "scrollTo": ".form-render:has([data-filing-period-end=\"2026-06-30\"]) [data-filing-place]:not([data-filing-place=\"top\"])",
+          "dwellMs": 700,
+          "caption": "Box 1 is the VAT on your sales: £370.",
+          "headline": "Box 1: £370",
+          "keyWord": "370",
+          "instruction": "Check box 1, the VAT on your sales."
+        },
+        {
+          "action": "point",
+          "target": ".form-render:has([data-filing-period-end=\"2026-09-30\"]) .form-row:has-text(\"VAT reclaimed in the period\")",
+          "dwellMs": 700,
+          "caption": "Box 4 is the VAT you paid on purchases: £70.",
+          "headline": "Box 4: £70",
+          "keyWord": "70",
+          "instruction": "Check box 4, the VAT on your purchases."
+        },
+        {
+          "action": "point",
+          "target": ".form-render:has([data-filing-period-end=\"2026-09-30\"]) .form-row:has-text(\"Net VAT to pay to HMRC or reclaim\")",
+          "dwellMs": 900,
+          "caption": "Box 5 is the difference, and what you pay HMRC: £300.",
+          "headline": "Box 5: £300 to pay",
+          "keyWord": "300",
+          "instruction": "Check box 5, what you pay HMRC or HMRC repays."
+        },
+        {
+          "action": "hold",
+          "ms": 900
+        },
+        {
+          "action": "still",
+          "name": "vat-from-scratch-figures"
+        },
+        {
+          "action": "click",
+          "target": ".form-render:has([data-filing-period-end=\"2026-09-30\"]) [data-filing-place=\"top\"] a",
+          "caption": "Now file it.",
+          "headline": "File this VAT return",
+          "keyWord": "File",
+          "instruction": "Choose File this VAT return."
+        }
+      ]
+    },
+    {
+      "id": "handoff",
+      "chapter": "What filing costs",
+      "steps": [
+        {
+          "action": "await",
+          "until": "#submit-handoff-go",
+          "label": "Opening the filing choice"
+        },
+        {
+          "action": "point",
+          "target": {
+            "text": "To file, you sign in to Submit"
+          },
+          "dwellMs": 900,
+          "caption": "Filing needs an account, and Resident VAT at 99p a month or the free day pass.",
+          "headline": "What filing needs",
+          "keyWord": "needs",
+          "instruction": "Read what the filing needs: an account, and Resident VAT or the free day pass."
+        },
+        {
+          "action": "hold",
+          "ms": 900
+        },
+        {
+          "action": "click",
+          "target": "#submit-handoff-go",
+          "opensTab": true,
+          "staysOnTab": true,
+          "caption": "DIY Accounting Submit opens in a new tab, with the figures from the book.",
+          "headline": "Open Submit",
+          "keyWord": "Submit",
+          "instruction": "Choose Open Submit in a new tab."
+        },
+        {
+          "action": "await",
+          "until": "a.login-link",
+          "label": "Opening DIY Accounting Submit",
+          "timeoutMs": 60000
+        },
+        {
+          "action": "point",
+          "target": {
+            "text": "VAT return for 1 July to 30 September 2026"
+          },
+          "dwellMs": 700,
+          "caption": "The return is here: July to September, £300 to pay. It waits in this tab while you sign in.",
+          "headline": "Your return, waiting",
+          "keyWord": "waiting",
+          "instruction": "Check the period and the amount."
+        },
+        {
+          "action": "hold",
+          "ms": 700
+        }
+      ]
+    },
+    {
+      "id": "sign-in",
+      "chapter": "Sign in",
+      "steps": [
+        {
+          "action": "click",
+          "target": "#signedOutPanel a",
+          "caption": "Choose Sign in. Your first sign-in makes your account.",
+          "headline": "Sign in to file",
+          "keyWord": "Sign",
+          "instruction": "Choose Sign in.",
+          "frame": {
+            "step": 1
+          }
+        },
+        {
+          "action": "await",
+          "until": "text=Choose how to sign in",
+          "label": "Opening the sign-in page"
+        },
+        {
+          "action": "hold",
+          "ms": 700
+        },
+        {
+          "action": "login",
+          "caption": "On the live site, use a Google or Microsoft account. The simulator has its own sign-in.",
+          "headline": "Google or Microsoft",
+          "keyWord": "Google",
+          "instruction": "Sign in with your Google or Microsoft account.",
+          "frame": {
+            "step": 1
+          }
+        },
+        {
+          "action": "consent"
+        },
+        {
+          "action": "await",
+          "until": "#handoffArrivalPass",
+          "label": "Back on the VAT form",
+          "timeoutMs": 60000
+        },
+        {
+          "action": "hold",
+          "ms": 500
+        }
+      ]
+    },
+    {
+      "id": "day-pass",
+      "chapter": "Get a day pass",
+      "framePerCaption": true,
+      "steps": [
+        {
+          "action": "point",
+          "target": "#handoffArrival",
+          "dwellMs": 600,
+          "caption": "The figures are still here, and the page says what comes next: a pass.",
+          "headline": "Next, a pass",
+          "keyWord": "pass",
+          "instruction": "Read the next step that the page names."
+        },
+        {
+          "action": "click",
+          "target": "#handoffArrivalPass",
+          "caption": "Get a pass opens the Bundles page.",
+          "headline": "Get a pass",
+          "keyWord": "pass",
+          "instruction": "Choose Get a pass.",
+          "frame": {
+            "step": 3
+          }
+        },
+        {
+          "action": "await",
+          "until": "text=Choose a bundle",
+          "label": "Opening the bundles"
+        },
+        {
+          "action": "ensureBundle",
+          "bundle": "Day pass",
+          "testPass": true,
+          "caption": "The day pass is free and lasts a day. It files up to three VAT returns.",
+          "headline": "The free day pass",
+          "keyWord": "pass",
+          "instruction": "Request the day pass. It lasts a day and files up to three VAT returns."
+        },
+        {
+          "action": "await",
+          "until": "#continueToFormLink",
+          "label": "Adding the day pass"
+        },
+        {
+          "action": "hold",
+          "ms": 800
+        },
+        {
+          "action": "point",
+          "target": {
+            "role": "button",
+            "name": "Resident VAT"
+          },
+          "scrollTo": {
+            "text": "Each filing uses one token."
+          },
+          "dwellMs": 300,
+          "caption": "To file every quarter, choose Resident VAT: £9.99 a year or 99p a month.",
+          "headline": "Resident VAT, every quarter",
+          "keyWord": "quarter",
+          "instruction": "To file every quarter, choose Resident VAT."
+        },
+        {
+          "action": "hold",
+          "ms": 600
+        },
+        {
+          "action": "click",
+          "target": "#continueToFormLink",
+          "caption": "Then go back to the return.",
+          "headline": "Back to the return",
+          "keyWord": "return",
+          "instruction": "Go back to the form.",
+          "frame": {
+            "step": 10
+          }
+        },
+        {
+          "action": "await",
+          "until": "#handoffArrivalConnect",
+          "label": "Back on the VAT form",
+          "timeoutMs": 60000
+        },
+        {
+          "action": "hold",
+          "ms": 500
+        }
+      ]
+    },
+    {
+      "id": "authorise",
+      "chapter": "Connect to HMRC",
+      "framePerCaption": true,
+      "steps": [
+        {
+          "action": "testScenario",
+          "value": "QUARTERLY_2026_Q3_OPEN",
+          "note": "The simulator holds a quarter open that the DIYA-GL book has entries for."
+        },
+        {
+          "action": "point",
+          "target": "#handoffArrivalConnect",
+          "dwellMs": 500,
+          "caption": "HMRC needs your permission before any software files for you. Connect to HMRC.",
+          "headline": "Connect to HMRC",
+          "keyWord": "HMRC",
+          "instruction": "Choose Connect to HMRC."
+        },
+        {
+          "action": "click",
+          "target": "#handoffArrivalConnect",
+          "expectsNavigation": true
+        },
+        {
+          "action": "hmrcAuthorise",
+          "timeoutMs": 60000,
+          "caption": "For a live return, sign in with your Government Gateway user ID and give access.",
+          "headline": "Give your permission",
+          "keyWord": "permission",
+          "instruction": "Sign in to HMRC with your Government Gateway user ID and grant access.",
+          "frame": {
+            "step": 1
+          }
+        },
+        {
+          "action": "await",
+          "until": "#handoffArrival",
+          "label": "Back on the VAT form",
+          "timeoutMs": 60000
+        },
+        {
+          "action": "hold",
+          "ms": 500
+        }
+      ]
+    },
+    {
+      "id": "form",
+      "chapter": "Check the nine boxes",
+      "framePerCaption": true,
+      "steps": [
+        {
+          "action": "testScenario",
+          "value": "QUARTERLY_2026_Q3_OPEN",
+          "note": "The simulator holds a quarter open that the DIYA-GL book has entries for."
+        },
+        {
+          "action": "type",
+          "target": "#vatNumber",
+          "text": "{{hmrcVatNumber}}",
+          "clear": true,
+          "scrollTo": "#handoffArrival",
+          "caption": "Type your VAT registration number. It is nine digits, on your VAT certificate.",
+          "headline": "Your VAT number",
+          "keyWord": "number",
+          "instruction": "Type your VAT registration number.",
+          "frame": {
+            "step": 4
+          }
+        },
+        {
+          "action": "tab"
+        },
+        {
+          "action": "await",
+          "until": "#obligationChoiceGroup",
+          "label": "Asking HMRC for the open periods",
+          "timeoutMs": 60000
+        },
+        {
+          "action": "hold",
+          "ms": 600
+        },
+        {
+          "action": "point",
+          "target": "#handoffArrival",
+          "scrollTo": "#handoffArrival",
+          "dwellMs": 700,
+          "caption": "HMRC answers that it expects this return, for July to September.",
+          "headline": "HMRC expects this return",
+          "keyWord": "expects",
+          "instruction": "Check that HMRC expects this return."
+        },
+        {
+          "action": "hold",
+          "ms": 600
+        },
+        {
+          "action": "point",
+          "target": "#vatDueSales",
+          "scrollTo": "#vatBoxes",
+          "dwellMs": 600,
+          "caption": "The nine boxes came from the book. Nothing is typed again.",
+          "headline": "The boxes are filled",
+          "keyWord": "filled",
+          "instruction": "Check that the nine boxes match the book."
+        },
+        {
+          "action": "point",
+          "target": "#netVatDue",
+          "scrollTo": "tr:has(#vatReclaimedCurrPeriod)",
+          "dwellMs": 800,
+          "caption": "Box 5 is the same £300 as in the book.",
+          "headline": "Box 5: £300",
+          "keyWord": "300",
+          "instruction": "Check box 5 against the book."
+        },
+        {
+          "action": "hold",
+          "ms": 600
+        }
+      ]
+    },
+    {
+      "id": "submit",
+      "chapter": "Submit the return",
+      "steps": [
+        {
+          "action": "click",
+          "target": "#declaration",
+          "scrollTo": "#vatFillSourceLine",
+          "caption": "Read the declaration, then tick it. You are saying that the figures are true.",
+          "headline": "Tick the declaration",
+          "keyWord": "declaration",
+          "instruction": "Tick the declaration to confirm that the return is accurate."
+        },
+        {
+          "action": "hold",
+          "ms": 600
+        },
+        {
+          "action": "callToAction"
+        },
+        {
+          "action": "click",
+          "target": "#submitBtn",
+          "caption": "Submit sends the nine boxes to HMRC. In this video they go to the simulator.",
+          "headline": "Submit the return",
+          "keyWord": "Submit",
+          "instruction": "Choose Submit VAT return.",
+          "frame": {
+            "step": 1
+          }
+        },
+        {
+          "action": "await",
+          "until": "#receiptDisplay",
+          "label": "Waiting for HMRC",
+          "timeoutMs": 60000
+        }
+      ]
+    },
+    {
+      "id": "receipt",
+      "chapter": "Your receipt",
+      "steps": [
+        {
+          "action": "nextVideo"
+        },
+        {
+          "action": "point",
+          "target": "#filedPeriodItem",
+          "scrollTo": "#receiptDisplay",
+          "dwellMs": 600,
+          "caption": "The receipt names the period that the return covers.",
+          "headline": "The period filed",
+          "keyWord": "period",
+          "instruction": "Check the period on the receipt."
+        },
+        {
+          "action": "hold",
+          "ms": 900
+        },
+        {
+          "action": "point",
+          "target": ".receipt-item:has(#formBundleNumber)",
+          "dwellMs": 600,
+          "caption": "The form bundle number is HMRC's reference for the return. Keep it.",
+          "headline": "HMRC's reference",
+          "keyWord": "reference",
+          "instruction": "Keep the form bundle number, HMRC's reference for the return."
+        },
+        {
+          "action": "rest"
+        },
+        {
+          "action": "hold",
+          "ms": 1500
+        },
+        {
+          "action": "caption",
+          "text": "Pay HMRC by the due date. Next quarter, add to the same book and file again.",
+          "headline": "Same book next quarter",
+          "keyWord": "Same",
+          "holdMs": 2000
+        },
+        {
+          "action": "still",
+          "name": "vat-from-scratch-receipt"
+        },
+        {
+          "action": "subscribeAsk"
+        },
+        {
+          "action": "endCard"
+        }
+      ]
+    }
+  ]
+}

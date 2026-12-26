@@ -11,6 +11,7 @@ import {
   propertyAccount,
   UK_PROPERTY_ACCOUNT_FIELD,
 } from "@diy-accounting-uk/diya-gl/dist/app/lib/property-accounts.js";
+import { accountName } from "./accountNames.js";
 
 // page-chrome.js gives the text in the reader's language; without it the English stands.
 function siteText(id, english, values) {
@@ -30,11 +31,11 @@ const whereToPost = (location) =>
   location === "uk"
     ? siteText(
         "itsa.property-mark-post-uk",
-        "Put the rents on accounts 4100 to 4107 and the property costs on accounts 6500 to 6512, in a DIYA-GL book that has property accounts.",
+        "Put the rents and the property costs on the UK property accounts, in a DIYA-GL book that has them.",
       )
     : siteText(
         "itsa.property-mark-post-foreign",
-        "Put the foreign rents on accounts 4150 to 4154 and their costs on accounts 6550 to 6560, in a DIYA-GL book that has property accounts.",
+        "Put the foreign rents and their costs on the foreign property accounts, in a DIYA-GL book that has them.",
       );
 
 /**
@@ -42,10 +43,12 @@ const whereToPost = (location) =>
  * @param {Error} error - what the derivation threw
  * @param {object} book
  * @param {"uk"|"foreign"} location
+ * @param {(book: object, account: string) => string} [nameOf] - what the text calls an account
  * @returns {string|null} null when it refused for another reason
  */
-export function propertyMarkRefusal(error, book, location) {
-  const accounts = error.message.includes(MARKS[location]) ? markedTradeAccounts(book, MARKS[location]) : [];
+export function propertyMarkRefusal(error, book, location, nameOf = accountName) {
+  const marked = error.message.includes(MARKS[location]) ? markedTradeAccounts(book, MARKS[location]) : [];
+  const accounts = marked.map((id) => nameOf(book, id));
   if (accounts.length === 0) return null;
   const why =
     accounts.length === 1

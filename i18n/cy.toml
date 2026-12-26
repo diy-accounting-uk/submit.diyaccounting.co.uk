@@ -38904,12 +38904,12 @@ hash = "77b948a8deb3"
 cy = '''Ni fewnforiwyd dim.'''
 
 [strings."itsa.property-mark-post-uk"]
-hash = "220de61c0ddd"
-cy = '''Rhowch y rhenti ar gyfrifon 4100 i 4107 a chostau’r eiddo ar gyfrifon 6500 i 6512, mewn llyfr DIYA-GL sydd â chyfrifon eiddo.'''
+hash = "a8cbe22fbe36"
+cy = '''Rhowch y rhenti a chostau’r eiddo ar y cyfrifon ar gyfer eiddo yn y DU, mewn llyfr DIYA-GL sydd â nhw.'''
 
 [strings."itsa.property-mark-post-foreign"]
-hash = "7ba255336a8e"
-cy = '''Rhowch y rhenti tramor ar gyfrifon 4150 i 4154 a’u costau ar gyfrifon 6550 i 6560, mewn llyfr DIYA-GL sydd â chyfrifon eiddo.'''
+hash = "8ce22a507813"
+cy = '''Rhowch y rhenti tramor a’u costau ar y cyfrifon eiddo tramor, mewn llyfr DIYA-GL sydd â nhw.'''
 
 [strings."itsa.property-mark-one"]
 hash = "3327fa27a051"
@@ -40577,6 +40577,10 @@ cy = '''Atebwch y cwestiwn am eich cofnodion yn gyntaf'''
 hash = "25e57b3d14a8"
 cy = '''mae’n cyfrif llog benthyciad gyda ffioedd proffesiynol.'''
 
+[strings."itsa.difference-one-bank-column"]
+hash = "f53da6a36c5d"
+cy = '''mae ganddi un golofn ar gyfer llog banc a thaliadau banc. Mae gan CThEF ffigur ar gyfer pob un.'''
+
 [strings."itsa.difference-entertainment-twice"]
 hash = "e95aa4143675"
 cy = '''mae’n tynnu rhan hysbysebu oddi ar adloniant busnes hefyd.'''
@@ -40654,8 +40658,12 @@ hash = "17286c4d8ef8"
 cy = '''Mae {figure} yn dod i {amount} ({entries}). Nid yw CThEF yn cymryd swm o dan ddim yno. Gwiriwch y cofnodion hyn, a’r flwyddyn y mae pob un yn perthyn iddi.'''
 
 [strings."itsa.fp-books-unknown-figure"]
-hash = "21e323599d98"
-cy = '''Mae cyfrif {account} eich llyfr DIYA-GL wedi’i osod i ffigur eiddo tramor nad oes gan CThEF. Symudwch ei gofnodion i un o’r cyfrifon eiddo tramor, 4150 i 4154 neu 6550 i 6560, yna llwythwch y llyfr eto.'''
+hash = "abc655fec75d"
+cy = '''Mae cyfrif {account} eich llyfr DIYA-GL wedi’i osod i ffigur eiddo tramor nad oes gan CThEF. Symudwch ei gofnodion i un o’r cyfrifon eiddo tramor, yna llwythwch y llyfr eto.'''
+
+[strings."itsa.uk-books-foreign-account"]
+hash = "fb02f07b9634"
+cy = '''Mae cyfrif {account} eich llyfr DIYA-GL yn gyfrif eiddo tramor, ac mae wedi’i osod i ffigur eiddo yn y DU. Symudwch ei gofnodion ar gyfer y DU i un o’r cyfrifon eiddo yn y DU a thynnwch ffigur y DU oddi ar y cyfrif, yna llwythwch y llyfr eto.'''
 
 [strings."itsa.fp-books-no-product"]
 hash = "3442238eb255"

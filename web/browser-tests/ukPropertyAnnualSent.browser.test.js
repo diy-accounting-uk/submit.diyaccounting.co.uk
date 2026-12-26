@@ -38,12 +38,12 @@ const save = (page, sent) => press(page, sent, "#saveBtn");
 // Private use £120, a balancing charge of £40, domestic items £640, plant £1,800 and an electric car £9,000.
 const year = [
   rent("2025-05-01", 1000),
-  rent("2026-04-05", 120, { account: 4106 }),
-  rent("2025-04-06", 40, { account: 4107 }),
-  cost("2025-09-12", 6510, 768, { taxCode: "S", taxRate: 0.2 }),
-  cost("2025-09-12", 6511, 1800),
-  cost("2025-09-12", 6512, 9000),
-  cost("2026-04-06", 6510, 55),
+  rent("2026-04-05", 120, { account: "uk-property-private-use-adjustment" }),
+  rent("2025-04-06", 40, { account: "uk-property-balancing-charge" }),
+  cost("2025-09-12", "uk-property-replacing-domestic-items", 768, { taxCode: "S", taxRate: 0.2 }),
+  cost("2025-09-12", "uk-property-plant-and-machinery", 1800),
+  cost("2025-09-12", "uk-property-zero-emission-cars", 9000),
+  cost("2026-04-06", "uk-property-replacing-domestic-items", 55),
 ];
 
 test("the year's allowances and adjustments, net of VAT, and nothing of the next year", async ({ page }) => {
@@ -122,9 +122,9 @@ test("a private use adjustment made as a year-end journal reaches the annual sub
     page,
     bookFile([
       rent("2025-05-01", 1000),
-      cost("2025-09-12", 6510, 640),
-      journal("2026-04-05", 4106, "C", 120),
-      journal("2026-04-05", 6500, "C", 120),
+      cost("2025-09-12", "uk-property-replacing-domestic-items", 640),
+      journal("2026-04-05", "uk-property-private-use-adjustment", "C", 120),
+      journal("2026-04-05", "uk-property-rent-rates-insurance-and-ground-rents", "C", 120),
     ]),
   );
   const body = annualBody(await save(page, sent)).ukProperty;
@@ -133,8 +133,11 @@ test("a private use adjustment made as a year-end journal reaches the annual sub
 
 test("a credit note over the cost gives no allowance under nil, and the entry is named", async ({ page }) => {
   const sent = await openAnnual(page, { allowances: { costOfReplacingDomesticItems: 640 } });
-  const creditNote = cost("2025-09-12", 6510, 100, { documentType: "credit-note", documentReference: "CN-7" });
-  await choose(page, bookFile([rent("2025-09-12", 40, { account: 4107 }), creditNote]));
+  const creditNote = cost("2025-09-12", "uk-property-replacing-domestic-items", 100, {
+    documentType: "credit-note",
+    documentReference: "CN-7",
+  });
+  await choose(page, bookFile([rent("2025-09-12", 40, { account: "uk-property-balancing-charge" }), creditNote]));
   const line = await cardLine(page);
   expect(line).toContain("Cost of replacing domestic items comes to -£100.00");
   expect(line).toContain("for CN-7 of 12 September 2025");
@@ -143,7 +146,7 @@ test("a credit note over the cost gives no allowance under nil, and the entry is
 
 test("a book of another year fills nothing on the annual page", async ({ page }) => {
   await openAnnual(page);
-  await choose(page, bookFile([cost("2024-09-12", 6510, 640)], { yearEnd: "2025-04-05" }));
+  await choose(page, bookFile([cost("2024-09-12", "uk-property-replacing-domestic-items", 640)], { yearEnd: "2025-04-05" }));
   expect(await cardLine(page)).toContain("carries no allowances and no adjustments for 2025-26. Nothing imported.");
   await expect(page.locator("#recordsSourceLine")).toHaveCount(0);
 });
@@ -153,9 +156,9 @@ test("a proposed or cancelled purchase is in no allowance", async ({ page }) => 
   await fill(
     page,
     bookFile([
-      cost("2025-09-12", 6510, 640),
-      cost("2025-09-12", 6510, 1000, { postingStatus: "proposed" }),
-      cost("2025-09-12", 6511, 700, { postingStatus: "cancelled" }),
+      cost("2025-09-12", "uk-property-replacing-domestic-items", 640),
+      cost("2025-09-12", "uk-property-replacing-domestic-items", 1000, { postingStatus: "proposed" }),
+      cost("2025-09-12", "uk-property-plant-and-machinery", 700, { postingStatus: "cancelled" }),
     ]),
   );
   expect(annualBody(await save(page, sent)).ukProperty.allowances).toEqual({ costOfReplacingDomesticItems: 640 });

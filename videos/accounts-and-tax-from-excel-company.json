@@ -2,7 +2,7 @@
   "$schema": "./scene-script.schema.json",
   "name": "accounts-and-tax-from-excel-company",
   "title": "File your company accounts and Company Tax Return from your Excel spreadsheet",
-  "description": "A limited company enters its last sales, a purchase and two bank lines of the year in the Company Excel package, saves it, drops the saved package on Submit's Company Tax Return form, sends the accounts to Companies House and the return to HMRC as one filing on the test services, and sees both accepted. The workbooks are shown in Collabora Online, which runs the real .xlsx files.",
+  "description": "A limited company enters its last sales, a purchase and two bank lines of the year in the Company Excel package, saves it, drops the saved package on Submit's Company Tax Return form, sends the accounts to Companies House and the return to HMRC as one filing on local simulators, and sees both accepted. The workbooks are shown in Collabora Online, which runs the real .xlsx files.",
   "auth": "user",
   "environments": ["simulator"],
   "pages": [
@@ -95,7 +95,7 @@
           "then": "Tab",
           "caption": "The last sales of the year go on the March sheet.",
           "headline": "Date of the sale",
-          "keyWord": "March",
+          "keyWord": "date",
           "instruction": "Enter the date of the sale in the first empty row of the month's sheet.",
           "crop": {
             "cells": "Mar!A1:F8"
@@ -233,7 +233,7 @@
           "cell": "Mar!A5",
           "caption": "Now the Purchases workbook: an advert for the company.",
           "headline": "A purchase",
-          "keyWord": "Purchases",
+          "keyWord": "purchase",
           "instruction": "Open Purchases.xlsx and choose the month's sheet.",
           "crop": {
             "cells": "Mar!A1:F8"
@@ -425,24 +425,26 @@
       "id": "home",
       "chapter": "Home",
       "still": true,
-      "fastForward": true,
+      "walkthrough": false,
       "steps": [
         {
           "action": "goto",
           "url": "/",
           "waitFor": "#mainContent",
-          "caption": "Now Submit, against the Companies House and HMRC test services.",
-          "headline": "Now the filing",
-          "keyWord": "test"
+          "caption": "Now Submit, on local simulators of Companies House and HMRC. Nothing here is a live filing.",
+          "headline": "A simulator, not a live filing",
+          "keyWord": "simulator"
         },
         {
           "action": "point",
           "target": "#dynamicActivities",
-          "dwellMs": 300
+          "dwellMs": 300,
+          "fastForward": true
         },
         {
           "action": "hold",
-          "ms": 600
+          "ms": 600,
+          "fastForward": true
         }
       ]
     },

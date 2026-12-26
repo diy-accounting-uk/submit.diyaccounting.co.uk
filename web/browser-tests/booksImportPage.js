@@ -11,7 +11,7 @@ import JSZip from "jszip";
 import { loadTaxDataForBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
 import { sampleBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-sample-book.js";
 import { canonicalBookToml, canonicalLinesJsonl } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-canonical.js";
-import { stampV4 } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-v4.js";
+import { stampV5 } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-v5.js";
 import { PEOPLE, registerCompany, REGISTER_COMPANY_NUMBERS } from "@app/http-simulator/fixtures/register.js";
 
 export const PUBLIC_ROOT = path.join(process.cwd(), "web/public");
@@ -89,8 +89,8 @@ export async function zippedSampleBook(scenario, asOf) {
   const rateData = await loadTaxDataForBook(sampleBook(scenario, asOf).book);
   const { book, lines } = sampleBook(scenario, asOf, rateData);
   const zip = new JSZip();
-  zip.file("book.toml", canonicalBookToml(stampV4(book)));
-  zip.file("lines.jsonl", canonicalLinesJsonl(lines, stampV4(book)));
+  zip.file("book.toml", canonicalBookToml(stampV5(book)));
+  zip.file("lines.jsonl", canonicalLinesJsonl(lines, stampV5(book)));
   return zip.generateAsync({ type: "nodebuffer" });
 }
 

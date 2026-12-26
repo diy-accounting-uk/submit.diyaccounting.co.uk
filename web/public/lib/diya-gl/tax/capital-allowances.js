@@ -12,12 +12,13 @@
 // the asset leaves the year with a pool value: cost less the allowance for a
 // purchase, written-down value less the allowance for an asset already owned.
 //
-// Each asset is its own pool, so the year it is sold is that pool's final
-// chargeable period (CAA 2001 s.55(2), s.65): the sale proceeds come off the
-// pool before any writing down allowance (s.55(3), s.56), and what is left is
-// a balancing allowance when the proceeds fall short and a balancing charge
-// when they exceed it. The year of sale claims no writing down allowance and
-// the pool ends with it.
+// Each asset is worked here as a pool of its own, so the year it is sold is
+// that pool's final chargeable period (CAA 2001 s.55(2), s.65): the sale
+// proceeds come off the pool before any writing down allowance (s.55(3),
+// s.56), and what is left is a balancing allowance when the proceeds fall
+// short and a balancing charge when they exceed it. The year of sale claims no
+// writing down allowance and the pool ends with it. The Company Schedule takes
+// that remainder to the pool the asset shares with the others.
 //
 // Percentages arrive as the sheets hold them, whole numbers out of 100, so a
 // rate read straight off the Admin sheet needs no conversion.

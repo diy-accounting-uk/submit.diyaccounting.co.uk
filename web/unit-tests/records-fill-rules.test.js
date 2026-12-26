@@ -77,6 +77,10 @@ describe("the rules of a fill from records", () => {
     expect(inFormWords("one total (expenses.consolidatedExpenses) and single (expenses.repairsAndMaintenance)", words)).toBe(
       "one total (Total expenses) and single (Repairs and maintenance)",
     );
+    const repairs = "£60.00 on account Property repairs and maintenance is in no figure, because the account names no HMRC field: S-9";
+    expect(inFormWords(repairs, { ...words, accountNamed: (name) => `<${name}>` })).toBe(
+      "£60.00 on account <Property repairs and maintenance> is in no figure, because the account names no HMRC field: S-9",
+    );
     expect(inFormWords("holds income.periodAmount and income.unknown", words)).toBe("holds Rental income and income.unknown");
     expect(inFormWords("£60.00 of expenses on 2 Mill Lane waits", words)).toBe("£60.00 of expenses on 2 Mill Lane waits");
   });

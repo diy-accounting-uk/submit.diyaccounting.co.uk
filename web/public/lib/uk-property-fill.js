@@ -39,36 +39,41 @@ const BROUGHT_FORWARD = { name: "expenses.residentialFinancialCostsCarriedForwar
 
 const accountsOf = (book) => Object.values(book.accounts ?? {}).flatMap((chart) => Object.entries(chart));
 
-const inFormWords = (sentence, { lines }) =>
-  window.recordsFillRules.inFormWords(sentence, { lines, labelOf: (field) => FIELD_LABELS[field] });
+const inFormWords = (sentence, { bundle, source }) =>
+  window.recordsFillRules.inFormWords(sentence, {
+    lines: source.lines,
+    labelOf: (field) => FIELD_LABELS[field],
+    accountNamed: (name) => bundle.accountNameFromSentence(source.book, name),
+  });
 
-// A trade account with a property mark would count its lines twice; the words say what to do in the book.
-function refusalOf(error, { bundle, source }, card) {
+const FOREIGN_ACCOUNT = /^account (\S+) names diya-gl:\S+ ".*?", and it is not a UK property account/;
+
+// What the person does when an account that is not a UK property account has a UK figure, or null for another refusal.
+function accountRefusal(error, { bundle, source }) {
   const markRefusal = bundle.propertyMarkRefusal(error, source.book, "uk");
-  if (!markRefusal) return card.noAccounts({ message: card.upperFirst(inFormWords(error.message, source)) });
-  return card.refusal(`${markRefusal} ${siteText("itsa.nothing-filled", "Nothing filled.")}`);
+  const foreign = markRefusal ? null : FOREIGN_ACCOUNT.exec(error.message);
+  if (!foreign) return markRefusal;
+  return siteText(
+    "itsa.uk-books-foreign-account",
+    "Account {account} of your DIYA-GL book is a foreign property account, and it is set to a UK property figure. Move its UK entries to one of the UK property accounts and take the UK figure off the account, then load the book again.",
+    { account: bundle.accountName(source.book, foreign[1]) },
+  );
 }
 
-// A property account's name in the reader's language. One that the person renamed keeps the person's name.
-function accountNames({ bundle, source }) {
-  const inWelsh = window.siteLanguage?.chrome?.() === "cy";
-  const { sales, purchases } = bundle.PROPERTY_CHARTS.uk;
-  const given = { ...sales, ...purchases };
-  return new Map(
-    accountsOf(source.book).map(([id, { accountMainDescription: name }]) => [
-      id,
-      inWelsh && given[id]?.accountMainDescription === name ? (bundle.PROPERTY_ACCOUNT_WELSH_NAMES[id] ?? name) : name,
-    ]),
-  );
+// A trade account with a property mark would count its lines twice; the words say what to do in the book.
+function refusalOf(error, loadedFile, card) {
+  const markRefusal = accountRefusal(error, loadedFile);
+  if (!markRefusal) return card.noAccounts({ message: card.upperFirst(inFormWords(error.message, loadedFile)) });
+  return card.refusal(`${markRefusal} ${siteText("itsa.nothing-filled", "Nothing filled.")}`);
 }
 
 // The names of the accounts behind each field of the form, from the lines that a derivation counted.
 function sourcesOf(loadedFile, lines, fieldIds) {
-  const names = accountNames(loadedFile);
+  const { bundle, source } = loadedFile;
   const sources = {};
   lines.forEach(({ account, field }) => {
     const id = fieldIds[field];
-    const name = names.get(String(account)) ?? String(account);
+    const name = bundle.accountName(source.book, account);
     if (id && !sources[id]?.includes(name)) sources[id] = [...(sources[id] ?? []), name];
   });
   return Object.fromEntries(Object.entries(sources).map(([id, found]) => [id, found.join(", ")]));
@@ -184,7 +189,7 @@ export async function fillUkPropertyPeriod(loadedFile, card) {
   // The form lists the held expenses under the figures, so the card's line leaves the library's warning of them out.
   const warningText = derived.warnings
     .filter((warning) => !warning.endsWith("waits for the year's fourth update"))
-    .map((warning) => ` ${card.upperFirst(card.withoutFinalStop(inFormWords(warning, source)))}.`)
+    .map((warning) => ` ${card.upperFirst(card.withoutFinalStop(inFormWords(warning, loadedFile)))}.`)
     .join("");
   const filledText = siteText(
     "itsa.books-filled-period",
@@ -238,10 +243,8 @@ const FIELD_LABELS = {
   "allowances.zeroEmissionsCarAllowance": siteText("itsa.field-zero-emissions-car-allowance", "Zero emissions car allowance"),
 };
 
-const nameOfAccount = (book, account) => accountsOf(book).find(([id]) => id === String(account))?.[1].accountMainDescription ?? account;
-
 // HMRC takes no allowance and no adjustment under nil. The credit note or the journal behind one is named.
-function refuseUnderNil(totals, lines, { source, fileName }, card) {
+function refuseUnderNil(totals, lines, { bundle, source, fileName }, card) {
   const under = [...totals].find(([, amount]) => amount < 0);
   if (!under) return;
   const [field, amount] = under;
@@ -252,7 +255,7 @@ function refuseUnderNil(totals, lines, { source, fileName }, card) {
       "{file} has {figure} at {amount} for the year, and HMRC takes none under nil. Check {entries}. Nothing imported.",
       {
         file: fileName,
-        figure: nameOfAccount(source.book, taking[0].account),
+        figure: bundle.accountName(source.book, taking[0].account),
         amount: `-${card.poundsText(-amount)}`,
         entries: card.namedList(taking.map(({ reference, entryNumber, date }) => `${reference ?? entryNumber}, ${card.dayText(date)}`)),
       },
@@ -284,10 +287,10 @@ export async function fillUkPropertyAnnual(loadedFile, card) {
     derived = await bundle.deriveUkPropertyAnnual(source.book, source.lines, { taxYear });
     quarters = await bundle.deriveUkPropertyPeriod(source.book, source.lines, { periodStartDate, periodEndDate });
   } catch (error) {
-    const markRefusal = bundle.propertyMarkRefusal(error, source.book, "uk");
+    const markRefusal = accountRefusal(error, loadedFile);
     if (markRefusal) throw card.refusal(`${markRefusal} ${siteText("itsa.nothing-imported", "Nothing imported.")}`);
     throw card.refusal(
-      `${card.upperFirst(card.withoutFinalStop(inFormWords(error.message, source)))}. ${siteText("itsa.nothing-imported", "Nothing imported.")}`,
+      `${card.upperFirst(card.withoutFinalStop(inFormWords(error.message, loadedFile)))}. ${siteText("itsa.nothing-imported", "Nothing imported.")}`,
     );
   }
   const lines = [...derived.lines, ...annualJournalLines(source.book, source.lines, yearInBook(source.book, taxYear))];

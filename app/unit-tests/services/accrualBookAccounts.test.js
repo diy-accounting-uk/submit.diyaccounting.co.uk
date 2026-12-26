@@ -39,9 +39,9 @@ function factValue(xhtml, localName) {
 }
 
 describe("micro-entity accounts from a book with an accrual and a prepayment", () => {
-  test("the book is saved at diya-gl/4 and its journals carry the reversal date", () => {
+  test("the book opens at diya-gl/5 and its journals carry the reversal date", () => {
     const { book, lines } = session(ACCRUALS_BOOK);
-    expect(book.documentInfo["diya-gl:formatVersion"]).toBe("diya-gl/4");
+    expect(book.documentInfo["diya-gl:formatVersion"]).toBe("diya-gl/5");
     const marked = lines.filter((line) => line["diya-gl:reverseOn"]);
     expect(marked.map((line) => line["diya-gl:reverseOn"])).toEqual(["2026-04-01", "2026-04-01", "2026-04-01", "2026-04-01"]);
   });

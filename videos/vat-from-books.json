@@ -176,6 +176,7 @@
           "action": "dropFile",
           "target": "#booksImportDrop",
           "file": "videos/books/brickwork-pro-ltd-vat.json",
+          "vatNumber": "{{hmrcVatNumber}}",
           "caption": "Drop your DIYA-GL book on the form.",
           "headline": "Drop your book",
           "keyWord": "book",
@@ -205,7 +206,7 @@
           "dwellMs": 500,
           "caption": "Box 1 is the VAT due on the period's sales.",
           "headline": "Box 1 from the book",
-          "keyWord": "sales",
+          "keyWord": "1",
           "instruction": "Check box 1, the VAT due on sales, against your book."
         },
         {
@@ -214,7 +215,7 @@
           "dwellMs": 500,
           "caption": "Box 4 is the VAT reclaimed on purchases.",
           "headline": "Box 4 from the book",
-          "keyWord": "reclaimed",
+          "keyWord": "4",
           "instruction": "Check box 4, the VAT you reclaim on purchases, against your book."
         },
         {
@@ -223,7 +224,7 @@
           "dwellMs": 500,
           "caption": "Boxes 6 and 7 total sales and purchases.",
           "headline": "Boxes 6 and 7",
-          "keyWord": "purchases",
+          "keyWord": "Boxes",
           "instruction": "Check box 6, total sales, and box 7, total purchases, both excluding VAT."
         },
         {
@@ -241,7 +242,7 @@
           "dwellMs": 800,
           "caption": "The boxes come from your records and cannot be typed (HMRC VAT Notice 700/22, section 3.2.1).",
           "headline": "From your DIYA-GL book",
-          "keyWord": "records",
+          "keyWord": "book",
           "instruction": "Check the line under the boxes: it names the DIYA-GL book they came from. The boxes are read-only; to change a figure, follow the link under that line to your DIYA-GL book."
         },
         {

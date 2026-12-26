@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildNewBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-new-book.js";
+import { ACCOUNT_CODES } from "@diy-accounting-uk/diya-gl/dist/app/lib/account-codes.js";
 import { readBookSource } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
 import { TOOLS as DIYA_GL_TOOLS } from "@diy-accounting-uk/diya-gl/dist/app/lib/mcp/diya-gl-tools.js";
 import { PRODUCTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
@@ -25,6 +26,7 @@ import {
   STALE_BOOK_MESSAGE,
   nextEntryNumber,
 } from "../lib/hosted-write-tools.js";
+import { handleMcpRequest } from "../lib/http.js";
 import { createServer } from "../lib/server.js";
 import JSZip from "jszip";
 import { fakeBookStore } from "./helpers/fake-book-store.js";
@@ -47,7 +49,7 @@ async function openSavedBook(store, bookId = "11111111-2222-4333-8444-5555555555
 const SALE = {
   entryNumber: "TXN-9001",
   postingDate: "2025-06-15",
-  accountMainID: "4000",
+  accountMainID: "sales-product-a",
   amount: 1200,
   documentType: "invoice",
   documentReference: "INV-9001",
@@ -134,7 +136,9 @@ describe("the hosted write tools", () => {
     expect(inputOf("add_sale_line").safeParse({ ...SALE, taxCode: "X" }).success).toBe(false);
     expect(inputOf("add_sale_line").safeParse({ ...SALE, amount: "1200" }).success).toBe(false);
     expect(inputOf("add_sale_line").safeParse({ postingDate: "2025-06-15", amount: 1 }).success).toBe(false);
-    expect(inputOf("add_bank_line").safeParse({ postingDate: "2025-06-15", accountMainID: "4000", amount: 5 }).success).toBe(false);
+    expect(inputOf("add_bank_line").safeParse({ postingDate: "2025-06-15", accountMainID: "sales-product-a", amount: 5 }).success).toBe(
+      false,
+    );
     expect(Object.keys(HOSTED_WRITE_OVERRIDES.add_payroll_line.inputSchema)).not.toContain("amount");
     expect(inputOf("change_line").safeParse({ entryNumber: "TXN-1", amount: -1 }).success).toBe(false);
     expect(inputOf("set_dividend").safeParse({ boardMeetingDate: "2025-06-30" }).success).toBe(false);
@@ -187,16 +191,16 @@ describe("the hosted write tools", () => {
     await HOSTED_WRITE_OVERRIDES.add_bank_line.handler(session, {
       entryNumber: "TXN-9002",
       postingDate: "2025-06-20",
-      accountMainID: "1200",
+      accountMainID: "current-account",
       amount: 300,
       debitCreditCode: "D",
-      bankAccountID: "1200",
+      bankAccountID: "current-account",
       bankCode: "DR",
       detailComment: "Acme Ltd",
     });
 
     const added = session.lines.find((line) => line.entryNumber === "TXN-9002");
-    expect(added).toMatchObject({ "sourceJournalID": "bank", "diya-gl:bankCode": "DR", "diya-gl:bankAccountID": "1200" });
+    expect(added).toMatchObject({ "sourceJournalID": "bank", "diya-gl:bankCode": "DR", "diya-gl:bankAccountID": "current-account" });
     expect(added).not.toHaveProperty("bankCode");
     expect(added).not.toHaveProperty("bankAccountID");
   });
@@ -239,7 +243,7 @@ describe("the hosted write tools", () => {
       "add_purchase_line",
       {
         postingDate: "2025-06-16",
-        accountMainID: "5000",
+        accountMainID: "stock-and-materials",
         amount: 240,
         documentType: "invoice",
         detailComment: "Supplier Ltd",
@@ -249,7 +253,14 @@ describe("the hosted write tools", () => {
     ],
     [
       "add_bank_line",
-      { postingDate: "2025-06-20", accountMainID: "1200", amount: 300, debitCreditCode: "D", bankAccountID: "1200", bankCode: "DR" },
+      {
+        postingDate: "2025-06-20",
+        accountMainID: "current-account",
+        amount: 300,
+        debitCreditCode: "D",
+        bankAccountID: "current-account",
+        bankCode: "DR",
+      },
     ],
   ]) {
     it(`${tool} gives a line with no entry number the next free one and names it in the answer`, async () => {
@@ -386,14 +397,14 @@ describe("the hosted write tools", () => {
     entryType: "adjusting",
     postingDate: "2026-03-31",
     lines: [
-      { entryNumber: "TXN-9101", accountMainID: "5700", debitCreditCode: "D", amount: 600 },
-      { entryNumber: "TXN-9102", accountMainID: "2350", debitCreditCode: "C", amount: 600 },
+      { entryNumber: "TXN-9101", accountMainID: "insurance", debitCreditCode: "D", amount: 600 },
+      { entryNumber: "TXN-9102", accountMainID: "accruals-and-deferred-income", debitCreditCode: "C", amount: 600 },
     ],
   };
 
   async function openSavedBookWithAccrualsAccount() {
     const session = await openSavedBook(store);
-    session.book.accounts.liabilities["2350"] = { accountMainDescription: "Accruals and deferred income" };
+    session.book.accounts.liabilities["accruals-and-deferred-income"] = { accountMainDescription: "Accruals and deferred income" };
     return session;
   }
 
@@ -431,7 +442,7 @@ describe("the hosted write tools", () => {
     await expect(
       HOSTED_WRITE_OVERRIDES.add_journal_entry.handler(session, {
         ...ACCRUAL,
-        lines: [ACCRUAL.lines[0], { ...ACCRUAL.lines[1], accountMainID: "1200" }],
+        lines: [ACCRUAL.lines[0], { ...ACCRUAL.lines[1], accountMainID: "current-account" }],
       }),
     ).rejects.toThrow(/the bank workbook gives that account its figure/);
     expect(store.calls.filter((call) => call.method === "PUT")).toHaveLength(0);
@@ -657,16 +668,60 @@ describe("the hosted write tools", () => {
     expect(inputOf("reverse_entry").safeParse({ entryNumber: "TXN-1" }).success).toBe(false);
   });
 
+  it.each([
+    ["add_sale_line", { ...SALE, accountMainID: "4000" }],
+    ["add_purchase_line", { ...SALE, accountMainID: "5000" }],
+    ["add_journal_entry", { ...ACCRUAL, lines: [ACCRUAL.lines[0], { ...ACCRUAL.lines[1], accountMainID: "2350" }] }],
+    ["import_statement", { bankAccountID: "1200", base64: "x" }],
+    ["set_statement_balance", { account: "1200", date: "2025-06-30", balance: 10 }],
+  ])("%s refuses an account that the book does not have, names the chart tool, and saves nothing", async (tool, params) => {
+    const session = await openSavedBook(store);
+    await expect(HOSTED_WRITE_OVERRIDES[tool].handler(session, params)).rejects.toThrow(
+      /^The open DIYA-GL book has no account "\d{4}"\. .* call the chart tool/,
+    );
+    expect(store.calls.filter((call) => call.method === "PUT")).toHaveLength(0);
+  });
+
+  it("the hosted tools name each account by an id that a chart has, and by no number", () => {
+    const names = new Set(Object.values(ACCOUNT_CODES).flatMap((accounts) => accounts.map(({ longCode }) => longCode)));
+    const said = hostedToolNames("ci").flatMap((name) => {
+      const { description, inputSchema } = HOSTED_OVERRIDES[name] ?? BOOK_READ_TOOLS[name] ?? {};
+      return description ? [`${description} ${JSON.stringify(z.toJSONSchema(z.object(inputSchema)))}`] : [];
+    });
+    expect(said.length).toBeGreaterThan(20);
+    for (const id of [
+      "current-account",
+      "trade-debtors",
+      "rent-and-rates",
+      "accruals-and-deferred-income",
+      "prepayments-and-accrued-income",
+    ]) {
+      expect([...names], id).toContain(id);
+      expect(said.join(" "), id).toContain(id);
+    }
+    for (const words of said) {
+      expect(words).not.toMatch(/\(\d{4}\)|\d{4} to \d{4}|\d{4}=|(?:account|such as|for example) \(?[1-6]\d{3}\b/);
+    }
+  });
+
   it("set_statement_balance records a bank account's statement balance, replacing the same day's, and changes no line", async () => {
     const session = await openSavedBook(store);
     const lines = session.lines;
 
-    await HOSTED_WRITE_OVERRIDES.set_statement_balance.handler(session, { account: "1200", date: "2025-06-30", balance: 1000 });
-    await HOSTED_WRITE_OVERRIDES.set_statement_balance.handler(session, { account: "1200", date: "2025-05-31", balance: -250.5 });
-    await HOSTED_WRITE_OVERRIDES.set_statement_balance.handler(session, { account: "1200", date: "2025-06-30", balance: 3412.5 });
+    await HOSTED_WRITE_OVERRIDES.set_statement_balance.handler(session, { account: "current-account", date: "2025-06-30", balance: 1000 });
+    await HOSTED_WRITE_OVERRIDES.set_statement_balance.handler(session, {
+      account: "current-account",
+      date: "2025-05-31",
+      balance: -250.5,
+    });
+    await HOSTED_WRITE_OVERRIDES.set_statement_balance.handler(session, {
+      account: "current-account",
+      date: "2025-06-30",
+      balance: 3412.5,
+    });
 
     expect(session.book["diya-gl:statementBalances"]).toEqual({
-      1200: [
+      "current-account": [
         { date: "2025-05-31", balance: -250.5 },
         { date: "2025-06-30", balance: 3412.5 },
       ],
@@ -688,7 +743,7 @@ describe("the hosted write tools", () => {
     const book = session.book;
 
     await expect(
-      HOSTED_WRITE_OVERRIDES.set_statement_balance.handler(session, { account: "4000", date: "2025-06-30", balance: 10 }),
+      HOSTED_WRITE_OVERRIDES.set_statement_balance.handler(session, { account: "sales-product-a", date: "2025-06-30", balance: 10 }),
     ).rejects.toThrow(/bank account declared in the book's own chart/);
     expect(store.calls.filter((call) => call.method === "PUT")).toHaveLength(0);
     expect(session.book).toBe(book);
@@ -763,6 +818,72 @@ describe("the hosted write tools", () => {
     expect(answer.movedFigures.length).toBeGreaterThan(0);
     const restored = await readBookSource(Buffer.from(put.body.zipBase64, "base64"), "b.zip", { products: PRODUCTS });
     expect(restored.lines).toHaveLength(original);
+  });
+
+  // A sale of £1,330 and the receipt that a confirmed match settles it with.
+  async function openBookWithASettledSale() {
+    const session = await openSavedBook(store);
+    await addSale(session, { ...SALE, amount: 1330 });
+    const receipt = {
+      "entryNumber": "TXN-9002",
+      "sourceJournalID": "bank",
+      "postingDate": "2025-06-20",
+      "accountMainID": "current-account",
+      "diya-gl:bankAccountID": "current-account",
+      "diya-gl:bankCode": "DR",
+      "debitCreditCode": "D",
+      "amount": 1330,
+      "documentType": "bank-statement",
+      "documentReference": "BNK-9002",
+      "detailComment": "Acme Ltd",
+      "taxCode": "OS",
+      "taxRate": 0,
+      "diya-gl:settlesEntry": { state: "confirmed", entries: [{ entryNumber: SALE.entryNumber, amount: 1330 }] },
+    };
+    session.lines = [...session.lines, receipt];
+    const { bookId, clientId } = session.cloud;
+    await saveBook(session, { cloud: true, bookId, clientId });
+    store.calls.length = 0;
+    return session;
+  }
+
+  const answerOf = async (session, name, args) => {
+    const response = await handleMcpRequest(
+      new Request(`${BASE}/mcp`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "accept": "application/json, text/event-stream" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } }),
+      }),
+      { session, toolNames: hostedToolNames("prod"), overrides: HOSTED_OVERRIDES },
+    );
+    return (await response.json()).result;
+  };
+
+  it("an edit after which the saved book would not open is refused in words a person can use, and undo_book_change works after it", async () => {
+    const session = await openBookWithASettledSale();
+    const { book, lines, cloud } = session;
+
+    const refused = await answerOf(session, "change_line", { entryNumber: SALE.entryNumber, amount: 1 });
+
+    expect(refused.isError).toBe(true);
+    const [{ text }] = refused.content;
+    expect(text).toMatch(/^Refused, because the saved DIYA-GL book would not open again\. TXN-9001 is £1\.00 but .* £1,330\.00 of it\./);
+    expect(text).toMatch(/TXN-9002, the payment of £1,330\.00 on 20 June 2025, settles TXN-9001: take its match off first, /);
+    expect(text).toMatch(/Nothing was saved, and the DIYA-GL book is as it was\. .* at https:\/\/\S+ and work on it there\.$/);
+    expect(text).not.toMatch(/clearMatch|changeLineAmount|diya-gl:|edits\[/);
+    expect(store.calls.filter((call) => call.method === "PUT")).toHaveLength(0);
+    expect([session.book, session.lines, session.cloud]).toEqual([book, lines, cloud]);
+
+    const undone = await answerOf(session, "undo_book_change", {});
+    expect(undone.isError, JSON.stringify(undone.content)).toBeFalsy();
+    expect(undone.structuredContent).toMatchObject({ restoredVersion: 2, previousVersion: 3, version: 4, lineCount: lines.length - 1 });
+  });
+
+  it("an edit is in the book's history under the tool's name, by the connector", async () => {
+    const session = await openSavedBook(store);
+    await addSale(session);
+    const { events } = await HISTORY_TOOL.handler({ book: null, lines: null }, { book: session.book, lines: session.lines });
+    expect(events.at(-1)).toMatchObject({ op: "addSaleLine", tool: "add_sale_line", via: "hosted-mcp", by: "DIY Accounting Submit MCP" });
   });
 
   it.each(["bst", "se", "taxi"])("a new %s book that states no tax rates is saved, changed and taken back", async (product) => {
@@ -854,7 +975,7 @@ describe("the hosted write tools", () => {
     const before = session.lines.length;
 
     const answer = await HOSTED_WRITE_OVERRIDES.import_statement.handler(session, {
-      bankAccountID: "1200",
+      bankAccountID: "current-account",
       dateOrder: "dmy",
       base64: asBase64(STATEMENT_CSV),
       fileName: "march.csv",
@@ -875,7 +996,7 @@ describe("the hosted write tools", () => {
     expect(saved.book["diya-gl:importLog"]).toEqual([
       expect.objectContaining({ importID: "IMP-0001", fileName: "march.csv", format: "csv", accepted: true, rowCount: 2 }),
     ]);
-    const { events } = HISTORY_TOOL.handler({ book: null, lines: null }, { book: saved.book, lines: saved.lines });
+    const { events } = await HISTORY_TOOL.handler({ book: null, lines: null }, { book: saved.book, lines: saved.lines });
     expect(events.at(-1)).toMatchObject({ op: "importStatement", tool: "import_statement", via: "hosted-mcp" });
   });
 
@@ -884,7 +1005,7 @@ describe("the hosted write tools", () => {
     const before = session.lines.length;
 
     const answer = await HOSTED_WRITE_OVERRIDES.import_statement.handler(session, {
-      bankAccountID: "1200",
+      bankAccountID: "current-account",
       dateOrder: "dmy",
       base64: asBase64(STATEMENT_CSV),
       closingBalance: 9999,
@@ -900,14 +1021,14 @@ describe("the hosted write tools", () => {
   it("import_statement leaves out the rows a statement read before put in the book, and names the repeat", async () => {
     const session = await openSavedBook(store);
     await HOSTED_WRITE_OVERRIDES.import_statement.handler(session, {
-      bankAccountID: "1200",
+      bankAccountID: "current-account",
       dateOrder: "dmy",
       base64: asBase64(STATEMENT_CSV),
     });
     const after = session.lines.length;
 
     const again = await HOSTED_WRITE_OVERRIDES.import_statement.handler(session, {
-      bankAccountID: "1200",
+      bankAccountID: "current-account",
       dateOrder: "dmy",
       base64: asBase64(STATEMENT_CSV),
     });
@@ -927,7 +1048,7 @@ describe("the hosted write tools", () => {
     ]);
 
     const answer = await HOSTED_WRITE_OVERRIDES.import_statement.handler(session, {
-      bankAccountID: "1200",
+      bankAccountID: "current-account",
       dateOrder: "dmy",
       base64: workbook.toString("base64"),
       fileName: "march.xlsx",
@@ -944,7 +1065,11 @@ describe("the hosted write tools", () => {
       String(url) === fileUrl ? new Response(STATEMENT_CSV, { status: 200 }) : store.fetch(url, init),
     );
 
-    const answer = await HOSTED_WRITE_OVERRIDES.import_statement.handler(session, { bankAccountID: "1200", dateOrder: "dmy", fileUrl });
+    const answer = await HOSTED_WRITE_OVERRIDES.import_statement.handler(session, {
+      bankAccountID: "current-account",
+      dateOrder: "dmy",
+      fileUrl,
+    });
 
     expect(answer.accepted).toBe(true);
   });
@@ -954,7 +1079,7 @@ describe("the hosted write tools", () => {
     const before = session.lines.length;
 
     const answer = await HOSTED_WRITE_OVERRIDES.import_statement.handler(session, {
-      bankAccountID: "1200",
+      bankAccountID: "current-account",
       base64: asBase64(STATEMENT_CSV),
     });
 
@@ -973,7 +1098,7 @@ describe("the hosted write tools", () => {
     const read = (text, more = {}) =>
       HOSTED_WRITE_OVERRIDES.import_statement.handler(
         session,
-        inputOf("import_statement").parse({ bankAccountID: "1200", dateOrder: "dmy", base64: asBase64(text), ...more }),
+        inputOf("import_statement").parse({ bankAccountID: "current-account", dateOrder: "dmy", base64: asBase64(text), ...more }),
       );
     await read(STATEMENT_CSV);
     const before = session.lines.length;
@@ -990,7 +1115,7 @@ describe("the hosted write tools", () => {
 
   it("import_statement refuses a link that is not https to a named host, and a call with both or neither file inputs, and saves nothing", async () => {
     const session = await openSavedBook(store);
-    const refuse = (params) => HOSTED_WRITE_OVERRIDES.import_statement.handler(session, { bankAccountID: "1200", ...params });
+    const refuse = (params) => HOSTED_WRITE_OVERRIDES.import_statement.handler(session, { bankAccountID: "current-account", ...params });
 
     for (const fileUrl of [
       "http://files.example.com/a.csv",
@@ -1007,7 +1132,7 @@ describe("the hosted write tools", () => {
 
   it("import_statement offers the formats the hosted server reads, and no PDF or photo", () => {
     expect(HOSTED_STATEMENT_FORMATS).toEqual(["csv", "xlsx", "ofx", "qif", "camt053", "mt940"]);
-    expect(inputOf("import_statement").safeParse({ bankAccountID: "1200", base64: "x", format: "pdf" }).success).toBe(false);
+    expect(inputOf("import_statement").safeParse({ bankAccountID: "current-account", base64: "x", format: "pdf" }).success).toBe(false);
   });
 
   it("upload_book_link answers the upload page on the public address and makes no call", () => {

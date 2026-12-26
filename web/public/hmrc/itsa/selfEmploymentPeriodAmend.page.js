@@ -306,6 +306,7 @@ async function handleLoadCurrentTotal() {
 function readAmendData(source, fillSource) {
   const expenses = window.selfEmploymentExpenses.buildPeriodExpenses((id) => source[id], window.parseMoneyInput);
   if (expenses.problem) throw new Error(expenses.problem);
+  const other = window.parseMoneyInput(source.otherIncome);
   const taxTakenOffTradingIncome = window.parseMoneyInput(source.taxTakenOffTradingIncome);
   return {
     nino: (source.nino || "").replace(/\s+/g, "").toUpperCase(),
@@ -316,7 +317,7 @@ function readAmendData(source, fillSource) {
     ...(source.periodEndDate ? { periodStartDate: fillSource?.periodStart, periodEndDate: source.periodEndDate } : {}),
     periodIncome: {
       turnover: window.parseMoneyInput(source.turnover) ?? 0,
-      other: window.parseMoneyInput(source.otherIncome) ?? 0,
+      ...(other === null ? {} : { other }),
       ...(taxTakenOffTradingIncome === null ? {} : { taxTakenOffTradingIncome }),
     },
     periodExpenses: expenses.periodExpenses,

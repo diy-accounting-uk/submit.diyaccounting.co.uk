@@ -252,7 +252,7 @@ test.describe("books import on the micro-entity accounts page", () => {
     await expect(page.locator("#booksImportStatus")).toContainText("The book's previous year is last year's, rolled forward.", {
       timeout: 60_000,
     });
-    await expect(page.locator("#priorCapitalAndReserves")).toHaveValue("306627");
+    await expect(page.locator("#priorCapitalAndReserves")).toHaveValue("304083");
     await expect(page.locator("#averageEmployeesPriorYear")).toHaveValue("3");
   });
 
@@ -395,8 +395,8 @@ test.describe("books import of the small company prior year", () => {
     await expect(page.locator("#priorCostOfSales")).toHaveValue("18787");
     await expect(page.locator("#priorAdministrativeExpenses")).toHaveValue("153625");
     await expect(page.locator("#priorInterestReceivable")).toHaveValue("275");
-    await expect(page.locator("#priorTax")).toHaveValue("28738");
-    await expect(page.locator("#priorProfitAndLossAccount")).toHaveValue("306527");
+    await expect(page.locator("#priorTax")).toHaveValue("31282");
+    await expect(page.locator("#priorProfitAndLossAccount")).toHaveValue("303983");
     await expect(page.locator("#averageEmployeesPriorYear")).toHaveValue("3");
     await expect(status).not.toContainText("Turnover; Cost of sales;");
   });

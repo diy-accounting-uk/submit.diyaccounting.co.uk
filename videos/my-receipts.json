@@ -132,7 +132,7 @@
           "waitFor": "#receiptsTable",
           "caption": "Every past submission is listed here, newest first.",
           "headline": "See every receipt",
-          "keyWord": "receipts",
+          "keyWord": "receipt",
           "instruction": "Open Receipts to see every past submission, newest first."
         },
         { "action": "callToAction" },

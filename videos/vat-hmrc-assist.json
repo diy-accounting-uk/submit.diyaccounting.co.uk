@@ -295,6 +295,7 @@
           "action": "dropFile",
           "target": "label[for='file-picker']",
           "file": "videos/books/brickwork-pro-se-vat-2026-27.json",
+          "vatNumber": "{{hmrcVatNumber}}",
           "instruction": "Choose a file and pick your DIYA-GL book."
         },
         {
@@ -368,14 +369,12 @@
           "note": "The simulator holds a quarter of the DIYA-GL book's year open; HMRC Assist checks only an open period."
         },
         {
-          "action": "type",
-          "target": "#vatNumber",
-          "text": "{{hmrcVatNumber}}",
-          "clear": true,
-          "caption": "Type the VAT registration number again in this tab.",
+          "action": "point",
+          "target": "#vatNumberNote",
+          "dwellMs": 800,
+          "caption": "The VAT registration number comes from your DIYA-GL book too.",
           "headline": "Your VAT number",
-          "keyWord": "number",
-          "instruction": "Enter your VAT registration number on the form that opened."
+          "keyWord": "number"
         },
         {
           "action": "hold",
@@ -406,7 +405,7 @@
       "steps": [
         {
           "action": "click",
-          "target": "#connectHmrcBtn",
+          "target": "#handoffArrivalConnect",
           "expectsNavigation": true,
           "caption": "The new tab asks HMRC for access once more.",
           "headline": "Ask HMRC again",

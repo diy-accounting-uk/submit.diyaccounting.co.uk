@@ -432,9 +432,9 @@
           "until": "#periodViewResults",
           "label": "Waiting for HMRC",
           "timeoutMs": 60000,
-          "caption": "Rental income, other income and repairs, year to date.",
-          "headline": "Rent and expenses",
-          "keyWord": "Rent",
+          "caption": "HMRC's sandbox answers with sample figures, not the ones just filed.",
+          "headline": "The sandbox's sample figures",
+          "keyWord": "sample",
           "instruction": "Choose Retrieve period summary, then read the rental income, other income and repairs for the year to date.",
           "scrollTo": "#periodViewResults"
         },
@@ -639,7 +639,7 @@
         {
           "action": "click",
           "target": "#loadBtn",
-          "caption": "Load what HMRC already holds for the year.",
+          "caption": "Load what HMRC holds for the year. Its sandbox holds sample claims.",
           "headline": "Load the year so far",
           "keyWord": "Load",
           "instruction": "Choose Load annual submission."
@@ -705,7 +705,7 @@
           "dwellMs": 900,
           "caption": "The adjustments and allowances for the year, each with its account.",
           "headline": "The year's figures",
-          "keyWord": "year",
+          "keyWord": "figures",
           "instruction": "Check each adjustment and allowance."
         },
         {

@@ -13,6 +13,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { parse as parseToml } from "smol-toml";
 
+import { isOnChart } from "@diy-accounting-uk/diya-gl/dist/app/lib/account-codes.js";
 import { applyCellWrites } from "@diy-accounting-uk/diya-gl/dist/app/lib/spreadsheet-runner.js";
 
 import { validateBook, validateLines } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-schema.js";
@@ -66,8 +67,8 @@ describe("bookFromWorkbookSet", () => {
     expect(book.members.length).toBeGreaterThan(0);
     expect(book.dividends.length).toBeGreaterThan(0);
 
-    for (const code of Object.keys(book.accounts.sales)) expect(code).toMatch(/^\d{4}$/);
-    for (const code of Object.keys(book.accounts.purchases)) expect(code).toMatch(/^\d{4}$/);
+    for (const code of Object.keys(book.accounts.sales)) expect(isOnChart("ltd", code), code).toBe(true);
+    for (const code of Object.keys(book.accounts.purchases)) expect(isOnChart("ltd", code), code).toBe(true);
   }, 30_000);
 
   it("restores the leading zero the OpenAccounts company-number cell drops", async () => {
@@ -106,18 +107,18 @@ const DIYA_OPENING_BOOK = {
   documentInfo: { periodCoveredStart: "2026-04-01" },
   accounts: {
     bank: {
-      1200: { accountMainDescription: "Current account", accountType: "bank" },
-      1210: { accountMainDescription: "Savings account", accountType: "bank" },
-      1220: { accountMainDescription: "Cash account", accountType: "bank" },
-      1230: { accountMainDescription: "Credit card account", accountType: "bank" },
+      "current-account": { accountMainDescription: "Current account", accountType: "bank" },
+      "savings-account": { accountMainDescription: "Savings account", accountType: "bank" },
+      "cash-account": { accountMainDescription: "Cash account", accountType: "bank" },
+      "credit-card-account": { accountMainDescription: "Credit card account", accountType: "bank" },
     },
     capital: {
-      3000: { accountMainDescription: "Share capital" },
-      3100: { accountMainDescription: "Retained earnings" },
-      3200: { accountMainDescription: "Dividends due" },
+      "share-capital": { accountMainDescription: "Share capital" },
+      "retained-earnings": { accountMainDescription: "Retained earnings" },
+      "dividends": { accountMainDescription: "Dividends due" },
     },
     liabilities: {
-      2300: { accountMainDescription: "Corporation Tax liability" },
+      "corporation-tax-liability": { accountMainDescription: "Corporation Tax liability" },
     },
   },
   openingBalances: {
@@ -126,7 +127,7 @@ const DIYA_OPENING_BOOK = {
     directorsLoan: -443.29,
     shareCapital: 100.0,
     retainedEarnings: 58.5,
-    bankAccounts: { 1200: 903.18, 1210: 246.82, 1220: 94.27, 1230: 136.47 },
+    bankAccounts: { "current-account": 903.18, "savings-account": 246.82, "cash-account": 94.27, "credit-card-account": 136.47 },
   },
 };
 
@@ -141,28 +142,28 @@ describe("openingJournalLines", () => {
       expect(line.documentReference).toMatch(/^OB-/);
     }
 
-    const bank1200 = lines.find((line) => line.accountMainID === "1200");
-    expect(bank1200).toMatchObject({ amount: 903.18, debitCreditCode: "D" });
+    const currentAccount = lines.find((line) => line.accountMainID === "current-account");
+    expect(currentAccount).toMatchObject({ amount: 903.18, debitCreditCode: "D" });
 
-    const corporationTax = lines.find((line) => line.accountMainID === "2300");
+    const corporationTax = lines.find((line) => line.accountMainID === "corporation-tax-liability");
     expect(corporationTax).toMatchObject({ amount: 717.06, debitCreditCode: "C" });
   });
 
   it("flips a balance sitting on the opposite of its account's normal side", () => {
     const { lines } = openingJournalLines(DIYA_OPENING_BOOK);
-    const directorsLoan = lines.find((line) => line.accountMainID === "2500");
-    // directorsLoan is normally a credit (2500 is a liability); a negative
+    const directorsLoan = lines.find((line) => line.accountMainID === "directors-loan-account");
+    // directorsLoan is normally a credit (it is a liability); a negative
     // figure means the director owed the company, so this balance sits on
     // the debit side instead.
     expect(directorsLoan).toMatchObject({ amount: 443.29, debitCreditCode: "D" });
   });
 
   it("declares an account book.toml does not already carry, from the fixed account map", () => {
-    expect(DIYA_OPENING_BOOK.accounts.liabilities["2500"]).toBeUndefined();
+    expect(DIYA_OPENING_BOOK.accounts.liabilities["directors-loan-account"]).toBeUndefined();
     const { book } = openingJournalLines(DIYA_OPENING_BOOK);
-    expect(book.accounts.liabilities["2500"]).toMatchObject({ accountMainDescription: "Directors loan" });
+    expect(book.accounts.liabilities["directors-loan-account"]).toMatchObject({ accountMainDescription: "Directors loan" });
     // The input book is not mutated.
-    expect(DIYA_OPENING_BOOK.accounts.liabilities["2500"]).toBeUndefined();
+    expect(DIYA_OPENING_BOOK.accounts.liabilities["directors-loan-account"]).toBeUndefined();
   });
 
   it("emits lines that validate against the diya-gl lines schema and the declared book", () => {
@@ -182,12 +183,43 @@ describe("openingJournalLines", () => {
   });
 });
 
+describe("the opening lines of a DIYA-GL book with every account", () => {
+  const FIXTURES = new URL("./fixtures/", import.meta.url).pathname;
+  const savedBook = (name) => parseToml(readFileSync(join(FIXTURES, name, "book.toml"), "utf8"));
+  const openingBalances = (bankAccounts) => ({ stock: 100, vatDue: 40, shareCapital: 10, retainedEarnings: 60, bankAccounts });
+  const inNumbers = { ...savedBook("every-account-ltd"), openingBalances: openingBalances({ 1200: 5, 1230: 5 }) };
+  const inLongCodes = {
+    ...savedBook("every-account-ltd-long-codes"),
+    openingBalances: openingBalances({ "current-account": 5, "credit-card-account": 5 }),
+  };
+
+  it("post to the accounts that the book declares, and declare no account beside them", () => {
+    const { book, lines } = openingJournalLines(inLongCodes);
+    expect(book.accounts).toEqual(inLongCodes.accounts);
+    expect(lines.map((line) => line.accountMainID)).toEqual([
+      "stock",
+      "vat-liability",
+      "share-capital",
+      "retained-earnings",
+      "current-account",
+      "credit-card-account",
+    ]);
+  });
+
+  it("are the same for the book in numbers", () => {
+    const numbered = openingJournalLines(inNumbers);
+    expect(numbered).toEqual(openingJournalLines(inLongCodes));
+    expect(openingBankBalanceLines(inNumbers)).toEqual(openingBankBalanceLines(inLongCodes));
+    expect(numbered.book.documentInfo["diya-gl:formatVersion"]).toBe("diya-gl/5");
+  });
+});
+
 describe("openingBankBalanceLines", () => {
   it("emits one BC-coded bank line per opening bank balance, dated the period's first day", () => {
     const lines = openingBankBalanceLines(DIYA_OPENING_BOOK);
 
     expect(lines).toHaveLength(4);
-    const current = lines.find((line) => line.accountMainID === "1200");
+    const current = lines.find((line) => line.accountMainID === "current-account");
     expect(current).toMatchObject({ sourceJournalID: "bank", postingDate: "2026-04-01", amount: 903.18 });
   });
 
@@ -203,7 +235,12 @@ describe("openingBankBalanceLines", () => {
   it("carries each account's opening figure from book.openingBalances.bankAccounts", () => {
     const lines = openingBankBalanceLines(DIYA_OPENING_BOOK);
     const byAccount = Object.fromEntries(lines.map((line) => [line.accountMainID, line.amount]));
-    expect(byAccount).toEqual({ 1200: 903.18, 1210: 246.82, 1220: 94.27, 1230: 136.47 });
+    expect(byAccount).toEqual({
+      "current-account": 903.18,
+      "savings-account": 246.82,
+      "cash-account": 94.27,
+      "credit-card-account": 136.47,
+    });
   });
 
   it("emits lines that validate against the diya-gl lines schema", () => {
@@ -214,7 +251,7 @@ describe("openingBankBalanceLines", () => {
   });
 
   it("requires documentInfo.periodCoveredStart", () => {
-    expect(() => openingBankBalanceLines({ openingBalances: { bankAccounts: { 1200: 1 } } })).toThrow(/periodCoveredStart/);
+    expect(() => openingBankBalanceLines({ openingBalances: { bankAccounts: { "current-account": 1 } } })).toThrow(/periodCoveredStart/);
   });
 });
 
@@ -259,7 +296,7 @@ describe.skipIf(!existsSync(CLOSING_SET_2025_2026))("openingBalancesFromClosingS
       shareCapital: 100,
       retainedEarnings: 15.9,
       tradeDebtors: 0.02,
-      bankAccounts: { 1200: 614.52, 1210: 247.01, 1220: 80.08, 1230: 136.47 },
+      bankAccounts: { "current-account": 614.52, "savings-account": 247.01, "cash-account": 80.08, "credit-card-account": 136.47 },
     });
   });
 

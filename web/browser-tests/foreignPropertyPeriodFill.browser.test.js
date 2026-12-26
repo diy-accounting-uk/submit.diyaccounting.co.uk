@@ -27,12 +27,12 @@ const DETAILS_API = "/api/v1/hmrc/itsa/foreign-property/details";
 const SCREENSHOT_DIR = path.join(process.cwd(), "target/browser-test-results/foreign-property-fill");
 const FIRST_QUARTER = { taxYear: "2025-26", fromDate: "2025-04-06", toDate: "2025-07-05" };
 const LINES = [
-  posting("4150", 700, "NICE"),
-  posting("4150", 300, "LYON"),
-  posting("6551", 80.5, "NICE"),
-  posting("6556", 20, "LYON"),
-  posting("6553", 5, "NICE"),
-  posting("4150", 50, "MALAGA"),
+  posting("foreign-property-rents-and-other-receipts", 700, "NICE"),
+  posting("foreign-property-rents-and-other-receipts", 300, "LYON"),
+  posting("foreign-property-repairs-and-maintenance", 80.5, "NICE"),
+  posting("foreign-property-travel-expenses", 20, "LYON"),
+  posting("foreign-property-residential-finance-costs", 5, "NICE"),
+  posting("foreign-property-rents-and-other-receipts", 50, "MALAGA"),
 ];
 const HMRC_TOTAL = {
   fromDate: "2025-04-06",
@@ -203,7 +203,7 @@ test.describe("foreign property quarterly update from a DIYA-GL book", () => {
   test("sends one total of the expenses beside the residential finance costs, with one choice for every country", async ({ page }) => {
     const calls = await openForeignPage(page, "foreignPropertyPeriod.html", { answers: { [PERIOD_API]: {} } });
     await fillIdentity(page);
-    await fillFromForeignBook(page, { lines: [...LINES, posting("6551", 7, "MALAGA")] });
+    await fillFromForeignBook(page, { lines: [...LINES, posting("foreign-property-repairs-and-maintenance", 7, "MALAGA")] });
     await page.locator("#fp-1-broughtFwdResidentialFinancialCost").fill("130");
     await page.locator("#fp-expenseBasisTotal").check();
     await expect(page.locator("#fp-1-consolidatedExpenses")).toHaveValue("£100.50");
@@ -222,7 +222,10 @@ test.describe("foreign property quarterly update from a DIYA-GL book", () => {
     await openForeignPage(page, "foreignPropertyPeriod.html");
     await fillIdentity(page);
     await fillFromForeignBook(page, {
-      lines: [posting("4150", 1000, "NICE"), posting("4150", 400, "NICE", { entryNumber: "S-9", postingStatus: "proposed" })],
+      lines: [
+        posting("foreign-property-rents-and-other-receipts", 1000, "NICE"),
+        posting("foreign-property-rents-and-other-receipts", 400, "NICE", { entryNumber: "S-9", postingStatus: "proposed" }),
+      ],
     });
     await expect(page.locator("#fp-1-rentAmount")).toHaveValue("£1,000.00");
     await expect(status(page)).toContainText(
@@ -289,7 +292,9 @@ test.describe("foreign property quarterly update from a DIYA-GL book", () => {
   test("fills again for another period, and empties for another tax year", async ({ page }) => {
     const calls = await openForeignPage(page, "foreignPropertyPeriod.html", { answers: { [PERIOD_API]: {} } });
     await fillIdentity(page);
-    await fillFromForeignBook(page, { lines: [...LINES, posting("4150", 500, "NICE", { postingDate: "2025-08-01" })] });
+    await fillFromForeignBook(page, {
+      lines: [...LINES, posting("foreign-property-rents-and-other-receipts", 500, "NICE", { postingDate: "2025-08-01" })],
+    });
     await page.locator("#toDate").fill("2025-10-05");
     await page.locator("#toDate").blur();
     await expect(page.locator("#fp-1-rentAmount")).toHaveValue("£1,500.00");
@@ -303,7 +308,11 @@ test.describe("foreign property quarterly update from a DIYA-GL book", () => {
     const calls = await openForeignPage(page, "foreignPropertyPeriod.html", { answers: { [PERIOD_API]: {} } });
     await fillIdentity(page);
     await fillFromForeignBook(page, { lines: LINES });
-    await loadBook(page, foreignBook({ lines: [posting("4150", 5, undefined, { entryNumber: "S-1" })] }), "second.json");
+    await loadBook(
+      page,
+      foreignBook({ lines: [posting("foreign-property-rents-and-other-receipts", 5, undefined, { entryNumber: "S-1" })] }),
+      "second.json",
+    );
     await expect(status(page)).toContainText("These entries name no property: S-1 for R-1 of 1 May 2025.");
     await expect(page.locator("#fp-1")).toHaveCount(0);
     await expectNothingFiles(page, calls);
@@ -319,7 +328,10 @@ test.describe("foreign property quarterly update from a DIYA-GL book", () => {
   test("files nil for a period with no entry only when the person says so", async ({ page }) => {
     const calls = await openForeignPage(page, "foreignPropertyPeriod.html", { answers: { [PERIOD_API]: {} } });
     await fillIdentity(page);
-    await loadBook(page, foreignBook({ lines: [posting("4150", 700, "NICE", { postingDate: "2025-08-01" })] }));
+    await loadBook(
+      page,
+      foreignBook({ lines: [posting("foreign-property-rents-and-other-receipts", 700, "NICE", { postingDate: "2025-08-01" })] }),
+    );
     await expect(status(page)).toContainText("has no line for these figures from 6 April 2025 to 5 July 2025.");
     await expectNothingFiles(page, calls);
     await page.locator("#recordsNilConfirmed").check();
@@ -334,7 +346,11 @@ test.describe("foreign property quarterly update from a DIYA-GL book", () => {
   test("refuses last year's book and names the year that it covers", async ({ page }) => {
     await openForeignPage(page, "foreignPropertyPeriod.html");
     await fillIdentity(page);
-    await loadBook(page, foreignBook({ taxYear: "2024-25", lines: [posting("4150", 700, "NICE")] }), "last-year.json");
+    await loadBook(
+      page,
+      foreignBook({ taxYear: "2024-25", lines: [posting("foreign-property-rents-and-other-receipts", 700, "NICE")] }),
+      "last-year.json",
+    );
     await expect(status(page)).toContainText("last-year.json is a DIYA-GL book for 6 April 2024 to 5 April 2025");
   });
 
@@ -342,7 +358,9 @@ test.describe("foreign property quarterly update from a DIYA-GL book", () => {
     const calls = await openForeignPage(page, "foreignPropertyPeriod.html", { answers: { [PERIOD_API]: {} } });
     await fillIdentity(page, { taxYear: "2025-26" });
     await page.locator("#reportsAnnually").check();
-    await fillFromForeignBook(page, { lines: [...LINES, posting("4150", 500, "NICE", { postingDate: "2026-03-01" })] });
+    await fillFromForeignBook(page, {
+      lines: [...LINES, posting("foreign-property-rents-and-other-receipts", 500, "NICE", { postingDate: "2026-03-01" })],
+    });
     await fileFromCheckPage(page, "submitBtn");
     await expect(page.locator("#foreignPropertyPeriodResults h3")).toBeVisible();
     const { body } = writesOf(calls)[0];
@@ -354,7 +372,10 @@ test.describe("foreign property quarterly update from a DIYA-GL book", () => {
   test("keys the figures by HMRC's property ID from 2026-27, and says which property has none", async ({ page }) => {
     const calls = await openForeignPage(page, "foreignPropertyPeriod.html", { answers: { [PERIOD_API]: {} } });
     await fillIdentity(page, { taxYear: "2026-27", fromDate: "2026-04-06", toDate: "2026-07-05" });
-    const lines = [posting("4150", 700, "NICE"), posting("4150", 50, "MALAGA")];
+    const lines = [
+      posting("foreign-property-rents-and-other-receipts", 700, "NICE"),
+      posting("foreign-property-rents-and-other-receipts", 50, "MALAGA"),
+    ];
     await loadBook(page, foreignBook({ taxYear: "2026-27", lines, hmrcIds: { NICE: NICE_ID } }));
     await expect(status(page)).toContainText("Malaga villa has no HMRC property ID");
     await expect(status(page)).toContainText("The foreign property details page gives the ID");
@@ -374,7 +395,7 @@ test.describe("foreign property quarterly update from a DIYA-GL book", () => {
     await fillIdentity(page, { taxYear: "2024-25", fromDate: "2024-04-06", toDate: "2024-07-05" });
     await expect(page.locator("#fhlEea")).toContainText("Not from your records: type it here.");
     await page.locator("#fhl-rentAmount").fill("300");
-    await fillFromForeignBook(page, { taxYear: "2024-25", lines: [posting("6551", 80, "NICE")] });
+    await fillFromForeignBook(page, { taxYear: "2024-25", lines: [posting("foreign-property-repairs-and-maintenance", 80, "NICE")] });
     await fileFromCheckPage(page, "submitBtn");
     await expect(page.locator("#foreignPropertyPeriodResults h3")).toBeVisible();
     expect(writesOf(calls)[0]).toMatchObject({
@@ -466,7 +487,10 @@ test.describe("foreign property amendment from a DIYA-GL book", () => {
       foreignNonFhlProperty: [{ countryCode: "FRA", income: { rentIncome: { rentAmount: 1 } }, expenses: {} }],
     };
     const calls = await openAmend(page, held, "2024-25", "4557ecb5-fd32-48cc-81f5-e6acd1099f3c");
-    const lines = [posting("4150", 1000, "NICE"), posting("4150", 500, "NICE", { postingDate: "2024-08-01" })];
+    const lines = [
+      posting("foreign-property-rents-and-other-receipts", 1000, "NICE"),
+      posting("foreign-property-rents-and-other-receipts", 500, "NICE", { postingDate: "2024-08-01" }),
+    ];
     await loadBook(page, foreignBook({ taxYear: "2024-25", lines }));
     await expect(status(page)).toContainText("Load the period from HMRC first");
     await page.locator("#loadBtn").click();
@@ -485,7 +509,7 @@ test.describe("foreign property amendment from a DIYA-GL book", () => {
     const calls = await openAmend(page, held, "2024-25", "4557ecb5-fd32-48cc-81f5-e6acd1099f3c");
     await page.locator("#loadBtn").click();
     await expect(page.locator("#recordsSourceLine")).toBeVisible();
-    await fillFromForeignBook(page, { taxYear: "2024-25", lines: [posting("4150", 1000, "NICE")] });
+    await fillFromForeignBook(page, { taxYear: "2024-25", lines: [posting("foreign-property-rents-and-other-receipts", 1000, "NICE")] });
     await page.locator("#submissionId").fill("4557ecb5-fd32-48cc-81f5-e6acd1099f3d");
     await page.locator("#submissionId").blur();
     await expect(page.locator("#fp-1")).toHaveCount(0);

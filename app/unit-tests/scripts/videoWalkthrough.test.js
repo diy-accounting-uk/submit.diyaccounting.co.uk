@@ -78,6 +78,16 @@ describe("planWalkthrough", () => {
     expect(planWalkthrough({ script, timeline }).map((p) => p.scene)).toEqual(["form", "result"]);
   });
 
+  it("leaves out a scene that plays at full pace and says that the walkthrough does not have it", () => {
+    const notice = { id: "notice", chapter: "Home", steps: [{ action: "goto", caption: "A simulator.", headline: "A simulator" }] };
+    const timed = { steps: [step("notice", 0, 0, 5000), ...timeline.steps] };
+    const scenesWith = (walkthrough) =>
+      planWalkthrough({ script: { scenes: [{ ...notice, ...walkthrough }, ...script.scenes] }, timeline: timed }).map((p) => p.scene);
+    expect(scenesWith({ walkthrough: false })).toEqual(["form", "result"]);
+    expect(scenesWith({ walkthrough: true })).toEqual(["notice", "form", "result"]);
+    expect(scenesWith({})).toEqual(["notice", "form", "result"]);
+  });
+
   it("starts at the scene's first step, in whole seconds", () => {
     expect(planWalkthrough({ script, timeline })[0].startSeconds).toBe(1);
   });

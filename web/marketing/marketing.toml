@@ -273,6 +273,10 @@ hasDark = true
   id = "submit-ltd"
   name = "Limited company filings"
 
+  [[sections.products]]
+  id = "submit-affiliate"
+  name = "Affiliates"
+
   [[sections.sets]]
   id = "submit-vat-price"
   product = "submit-vat"
@@ -474,6 +478,146 @@ The site is built to WCAG 2.2 Level AA, and it works with screen readers and the
     file = "screens/submit-vat-spreadsheet/6-read-the-receipt.png"
     alt = "The receipt after a VAT return is sent: the form bundle number, the period and boxes 1 to 9"
     source = "the slide set POST_HOWTO_VAT of 2026-12-21 (private strategy/marketing), frames of the guide recording vat-from-excel-self-employed"
+
+  [[sections.sets]]
+  id = "submit-vat-phone"
+  product = "submit-vat"
+  title = "On your phone"
+  link = "https://submit.diyaccounting.co.uk/vat-return-from-a-spreadsheet.html"
+  emailSubject = "Send a VAT return from your spreadsheet, on your phone"
+
+    [sections.sets.image]
+    headline = "Your VAT return, on your phone"
+    subline = "From your spreadsheet to HMRC's receipt."
+
+    [sections.sets.posts]
+    headline = "Send a VAT return from your spreadsheet, on your phone"
+    short = "Your VAT spreadsheet is on your phone. Choose it in DIY Accounting Submit™, check the nine boxes and send them to HMRC. The pictures show made-up data. Start with {offer}: {link}"
+    medium = """
+You keep your records in a spreadsheet, and you are away from your desk when the VAT return is due.
+
+Open the VAT form of DIY Accounting Submit™ on your phone and choose the spreadsheet. The nine boxes fill from it. Check them, tick the declaration and send. HMRC's receipt comes back on the same page.
+
+The pictures show made-up data.
+
+99p a month. Start with {offer}: {link}"""
+    long = """
+You keep your records in a spreadsheet, and you are away from your desk when the VAT return is due.
+
+Open the VAT form of DIY Accounting Submit™ on your phone and choose your DIY Accounting spreadsheet, or your own. With your own, you choose the cell that holds each box. The nine boxes fill from it, because HMRC does not let anyone type them.
+
+Check each figure, tick the declaration and send. HMRC asks you to sign in and give permission. Then its receipt comes back on the same page, with the Form Bundle Number, and we keep it with your account.
+
+The form fits the width of the screen, with the labels above the boxes.
+
+The pictures show made-up data: the business and its figures are examples.
+
+99p a month, cancel any time. Start with {offer}: {link}"""
+
+    [[sections.sets.screenshots]]
+    file = "screens/submit-vat-phone/1-check-the-boxes.png"
+    alt = "Made-up data on a phone: boxes 1 and 2 of a VAT return, filled from a spreadsheet"
+    source = "a recording of the VAT form at phone width on the local simulator, with a made-up business"
+
+    [[sections.sets.screenshots]]
+    file = "screens/submit-vat-phone/2-read-the-receipt.png"
+    alt = "Made-up data on a phone: HMRC's receipt for the VAT return, with the Form Bundle Number, the period and box 1"
+    source = "a recording of the VAT form at phone width on the local simulator, with a made-up business"
+
+  [[sections.sets]]
+  id = "submit-vat-points"
+  product = "submit-vat"
+  title = "Due dates, bills and points"
+  link = "https://submit.diyaccounting.co.uk/vat-return-due-date-and-penalty-points.html"
+  emailSubject = "See your VAT due dates, what you owe and your penalty points"
+
+    [sections.sets.image]
+    headline = "What HMRC holds on your VAT"
+    subline = "Due dates, what you owe and penalty points."
+
+    [sections.sets.posts]
+    headline = "See your VAT due dates, what you owe HMRC and your penalty points"
+    short = "Which VAT return is due, what do you owe, how many penalty points do you hold? DIY Accounting Submit™ asks HMRC and shows the answer. The pictures show made-up data. {link}"
+    medium = """
+Each late VAT return adds a penalty point. At the threshold, 4 points if you file each quarter, HMRC charges £200.
+
+DIY Accounting Submit™ asks HMRC for the record it holds on your business: each VAT period with its due date, what you owe, and your points and penalties of the last 24 months.
+
+The page behind this link works out a due date and your points from the dates you enter, with no account.
+
+The pictures show made-up data. {link}"""
+    long = """
+Each late VAT return adds a penalty point. At the threshold, 4 points if you file each quarter, HMRC charges £200, and £200 again for each later return that is late.
+
+DIY Accounting Submit™ asks HMRC for the record it holds on your business, and shows it on three pages:
+
+VAT obligations: each period, the date its return is due, and whether HMRC has it.
+VAT liabilities: what HMRC says you owe for each period, and what is left to pay.
+VAT penalties: the points and charges of the last 24 months.
+
+An open period has a button that starts its return.
+
+The page behind this link works out a due date and your points from the dates you enter, with no account and nothing sent to HMRC.
+
+The pictures show made-up data: the business, the amounts and the points are examples.
+
+99p a month, cancel any time. Start with {offer}: {link}"""
+
+    [[sections.sets.screenshots]]
+    file = "screens/submit-vat-points/1-due-dates.png"
+    alt = "Made-up data: three VAT periods of a business with their due dates, two fulfilled and one still open"
+    source = "the VAT obligations, liabilities and penalties pages on the local simulator, with dates of this year and a made-up business"
+
+    [[sections.sets.screenshots]]
+    file = "screens/submit-vat-points/2-what-you-owe.png"
+    alt = "Made-up data: three VAT bills with their amounts and due dates, all paid"
+    source = "the VAT obligations, liabilities and penalties pages on the local simulator, with dates of this year and a made-up business"
+
+    [[sections.sets.screenshots]]
+    file = "screens/submit-vat-points/3-penalty-points.png"
+    alt = "Made-up data: the one penalty point that a business holds, of the 4 that bring a charge, and the date it expires"
+    source = "the VAT obligations, liabilities and penalties pages on the local simulator, with dates of this year and a made-up business"
+
+  [[sections.sets]]
+  id = "submit-vat-cymraeg"
+  product = "submit-vat"
+  title = "Yn Gymraeg"
+  link = "https://submit.diyaccounting.co.uk/cy/index.html"
+  emailSubject = "Eich Ffurflen TAW yn Gymraeg: your VAT return in Welsh"
+
+    [sections.sets.image]
+    headline = "Eich Ffurflen TAW yn Gymraeg"
+    subline = "Your VAT return to HMRC, in Welsh."
+
+    [sections.sets.posts]
+    headline = "Eich Ffurflen TAW yn Gymraeg: your VAT return in Welsh"
+    short = "Anfonwch eich Ffurflen TAW i CThEF yn Gymraeg gyda DIY Accounting Submit™. The VAT form and your copy of the receipt are in Welsh. Data ffug sydd yn y lluniau: made-up data. {link}"
+    medium = """
+Anfonwch eich Ffurflen TAW i CThEF yn Gymraeg gyda DIY Accounting Submit™. Dewiswch eich taenlen, gwiriwch y naw blwch a chyflwynwch y ffurflen. Mae eich copi o’r dderbynneb yn Gymraeg hefyd. Data ffug sydd yn y lluniau.
+
+In English: send your VAT return to HMRC in Welsh. Choose your spreadsheet, check the nine boxes and submit. Your copy of the receipt is in Welsh too. Choose Cymraeg at the top of any page. The pictures show made-up data.
+
+99p a month. Start with {offer}: {link}"""
+    long = """
+Anfonwch eich Ffurflen TAW i CThEF yn Gymraeg gyda DIY Accounting Submit™. Dewiswch eich taenlen neu eich llyfr DIYA-GL™, gwiriwch y naw blwch a chyflwynwch y ffurflen. Mae eich copi o’r dderbynneb yn Gymraeg hefyd.
+
+Gallwch hefyd weld yn Gymraeg pa gyfnodau TAW sydd ar agor, beth sy’n ddyledus gennych, a’ch cosbau. Dewiswch Cymraeg ar frig unrhyw dudalen, ac mae Submit yn cofio’r dewis. Data ffug sydd yn y lluniau.
+
+In English: send your VAT return to HMRC in Welsh. Choose your spreadsheet or your DIYA-GL book, check the nine boxes and submit. Your copy of the receipt is in Welsh too.
+
+You can also see in Welsh which VAT periods are open, what you owe and your penalties. Choose Cymraeg at the top of any page, and Submit remembers the choice. The pictures show made-up data.
+
+99p a month, cancel any time. Start with {offer}: {link}"""
+
+    [[sections.sets.screenshots]]
+    file = "screens/submit-vat-cymraeg/1-check-the-boxes-in-welsh.png"
+    alt = "Made-up data in Welsh: boxes 3 to 5 of the VAT form, with the date to pay HMRC by"
+    source = "the Welsh VAT form and receipt, signed in on the local simulator, with a made-up business"
+
+    [[sections.sets.screenshots]]
+    file = "screens/submit-vat-cymraeg/2-read-the-receipt-in-welsh.png"
+    alt = "Made-up data in Welsh: HMRC's receipt for the VAT return, with the period and boxes 1 to 4"
+    source = "the Welsh VAT form and receipt, signed in on the local simulator, with a made-up business"
 
   [[sections.sets]]
   id = "submit-ltd-micro-entity"
@@ -705,6 +849,44 @@ The return is due 12 months after the end of the accounting period it covers. {l
     file = "screens/submit-ltd-company-tax-return/3-hmrc-receipt.png"
     alt = "HMRC's receipt for a Company Tax Return: the IRmark, the correlation ID and HMRC's message"
     source = "web/public/videos/file-company-tax-return-typed/result-12.webp"
+
+  [[sections.sets]]
+  id = "submit-affiliate-earnings"
+  product = "submit-affiliate"
+  title = "What an affiliate earns"
+  link = "https://submit.diyaccounting.co.uk/bundles.html#affiliateApplySection"
+  emailSubject = "Share DIY Accounting Submit and earn 33% for 3 months"
+
+    [sections.sets.image]
+    headline = "Share it, and earn 33%"
+    subline = "Of the net amount a customer you refer pays, for 3 months."
+
+    [sections.sets.posts]
+    headline = "Share DIY Accounting Submit™ and earn 33% for 3 months"
+    short = "Give someone a DIY Accounting Submit™ pass. When they subscribe, you earn 33% of the net amount they pay for their first 3 months. The picture shows made-up data. {link}"
+    medium = """
+You know people who file VAT returns or company accounts. Give one a DIY Accounting Submit™ pass, and when they subscribe you earn 33% of the net amount they pay for their first 3 months.
+
+With a subscription of your own, you earn credit towards it. An approved affiliate earns cash in its place. The Bundles page shows what you earned: held, payable and paid. For each pass, it shows how many people subscribed.
+
+The scheme is for people in the UK. The picture shows made-up data. {link}"""
+    long = """
+You know people who file VAT returns or company accounts: clients, readers, members of a group. Give one a DIY Accounting Submit™ pass, and when they subscribe you earn 33% of the net amount they pay for their first 3 months.
+
+The net amount is the payment less the card fee.
+
+With a subscription of your own, you earn credit towards it. The credit is held for 30 days. An approved affiliate earns cash in its place, and 25% of an annual payment, once. Cash is held for 120 days. It is capped at £100 a month and £1,000 a tax year, and paid when it reaches £5.
+
+The Bundles page shows what you earned: held with its dates, payable and paid. For each pass you made, it shows how many people used it, subscribed and paid. A refund or a cancellation inside the hold takes the amount back out.
+
+To become an affiliate, apply on the Bundles page. Stripe checks who you are, and we approve each affiliate. The scheme is for people of 18 or over in the UK, with a UK bank account. A post that carries your pass starts with #ad.
+
+The picture shows made-up data: the customers and the amounts are examples. {link}"""
+
+    [[sections.sets.screenshots]]
+    file = "screens/submit-affiliate-earnings/credit-and-cash.png"
+    alt = "Made-up data: an affiliate's earnings on the Bundles page. The £6.60 held and the £3.69 payable are cash, and the £0.75 paid is credit. Below them, a pass that brought 3 subscribers"
+    source = "the Bundles page on the local simulator, with a made-up affiliate and made-up referrals"
 
   [[sections.sets]]
   id = "submit-all"

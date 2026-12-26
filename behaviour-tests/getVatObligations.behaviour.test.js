@@ -489,6 +489,13 @@ test("Click through: View VAT obligations from HMRC", async ({ page }, testInfo)
         hmrcVatPeriodFromDate,
         hmrcVatPeriodToDate,
         /* All status values */
+        testScenario: "CURRENT_YEAR",
+      });
+      await requestAndVerifyObligations(page, {
+        hmrcVatNumber: testVatNumber,
+        hmrcVatPeriodFromDate,
+        hmrcVatPeriodToDate,
+        /* All status values */
         testScenario: "SUBMIT_API_HTTP_500",
       });
       await requestAndVerifyObligations(page, {
@@ -729,9 +736,9 @@ test("Click through: View VAT obligations from HMRC", async ({ page }, testInfo)
     // return obligations data, and the no-header default within the loop. Every other named
     // scenario in the loop returns a non-200 (INSOLVENT_TRADER, NOT_FOUND) or isn't logged at
     // all (the two forced-500 scenarios fail before any outbound HMRC call is made). When
-    // running against our own simulator, the simulator-only slow scenario also succeeds
-    // (just delayed), adding one more 200; the real HMRC sandbox never sees that scenario.
-    expect(http200OkResults).toBe(usingHttpSimulator ? 20 : 19);
+    // running against our own simulator, the simulator-only current-year and slow
+    // scenarios also succeed, adding two more 200s; the real HMRC sandbox never sees them.
+    expect(http200OkResults).toBe(usingHttpSimulator ? 21 : 19);
     expect(http400BadRequestResults).toBe(0);
     expect(http403ForbiddenResults).toBe(1);
     expect(http404NotFoundResults).toBe(1);

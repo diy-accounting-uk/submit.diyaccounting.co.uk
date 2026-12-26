@@ -11,7 +11,6 @@
   "infra/main/java/co/uk/diyaccounting/submit/stacks/HmrcItsaStack.java": 3077,
   "infra/main/java/co/uk/diyaccounting/submit/stacks/HmrcStack.java": 2906,
   "web/browser-tests/booksImport.browser.test.js": 2377,
-  "web/browser-tests/fileCompanyTaxReturn.browser.test.js": 4005,
   "web/browser-tests/operatorDashboard.browser.test.js": 2461,
   "web/public/companies-house/companySearch.page.js": 2163,
   "web/public/companies-house/fileCompanyTaxReturn.page.js": 4640,

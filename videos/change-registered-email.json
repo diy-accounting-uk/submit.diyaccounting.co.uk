@@ -108,7 +108,7 @@
           "expectsNavigation": true,
           "caption": "Open Change Registered Email Address to find the company.",
           "headline": "Open the activity",
-          "keyWord": "email",
+          "keyWord": "activity",
           "instruction": "Choose Change Registered Email Address (Companies House) on the activities page."
         },
         {

@@ -49,31 +49,34 @@
       "id": "home",
       "chapter": "Home",
       "still": true,
-      "fastForward": true,
+      "walkthrough": false,
       "steps": [
         {
           "action": "goto",
           "url": "/",
           "waitFor": "#mainContent",
-          "caption": "A sandbox preview against HMRC's test service.",
-          "headline": "A sandbox preview",
-          "keyWord": "sandbox"
+          "caption": "This is recorded on a local simulator of HMRC and Companies House. It is not a live filing.",
+          "headline": "A simulator, not a live filing",
+          "keyWord": "simulator"
         },
         {
           "action": "caption",
           "text": "See the full sign-in walkthrough in our sign-in video.",
           "holdMs": 1200,
           "headline": "Sign in, faster",
-          "keyWord": "faster"
+          "keyWord": "faster",
+          "fastForward": true
         },
         {
           "action": "point",
           "target": "#dynamicActivities",
-          "dwellMs": 300
+          "dwellMs": 300,
+          "fastForward": true
         },
         {
           "action": "hold",
-          "ms": 600
+          "ms": 600,
+          "fastForward": true
         }
       ]
     },
@@ -690,10 +693,10 @@
         {
           "action": "scroll",
           "to": "bottom",
-          "caption": "It ends with the status and the date filed.",
-          "headline": "Status and date filed",
-          "keyWord": "filed",
-          "instruction": "Scroll to the end of the filing to read the status and the date filed."
+          "caption": "It ends with HMRC's receipt: the IRmark and the date filed.",
+          "headline": "HMRC's receipt",
+          "keyWord": "receipt",
+          "instruction": "Scroll to the end of the filing to read HMRC's receipt, the IRmark and the date filed."
         },
         {
           "action": "hold",

@@ -14,7 +14,13 @@ dotenvConfigIfNotBlank({ path: ".env.test" });
 
 function bookFile({ product = "bst", ...more }) {
   const book = buildNewBook({ product, businessName: "Alder Joinery", ...more });
-  const sale = { postingDate: "2026-06-04", sourceJournalID: "sales", accountMainID: "4000", amount: 500, amountCurrency: "GBP" };
+  const sale = {
+    postingDate: "2026-06-04",
+    sourceJournalID: "sales",
+    accountMainID: "sales-product-a",
+    amount: 500,
+    amountCurrency: "GBP",
+  };
   const text = JSON.stringify({ format: "diya-gl", version: 1, product, book, lines: [{ entryNumber: "S1", ...sale }] });
   return { name: "alder.json", mimeType: "application/json", buffer: Buffer.from(text) };
 }

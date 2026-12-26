@@ -11,15 +11,15 @@
 
 import fs from "node:fs";
 
-export const PIPELINE_VERSION = 11;
+export const PIPELINE_VERSION = 12;
 
 export function manifestPathFor(videoFile) {
   if (!videoFile.endsWith(".mp4")) throw new Error(`${videoFile} is not an .mp4 file`);
   return videoFile.replace(/\.mp4$/, ".manifest.json");
 }
 
-export function buildCaptureManifest({ scriptName, pipelineVersion = PIPELINE_VERSION }) {
-  return { script: scriptName, pipelineVersion };
+export function buildCaptureManifest({ scriptName, pipelineVersion = PIPELINE_VERSION, phone = false }) {
+  return { script: scriptName, pipelineVersion, phone };
 }
 
 export function writeCaptureManifest(filePath, manifest) {

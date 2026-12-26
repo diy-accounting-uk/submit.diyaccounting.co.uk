@@ -146,7 +146,7 @@
           "caption": "Submit is software that files the accounts as iXBRL.",
           "instruction": "Choose File Micro-entity Accounts (Companies House) on the activities page.",
           "headline": "Open the activity",
-          "keyWord": "accounts"
+          "keyWord": "activity"
         },
         {
           "action": "await",

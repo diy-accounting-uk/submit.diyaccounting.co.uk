@@ -84,6 +84,13 @@ test.describe("Activity-started click beacon", () => {
       await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
     });
 
+    // The click also leaves for the sign-in page, and Playwright can miss a request that the page
+    // sends as it is replaced, so the sign-in page waits until the beacon is seen.
+    await page.route("**/auth/login.html*", async (route) => {
+      await expect.poll(() => capturedRequest !== null, { timeout: 5000 }).toBe(true);
+      await route.fallback();
+    });
+
     await page.goto("http://localhost:3000/pass.html?pass=word-word-word-word", { waitUntil: "domcontentloaded" });
 
     const redeemButton = page.locator("#passRedeemBtn");

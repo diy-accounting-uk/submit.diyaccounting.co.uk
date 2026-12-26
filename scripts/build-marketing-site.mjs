@@ -155,14 +155,22 @@ export function pngSize(file) {
   return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
 }
 
+/** Gives each post's screenshots their size, and names every post whose picture is not in the folder. */
+export function sizeScreenshots(sections, dir = MARKETING_DIR) {
+  const sets = sections.flatMap((section) => section.sets);
+  const missing = sets.flatMap((set) =>
+    (set.screenshots ?? []).filter((shot) => !fs.existsSync(path.join(dir, shot.file))).map((shot) => `${set.id}: ${shot.file}`),
+  );
+  if (missing.length > 0) throw new Error(`web/marketing has no picture for these posts: ${missing.join(", ")}`);
+  for (const set of sets) {
+    set.screenshots = (set.screenshots ?? []).map((shot) => ({ ...shot, ...pngSize(path.join(dir, shot.file)) }));
+  }
+}
+
 export function readMarketingData() {
   const data = JSON.parse(JSON.stringify(TOML.parse(fs.readFileSync(TOML_FILE, "utf8"))));
   data.affiliates = { ...data.affiliates, ...affiliateFigures() };
-  for (const section of data.sections) {
-    for (const set of section.sets) {
-      set.screenshots = (set.screenshots ?? []).map((shot) => ({ ...shot, ...pngSize(path.join(MARKETING_DIR, shot.file)) }));
-    }
-  }
+  sizeScreenshots(data.sections);
   const { groups, products, listings } = readListings();
   const publish = JSON.parse(fs.readFileSync(PUBLISH_FILE, "utf8"));
   const seconds = data.videoSeconds ?? {};

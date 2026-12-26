@@ -13,7 +13,7 @@ import { canonicalBookToml, canonicalLinesJsonl } from "@diy-accounting-uk/diya-
 import { SAMPLE_SCENARIOS, sampleBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-sample-book.js";
 import { checkStep, startTutorialStep, stepOf, TUTORIALS, tutorialOf } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-tutorials.js";
 import { loadTaxDataForBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
-import { stampV4 } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-v4.js";
+import { stampV5 } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-v5.js";
 
 import { ATTACHED_RECORDS_INPUT, storageEntitlement, withAttachedRecords } from "./hosted-storage-tools.js";
 import { saveNewBook } from "./hosted-write-tools.js";
@@ -84,8 +84,8 @@ async function startTutorial(session, { tutorial: tutorialId, step: stepId, clie
   }
   return {
     ...guide,
-    bookToml: canonicalBookToml(stampV4(book)),
-    linesJsonl: canonicalLinesJsonl(lines, stampV4(book)),
+    bookToml: canonicalBookToml(stampV5(book)),
+    linesJsonl: canonicalLinesJsonl(lines, stampV5(book)),
     instruction:
       "Nothing was saved: keeping a DIYA-GL book in the account comes with Resident Pro. Attach bookToml and " +
       "linesJsonl to check_tutorial_step, with the step's entries added to linesJsonl. Show the step's words and prompts.",

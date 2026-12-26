@@ -570,6 +570,14 @@ header {
   font-weight: 700;
 }
 
+/* The state goes under the place's name only when the name's longest word leaves it no room. */
+.post-set > summary:has(> .listing-state) {
+  flex-wrap: wrap;
+}
+.post-set > summary:has(> .listing-state) > h4 {
+  flex: 1 1 0;
+  min-width: min-content;
+}
 .listing-state {
   margin-left: auto;
   padding: 0.1rem 0.6rem;

@@ -6,10 +6,11 @@
 // DIYA-GL book. The quarterly updates read the sales, purchases and bank lines and no journal line, so what the
 // journals add to an account in the year is what the summary lacks. Pure, so the browser's books bundle runs it.
 
+import { accountOfLongCode } from "@diy-accounting-uk/diya-gl/dist/app/lib/account-codes.js";
 import {
-  BST_PURCHASE_CODE_MAP,
   SE_PURCHASE_CODE_MAP,
   TAXI_PURCHASE_CODE_MAP,
+  bstPurchaseCodeMapOf,
 } from "@diy-accounting-uk/diya-gl/dist/app/lib/scenario-extractor.js";
 import { isInYearJournalLine } from "@diy-accounting-uk/diya-gl/dist/app/lib/journal-accounts.js";
 import { isPosted } from "@diy-accounting-uk/diya-gl/dist/app/lib/posting-status.js";
@@ -63,23 +64,39 @@ const EXPENSE_FIELDS = {
     o: "otherExpenses",
   },
 };
-const PURCHASE_CODES = { se: SE_PURCHASE_CODE_MAP, bst: BST_PURCHASE_CODE_MAP, taxi: TAXI_PURCHASE_CODE_MAP };
-const TURNOVER_ACCOUNTS = { se: ["4000", "4001", "4002", "4003"], bst: ["4000", "4001", "4002", "4003", "4004", "4005"], taxi: ["4000"] };
-const BAD_DEBT_ACCOUNTS = { se: ["4005"] };
+// The letters of a Basic Sole Trader book go by the chart that it is kept on.
+const PURCHASE_CODES = { se: () => SE_PURCHASE_CODE_MAP, bst: bstPurchaseCodeMapOf, taxi: () => TAXI_PURCHASE_CODE_MAP };
+
+const accountsOf = (chart, ...longCodes) => longCodes.map((longCode) => accountOfLongCode(chart, longCode));
+const PRODUCT_SALES = ["sales-product-a", "sales-product-b", "sales-product-c", "other-income"];
+const TURNOVER_ACCOUNTS = {
+  se: accountsOf("se", ...PRODUCT_SALES),
+  // A Basic Sole Trader book can be kept on the Taxi Driver chart, which names its first two sales accounts otherwise.
+  bst: [
+    ...accountsOf("bst", ...PRODUCT_SALES, "investment-grants-received", "bad-debts-written-off"),
+    ...accountsOf("taxi", "fares", "other-business-income"),
+  ],
+  taxi: accountsOf("taxi", "fares"),
+};
+const BAD_DEBT_ACCOUNTS = { se: accountsOf("se", "bad-debts-written-off") };
 // The code map puts loan interest with the professional fees, as the workbook does. The update files it as interest.
-const LOAN_INTEREST_ACCOUNTS = { se: ["5803"] };
+const LOAN_INTEREST_ACCOUNTS = { se: accountsOf("se", "interest-payable") };
+// The Basic Sole Trader workbook has one column for bank charges and interest. The update has a field for each.
+const BANK_CHARGE_ACCOUNTS = { bst: accountsOf("taxi", "bank-charges") };
 
 /**
  * HMRC's field for an account of a sole trader's book, or undefined for an account that reaches no field of the summary.
- * @param {"se"|"bst"|"taxi"} product
- * @param {string} account
+ * @param {Object} book
+ * @param {string} account - its long code, as every book has it once it is read
  * @returns {{group: "income"|"expenses", field: string}|undefined}
  */
-export function summaryFieldOf(product, account) {
+export function summaryFieldOf(book, account) {
+  const product = productOf(book);
   if (TURNOVER_ACCOUNTS[product].includes(account)) return { group: "income", field: "turnover" };
   if (BAD_DEBT_ACCOUNTS[product]?.includes(account)) return { group: "expenses", field: "irrecoverableDebts" };
   if (LOAN_INTEREST_ACCOUNTS[product]?.includes(account)) return { group: "expenses", field: "interestOnBankOtherLoans" };
-  const field = EXPENSE_FIELDS[product][PURCHASE_CODES[product][account]];
+  if (BANK_CHARGE_ACCOUNTS[product]?.includes(account)) return { group: "expenses", field: "financeCharges" };
+  const field = EXPENSE_FIELDS[product][PURCHASE_CODES[product](book)[account]];
   return field && { group: "expenses", field };
 }
 
@@ -101,7 +118,7 @@ export async function selfEmploymentAdjustmentsFromBook(book, lines) {
   const references = new Set();
   for (const line of lines) {
     if (!isInYearJournalLine(line) || !isPosted(line)) continue;
-    const place = summaryFieldOf(product, String(line.accountMainID));
+    const place = summaryFieldOf(book, String(line.accountMainID));
     if (!place) continue;
     const field =
       place.group === "expenses" && book.tax?.selfEmployment?.consolidatedExpenses === true ? "consolidatedExpenses" : place.field;

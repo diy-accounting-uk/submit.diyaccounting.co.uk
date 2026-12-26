@@ -86,7 +86,7 @@
           "action": "caption",
           "text": "This is the Basic Sole Trader workbook. You download it free from our spreadsheets site.",
           "headline": "The Basic Sole Trader workbook",
-          "keyWord": "Basic Sole Trader",
+          "keyWord": "workbook",
           "crop": {
             "cells": "Home!C6:D19"
           }
@@ -116,7 +116,7 @@
           "target": "#spreadsheet-tab8",
           "caption": "Open April's sales.",
           "headline": "April's sales",
-          "keyWord": "April",
+          "keyWord": "sales",
           "instruction": "Choose the sheet for April's sales.",
           "crop": {
             "cells": "SalesApr!A1:F15"

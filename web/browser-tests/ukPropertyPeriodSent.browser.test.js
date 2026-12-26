@@ -6,6 +6,7 @@
 
 import { test, expect } from "@playwright/test";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
+import { PROPERTY_ACCOUNT_WELSH_NAMES } from "@diy-accounting-uk/diya-gl/dist/app/lib/property-accounts.js";
 import { setTimeout as delay } from "timers/promises";
 import {
   bookFile,
@@ -27,21 +28,21 @@ dotenvConfigIfNotBlank({ path: ".env.test" });
 // One line on each account in quarter 1, and a second rent and repair in quarter 2.
 const everyAccount = (y) => [
   rent(`${y}-05-01`, 1000),
-  rent(`${y}-05-01`, 20, { account: 4101 }),
-  rent(`${y}-05-01`, 30, { account: 4102 }),
-  rent(`${y}-05-01`, 10.5, { account: 4103 }),
-  rent(`${y}-05-01`, 40, { account: 4104 }),
-  rent(`${y}-05-01`, 50, { account: 4105 }),
-  cost(`${y}-05-02`, 6500, 80),
-  cost(`${y}-05-02`, 6501, 60),
-  cost(`${y}-05-02`, 6502, 90),
-  cost(`${y}-05-02`, 6503, 130),
-  cost(`${y}-05-02`, 6504, 100),
-  cost(`${y}-05-02`, 6505, 110),
-  cost(`${y}-05-02`, 6506, 120),
-  cost(`${y}-05-02`, 6507, 70),
+  rent(`${y}-05-01`, 20, { account: "uk-property-premiums-for-the-grant-of-a-lease" }),
+  rent(`${y}-05-01`, 30, { account: "uk-property-reverse-premiums-and-inducements" }),
+  rent(`${y}-05-01`, 10.5, { account: "uk-property-other-income" }),
+  rent(`${y}-05-01`, 40, { account: "uk-property-tax-taken-off-rent" }),
+  rent(`${y}-05-01`, 50, { account: "uk-property-rent-a-room" }),
+  cost(`${y}-05-02`, "uk-property-rent-rates-insurance-and-ground-rents", 80),
+  cost(`${y}-05-02`, "uk-property-repairs-and-maintenance", 60),
+  cost(`${y}-05-02`, "uk-property-non-residential-finance-costs", 90),
+  cost(`${y}-05-02`, "uk-property-residential-finance-costs", 130),
+  cost(`${y}-05-02`, "uk-property-legal-management-and-other-professional-fees", 100),
+  cost(`${y}-05-02`, "uk-property-costs-of-services", 110),
+  cost(`${y}-05-02`, "uk-property-travel-expenses", 120),
+  cost(`${y}-05-02`, "uk-property-other-allowable-expenses", 70),
   rent(`${y}-08-01`, 500),
-  cost(`${y}-08-02`, 6501, 25),
+  cost(`${y}-08-02`, "uk-property-repairs-and-maintenance", 25),
 ];
 const Q1 = {
   income: {
@@ -105,7 +106,7 @@ test("a jointly let property's expenses wait for the fourth update, and the pers
     ];
   };
   const mill = { "diya-gl:propertyRef": "MILL" };
-  const book = bookFile([rent("2025-05-01", 700, mill), cost("2025-05-02", 6501, 90, mill)], { set });
+  const book = bookFile([rent("2025-05-01", 700, mill), cost("2025-05-02", "uk-property-repairs-and-maintenance", 90, mill)], { set });
   const sent = await openPeriod(page);
   await identify(page, "2025-26", "2025-04-06", "2025-07-05");
   await fill(page, book);
@@ -238,7 +239,12 @@ test("a later running total that leaves out the typed claim and the cost brought
 });
 
 const limitBook = (income) =>
-  bookFile([rent("2025-05-01", income), cost("2025-05-02", 6501, 600), cost("2025-05-02", 6503, 130), cost("2025-05-02", 6502, 33.33)]);
+  bookFile([
+    rent("2025-05-01", income),
+    cost("2025-05-02", "uk-property-repairs-and-maintenance", 600),
+    cost("2025-05-02", "uk-property-residential-finance-costs", 130),
+    cost("2025-05-02", "uk-property-non-residential-finance-costs", 33.33),
+  ]);
 test("one total at £89,999.99 goes beside both residential finance costs", async ({ page }) => {
   const sent = await openPeriod(page);
   await identify(page, "2025-26", "2025-04-06", "2025-07-05");
@@ -269,14 +275,24 @@ test("at £90,000 the one total cannot be chosen, before a fill or after it", as
 test("the year's income decides, and not the period's", async ({ page }) => {
   await openPeriod(page);
   await identify(page, "2025-26", "2025-04-06", "2025-07-05");
-  await fill(page, bookFile([rent("2025-05-01", 100), rent("2025-12-01", 89900), cost("2025-05-02", 6501, 600)]));
+  await fill(
+    page,
+    bookFile([rent("2025-05-01", 100), rent("2025-12-01", 89900), cost("2025-05-02", "uk-property-repairs-and-maintenance", 600)]),
+  );
   await expect(page.locator("#expenseBasisTotal")).toBeDisabled();
 });
 
 test("a typed rent a room claim goes beside the one total, as in HMRC's own example", async ({ page }) => {
   const sent = await openPeriod(page);
   await identify(page, "2025-26", "2025-04-06", "2025-07-05");
-  await fill(page, bookFile([rent("2025-05-01", 1000), rent("2025-05-01", 500, { account: 4105 }), cost("2025-05-02", 6501, 60)]));
+  await fill(
+    page,
+    bookFile([
+      rent("2025-05-01", 1000),
+      rent("2025-05-01", 500, { account: "uk-property-rent-a-room" }),
+      cost("2025-05-02", "uk-property-repairs-and-maintenance", 60),
+    ]),
+  );
   await page.locator("details#moreExpenses").evaluate((section) => (section.open = true));
   await page.locator("#rentARoomAmountClaimed").fill("140");
   await page.locator("#expenseBasisTotal").check();
@@ -287,9 +303,16 @@ test("a typed rent a room claim goes beside the one total, as in HMRC's own exam
 test("a book that holds one total sends it beside the residential finance cost, and one at £90,000 is refused", async ({ page }) => {
   const sent = await openPeriod(page);
   await identify(page, "2025-26", "2025-04-06", "2025-07-05");
-  await choose(page, bookFile([rent("2025-05-01", 90000), cost("2025-05-02", 6508, 600)]), "over.json");
+  await choose(page, bookFile([rent("2025-05-01", 90000), cost("2025-05-02", "uk-property-expenses-as-one-total", 600)]), "over.json");
   await expect(page.locator("#booksImportStatus")).toContainText("Nothing filled.", { timeout: 20_000 });
-  await fill(page, bookFile([rent("2025-05-01", 1000), cost("2025-05-02", 6508, 600), cost("2025-05-02", 6503, 130)]));
+  await fill(
+    page,
+    bookFile([
+      rent("2025-05-01", 1000),
+      cost("2025-05-02", "uk-property-expenses-as-one-total", 600),
+      cost("2025-05-02", "uk-property-residential-finance-costs", 130),
+    ]),
+  );
   expect(hmrcBody(await press(page, sent)).ukProperty.expenses).toEqual({ consolidatedExpenses: 600, residentialFinancialCost: 130 });
 });
 
@@ -302,9 +325,9 @@ test("pence, VAT, a refund over the cost and a nil", async ({ page }) => {
       [
         rent("2025-05-01", 0.1),
         rent("2025-05-02", 0.2),
-        cost("2025-05-02", 6501, 120, { taxCode: "S", taxRate: 0.2 }),
-        cost("2025-05-03", 6504, 50, { documentType: "credit-note" }),
-        cost("2025-05-03", 6506, 0),
+        cost("2025-05-02", "uk-property-repairs-and-maintenance", 120, { taxCode: "S", taxRate: 0.2 }),
+        cost("2025-05-03", "uk-property-legal-management-and-other-professional-fees", 50, { documentType: "credit-note" }),
+        cost("2025-05-03", "uk-property-travel-expenses", 0),
       ],
       { set: vatRegistered },
     ),
@@ -332,7 +355,10 @@ test("rent paid back is more than rent received: nothing fills, and the figure a
 test("a business that is not VAT registered counts the whole of a cost", async ({ page }) => {
   const sent = await openPeriod(page);
   await identify(page, "2025-26", "2025-04-06", "2025-07-05");
-  await fill(page, bookFile([rent("2025-05-01", 1000), cost("2025-05-02", 6501, 120, { taxCode: "S", taxRate: 0.2 })]));
+  await fill(
+    page,
+    bookFile([rent("2025-05-01", 1000), cost("2025-05-02", "uk-property-repairs-and-maintenance", 120, { taxCode: "S", taxRate: 0.2 })]),
+  );
   expect(hmrcBody(await press(page, sent)).ukProperty.expenses.repairsAndMaintenance).toBe(120);
 });
 
@@ -348,7 +374,7 @@ test("a book of another year sends no nil update", async ({ page }) => {
 test("a trader's book with no property account sends no nil update", async ({ page }) => {
   const sent = await openPeriod(page);
   await identify(page, "2025-26", "2025-04-06", "2025-07-05");
-  await choose(page, bookFile([rent("2025-05-01", 5000, { account: 4000 })], { property: null, name: "Alder Joinery" }));
+  await choose(page, bookFile([rent("2025-05-01", 5000, { account: "sales-product-a" })], { property: null, name: "Alder Joinery" }));
   expect(await cardLine(page)).toContain("Nothing filled.");
   const write = await press(page, sent);
   expect(write).toBeNull();
@@ -392,7 +418,10 @@ test("many small lines with VAT add up to the net of their sum", async ({ page }
   await fill(
     page,
     bookFile(
-      [rent("2025-05-01", 1000), ...Array.from({ length: 60 }, () => cost("2025-05-02", 6501, 10, { taxCode: "S", taxRate: 0.2 }))],
+      [
+        rent("2025-05-01", 1000),
+        ...Array.from({ length: 60 }, () => cost("2025-05-02", "uk-property-repairs-and-maintenance", 10, { taxCode: "S", taxRate: 0.2 })),
+      ],
       {
         set: vatRegistered,
       },
@@ -409,7 +438,7 @@ test("a line that is proposed or cancelled is in no figure", async ({ page }) =>
     bookFile([
       rent("2025-05-01", 1000),
       rent("2025-05-02", 400, { postingStatus: "proposed" }),
-      cost("2025-05-02", 6501, 60, { postingStatus: "cancelled" }),
+      cost("2025-05-02", "uk-property-repairs-and-maintenance", 60, { postingStatus: "cancelled" }),
     ]),
   );
   expect(hmrcBody(await press(page, sent)).ukProperty).toEqual({
@@ -429,4 +458,16 @@ test("a Welsh reader meets a refusal of the library in Welsh, with the figure an
   expect(line).toContain("Cyfanswm Incwm rhent yw -£200.00");
   expect(line).toContain("ar gyfer CN-3 ar 2 Mai 2025");
   expect(line).not.toMatch(/HMRC|comes to|Nothing filled/);
+});
+
+test("a Welsh reader meets the name of each account behind a figure in Welsh", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("siteLanguage", "cy"));
+  await openPeriod(page);
+  await identify(page, "2025-26", "2025-04-06", "2025-07-05");
+  await fill(page, bookFile([rent("2025-05-01", 100), cost("2025-05-02", "uk-property-repairs-and-maintenance", 25)]));
+  await page.locator("#submitBtn").click();
+  const checkPage = page.locator("main", { has: page.locator("#itsaCheckHeading") });
+  await expect(checkPage).toContainText(PROPERTY_ACCOUNT_WELSH_NAMES["uk-property-total-rent"]);
+  await expect(checkPage).toContainText(PROPERTY_ACCOUNT_WELSH_NAMES["uk-property-repairs-and-maintenance"]);
+  await expect(checkPage).not.toContainText("Property repairs and maintenance");
 });

@@ -2,7 +2,7 @@
   "$schema": "./scene-script.schema.json",
   "name": "file-small-company-accounts",
   "title": "File a company's small company accounts with Companies House",
-  "description": "A signed-in walk through filing small company accounts: sign in, take out Resident Ltd, look up a company, fill in the profit and loss and balance sheet, preview the iXBRL, and file it with Companies House's sandbox. It ends on your copy of the filing.",
+  "description": "A signed-in walk through filing small company accounts: sign in, take out Resident Ltd, look up a company, fill in the profit and loss and balance sheet, preview the iXBRL, and file it with Companies House. It ends on your copy of the filing.",
   "auth": "user",
   "pages": [
     "web/public/index.html",
@@ -56,7 +56,7 @@
           "waitFor": "#mainContent",
           "caption": "Filed straight to Companies House through its XML Gateway.",
           "headline": "Filed to Companies House",
-          "keyWord": "Companies House"
+          "keyWord": "Filed"
         },
         {
           "action": "caption",

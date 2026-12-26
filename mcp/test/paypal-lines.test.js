@@ -131,8 +131,8 @@ const ALL_RECORDS = [
   PENDING,
 ];
 
-const SALES_ACCOUNT = "4000";
-const PURCHASES_ACCOUNT = "5301";
+const SALES_ACCOUNT = "sales-product-a";
+const PURCHASES_ACCOUNT = "equipment-hire";
 const FEE_ACCOUNT = "7901";
 const OPTIONS = { salesAccountMainID: SALES_ACCOUNT, purchasesAccountMainID: PURCHASES_ACCOUNT, feeAccountMainID: FEE_ACCOUNT };
 
@@ -260,7 +260,7 @@ describe("paypalLinesFromTransactions", () => {
 describe("paypalLinesFromTransactions with labels", () => {
   const LABELS = {
     rule: [
-      { pattern: "Test Donor", sourceJournalID: "sales", accountMainID: "4002", taxCode: "OS" },
+      { pattern: "Test Donor", sourceJournalID: "sales", accountMainID: "sales-product-c", taxCode: "OS" },
       { pattern: "Test Cloud Vendor", sourceJournalID: "purchases", accountMainID: "5302" },
     ],
   };
@@ -268,7 +268,7 @@ describe("paypalLinesFromTransactions with labels", () => {
   it("sets a matched receipt's gross line account, sourceJournalID and taxCode from the rule, and leaves its fee line alone", () => {
     const { lines, unlabelled } = paypalLinesFromTransactions([DONATION], { ...OPTIONS, labels: LABELS });
 
-    expect(lines[0]).toMatchObject({ sourceJournalID: "sales", accountMainID: "4002", taxCode: "OS" });
+    expect(lines[0]).toMatchObject({ sourceJournalID: "sales", accountMainID: "sales-product-c", taxCode: "OS" });
     expect(lines[1]).toMatchObject({ sourceJournalID: "purchases", accountMainID: FEE_ACCOUNT });
     expect(unlabelled).toEqual([]);
   });
@@ -282,7 +282,7 @@ describe("paypalLinesFromTransactions with labels", () => {
   it("leaves an unmatched receipt on the default sales account and lists it in unlabelled", () => {
     const { lines, unlabelled } = paypalLinesFromTransactions([DONATION], {
       ...OPTIONS,
-      labels: { rule: [{ pattern: "Nobody Here", sourceJournalID: "sales", accountMainID: "4002" }] },
+      labels: { rule: [{ pattern: "Nobody Here", sourceJournalID: "sales", accountMainID: "sales-product-c" }] },
     });
 
     expect(lines[0]).toMatchObject({ sourceJournalID: "sales", accountMainID: SALES_ACCOUNT });
@@ -292,7 +292,7 @@ describe("paypalLinesFromTransactions with labels", () => {
   it("never posts a bill to the sales journal when a sales rule matches its description", () => {
     const { lines, unlabelled } = paypalLinesFromTransactions([BILL_PAYMENT], {
       ...OPTIONS,
-      labels: { rule: [{ pattern: "Test Cloud Vendor", sourceJournalID: "sales", accountMainID: "4002" }] },
+      labels: { rule: [{ pattern: "Test Cloud Vendor", sourceJournalID: "sales", accountMainID: "sales-product-c" }] },
     });
 
     expect(lines[0]).toMatchObject({ sourceJournalID: "purchases", accountMainID: PURCHASES_ACCOUNT });

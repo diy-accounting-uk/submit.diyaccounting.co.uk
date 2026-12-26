@@ -452,7 +452,9 @@ export default defineConfig({
     {
       name: "browser-tests",
       testDir: "web/browser-tests",
-      // Cloud profile: PW_BROWSER_WORKERS raises the worker count, PW_VIDEO=off and PW_TRACE=off drop the recording cost.
+      // CI and the cloud workers set PW_BROWSER_WORKERS to run more tests at once, with --workers because Playwright
+      // caps a run at half the CPUs. PW_VIDEO, PW_TRACE and PW_SCREENSHOT take a Playwright mode, such as
+      // retain-on-failure, in place of a recording of every test.
       workers: Number(process.env.PW_BROWSER_WORKERS || 1),
       outputDir: "./target/browser-test-results/",
       use: {
@@ -461,8 +463,9 @@ export default defineConfig({
         locale: "en-GB",
         timezoneId: "Europe/London",
         launchOptions: { env: { ...process.env, LANG: "en_GB.UTF-8" } },
-        ...(process.env.PW_VIDEO === "off" ? { video: "off" } : {}),
-        ...(process.env.PW_TRACE === "off" ? { trace: "off" } : {}),
+        ...(process.env.PW_VIDEO ? { video: process.env.PW_VIDEO } : {}),
+        ...(process.env.PW_TRACE && !process.env.TEST_AUTH_PASSWORD ? { trace: process.env.PW_TRACE } : {}),
+        ...(process.env.PW_SCREENSHOT ? { screenshot: process.env.PW_SCREENSHOT } : {}),
       },
     },
   ],

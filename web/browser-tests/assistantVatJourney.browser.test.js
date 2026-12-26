@@ -38,7 +38,7 @@ const EARLIER_SALE = {
   entryNumber: "S0",
   sourceJournalID: "sales",
   postingDate: "2026-05-01",
-  accountMainID: "4000",
+  accountMainID: "sales-product-a",
   amount: 120,
   documentType: "invoice",
   documentReference: "INV-0",
@@ -113,11 +113,9 @@ const callTool = (name, session, params) => HOSTED_OVERRIDES[name].handler(sessi
 /** The records of a call: a book.toml and a lines.jsonl whose return holds these figures. */
 function records(figures, { vatNumber, more = "" } = {}) {
   const { toml, jsonl } = fixtureBookText({ ...PERIOD, figures });
-  // The mark of a sample came with this format.
-  const formatted = more === SAMPLE ? toml.replace("[documentInfo]", '[documentInfo]\n"diya-gl:formatVersion" = "diya-gl/4"') : toml;
   const numbered = vatNumber
-    ? formatted.replace('"diya-gl:vatRegistered" = true', `"diya-gl:vatRegistered" = true\n"diya-gl:vatNumber" = "${vatNumber}"`)
-    : formatted;
+    ? toml.replace('"diya-gl:vatRegistered" = true', `"diya-gl:vatRegistered" = true\n"diya-gl:vatNumber" = "${vatNumber}"`)
+    : toml;
   return { bookToml: numbered + more, linesJsonl: [JSON.stringify(EARLIER_SALE), jsonl].filter(Boolean).join("\n") };
 }
 

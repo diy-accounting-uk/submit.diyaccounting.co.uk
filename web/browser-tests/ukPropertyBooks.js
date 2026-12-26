@@ -38,8 +38,8 @@ export function landlordBook({ figures = {}, journals = [], day, later, jointlyL
   const { book } = loadDiyaGlData(LANDLORD);
   // The format asks for an account in each chart, so each keeps one that feeds no property field.
   const accounts = {
-    sales: { 4000: { accountMainDescription: "Other sales" }, ...PROPERTY_CHARTS.uk.sales },
-    purchases: { 5000: { accountMainDescription: "Other purchases" }, ...PROPERTY_CHARTS.uk.purchases },
+    sales: { "sales-product-a": { accountMainDescription: "Other sales" }, ...PROPERTY_CHARTS.uk.sales },
+    purchases: { "stock-and-materials": { accountMainDescription: "Other purchases" }, ...PROPERTY_CHARTS.uk.purchases },
   };
   const idOf = (field) => {
     const chart = field.startsWith("income.") || field.startsWith("adjustments.") ? "sales" : "purchases";

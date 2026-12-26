@@ -49,31 +49,34 @@
       "id": "home",
       "chapter": "Home",
       "still": true,
-      "fastForward": true,
+      "walkthrough": false,
       "steps": [
         {
           "action": "goto",
           "url": "/",
           "waitFor": "#mainContent",
-          "caption": "A sandbox preview against HMRC's test service.",
-          "headline": "A sandbox preview",
-          "keyWord": "sandbox"
+          "caption": "This is recorded on a local simulator of HMRC. It is not a live filing.",
+          "headline": "A simulator, not a live filing",
+          "keyWord": "simulator"
         },
         {
           "action": "caption",
           "text": "See the full sign-in walkthrough in our sign-in video.",
           "holdMs": 1200,
           "headline": "Sign in, faster",
-          "keyWord": "faster"
+          "keyWord": "faster",
+          "fastForward": true
         },
         {
           "action": "point",
           "target": "#dynamicActivities",
-          "dwellMs": 300
+          "dwellMs": 300,
+          "fastForward": true
         },
         {
           "action": "hold",
-          "ms": 600
+          "ms": 600,
+          "fastForward": true
         }
       ]
     },
@@ -752,7 +755,7 @@
           "action": "click",
           "target": "#submitReturnBtn",
           "scrollTo": "#sendStepHeading",
-          "caption": "Send return 1 and then return 2 to HMRC's test service.",
+          "caption": "Send return 1 and then return 2 to the simulator.",
           "headline": "Send two returns",
           "keyWord": "two",
           "instruction": "Choose Submit to HMRC to send return 1 and then return 2."

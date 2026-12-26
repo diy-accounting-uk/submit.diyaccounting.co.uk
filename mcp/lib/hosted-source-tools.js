@@ -9,6 +9,7 @@
 // saves it as the book's next version.
 
 import { z } from "zod";
+import { refuseIfItWouldNotOpen } from "@diy-accounting-uk/diya-gl/dist/app/lib/book-opens.js";
 import { SOURCE_NAMES, connectSource, pullSource } from "@diy-accounting-uk/diya-gl/dist/app/lib/source-connectors.js";
 import { adopt, candidateSession, possiblyInBookSchema, requireCloudBook, saveCandidate, summaryOf } from "./hosted-write-tools.js";
 import { publicBaseUrl } from "./handoff-tools.js";
@@ -57,6 +58,7 @@ async function pullSourceHosted(session, params = {}) {
   }
   const pulled = await pullSource(session.book, session.lines, params, { credential, fetch: globalThis.fetch });
   const nextLines = pulled.accepted ? (pulled.bookLines ?? [...session.lines, ...pulled.lines]) : session.lines;
+  refuseIfItWouldNotOpen({ book: session.book, lines: session.lines }, { book: pulled.book, lines: nextLines }, "pull_source");
   const candidate = candidateSession(session, pulled.book, nextLines);
   const saved = await saveCandidate(candidate, {
     bookId,
