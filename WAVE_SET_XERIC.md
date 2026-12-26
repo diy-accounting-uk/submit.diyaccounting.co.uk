@@ -141,7 +141,7 @@ UKF72 is not a wrong cell yet: `Profit & Loss Account!C44:N44` read the year's f
 | pages | UKF74, UKF50 | Sonnet | `web/diya-gl.co.uk/public/` (`shell.js` and `edits.js` in series) |
 | course | UKF48 | Sonnet | `web/spreadsheets.diyaccounting.co.uk/public/courses/` and its sample |
 
-State: building since 2026-12-26 13:50Z: figures iota, accounts linden, books pinnacle, pages husky, course jetty; licences mistral (LIC1's names); beside, the study of UKF72 granite. Integrator: apex.
+State: landed 2026-12-26 14:44Z: UKF73 (a6f4458ec), UKF70 (75356ae8b), UKF74 (fdd5a81be), UKF50 (45699d36f), UKF43 (03557978e), UKF71 (52460477b), UKF48 (45bafc44a), LIC1's names (ad54452ab). The gate of ad54452ab runs on 11 workers: unit apex, calc blizzard and iota, browser in 8 parts. After it: iota's `writes-order`, mistral's `lic1-welsh-comment`, pinnacle's `compose-speed` (DLD2). Beside: the study of UKF72, granite.
 
 **W2 (look wave)**: `visual-review` of the changed diya-gl.co.uk pages at 1440, 390 and 320 wide. State: pending.
 
@@ -161,7 +161,7 @@ State: building since 2026-12-26 13:50Z: figures iota, accounts linden, books pi
 | pipeline | UKF6, UKF68, UKF76, UKF23 | Sonnet | `test.yml`, `test-unit.yml`, `.env.proxy`, `environment-setup.sh`, `scripts/browser-test-times.json` |
 | journeys | UKF5, UKF61 | Sonnet | a new behaviour test of `diyaGlBehaviour`, `playwright.config.js`, `scripts/lib/video/overlay-runtime.js` |
 
-State: building since 2026-12-26 13:50Z: tax-return flint, income-tax kestrel (UKF56 epoch), bundles garnet (UKF55, UKF57) and lantern (UKF58, UKF59), filing-pages pebble, vat indigo, logs jasper, licences cyclone, pipeline bugle (UKF68 nimbus), journeys dusk (UKF5) and harbour (UKF61). Integrator: anvil. Landed: UKF68 (2b1b3b3d8), UKF6 (8114769e1), UKF58 (0d76f095b), UKF63 (348810b8e), LIC1's HMRC part and its names (405037dfe), UKF5 (86eae0c3c), UKF23 (451434297), UKF61 (d263e8cc6), UKF56 (2400d7d47), UKF55 (65c707d6b), UKF62 (19c11a934), UKF76 (e79deabef), UKF44 (ebf7539f8), UKF57 (5964884f5), UKF47 (423fce2c5), UKF49's eleven pages (7359b807e), UKF59 (b4baee4d0), UKF45 (052a73259), UKF60 (66b9b5daa). Since 14:18Z: UKF64 bugle, UKF19 onyx, DLD2 lantern (from the board), the look of the public pages anvil.
+State: building since 2026-12-26 13:50Z: tax-return flint, income-tax kestrel (UKF56 epoch), bundles garnet (UKF55, UKF57) and lantern (UKF58, UKF59), filing-pages pebble, vat indigo, logs jasper, licences cyclone, pipeline bugle (UKF68 nimbus), journeys dusk (UKF5) and harbour (UKF61). Integrator: anvil. Landed: UKF68 (2b1b3b3d8), UKF6 (8114769e1), UKF58 (0d76f095b), UKF63 (348810b8e), LIC1's HMRC part and its names (405037dfe), UKF5 (86eae0c3c), UKF23 (451434297), UKF61 (d263e8cc6), UKF56 (2400d7d47), UKF55 (65c707d6b), UKF62 (19c11a934), UKF76 (e79deabef), UKF44 (ebf7539f8), UKF57 (5964884f5), UKF47 (423fce2c5), UKF49's eleven pages (7359b807e), UKF59 (b4baee4d0), UKF45 (052a73259), UKF60 (66b9b5daa), UKF42 (c21c64a11). Since 14:18Z: UKF64 bugle, UKF19 onyx, DLD2 lantern (from the board), the look of the public pages anvil.
 
 **W2**
 
