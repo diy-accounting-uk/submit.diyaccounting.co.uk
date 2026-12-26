@@ -139,7 +139,7 @@ UKF72 is not a wrong cell yet: `Profit & Loss Account!C44:N44` read the year's f
 | pages | UKF74, UKF50 | Sonnet | `web/diya-gl.co.uk/public/` (`shell.js` and `edits.js` in series) |
 | course | UKF48 | Sonnet | `web/spreadsheets.diyaccounting.co.uk/public/courses/` and its sample |
 
-State: building since 2026-12-26 13:50Z: figures iota, accounts linden, books pinnacle, pages husky, course jetty; beside, the studies of UKF72 granite and of UKF75 mistral. Integrator: apex.
+State: building since 2026-12-26 13:50Z: figures iota, accounts linden, books pinnacle, pages husky, course jetty; beside, the studies of UKF72 granite and of UKF75 mistral (done, with the operator). Integrator: apex.
 
 **W2 (look wave)**: `visual-review` of the changed diya-gl.co.uk pages at 1440, 390 and 320 wide. State: pending.
 

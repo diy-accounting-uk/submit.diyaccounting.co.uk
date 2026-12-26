@@ -21,7 +21,7 @@ What no customer sees: the logs that prod keeps, the deploy, and the tests. Open
 ### Deploys and the build
 
 - [ ] **UKF6. `validate workflow syntax` runs a script that it downloads.** `validate workflow syntax` runs a script that it downloads from `raw.githubusercontent.com`, and an error page there fails the deploy run. Keep the tool's version in the repository's own cache, and check its hash.
-- [ ] **UKF23. The cloud environment's JDK with a version and a checksum.** The cloud environment's setup script gets the JDK from api.adoptium.net with no checksum. The address was offline on 2026-12-24 and answers again since 2026-12-25. Name one version with its checksum, and paste the script into the environment again. `maple` is dead; `onyx`, `nimbus` and `pebble` are asleep.
+- [ ] **UKF23. The cloud environment's JDK with a version and a checksum.** The cloud environment's setup script gets the JDK from api.adoptium.net with no checksum. The address was offline on 2026-12-24 and answers again since 2026-12-25. Name one version with its checksum, and paste the script into the environment again. `maple` has no working session.
 - [ ] **UKF68. Browser shards in CI.** With the two longest files split, the three shards take about 21 minutes each, because the total is 242 minutes of tests on 12 workers. A fourth shard gives about 15 minutes.
 
 ### Tests

@@ -32,7 +32,8 @@ The answers on the code names (operator, 2026-12-20): the themes "Keep as drawn"
 Held off the board by the operator (2026-12-18; said again 2026-12-25): every open task lives in this plan only, and none starts until the operator says which. Refined on 2026-12-26 against submit 9a76d3c27 and spreadsheets 838df0553.
 
 - Done: LIC1's report and its fixes in every repository (2026-12-22), and LIC3's list.
-- Ready on the operator's word, with no blocker: LIC5, LIC4a, BNI1a, and LIC1's check of the taxonomy terms.
+- In wave set `xeric` (operator, 2026-12-26): LIC4a, which runs, and part 1 of LIC1, whose terms are read and which waits on the operator's choice (`NEXT.md` LIC1).
+- Ready on the operator's word, with no blocker: LIC5, BNI1a.
 - The operator's: OLIC3 (which documents go), and later OLIC4.
 - In `../private.diyaccounting.co.uk/strategy/PLAN_GROWTH_OPEN_SOURCE_LIBRARIES.md` since 2026-12-26 (operator): the iXBRL library (IXL2, IXL3, OIXL2) and the other code to open source (OOSS1 and the OSS tasks). LIC4b still follows IXL2 (operator, 2026-12-18).
 
