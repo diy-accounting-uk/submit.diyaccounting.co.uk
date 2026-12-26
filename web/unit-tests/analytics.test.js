@@ -141,6 +141,21 @@ describe("web/public/lib/analytics.js", () => {
       expect(global.document.referrer).toBe("https://submit.diyaccounting.co.uk/auth/loginWithCognitoCallback.html");
     });
 
+    it.each([
+      [
+        "reads the tag of Google's AI answers as a source and a medium",
+        "?googsrc=ai-uk&open=book-1#x",
+        "?utm_source=google&utm_medium=ai-answer",
+      ],
+      ["leaves the campaign tags of a link alone beside that tag", "?utm_campaign=spring&googsrc=ai-uk", "?utm_campaign=spring"],
+      ["drops the tag with any other value", "?googsrc=other", ""],
+    ])("%s", (_, query, measured) => {
+      global.location.href = `https://submit.diyaccounting.co.uk/${query}`;
+      eval(scriptContent);
+
+      expect(settings()[0][1].page_location).toBe(`https://submit.diyaccounting.co.uk/${measured}`);
+    });
+
     it("sets the address before the first config, and leaves an empty referrer empty", async () => {
       eval(scriptContent);
       acceptBannerThenFire();
@@ -269,7 +284,7 @@ describe("web/public/lib/analytics.js", () => {
     });
 
     it("stores no landing attribution", () => {
-      global.location.search = "?utm_source=google&gclid=abc123";
+      global.location.search = "?utm_source=google&gclid=abc123&googsrc=ai-uk";
 
       eval(scriptContent);
 
@@ -407,6 +422,26 @@ describe("web/public/lib/analytics.js", () => {
       const stored = JSON.parse(global.localStorage.setItem.mock.calls.find((call) => call[0] === "attribution.landing")[1]);
       expect(stored).toMatchObject({ utmSource: "google", utmMedium: "cpc", gclid: "abc123", msclkid: "bing456" });
       expect(typeof stored.landedAt).toBe("string");
+    });
+
+    it("stores a landing from Google's AI answers with its source and medium", () => {
+      global.location.search = "?googsrc=ai-uk";
+
+      eval(scriptContent);
+      acceptBannerThenFire();
+
+      const stored = JSON.parse(global.localStorage.getItem("attribution.landing"));
+      expect(stored).toEqual({ utmSource: "google", utmMedium: "ai-answer", landedAt: stored.landedAt });
+    });
+
+    it("stores the campaign tags alone when a landing has them beside the tag of Google's AI answers", () => {
+      global.location.search = "?googsrc=ai-uk&utm_source=newsletter";
+
+      eval(scriptContent);
+      acceptBannerThenFire();
+
+      const stored = JSON.parse(global.localStorage.getItem("attribution.landing"));
+      expect(stored).toEqual({ utmSource: "newsletter", landedAt: stored.landedAt });
     });
 
     it("stores a Microsoft Advertising click id from a tagged landing", () => {
