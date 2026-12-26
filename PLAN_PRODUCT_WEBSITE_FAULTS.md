@@ -1,0 +1,36 @@
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
+<!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
+
+# PLAN: faults on the live websites
+
+## Operator assertions (verbatim)
+
+> Put these UKF49 + UKF64 + UKF19 UKF55 + UKF63 on the board. Pull these out of PLAN_PRODUCT_UKULELE_FOLLOW_UPS.md into new plans groups by functional area and move them to UKF19: "3. Product extensions" "4. Income Tax and practices (not on prod yet)". drop UKF69. Then origanise the remainder of PLAN_PRODUCT_UKULELE_FOLLOW_UPS.md into new named plans in here (~/projects/diy-accounting-limited/submit.diyaccounting.co.uk) (operator, 2026-12-26)
+
+## Status
+
+What a customer meets on submit.diyaccounting.co.uk and diya-gl.co.uk today. Opened 2026-12-26 with 13 tasks from `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_PRODUCT_UKULELE_FOLLOW_UPS.md`, most valuable to a customer first. A task goes on `NEXT.md` when it is dispatched. The text of each task is the note as its wave set wrote it: read the code again before a task starts. A file under `target/venture/` is on the operator's Mac.
+
+## Tasks
+
+### Filing
+
+- [ ] **UKF44. A claim for a part of a loss: is it allowed?** The Company Tax Return's box 275 takes an amount, and walrus's UKF1 makes the accounts follow it. HMRC's Company Taxation Manual CTM04505 says that a claim sets off as much of the loss as the profits allow, and apex found no source that allows less. Read CTA 2010 s.37 and the manual. When a part is not allowed, the form gives the whole amount and refuses a smaller one, with the rule in its words. **Source**: apex's report, 2026-12-26. **Owner**: Claude Code. **Model**: Opus. **Repository**: submit.
+- [ ] **UKF51. Two buttons that file after a rejected earlier filing, and one Welsh heading.** After Companies House rejected an earlier filing, the preview of the Company Tax Return and a PSC row of the confirmation statement show two buttons that both file; the other forms show File again alone (`showHeldFilingByButton` in `web/public/lib/companies-house-held-filing.js`). `notifyPsc`'s Welsh heading "Perchnogaeth cyfranddaliadau" is "Perchnogaeth ar gyfrannau" in form PSC01c. **Source**: indigo's report, 2026-12-26. **Owner**: Claude Code. **Model**: Sonnet. **Repository**: submit.
+- [ ] **UKF43. Next year's comparison column has the directors' loan where last year's accounts were filed with it.** From walrus's UKF18 on, the accounts to file show a loan from a director with no term as due within one year. The previous year's column (`priorYearCreditorsOf`, `app/lib/accounts-facts.js`) keeps it after one year, which is right for a year filed before that. A year filed under the new rule must show the new placement in the next year's column: read it from the filing that the book records. The first such column is in the accounts of a second year after 2026-12. **Source**: linden's report, 2026-12-26. **Owner**: Claude Code. **Model**: Opus. **Repository**: spreadsheets.
+- [ ] **UKF45. The Company Tax Return says that a date is wrong before the second date is typed.** On the first digit of the start year a person reads "The period start and end must be dates (YYYY-MM-DD)", because the date input sends `change` as soon as it holds a date, and both dates share the target "period" (`handleFormChange` and line 375 of `web/public/companies-house/fileCompanyTaxReturn.page.js`; `app/services/ct600Figures.js` lines 207 and 208). Say it when the person leaves the second field, or presses on. **Follows**: UKF7, which holds the page. **Source**: nimbus's report, 2026-12-26. **Owner**: Claude Code. **Model**: Sonnet. **Repository**: submit.
+- [ ] **UKF47. The page after HMRC's grant still says that it connects.** `web/public/activities/submitVatCallback.html` has the fixed heading "Connecting to HMRC, we are finishing"; its script adds the message that access is granted and leaves the heading. The heading follows the outcome: granted, refused, failed. Look at the other callback pages for the same. **Source**: epoch's report, 2026-12-26. **Owner**: Claude Code. **Model**: Haiku. **Repository**: submit.
+
+### DIYA-GL books in the browser
+
+- [ ] **UKF74. The browser page has no control that takes a payment's match off.** Found by fusion. The refusal of an edit under a match says to take the match off first; the command and the assistant's tools can, the page cannot.
+- [ ] **UKF71. Three points of pinnacle on a Company book, the same before the long codes.** Undo of an added account is refused once the book is saved, because the save writes the account's class. A book with a purchase on the owner's own account cannot be rolled ("no Purchases analysis column takes"). A restored version reads as about 30 changes on a book whose accounts gained their class.
+- [ ] **UKF50. Four small points of the bought asset pages on diya-gl.co.uk.** Read each on the live page first. (1) Taxi, "Other equipment": the note says 18% and not that HMRC allows the whole cost, where the Basic Sole Trader note says it. (2) Self Employed and Company: "Bought during the year" does not show what the person answered. (3) Self Employed and Company: a van is depreciated at 10% on the plant rows and a car at 25%; it changes no tax. (4) On a phone a message covers the Add button until it goes. No workbook template changes. **Source**: blizzard's look pass, 2026-12-26. **Owner**: Claude Code. **Model**: Sonnet. **Repository**: spreadsheets.
+- [ ] **UKF62. The VAT form calls a book "Self Employed book".** The VAT form calls a book "Self Employed book" where the DIYA-GL page has the name of the business.
+
+### Welsh, bundles and affiliates
+
+- [ ] **UKF60. English on the signed-in Welsh VAT journey.** English on the signed-in Welsh VAT journey: "Day pass" in the bundles and the pass, "Toggle Developer Mode", and three messages of `submitVatCallback.page.js`. The list is `target/venture/keep/mks4-welsh-strings.md`.
+- [ ] **UKF42. The other places that show a reason of HMRC or Companies House mark it as English.** On the Welsh pages the words of HMRC and Companies House are English and need `lang="en"`; walrus's UKF15 does the receipts page, `filings.page.js` and `lib/company-tax-failure.js`. Left: `rejectionText` in a line of its own (`fileCompanyTaxReturn.page.js`, `fileConfirmationStatement.page.js` twice, `fileSmallCompanyAccounts.page.js`, `fileMicroEntityAccounts.page.js`, `lib/companies-house-form-page.js`, `lib/companies-house-held-filing.js`), where Submit's own sentence follows the reader's language; the long period's "ch.ct.error-line" in `fileCompanyTaxReturn.page.js`, which takes `companyTaxErrorLine`; the error list of `lib/filing-failure.js`; `technicalDetail` of `lib/accounts-filing-failure.js`; `#calculationMessagesList` of `hmrc/itsa/taxCalculation.page.js`. **Follows**: UKF7, which holds the same pages. **Source**: garnet's report, 2026-12-26. **Owner**: Claude Code. **Model**: Sonnet. **Repository**: submit.
+- [ ] **UKF59. The affiliate's page adds credit and cash into one figure.** The affiliate's page adds credit and cash into one Held, Payable and Paid.
+- [ ] **UKF58. The totals card of one pass is headed "All 1 passes".** Bundles page: the totals card of one pass is headed "All 1 passes" (`bundles.page.js`).
