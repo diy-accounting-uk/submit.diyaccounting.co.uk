@@ -45,16 +45,19 @@ describe("WAIT_CAPABLE_ACTIONS", () => {
     expect(actions.filter((action) => !WAIT_CAPABLE_ACTIONS.has(action))).toEqual([]);
   });
 
-  test("a sheetSave that waits past the threshold shows the timer", async () => {
+  test.each([
+    ["its caption", { caption: "Save the workbook." }, "Save the workbook."],
+    ["words of its own when it has no caption", {}, "Saving the workbook"],
+  ])("a sheetSave that waits past the threshold shows the timer with %s", async (_words, fields, label) => {
     vi.clearAllMocks();
     const page = new EventEmitter();
     page.evaluate = () => new Promise((resolve) => setTimeout(resolve, pacing.timerThresholdMs * 3));
-    const step = { action: "sheetSave", caption: "Save the workbook." };
+    const step = { action: "sheetSave", ...fields };
     const waitPhase = createWaitPhase(page, step, pacing, null, WAIT_CAPABLE_ACTIONS.has(step.action));
     const result = await executeAction(page, step, { sceneId: "save", stepIndex: 0, waitPhase: waitPhase.run });
     expect(result.waitMs).toBeGreaterThan(pacing.timerThresholdMs);
     expect(waitPhase.shown).toBe(true);
-    expect(overlay.timerStart).toHaveBeenCalledTimes(1);
+    expect(overlay.timerStart).toHaveBeenCalledExactlyOnceWith(page, label, pacing.timerFullScaleMs);
     expect(overlay.timerStop).toHaveBeenCalledTimes(1);
   });
 });
