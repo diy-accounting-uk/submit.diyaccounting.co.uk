@@ -2,7 +2,7 @@
   "$schema": "./scene-script.schema.json",
   "name": "itsa-year-from-excel-self-employed",
   "title": "Finish your Making Tax Digital year from your Excel spreadsheet (self-employed)",
-  "description": "A self-employed builder enters the year's last sale, purchase and bank lines in the Self Employed Excel package, saves it, drops the saved package on Submit's annual submission page, saves the year's figures with a local simulator of HMRC, has it calculate the year and makes the final declaration. The workbooks are shown in Collabora Online, which runs the real .xlsx files.",
+  "description": "A self-employed builder enters the year's last sale, purchase and bank lines in the Self Employed Excel package, saves it, drops the saved package on Submit's quarterly update and annual submission pages, files both with a local simulator of HMRC, has the simulator calculate the year and makes the final declaration. The workbooks are shown in Collabora Online, which runs the real .xlsx files.",
   "auth": "user",
   "hmrcServices": ["mtd-vat", "mtd-income-tax"],
   "environments": ["simulator"],
@@ -25,7 +25,7 @@
   "deviceScaleFactor": 2,
   "fps": 30,
   "localApp": {
-    "command": "node scripts/collabora-sheet-host.js --package 'GB Accounts Self Employed 2027-04-05 (Apr27) Excel 2007' --saved-package target/collabora/itsa-year-from-excel-self-employed.zip ${COLLABORA_URL:+--cool-url $COLLABORA_URL --wopi-base http://$(hostname -i | cut -d' ' -f1):8099}",
+    "command": "node scripts/collabora-sheet-host.js --package 'GB Accounts Self Employed 2026-04-05 (Apr26) Excel 2007' --saved-package target/collabora/itsa-year-from-excel-self-employed.zip ${COLLABORA_URL:+--cool-url $COLLABORA_URL --wopi-base http://$(hostname -i | cut -d' ' -f1):8099}",
     "url": "http://localhost:8099",
     "readyPattern": "collabora sheet host ready",
     "readyTimeoutMs": 240000,
@@ -85,7 +85,7 @@
         {
           "action": "sheetCell",
           "cell": "Mar!A5",
-          "caption": "The Sales workbook has one sheet a month. March is the year's last.",
+          "caption": "Recorded on a local simulator of HMRC. The Sales workbook has one sheet a month.",
           "headline": "The year's last month",
           "keyWord": "month",
           "instruction": "Open Sales.xlsx from the Self Employed package and choose the Mar sheet.",
@@ -95,9 +95,9 @@
         },
         {
           "action": "sheetType",
-          "text": "15/03/2027",
+          "text": "15/03/2026",
           "then": "Tab",
-          "caption": "Enter the year's last sale: the date,",
+          "caption": "March is the year's last month. Enter the year's last sale: the date,",
           "headline": "Date of the sale",
           "keyWord": "date",
           "instruction": "Enter the date of the sale in the first empty row of the month's sheet.",
@@ -225,7 +225,7 @@
         },
         {
           "action": "sheetType",
-          "text": "12/03/2027",
+          "text": "12/03/2026",
           "then": "Tab"
         },
         {
@@ -311,7 +311,7 @@
         },
         {
           "action": "sheetType",
-          "text": "20/03/2027",
+          "text": "20/03/2026",
           "then": "Tab"
         },
         {
@@ -406,7 +406,7 @@
         {
           "action": "sheetCell",
           "cell": "Mar!A6",
-          "caption": "The Bank workbook matches your bank statement.",
+          "caption": "The Bank workbook takes each line of your bank statement.",
           "headline": "Your bank lines",
           "keyWord": "Bank",
           "instruction": "Open Bank.xlsx and enter each receipt and payment from your bank statement.",
@@ -416,7 +416,7 @@
         },
         {
           "action": "sheetType",
-          "text": "20/03/2027",
+          "text": "20/03/2026",
           "then": "Tab"
         },
         {
@@ -464,7 +464,7 @@
         },
         {
           "action": "sheetType",
-          "text": "12/03/2027",
+          "text": "12/03/2026",
           "then": "Tab"
         },
         {
@@ -512,7 +512,7 @@
         },
         {
           "action": "sheetType",
-          "text": "20/03/2027",
+          "text": "20/03/2026",
           "then": "Tab"
         },
         {
@@ -539,6 +539,34 @@
           "action": "sheetType",
           "text": "450",
           "then": "Enter"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Mar!A3",
+          "caption": "Then the balance on your bank statement: £750.",
+          "headline": "The statement's balance",
+          "keyWord": "balance",
+          "instruction": "Enter the closing balance of your bank statement in Statement Bank Balance.",
+          "crop": {
+            "cells": "Mar!A1:F8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "750",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Mar!B12",
+          "caption": "The sheet now says that the bank balances with the statement.",
+          "headline": "The bank balances",
+          "keyWord": "balances",
+          "instruction": "Read the line under the balance: Bank Balances with Statement.",
+          "note": "The pointer waits on an empty row, so the headline does not cover the line it names.",
+          "crop": {
+            "cells": "Mar!A1:F8"
+          }
         },
         {
           "action": "sheetSave",
@@ -592,7 +620,7 @@
         },
         {
           "action": "sheetType",
-          "text": "20/03/2027",
+          "text": "20/03/2026",
           "then": "Tab",
           "caption": "The date you bought it,",
           "headline": "Date bought",
@@ -653,7 +681,7 @@
     },
     {
       "id": "accounts-setup",
-      "chapter": "Fixed assets",
+      "chapter": "Financial accounts",
       "offCamera": true,
       "steps": [
         {
@@ -672,12 +700,12 @@
     },
     {
       "id": "accounts",
-      "chapter": "Fixed assets",
+      "chapter": "Financial accounts",
       "still": true,
       "steps": [
         {
           "action": "sheetPoint",
-          "cell": "SE Full!D139",
+          "cell": "SE Full!C136",
           "caption": "The accounts workbook carries the £375 to box 49 of the self-employment pages.",
           "headline": "Box 49: £375",
           "keyWord": "49",
@@ -725,28 +753,17 @@
     {
       "id": "sign-in",
       "chapter": "Sign in",
-      "still": true,
-      "fastForward": true,
+      "offCamera": true,
       "steps": [
         {
           "action": "click",
-          "target": "a.login-link",
-          "caption": "Sign in with the account you already use.",
-          "headline": "Sign in first",
-          "keyWord": "Sign"
+          "target": "a.login-link"
         },
         {
-          "action": "login",
-          "caption": "Your account keeps your submissions in one place.",
-          "headline": "Confirm your identity",
-          "keyWord": "identity"
+          "action": "login"
         },
         {
           "action": "consent"
-        },
-        {
-          "action": "hold",
-          "ms": 400
         }
       ]
     },
@@ -762,7 +779,7 @@
             "role": "link",
             "name": "Bundles"
           },
-          "caption": "Bundles decide which activities you can run.",
+          "caption": "Signed in, as our sign-in video shows. Bundles decide which activities you can run.",
           "headline": "Open your bundles",
           "keyWord": "bundles"
         },
@@ -770,9 +787,9 @@
           "action": "ensureBundle",
           "bundle": "Resident Pro",
           "testPass": true,
-          "caption": "Resident Pro opens the Self Assessment activities.",
-          "headline": "Unlock Self Assessment",
-          "keyWord": "Self"
+          "caption": "Resident Pro files VAT and company accounts, and opens Self Assessment too.",
+          "headline": "Add Resident Pro",
+          "keyWord": "Pro"
         },
         {
           "action": "hold",
@@ -874,24 +891,24 @@
         {
           "action": "select",
           "target": "#taxYear",
-          "value": "2026-27"
+          "value": "2025-26"
         },
         {
           "scrollTo": ".form-group:has(#businessId)",
           "action": "fill",
           "target": "#periodEndDate",
-          "value": "2027-04-05",
-          "caption": "The update runs to the end of the tax year, 5 April 2027.",
-          "headline": "To 5 April 2027",
+          "value": "2026-04-05",
+          "caption": "The update runs to the end of the tax year, 5 April 2026.",
+          "headline": "To 5 April 2026",
           "keyWord": "April",
-          "instruction": "Enter 5 April 2027 as the Period end date."
+          "instruction": "Enter 5 April 2026 as the Period end date."
         },
         {
           "scrollTo": "h1",
           "action": "dropFile",
           "target": "#booksImportDrop",
           "file": "target/collabora/itsa-year-from-excel-self-employed.zip",
-          "name": "GB Accounts Self Employed 2027-04-05 (Apr27) Excel 2007.zip",
+          "name": "GB Accounts Self Employed 2026-04-05 (Apr26) Excel 2007.zip",
           "caption": "Drop your saved package zip on the form.",
           "headline": "Drop your spreadsheet",
           "keyWord": "Drop",
@@ -900,7 +917,7 @@
         {
           "scrollTo": "h1",
           "action": "await",
-          "until": "#booksImportStatus:has-text('from GB Accounts Self Employed 2027-04-05 (Apr27) Excel 2007.zip')",
+          "until": "#booksImportStatus:has-text('from GB Accounts Self Employed 2026-04-05 (Apr26) Excel 2007.zip')",
           "label": "Reading the workbooks",
           "timeoutMs": 60000
         },
@@ -981,9 +998,9 @@
           "until": "#selfEmploymentPeriodResults",
           "label": "Sending the year's figures",
           "timeoutMs": 60000,
-          "caption": "HMRC now holds the year's income and costs.",
-          "headline": "HMRC holds the year",
-          "keyWord": "holds",
+          "caption": "The simulator of HMRC accepts the year's income and costs.",
+          "headline": "The simulator accepts it",
+          "keyWord": "simulator",
           "instruction": "Read the result to check that HMRC accepted the update."
         },
         {
@@ -1020,7 +1037,7 @@
         {
           "action": "select",
           "target": "#taxYear",
-          "value": "2026-27"
+          "value": "2025-26"
         },
         {
           "action": "click",
@@ -1049,7 +1066,7 @@
           "action": "dropFile",
           "target": "#booksImportDrop",
           "file": "target/collabora/itsa-year-from-excel-self-employed.zip",
-          "name": "GB Accounts Self Employed 2027-04-05 (Apr27) Excel 2007.zip",
+          "name": "GB Accounts Self Employed 2026-04-05 (Apr26) Excel 2007.zip",
           "caption": "Drop your saved package zip on the form.",
           "headline": "Drop your spreadsheet",
           "keyWord": "Drop",
@@ -1127,9 +1144,9 @@
           "until": "#annualSubmissionResults",
           "label": "Waiting for HMRC",
           "timeoutMs": 60000,
-          "caption": "HMRC accepts the annual submission.",
-          "headline": "HMRC accepts the year",
-          "keyWord": "accepts",
+          "caption": "The simulator of HMRC accepts the annual submission.",
+          "headline": "The simulator accepts it",
+          "keyWord": "simulator",
           "instruction": "Read the result to check that HMRC accepted the annual submission."
         },
         {
@@ -1208,7 +1225,7 @@
         {
           "action": "select",
           "target": "#taxYear",
-          "value": "2026-27"
+          "value": "2025-26"
         },
         {
           "action": "select",
@@ -1245,9 +1262,9 @@
         {
           "action": "point",
           "target": "#totalIncomeTaxAndNicsDue",
-          "caption": "A profit of £625 is under the Personal Allowance, so the year owes nothing.",
-          "headline": "Nothing to pay",
-          "keyWord": "nothing",
+          "caption": "The simulator gives a sample calculation. HMRC works yours out from your own figures.",
+          "headline": "A sample calculation",
+          "keyWord": "sample",
           "dwellMs": 700,
           "instruction": "Read Total Income Tax and National Insurance due for the whole year."
         },
@@ -1337,16 +1354,16 @@
           "until": "#finalDeclarationResults",
           "label": "Waiting for HMRC",
           "timeoutMs": 60000,
-          "caption": "HMRC accepts the final declaration. The year is filed.",
-          "headline": "The year is filed",
-          "keyWord": "filed",
+          "caption": "The simulator of HMRC accepts the final declaration. No real return is filed.",
+          "headline": "The simulator accepts it",
+          "keyWord": "simulator",
           "instruction": "Read the result to check that HMRC accepted the final declaration."
         },
         {
           "action": "point",
           "scrollTo": "#declarationCopy .customer-copy-header",
           "target": "#declarationCopy .customer-copy-header",
-          "caption": "Filed. This is the declaration as made: the calculation ID, its status and the date.",
+          "caption": "This is the declaration as made: the calculation ID, its status and the date.",
           "headline": "The declaration as made",
           "keyWord": "declaration",
           "dwellMs": 600,
