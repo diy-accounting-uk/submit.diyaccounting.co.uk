@@ -1318,6 +1318,17 @@ async function handlePscVerificationSubmit(index, matches) {
       );
       return;
     }
+    const heldFiling = await import("../lib/companies-house-held-filing.js");
+    if (heldFiling.isFilingInProgress(error)) {
+      const held = await heldFiling.askAboutHeldFiling(error, (submissionNumber) =>
+        window.pollPscVerificationStatement(submissionNumber, ownPresenterHeaders()),
+      );
+      window.endStage();
+      heldFiling.showHeldFiling(resultContainer, held, error, () => handlePscVerificationSubmit(index, matches));
+      // A press while the earlier statement is pending asks for its result again; once it is accepted there is nothing to send.
+      submitButton.disabled = heldFiling.isHeldFilingAccepted(held);
+      return;
+    }
     submitButton.disabled = false;
     console.error("PSC verification statement filing failed:", error);
     resultContainer.replaceChildren(

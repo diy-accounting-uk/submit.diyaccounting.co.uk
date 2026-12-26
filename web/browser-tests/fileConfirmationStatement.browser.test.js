@@ -1656,6 +1656,68 @@ test.describe("File Confirmation Statement page", () => {
     await expect(page.locator('[data-psc-verify-index="0"]'), "a send the gateway refused can be corrected and sent again").toBeEnabled();
   });
 
+  for (const [language, load, words] of [
+    [
+      "English",
+      loadPage,
+      {
+        noNumber: "An earlier filing of this is on its way to Companies House.",
+        pending: "Your earlier filing (submission VS0001) is still with Companies House.",
+        accepted: "Companies House accepted your earlier filing (submission VS0001). Nothing more has been sent.",
+        rejected: "Companies House rejected your earlier filing (submission VS0001). You can file again now.",
+      },
+    ],
+    [
+      "Welsh",
+      loadWelshPage,
+      {
+        noNumber: "Mae ffeilio cynharach o hyn ar ei ffordd i Dŷ’r Cwmnïau.",
+        pending: "Mae eich ffeilio cynharach (cyflwyniad VS0001) yn dal gyda Thŷ’r Cwmnïau.",
+        accepted: /cyflwyniad VS0001.*Nid oes dim mwy wedi’i anfon/,
+        rejected: /cyflwyniad VS0001/,
+      },
+    ],
+  ]) {
+    test(`a PSC verification statement sent again while the first is pending says where the first stands, in ${language}`, async ({
+      page,
+    }) => {
+      setupPage(page);
+      await setupRoutes(page);
+      await load(page);
+      await reachPreview(page);
+      await page.click("#submitFilingBtn");
+      await expect(page.locator("#pscFollowUp")).toBeVisible();
+      await page.fill("#pscPersonalCode-0", "CWMPS832223");
+      const answerSend = (submissionNumber) =>
+        page.evaluate((number) => {
+          window.submitPscVerificationStatement = (statement) => {
+            window.__pscVerificationSubmitCalls.push(statement);
+            const body = { code: "COMPANIES_HOUSE_FILING_IN_PROGRESS", message: "The server's own English", submissionNumber: number };
+            return Promise.reject(Object.assign(new Error(body.message), { status: 409, body }));
+          };
+        }, submissionNumber);
+      const send = page.locator('[data-psc-verify-index="0"]');
+      const result = page.locator("#pscVerifyResult-0");
+
+      await answerSend(undefined);
+      await send.click();
+      await expect(result).toContainText(words.noNumber);
+
+      await answerSend("VS0001");
+      await page.evaluate(() => (window.__pscPollStatuses = ["PENDING", "REJECT", "ACCEPT"]));
+      await send.click();
+      await expect(result).toContainText(words.pending);
+      await expect(page.locator("#failureDetail")).toHaveCount(0);
+      await send.click();
+      await expect(result).toContainText(words.rejected);
+
+      await result.locator("#refileBtn").click();
+      await expect(result).toContainText(words.accepted);
+      await expect(send).toBeDisabled();
+      expect(await page.evaluate(() => window.__pscVerificationSubmitCalls.length)).toBe(4);
+    });
+  }
+
   test("a PSC verification statement Companies House rejected leaves its Submit enabled, so a corrected code files again", async ({
     page,
   }) => {
