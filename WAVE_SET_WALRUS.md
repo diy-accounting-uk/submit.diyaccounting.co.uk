@@ -13,7 +13,7 @@
 
 ## Status
 
-approved 2026-12-26 (the operator's `/collab-loop walrus`, 02:55Z). W1 of both repositories builds since 03:00Z on `claude/walrus-w01`.
+approved 2026-12-26 (the operator's `/collab-loop walrus`, 02:55Z). Spreadsheets is on prod since 07:16Z (PR #274). Submit is landed on `claude/walrus-w01` (9aa5438bf) and runs its full tests since 08:17Z on the packed engine; TD82 (the Excel sweep) and TD81 (the size limit) are left before its push.
 
 ## The goal
 
@@ -87,7 +87,7 @@ Not in the set:
 | tax | UKF2, UKF1 | Opus | `app/lib/derivations/company-tax.js` |
 | source | UKF41 | Sonnet | the spreadsheets site's `lib/analytics.js`, `company-lookup.js`, `company-register.js` |
 
-State: building since 2026-12-26 03:00Z: links iota, car fusion, vat mistral, loan linden, tax apex, source blizzard. Integrator: everest. Landed: all nine tasks but UKF3: UKF41 (e5863830c), UKF2 (7512001a1), UKF29 (1f240c031), UKF18 (b0d32654a), UKF1 (264653e3a), AFJ8 (02874e12f), JNL15 (0b8559427), CAR1 (d442d7683). UKF29's follow-up (d5db2b20a) keeps the scheme and the VAT quarters through a roll forward. The builders ran the files that they changed; the whole router runs once on the joined head, split. The old template address answers 403, not 404, as the site does for any missing file. ETA on prod 08:00Z.
+State: on prod since 2026-12-26 07:16Z (PR #274, `838df0553`).
 
 **W2**
 
@@ -109,7 +109,7 @@ State: on prod since 2026-12-26 07:16Z (PR 274, `838df0553`). The browser proofs
 | assistant | AFJ7 | Sonnet | `scripts/build-mcp-help-index.mjs`, `mcp/lib/help-tools.js`, `help-index.json` |
 | source | UKF41 | Sonnet | `web/public/lib/analytics.js` |
 
-State: building since 2026-12-26 03:00Z: filing flint, receipts garnet, wording lantern, assistant epoch, source pebble. Beside them, indigo corrects the captions of venture's three Income Tax videos. Integrator: anvil. Landed: UKF14 (e3b761703, and the paid fee 6d226d9c6: the 402 after a payment opened a second checkout), AFJ7 (59f9e9dd6, 9784242ba), UKF15 (3b494e521, 6c70e6252), UKF41 (ecf6b083b), UKF12 (ead1dc21d), UKF13 (9ffcfb10c), UKF10 (ed3249b0d). Left: UKF7 (flint). ETA on prod 13:00Z, after the sweep.
+State: landed on `claude/walrus-w01`; UKF7 is 245f46ee7.
 
 **W2** (starts on `npm pack` of spreadsheets W1; the pin moves to npm before the push)
 
@@ -118,9 +118,9 @@ State: building since 2026-12-26 03:00Z: filing flint, receipts garnet, wording 
 | accounts | the pin, UKF31 with UKF18's half, UKF1's half | Opus | `package.json`, `mcp/package.json`, `mcp/server.json`, `microEntityAccountsFromResults.js`, `companyBookResults.js`, `company-books-fill.js`, `companyFormEntries.browser.test.js` |
 | vat-link | UKF29's half, UKF3's half, UKF4, CAR1's half | Sonnet | `mcp/lib/hosted-filing-link.js`, `mcp/lib/hosted-write-tools.js`, `web/public/lib/vat-whole-return.js`, `mcpPrepareVatReturn.behaviour.test.js` |
 
-State: every task is landed on claude/walrus-w01 (6df28b5c0), with a lock against the same company filing on a later day. Open: `web/public/lib/ct600-fields.js` is over its size limit (4149 lines, limit 3995), so `check-file-sizes.mjs` fails until it is split; the split waits for the operator, because a cloud session was refused the read. The pin of 1.2.125 follows the npm publish.
+State: landed. The rehearsal of the pin on the packed engine passed every test (22,661 unit and system, 1,140 mcp, 276 browser files), and the pin changes 17 files, named in `target/walrus/pin-files.md`. The full test run goes split since 08:17Z on 9aa5438bf (`gate-9aa5438bf-*`: unit anvil, Java and lint epoch, browser garnet lantern kestrel bugle, suites flint cyclone indigo pebble). Open: TD81.
 
-**W3 (look wave)**: `visual-review` of the receipts, home, bundles and confirmation statement pages, English and Welsh, at 1440, 390 and 320, light and dark; the guide's pictures that show a changed page. State: building since 06:00Z: jasper receipts, home and the Welsh notes (`look-receipts-home`), indigo the confirmation statement, change of name and bundles (`look-confirmation-bundles`). The guide's pictures follow
+**W3 (look wave)**: `visual-review` of the receipts, home, bundles and confirmation statement pages, English and Welsh, at 1440, 390 and 320, light and dark; the guide's pictures that show a changed page. State: landed (bd80e3fd1, 432f8bcca, 8f50a2bae). The guide's pictures follow the pin.
 
 `i18n/cy.toml`, `web/public/lib/books-bundle.js`, the help index, the Welsh pages and `web/public/submit.bundle.js` are registry or generated files: each batch adds its own entries, and the integrator joins and builds them.
 
