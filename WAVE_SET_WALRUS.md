@@ -95,7 +95,7 @@ State: building since 2026-12-26 03:00Z: links iota, car fusion, vat mistral, lo
 |---|---|---|---|
 | view | UKF3, then `visual-review` of the filing view with a first period and of the forms that CAR1 changes, at 1440, 390 and 320, light and dark | Sonnet | `web/diya-gl.co.uk/public/shell.js`, `filing-view.js` |
 
-State: on prod since 2026-12-26 07:16Z (PR 274, `838df0553`). The browser proofs pass on ci and prod: a returning browser opens a `#book=` link on 1.2.125, a first VAT period of four months opens with its lines, a £10,000 car claims £1,800 or £600, the old template address gives 403 and the 24 templates at `/assets/2/` are the repository's. The four generators on the branch built 1,639 files, all as committed. Next: the Excel sweep, then npm 1.2.125.
+State: on prod since 2026-12-26 07:16Z (PR 274, `838df0553`). The browser proofs pass on ci and prod: a returning browser opens a `#book=` link on 1.2.125, a first VAT period of four months opens with its lines, a £10,000 car claims £1,800 or £600, the old template address gives 403 and the 24 templates at `/assets/2/` are the repository's. The four generators on the branch built 1,639 files, all as committed. Next: the Excel sweep of the 60 workbooks in the spreadsheets checkout's `target/excel-sweep-838df0553` (`excel.sh --sweep`), then npm 1.2.125.
 
 ### submit
 
