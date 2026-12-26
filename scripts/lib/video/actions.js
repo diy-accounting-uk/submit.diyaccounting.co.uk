@@ -449,6 +449,7 @@ export const SCROLL_TO_TOP_MARGIN_PX = 16;
 
 async function snapToElementTop(page, step, ctx) {
   const locator = resolveTarget(page, step.scrollTo);
+  if (step.scrollTo.frame) await locator.waitFor({ state: "attached", timeout: step.timeoutMs || 30000 }).catch(() => {});
   if ((await locator.count()) === 0) {
     await writeFailureStill(page, ctx);
     throw new SceneStepError(
@@ -460,7 +461,10 @@ async function snapToElementTop(page, step, ctx) {
       },
     );
   }
-  const top = await locator.evaluate((el, margin) => window.scrollY + el.getBoundingClientRect().top - margin, SCROLL_TO_TOP_MARGIN_PX);
+  // An element in a frame gives its place in the frame's own document, so its place on the page comes from the locator.
+  const top = step.scrollTo.frame
+    ? (await page.evaluate(() => window.scrollY)) + (await overlay.rectOf(locator)).top - SCROLL_TO_TOP_MARGIN_PX
+    : await locator.evaluate((el, margin) => window.scrollY + el.getBoundingClientRect().top - margin, SCROLL_TO_TOP_MARGIN_PX);
   const currentX = await page.evaluate(() => window.scrollX);
   await overlay.scrollTo(page, currentX, Math.max(0, top), ctx.pacing.aroundMotionMs);
 }

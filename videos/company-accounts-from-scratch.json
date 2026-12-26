@@ -937,10 +937,10 @@
             "role": "heading",
             "name": "Employees and director"
           },
-          "caption": "The two directors were the only people working for the company, in both years.",
+          "caption": "Both directors have a contract of service, so each counts as an employee.",
           "headline": "People in the company",
           "keyWord": "People",
-          "instruction": "Type the average number of people the company employed, directors included."
+          "instruction": "Type the average number of people the company employed. A director counts when they have a contract of service."
         },
         {
           "action": "fill",
@@ -1029,13 +1029,39 @@
         },
         {
           "action": "point",
-          "target": "#previewRendered",
-          "scrollTo": "#previewRendered",
+          "target": {
+            "frame": "#previewRendered",
+            "text": "Net assets"
+          },
+          "scrollTo": {
+            "frame": "#previewRendered",
+            "role": "heading",
+            "name": "Balance sheet"
+          },
           "dwellMs": 700,
           "caption": "This is what will be filed. Nothing has gone to Companies House yet.",
-          "headline": "Nothing filed yet",
+          "headline": "Not filed yet",
           "keyWord": "yet",
+          "headlineBeside": true,
           "instruction": "Read the accounts as they will be filed. Nothing has gone to Companies House yet."
+        },
+        {
+          "action": "point",
+          "target": {
+            "frame": "#previewRendered",
+            "text": "Net assets"
+          },
+          "scrollTo": {
+            "frame": "#previewRendered",
+            "role": "heading",
+            "name": "Balance sheet"
+          },
+          "dwellMs": 900,
+          "caption": "The net assets of £5,413 equal the shares and the profit kept.",
+          "headline": "It balances",
+          "keyWord": "balances",
+          "headlineBeside": true,
+          "instruction": "Check that the net assets equal the capital and reserves: the shares and the profit kept."
         },
         {
           "action": "hold",
@@ -1146,8 +1172,22 @@
           "timeoutMs": 30000
         },
         {
-          "action": "hold",
-          "ms": 2500
+          "action": "point",
+          "target": {
+            "frame": "#filingContent iframe.filed-document",
+            "text": "Net assets"
+          },
+          "scrollTo": {
+            "frame": "#filingContent iframe.filed-document",
+            "role": "heading",
+            "name": "Balance sheet"
+          },
+          "dwellMs": 900,
+          "caption": "Your copy holds the same balance sheet, as filed.",
+          "headline": "As filed",
+          "keyWord": "filed",
+          "headlineBeside": true,
+          "instruction": "Read the balance sheet in your copy of the accounts that you filed."
         },
         {
           "action": "scroll",

@@ -58,6 +58,19 @@ describe("scrollTo before a step", () => {
     expect(overlay.scrollTo).toHaveBeenCalledWith(expect.anything(), 0, 0, 400);
   });
 
+  test("an element in a frame is scrolled to by its place on the page, not its place in the frame", async () => {
+    const page = pageWithElements({ sectionTop: 40, scrollY: 1000 });
+    const heading = { ...page.locator("#section"), waitFor: vi.fn().mockResolvedValue(undefined) };
+    page.frameLocator = vi.fn(() => ({ getByRole: () => heading }));
+    page.evaluate = vi.fn(async (fn) => (String(fn).includes("scrollY") ? 1000 : 0));
+    overlay.rectOf.mockResolvedValueOnce({ left: 0, top: 640, width: 10, height: 10 });
+    const scrollTo = { frame: "#preview", role: "heading", name: "Balance sheet" };
+    await executeAction(page, { action: "point", target: "#field", scrollTo }, ctx);
+    expect(page.frameLocator).toHaveBeenCalledWith("#preview");
+    expect(heading.waitFor).toHaveBeenCalled();
+    expect(overlay.scrollTo).toHaveBeenCalledWith(expect.anything(), 0, 1000 + 640 - SCROLL_TO_TOP_MARGIN_PX, 400);
+  });
+
   test("an await step scrolls after the wait, so the element it scrolls to can appear during it", async () => {
     const order = [];
     const page = pageWithElements({ sectionTop: 700, scrollY: 1000 });
