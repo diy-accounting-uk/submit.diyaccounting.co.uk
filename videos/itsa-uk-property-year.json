@@ -336,8 +336,8 @@
           "until": "#ukPropertyPeriodResults",
           "label": "Filing the quarter",
           "timeoutMs": 60000,
-          "caption": "HMRC accepts the quarterly update.",
-          "headline": "HMRC accepts the quarter",
+          "caption": "HMRC's sandbox accepts the quarterly update.",
+          "headline": "The sandbox accepts it",
           "keyWord": "accepts",
           "instruction": "Read the result to check that HMRC accepted the quarterly update."
         },
@@ -642,8 +642,8 @@
           "until": "#periodAmendResults",
           "label": "Waiting for HMRC",
           "timeoutMs": 60000,
-          "caption": "HMRC accepts the amendment.",
-          "headline": "HMRC accepts it",
+          "caption": "HMRC's sandbox accepts the amendment.",
+          "headline": "The sandbox accepts it",
           "keyWord": "accepts",
           "instruction": "Read the result to check that HMRC accepted the amendment."
         },
@@ -803,8 +803,8 @@
           "until": "#annualSubmissionResults",
           "label": "Waiting for HMRC",
           "timeoutMs": 60000,
-          "caption": "HMRC accepts the annual submission.",
-          "headline": "HMRC accepts the year",
+          "caption": "HMRC's sandbox accepts the annual submission.",
+          "headline": "The sandbox accepts it",
           "keyWord": "accepts",
           "instruction": "Read the result to check that HMRC accepted the annual submission."
         },

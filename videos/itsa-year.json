@@ -502,8 +502,8 @@
           "until": "#selfEmploymentPeriodResults",
           "label": "Waiting for HMRC",
           "timeoutMs": 60000,
-          "caption": "HMRC accepts the period summary.",
-          "headline": "HMRC accepts the quarter",
+          "caption": "HMRC's sandbox accepts the period summary.",
+          "headline": "The sandbox accepts it",
           "keyWord": "accepts",
           "instruction": "Read the result to check that HMRC accepted the period summary."
         },
@@ -793,8 +793,8 @@
           "until": "#annualSubmissionResults",
           "label": "Waiting for HMRC",
           "timeoutMs": 60000,
-          "caption": "HMRC accepts the annual submission.",
-          "headline": "HMRC accepts the year",
+          "caption": "HMRC's sandbox accepts the annual submission.",
+          "headline": "The sandbox accepts it",
           "keyWord": "accepts",
           "instruction": "Read the result to check that HMRC accepted the annual submission."
         },
@@ -1055,9 +1055,9 @@
         {
           "action": "point",
           "target": "#lossesResults",
-          "caption": "HMRC accepts the example claim.",
-          "headline": "HMRC accepts the claim",
-          "keyWord": "claim",
+          "caption": "HMRC's sandbox accepts the example claim.",
+          "headline": "The sandbox accepts it",
+          "keyWord": "accepts",
           "instruction": "Read the result to check that HMRC accepted the claim.",
           "dwellMs": 600,
           "headlineBeside": true
@@ -1238,9 +1238,9 @@
           "until": "#finalDeclarationResults",
           "label": "Waiting for HMRC",
           "timeoutMs": 60000,
-          "caption": "HMRC accepts the final declaration. The year is filed.",
-          "headline": "The year is filed",
-          "keyWord": "filed",
+          "caption": "HMRC's sandbox accepts the final declaration. No real return is filed.",
+          "headline": "The sandbox accepts it",
+          "keyWord": "accepts",
           "instruction": "Read the result to check that HMRC accepted the final declaration."
         },
         {
