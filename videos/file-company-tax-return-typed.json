@@ -59,14 +59,6 @@
           "keyWord": "simulator"
         },
         {
-          "action": "caption",
-          "text": "See the full sign-in walkthrough in our sign-in video.",
-          "holdMs": 1200,
-          "headline": "Sign in, faster",
-          "keyWord": "faster",
-          "fastForward": true
-        },
-        {
           "action": "point",
           "target": "#dynamicActivities",
           "dwellMs": 300,
@@ -82,28 +74,17 @@
     {
       "id": "sign-in",
       "chapter": "Sign in",
-      "still": true,
-      "fastForward": true,
+      "offCamera": true,
       "steps": [
         {
           "action": "click",
-          "target": "a.login-link",
-          "caption": "Sign in with the account you already use.",
-          "headline": "Sign in first",
-          "keyWord": "Sign"
+          "target": "a.login-link"
         },
         {
-          "action": "login",
-          "caption": "Your account keeps your filings in one place.",
-          "headline": "Confirm your identity",
-          "keyWord": "identity"
+          "action": "login"
         },
         {
           "action": "consent"
-        },
-        {
-          "action": "hold",
-          "ms": 600
         }
       ]
     },
@@ -119,7 +100,7 @@
             "role": "link",
             "name": "Bundles"
           },
-          "caption": "Bundles decide which activities you can run.",
+          "caption": "Signed in, as our sign-in video shows. Bundles decide which activities you can run.",
           "headline": "Open your bundles",
           "keyWord": "bundles"
         },
@@ -226,6 +207,24 @@
       ]
     },
     {
+      "id": "period-dates",
+      "chapter": "The period",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "fill",
+          "target": "#periodStart",
+          "value": "{{register:00000001:periodStart}}",
+          "note": "The page checks the two dates together when either one changes, so a start with no end shows a message. Both are set before the camera returns."
+        },
+        {
+          "action": "fill",
+          "target": "#periodEnd",
+          "value": "{{register:00000001:periodEnd}}"
+        }
+      ]
+    },
+    {
       "id": "period",
       "chapter": "The period",
       "still": true,
@@ -238,11 +237,6 @@
           "caption": "Type the Unique Taxpayer Reference.",
           "headline": "Enter the UTR",
           "keyWord": "UTR"
-        },
-        {
-          "action": "fill",
-          "target": "#periodStart",
-          "value": "{{register:00000001:periodStart}}"
         },
         {
           "action": "fill",
@@ -307,7 +301,7 @@
         {
           "action": "fill",
           "target": "#currentTax",
-          "value": "0"
+          "value": "5700"
         },
         {
           "action": "type",
@@ -330,6 +324,12 @@
         },
         {
           "action": "type",
+          "target": "#currentCorporationTax",
+          "text": "5700",
+          "clear": true
+        },
+        {
+          "action": "type",
           "target": "#currentCalledUpShareCapital",
           "text": "100",
           "clear": true
@@ -337,17 +337,16 @@
         {
           "action": "type",
           "target": "#currentProfitAndLossAccount",
-          "text": "30000",
+          "text": "24300",
           "clear": true
         },
         {
           "action": "click",
-          "target": "#principalActivity"
-        },
-        {
-          "action": "await",
-          "until": "#currentProfitAndLossAccount-error",
-          "label": "Checking the balance sheet"
+          "target": {
+            "role": "heading",
+            "name": "Balance sheet"
+          },
+          "note": "Leaves the last field, which runs its check, without entering another one."
         },
         {
           "action": "point",
@@ -378,11 +377,15 @@
         },
         {
           "action": "click",
-          "target": "#principalActivity"
+          "target": {
+            "role": "heading",
+            "name": "Balance sheet"
+          }
         },
         {
           "action": "point",
-          "target": "tr:has(#currentCashAtBank) > :first-child",
+          "target": "tr:has(#currentProfitAndLossAccount) > :first-child",
+          "scrollTo": "tr:has(#currentCreditorsAfterOneYear)",
           "caption": "Put the missing digit back and the message clears.",
           "headline": "Correct the figure",
           "keyWord": "Correct",
@@ -456,7 +459,7 @@
         {
           "action": "type",
           "target": "#principalActivity",
-          "text": "Software consultancy",
+          "text": "Joinery",
           "clear": true
         },
         {
@@ -619,7 +622,7 @@
           "caption": "Filing costs one token. Submit the return to the simulator.",
           "headline": "Submit for one token",
           "keyWord": "token",
-          "instruction": "Enter the Government Gateway password, then check the cost: filing uses one token."
+          "instruction": "Enter the Government Gateway password, check the cost, one token, and choose Submit to HMRC."
         },
         {
           "action": "click",
@@ -702,8 +705,8 @@
           "ms": 1500
         },
         {
-          "action": "scroll",
-          "to": "top",
+          "action": "point",
+          "target": "#filingContent tr:has-text('Status (declaration)')",
           "caption": "Your copy shows the return as filed, with its figures and declaration.",
           "headline": "The return as filed",
           "keyWord": "filed",

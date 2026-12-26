@@ -2,9 +2,9 @@
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
 // app/services/vatFlatRate.js
-// Records that use the VAT Flat Rate Scheme. The diya-gl engine does not read a workbook's flat-rate cell and derives a
-// return at the standard, reduced and zero rates from any book, so the VAT form and the assistant's tools refuse these
-// records before they ask it. The pages have this module through the books bundle; its words are in i18n/cy.toml.
+// Records that use the VAT Flat Rate Scheme. The diya-gl engine works out the return of a DIYA-GL book on the scheme, or
+// refuses it. The VAT form refuses a spreadsheet on the scheme before it asks the engine, and leads to the VAT workbook. The
+// pages have this module through the books bundle; its words are in i18n/cy.toml.
 
 import { detectBookSource } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
 import { workbookSetFromWorkbook, workbookSetFromZipBytes } from "@diy-accounting-uk/diya-gl/dist/app/lib/workbook-set.js";
@@ -15,8 +15,6 @@ function siteText(id, english, values) {
   if (globalThis.siteText) return globalThis.siteText(id, english, values);
   return english.replace(/\{([a-z]+)\}/g, (whole, name) => (values && name in values ? String(values[name]) : whole));
 }
-
-const VAT_WORKBOOKS = { SelfEmployed: "Vat.xlsx", Company: "Vatreturns.xlsx" };
 
 /** Whether a DIYA-GL book declares the scheme. */
 export function declaresFlatRateScheme(book) {
@@ -29,15 +27,10 @@ export function withFlatRateScheme(book) {
   return { ...book, tax: { ...book.tax, vat: { ...book.tax?.vat, flatRateScheme: true } } };
 }
 
-/** The records that flatRateRefusal words, for a book: its product's VAT workbook, with no tab known. */
-export function flatRateRecordsOfBook(book) {
-  return { workbook: VAT_WORKBOOKS[book.entityInformation?.["diya-gl:product"]] ?? VAT_WORKBOOKS.SelfEmployed, tabs: [] };
-}
-
 /**
  * What a person reads when their records use the scheme: nothing is filled, and where the workbook holds the nine boxes.
  * @param {{workbook: string, tabs: Array<{sheet: string, periodEnd: string|null}>, rateChanges?: boolean}} records - as flatRateWorkbookOf
- *   and flatRateRecordsOfBook answer them
+ *   answers them
  * @param {string} [periodEnd] - the return's period end, which picks the tab
  */
 export function flatRateRefusal({ workbook, tabs, rateChanges }, periodEnd) {

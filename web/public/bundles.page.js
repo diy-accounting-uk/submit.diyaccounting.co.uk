@@ -184,6 +184,9 @@ function watchForPaidBundle() {
   );
 }
 
+// A bundle's or an activity's catalogue name in the reader's language.
+const shownName = (entry) => (window.siteLanguage?.chrome?.() === "cy" && entry?.nameCy) || entry?.name;
+const bundleNameOf = (bundleId) => shownName(__catalogueData?.bundles?.find((cb) => cb.id === bundleId)) || bundleId;
 const bundleDescription = (b, fallback) => __descriptions?.bundleDescription(b) || b.description || fallback;
 
 // The token note in the reader's language: the English sentence the catalogue gives, matched by its shape.
@@ -465,7 +468,7 @@ const tokenNoteEl = (b) => {
 const serviceItemEl = (...children) => domEl("div", { class: "service-item" }, ...children);
 
 function manageButtonEl(bundleId) {
-  const name = __catalogueData?.bundles?.find((cb) => cb.id === bundleId)?.name || bundleId;
+  const name = bundleNameOf(bundleId);
   return domEl(
     "button",
     {
@@ -481,7 +484,7 @@ function manageButtonEl(bundleId) {
 
 // --- render one catalog card
 const cardEl = (b) => {
-  const name = String((b && (b.name || b.id)) || "");
+  const name = String((b && (shownName(b) || b.id)) || "");
   const tg = b.tokensGranted;
   const enable = b.enable || "never";
 
@@ -531,7 +534,7 @@ const cardEl = (b) => {
       .map((fb) => fb.bundleId)
       .find((id) => __aggregates.includedBundleIds(__catalogueData, id).includes(b.id));
     if (!heldId) return null;
-    return __catalogueData.bundles.find((cb) => cb.id === heldId)?.name || heldId;
+    return bundleNameOf(heldId);
   };
   const replacedBundleNotes = () => {
     if (!__changeNotes || !__catalogueData) return null;
@@ -942,7 +945,7 @@ function renderCurrentBundles() {
     // Look up display name from catalogue
     const catBundle = __catalogueData?.bundles?.find((cb) => cb.id === bundleId);
     // Until the catalogue settles the name is blank, so an id is never shown.
-    const displayName = __catalogueSettled ? catBundle?.name || bundleId : "\u00a0";
+    const displayName = __catalogueSettled ? bundleNameOf(bundleId) : "\u00a0";
 
     // Look up full bundle data for token info
     const fullData = __fullBundleData.find((b) => b.bundleId === bundleId && b.allocated);
@@ -1164,7 +1167,7 @@ document.addEventListener("click", async (e) => {
     const bundleId = btn.getAttribute("data-remove-bundle-id");
     const held = __fullBundleData.find((b) => b.bundleId === bundleId && b.allocated);
     if (isRenewing(held) || isOwed(held)) {
-      const name = __catalogueData?.bundles?.find((cb) => cb.id === bundleId)?.name || bundleId;
+      const name = bundleNameOf(bundleId);
       const { showPaidRemoveConfirm } = await import("/widgets/paid-remove-confirm.js");
       showPaidRemoveConfirm({ removeButton: btn, name, onRemove: () => removeBundle(bundleId) });
     } else await removeBundle(bundleId);
@@ -1173,7 +1176,7 @@ document.addEventListener("click", async (e) => {
 
 // --- remove individual bundle
 async function removeBundle(bundleId, fireAndForget = true) {
-  const bundleName = __catalogueData?.bundles?.find((cb) => cb.id === bundleId)?.name || bundleId;
+  const bundleName = bundleNameOf(bundleId);
   if (!(await window.requireSession())) return;
   const idToken = getIdToken();
 
@@ -1326,7 +1329,7 @@ function renderGeneratedPassesEmptyText() {
   const allowedIds = new Set(passActivities.flatMap((a) => a.bundles || []));
   const heldAllowed = parseUserBundles().some((entry) => allowedIds.has(typeof entry === "string" ? entry : entry.bundleId));
   if (heldAllowed) {
-    const names = passActivities.map((a) => a.name).join(` ${siteText("bundles.or", "or")} `);
+    const names = passActivities.map(shownName).join(` ${siteText("bundles.or", "or")} `);
     emptyMsg.textContent = siteText("bundles.no-passes-use", "You haven't generated any passes yet. Use {names} in the activities list.", {
       names,
     });
@@ -1334,7 +1337,7 @@ function renderGeneratedPassesEmptyText() {
     const offered = __catalogueData.bundles
       .filter((b) => allowedIds.has(b.id) && !b.hidden && b.enable === "always")
       .filter(isListedInCurrentEnvironment);
-    const names = offered.map((b) => b.name).join(", ");
+    const names = offered.map(shownName).join(", ");
     emptyMsg.textContent = siteText(
       "bundles.no-passes-bundles",
       "You haven't generated any passes yet. A pass is generated from a bundle that allows it: {names}.",

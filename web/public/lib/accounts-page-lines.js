@@ -3,12 +3,18 @@
 
 // web/public/lib/accounts-page-lines.js
 // The lines of the micro-entity and small company accounts pages, each with its register entry. A
-// line the CT600 also has takes its entry from ct600-fields.js; the lines only these pages have are
+// line the CT600 also has takes its entry from company-accounts-fields.js; the lines only these pages have are
 // defined here from the formats of Schedule 1 to the Small Companies Regulations. It imports nothing
-// but ct600-fields.js, so ct600-source-cells.js can read the lines' cells and accounts-line-detail.js
+// but company-accounts-fields.js, so ct600-source-cells.js can read the lines' cells and accounts-line-detail.js
 // can render them without either importing the other.
 
-import { BALANCE_SHEET_FIELDS, MICRO_BALANCE_SHEET_FIELDS, PROFIT_AND_LOSS_FIELDS, REGULATIONS_URL, sheetCell } from "./ct600-fields.js";
+import {
+  BALANCE_SHEET_FIELDS,
+  MICRO_BALANCE_SHEET_FIELDS,
+  PROFIT_AND_LOSS_FIELDS,
+  REGULATIONS_URL,
+  sheetCell,
+} from "./company-accounts-fields.js";
 
 function siteText(id, english, values) {
   if (globalThis.siteText) return globalThis.siteText(id, english, values);
@@ -194,7 +200,10 @@ export const SMALL_PAGE_LINES = {
       thisYear: sheetCell("PubBalSht!E29"),
       lastYear: sheetCell("PubBalSht!A29"),
       workbookLabel: "Directors Loan Account",
-      differenceNote: "A figure above 0 is owed to a director. A figure below 0 is owed by a director, and goes in debtors.",
+      differenceNote: siteText(
+        "accounts-line.amounts-owed-to-directors-source",
+        "A figure above 0 is owed to a director. The fill from your records puts it in other creditors, due within one year, because a loan with no term is repayable on demand. Enter it here only when its terms give the company more than 12 months to pay. A figure below 0 is owed by a director, and goes in debtors.",
+      ),
     },
   ),
   amountsOwedToGroupUndertakings: line(

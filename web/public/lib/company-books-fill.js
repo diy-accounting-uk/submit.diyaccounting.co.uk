@@ -47,7 +47,7 @@ export function companyFills(card) {
     const { figures, accounts, microAccounts, workbookDifferences } = derived;
     refuseEmptyBook(accounts, fileName);
     refuseLargerCompany(companySizes.sizeOfBookCompany(microAccounts), fileName, "ct600");
-    await refuseOtherCompany(accounts, fileName);
+    await refuseOtherCompany(accounts, fileName, source.kind);
     await refuseRefunds(derived);
     const { formEntriesFromBook, applyFormEntries } = await import("./ct600-fields.js");
     const { associatedCompaniesText } = await loadFormFill();
@@ -71,16 +71,21 @@ export function companyFills(card) {
   }
 
   // Works the book's tax again when the person gives an answer that the book does not hold: the number of associated
-  // companies, the losses of earlier years, or a claim for this year's loss. Only a field that still holds what the book
-  // gave it takes the new figure.
+  // companies in each accounting period, the losses of earlier years, or how much of each period's loss is claimed. Only a
+  // field that still holds what the book gave it takes the new figure. While the form's dates make another number of
+  // accounting periods than the book's, its answers are for other periods and the book's tax stays.
   function taxFollower({ derive, derived, entriesOf, fileName, applyFormEntries }) {
     let shown = new Map(entriesOf(derived));
     let latest = 0;
-    const stated = derived.figures.associatedCompanies ?? derived.figures.accountingPeriods?.[0].associatedCompanies ?? 0;
-    let worked = JSON.stringify({ associatedCompanies: stated, lossesBroughtForward: 0, claimLossAgainstTotalProfits: false });
+    const periods = derived.figures.accountingPeriods ?? [derived.figures];
+    let worked = JSON.stringify({
+      associatedCompanies: periods.map(({ associatedCompanies = 0 }) => associatedCompanies),
+      lossesBroughtForward: 0,
+      claimLossAgainstTotalProfits: periods.map(() => 0),
+    });
     return async (answers, isCurrent) => {
       const turn = ++latest;
-      if (JSON.stringify(answers) === worked) return null;
+      if (answers.associatedCompanies.length !== periods.length || JSON.stringify(answers) === worked) return null;
       const next = await derive(answers);
       if (turn !== latest || !isCurrent()) return null;
       worked = JSON.stringify(answers);
@@ -119,7 +124,7 @@ export function companyFills(card) {
 
   // Each company form names the company the customer looked up. A source for another company fills nothing,
   // and one that gives no company number fills nothing until the person says that it is this company's.
-  async function refuseOtherCompany({ companyNumber, companyName }, fileName) {
+  async function refuseOtherCompany({ companyNumber, companyName }, fileName, fileKind) {
     const form = (document.getElementById("formCompanyNumber")?.textContent || "").trim().toUpperCase();
     const book = String(companyNumber || "")
       .trim()
@@ -128,10 +133,10 @@ export function companyFills(card) {
     if (!book) {
       const { bookIsFormCompanys } = await import("./book-company-question.js");
       const formCompany = document.getElementById("formCompanyName")?.textContent ?? "";
-      const names = { fileName, bookCompany: companyName, formCompany, formNumber: form };
+      const names = { fileName, fileKind, bookCompany: companyName, formCompany, formNumber: form };
       if (await bookIsFormCompanys(document.getElementById("booksImportStatus"), names)) return;
       throw new Refusal(
-        siteText("widget.books-company-not-this", "{file} is not the book of the company on this form. Nothing filled.", {
+        siteText("widget.books-company-not-this", "{file} is not for the company on this form. Nothing filled.", {
           file: fileName,
         }),
       );
@@ -465,7 +470,7 @@ export function companyFills(card) {
     } catch (error) {
       throw noAccounts(error);
     }
-    return applyMicroEntityAccounts(accounts, fileName, companySizes.sizeOfBookCompany(accounts));
+    return applyMicroEntityAccounts(accounts, fileName, companySizes.sizeOfBookCompany(accounts), source.kind);
   }
 
   // One file at a time fills a company form: lib/company-form-fill.js empties what the file before it left.
@@ -479,10 +484,10 @@ export function companyFills(card) {
     return { ...status, text: [status.text, keptSentence, prior].filter(Boolean).join(" ") };
   }
 
-  async function applyMicroEntityAccounts(accounts, fileName, size) {
+  async function applyMicroEntityAccounts(accounts, fileName, size, fileKind) {
     refuseLargerCompany(size, fileName);
     refuseOtherPeriod(accounts, fileName);
-    await refuseOtherCompany(accounts, fileName);
+    await refuseOtherCompany(accounts, fileName, fileKind);
     await refuseRefunds(accounts);
     const { microEntityFill } = await import("./company-accounts-fill.js");
     const page = { ...ACCOUNTS_PAGE, overMicroFileText: companySizes.overMicroFileText };
@@ -494,10 +499,10 @@ export function companyFills(card) {
     return withKeptSentence(result, keptSentence);
   }
 
-  async function applySmallCompanyAccounts(accounts, fileName) {
+  async function applySmallCompanyAccounts(accounts, fileName, fileKind) {
     refuseEmptyBook(accounts, fileName);
     refuseOtherPeriod(accounts, fileName);
-    await refuseOtherCompany(accounts, fileName);
+    await refuseOtherCompany(accounts, fileName, fileKind);
     await refuseRefunds(accounts);
     const { smallCompanyFill } = await import("./company-accounts-fill.js");
     const file = { fileName, wholeBook: true };
@@ -682,7 +687,7 @@ export function companyFills(card) {
       throw noAccounts(error);
     }
     refuseLargerCompany(companySizes.sizeOfBookCompany(microAccounts), fileName);
-    return applySmallCompanyAccounts(accounts, fileName);
+    return applySmallCompanyAccounts(accounts, fileName, source.kind);
   }
 
   return {

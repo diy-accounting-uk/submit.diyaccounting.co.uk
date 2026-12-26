@@ -335,6 +335,20 @@
                 "description": "With opensTab: the tab the click opens carries the rest of the tour, and the page the click was made on closes. For a hand-off to another site, such as diya-gl.co.uk's \"File with DIY Accounting Submit\", after which the tour goes on in Submit."
               },
               "timeoutMs": { "type": "number", "exclusiveMinimum": 0 },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The words on the wait timer while the click is answered. A click with no label and no caption shows no timer."
+              },
+              "waitFor": {
+                "type": "string",
+                "minLength": 1,
+                "description": "CSS selector of content that the page this step opens fills after it opens, such as a list. The recording stays on the page before until it shows."
+              },
+              "headlineBeside": {
+                "type": "boolean",
+                "description": "Place the headline in the margin left of the target, level with it. See the point step."
+              },
               "caption": { "type": "string" },
               "instruction": {
                 "type": "string",
@@ -397,6 +411,10 @@
               "text": { "$ref": "#/definitions/substitutedText" },
               "clear": { "type": "boolean" },
               "secret": { "$ref": "#/definitions/secret" },
+              "headlineBeside": {
+                "type": "boolean",
+                "description": "Place the headline in the margin left of the target, level with it. See the point step."
+              },
               "caption": { "type": "string" },
               "instruction": {
                 "type": "string",
@@ -428,6 +446,10 @@
               "value": { "$ref": "#/definitions/substitutedText" },
               "holdMs": { "type": "number", "minimum": 0 },
               "secret": { "$ref": "#/definitions/secret" },
+              "headlineBeside": {
+                "type": "boolean",
+                "description": "Place the headline in the margin left of the target, level with it. See the point step."
+              },
               "caption": { "type": "string" },
               "instruction": {
                 "type": "string",
@@ -541,6 +563,10 @@
                 "minLength": 1,
                 "description": "The option's name as the page shows it, without an account's code: Advertising picks \"5500 \u2014 Advertising\". Use it in place of value where the value is a code."
               },
+              "headlineBeside": {
+                "type": "boolean",
+                "description": "Place the headline in the margin left of the target, level with it. See the point step."
+              },
               "caption": { "type": "string" },
               "instruction": {
                 "type": "string",
@@ -645,6 +671,45 @@
                 "$ref": "#/definitions/target",
                 "description": "Before the step acts, scroll so this element's top edge sits a small margin below the top of the viewport, so the frame starts at it."
               },
+              "pauseMs": { "type": "number", "minimum": 0 },
+              "note": { "type": "string" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "action": { "const": "picture" } } },
+          "then": {
+            "additionalProperties": false,
+            "required": ["action", "file"],
+            "description": "Shows a still picture in the frame, for a page that the recorder cannot open. It keeps its own proportions on the dark background of the end card. It stays until the next goto, so a step that acts on the page needs a goto first.",
+            "properties": {
+              "action": {},
+              "frame": { "$ref": "#/definitions/frame" },
+              "file": {
+                "type": "string",
+                "pattern": "\\.(png|webp)$",
+                "description": "The PNG or WebP file, as a path from the root of the repository. A file that is not there fails the recording."
+              },
+              "zoom": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["x", "y", "width", "height"],
+                "description": "The part of the picture that the camera moves to, in the picture's own pixels. The whole picture when left out.",
+                "properties": {
+                  "x": { "type": "number", "minimum": 0 },
+                  "y": { "type": "number", "minimum": 0 },
+                  "width": { "type": "number", "exclusiveMinimum": 0 },
+                  "height": { "type": "number", "exclusiveMinimum": 0 }
+                }
+              },
+              "caption": { "type": "string" },
+              "instruction": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The step as an instruction for a reader of the guide and the how-to pages. The recording does not read it."
+              },
+              "headline": { "type": "string", "minLength": 1 },
+              "keyWord": { "type": "string", "minLength": 1 },
               "pauseMs": { "type": "number", "minimum": 0 },
               "note": { "type": "string" }
             }
@@ -1157,6 +1222,16 @@
                 "type": "boolean",
                 "description": "The bundle is not in the catalogue and only ever appears under the account's current bundles."
               },
+              "waitFor": {
+                "type": "string",
+                "minLength": 1,
+                "description": "CSS selector of content that the page this step opens fills after it opens, such as a list. The recording stays on the page before until it shows."
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The words on the wait timer while the bundle is granted. A step with no label and no caption shows no timer."
+              },
               "caption": { "type": "string" },
               "instruction": {
                 "type": "string",
@@ -1315,7 +1390,7 @@
     },
     "substitutedText": {
       "type": "string",
-      "description": "Typed or filled text. {{hmrcVatNumber}} resolves to the run's HMRC test user's VAT registration number. {{hmrcNino}} resolves to that user's National Insurance number and needs \"mtd-income-tax\" in the script's hmrcServices. {{companiesHouseNumber}} resolves to the run's Companies House test company and needs companiesHouseTestCompany. {{today}}, {{daysAgo:N}}, {{monthsAgo:N}} and {{yearsAgo:N}} resolve to a date in YYYY-MM-DD, from one clock fixed at the start of the run. An unknown placeholder, or one the run never resolved, fails the run."
+      "description": "Typed or filled text. {{hmrcVatNumber}} resolves to the run's HMRC test user's VAT registration number. {{hmrcNino}} resolves to that user's National Insurance number and needs \"mtd-income-tax\" in the script's hmrcServices. {{companiesHouseNumber}} resolves to the run's Companies House test company and needs companiesHouseTestCompany. {{today}}, {{daysAgo:N}}, {{monthsAgo:N}}, {{yearsAgo:N}} and {{quarterEnd}}, the last day of the calendar quarter in progress, resolve to a date in YYYY-MM-DD, from one clock fixed at the start of the run. An unknown placeholder, or one the run never resolved, fails the run."
     },
     "secret": {
       "type": "boolean",

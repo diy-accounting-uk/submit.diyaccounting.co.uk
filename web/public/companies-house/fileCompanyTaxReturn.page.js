@@ -15,34 +15,18 @@ const siteText = (id, english, values) =>
     : english.replace(/\{([a-z]+)\}/g, (whole, name) => (values && name in values ? String(values[name]) : whole));
 
 import {
-  ACCOUNTS_REGIMES,
-  ACCOUNTS_REGIME_QUESTION,
-  ACCOUNTS_TEXT_FIELDS,
-  BALANCE_SHEET_FIELDS,
   CT600_BOX_ROWS,
   COMPUTATION_LINES,
   CT600_FORM_FIELDS,
   DONATIONS_PAID_FIELD,
   FIRST_PERIOD_START_FIELD,
   OTHER_PAGES_FIELD,
-  FIXED_ASSET_CLASSES,
-  FIXED_ASSET_FIELDS,
-  GOING_CONCERN_ANSWERS,
-  GOING_CONCERN_PREPARATION_BASIS_FIELD,
-  GOING_CONCERN_QUESTION,
-  GOING_CONCERN_STATEMENT_FIELD,
   LOAN_ROW_FIELDS,
-  MICRO_BALANCE_SHEET_FIELDS,
-  MICRO_PROFIT_AND_LOSS_FIELDS,
-  MICRO_STATEMENT_FIELD,
   PAGE_QUESTION_FIELDS,
-  PROFIT_AND_LOSS_FIELDS,
   REPAYMENT_ROW_FIELDS,
   SEND_TO_HMRC_ONLY_HINT,
   SECTIONS,
-  STATEMENT_FIELDS,
   accountsFromValues,
-  balanceSheetId,
   PER_PERIOD_FIELD_IDS,
   PER_PERIOD_LOAN_QUESTION_IDS,
   LONG_PERIOD_DONATIONS_LABEL,
@@ -59,16 +43,34 @@ import {
   formProblems,
   loanId,
   loanRowNumbers,
-  microId,
-  noteId,
-  noteSheetCell,
-  profitAndLossId,
-  regimeOf,
   repaymentId,
   repaymentRowNumbers,
   reviewAnswers,
   targetOfModelProblem,
 } from "../lib/ct600-fields.js";
+import {
+  ACCOUNTS_REGIMES,
+  ACCOUNTS_REGIME_QUESTION,
+  ACCOUNTS_TEXT_FIELDS,
+  BALANCE_SHEET_FIELDS,
+  FIXED_ASSET_CLASSES,
+  FIXED_ASSET_FIELDS,
+  GOING_CONCERN_ANSWERS,
+  GOING_CONCERN_PREPARATION_BASIS_FIELD,
+  GOING_CONCERN_QUESTION,
+  GOING_CONCERN_STATEMENT_FIELD,
+  MICRO_BALANCE_SHEET_FIELDS,
+  MICRO_PROFIT_AND_LOSS_FIELDS,
+  MICRO_STATEMENT_FIELD,
+  PROFIT_AND_LOSS_FIELDS,
+  STATEMENT_FIELDS,
+  balanceSheetId,
+  microId,
+  noteId,
+  noteSheetCell,
+  profitAndLossId,
+  regimeOf,
+} from "../lib/company-accounts-fields.js";
 import { fold, updateFolds as updateFoldsUnder } from "../lib/form-folds.js";
 import { BOOK_TAX_ANSWERS, followBookTax } from "../lib/company-tax-follow.js";
 import "../lib/guard-once.js";
@@ -4306,6 +4308,14 @@ async function handleSubmitReturn() {
               window.pollMicroEntityAccounts(submissionNumber, headers),
             );
             heldFiling.showHeldFiling(element("heldFiling"), held, error, () => element("submitReturnBtn").click());
+            if (heldFiling.isHeldFilingAccepted(held)) {
+              // Companies House has the accounts, so the return to HMRC is what is left to send.
+              sending.companiesHouse = { ...held.outcome, submissionNumber: held.submissionNumber };
+              sending.taxReturnSent = false;
+              lockAccounts();
+              configureSendStep();
+              persistJoint();
+            }
             return;
           }
           window.showStatus(companiesHouseErrorText(error), "error");

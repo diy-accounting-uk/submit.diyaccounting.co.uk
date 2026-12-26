@@ -3,8 +3,8 @@
 
 // web/unit-tests/vat-fill-period.test.js
 // A return is refused when its figures' period differs from the form's by more than HMRC's match allows, so a fill
-// records the period of its figures. A book's figures are for a quarter that ends on a month end, or for its days from a
-// later start, as a first VAT period has: for any other period the engine refuses, and it never answers with other dates
+// records the period of its figures. A book's figures are for a quarter that ends on a month end, or for a shorter or a
+// longer period to one, as a first VAT period can be, inside the book's months: for any other period the engine refuses, and it never answers with other dates
 // than it was asked for.
 
 import fs from "node:fs";
@@ -16,7 +16,6 @@ import { deriveVatReturn } from "@diy-accounting-uk/diya-gl";
 import { readBookSource } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
 import { PRODUCTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
 import { stampBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/provenance.js";
-import { declaresFlatRateScheme } from "@app/services/vatFlatRate.js";
 import { validatedVatFillSource } from "@app/services/vatFillSource.js";
 import { prepareVatReturn } from "../../mcp/lib/handoff-tools.js";
 
@@ -25,13 +24,17 @@ const { fillVat, applyVatHandoff } = await import("../public/lib/vat-fill.js");
 
 const BOOKS = ["brickwork-pro-ltd-vat", "brickwork-pro-se-vat", "precision-code-ltd-full"];
 const OTHER_PERIODS = [
-  ["a year", "2025-04-01", "2026-03-31"],
+  ["a period that opens before the book's months", "2025-03-14", "2025-07-31"],
   ["a quarter that does not end on a month end", "2026-01-08", "2026-04-07"],
 ];
 const LATER_STARTS = [
   ["a month", "2026-03-01", "2026-03-31"],
   ["a first period of an odd length", "2025-05-14", "2025-07-31"],
   ["a quarter that starts four days late", "2026-01-05", "2026-03-31"],
+];
+const LONG_FIRST_PERIODS = [
+  ["five months from the day of registration", "2025-05-14", "2025-09-30"],
+  ["a whole year", "2025-04-01", "2026-03-31"],
 ];
 const BOXES = ["vatDueSales", "vatReclaimedCurrPeriod"];
 
@@ -65,7 +68,6 @@ beforeAll(async () => {
 });
 
 const bundle = {
-  declaresFlatRateScheme,
   deriveVatReturn,
   stampBook,
   writeBookJson: () => "{}",
@@ -137,6 +139,27 @@ describe.each(BOOKS)("the period of a fill from %s", (name) => {
       expect(message).toMatch(new RegExp(`\\d+ (entry|entries) dated before ${periodStart} (is|are) in no box`));
     },
   );
+
+  test.each(LONG_FIRST_PERIODS)("is the form's for %s, and no entry is said to be left out", async (_kind, periodStart, periodEnd) => {
+    const fields = { periodStart, periodEnd };
+    const { fillSource, message } = await fill(name, fields);
+    expect(fillSource).toMatchObject({ periodStart, periodEnd });
+    expect(fields).toMatchObject({ periodStart, periodEnd });
+    expect(message).not.toContain("in no box");
+    const { period } = await prepareVatReturn(sources[name], { periodStart, periodEnd });
+    expect(period).toEqual({ periodStart, periodEnd });
+  });
+
+  test.each([
+    [
+      "2025-03-14",
+      "2025-07-31",
+      /^This DIYA-GL book's months start on 2025-04-01, so the VAT period from 2025-03-14 to 2025-07-31 is not one/,
+    ],
+    ["2025-08-01", "2025-07-31", /^A VAT period starts on or before the day it ends, and 2025-08-01 to 2025-07-31 is not one\./],
+  ])("from %s to %s is refused with the library's reason, and its dates as the page writes them", async (periodStart, periodEnd, words) => {
+    await expect(fill(name, { periodStart, periodEnd })).rejects.toThrow(words);
+  });
 
   test("prepare_vat_return's link carries the period it was asked for, and is refused for any other", async () => {
     const { book, lines } = sources[name];

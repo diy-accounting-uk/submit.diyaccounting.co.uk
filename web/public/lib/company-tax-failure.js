@@ -13,6 +13,7 @@ import {
   isUnconfirmedSend,
   showFailureDetail,
 } from "./filing-failure.js";
+import { companyTaxErrorLine } from "./company-tax-error-line.js";
 
 // page-chrome.js gives the text in the reader's language; without it the English stands.
 const siteText = (id, english, values) =>
@@ -206,13 +207,7 @@ export function companyTaxFailure({
     container.style.display = "block";
     container.replaceChildren(
       ...(outcome.message ? [create("p", { role: "alert" }, outcome.message)] : []),
-      create(
-        "ul",
-        {},
-        ...entries.map((entry) =>
-          create("li", {}, siteText("ch.ct.error-line", "Error {number}: {text}", { number: entry.number, text: entry.text })),
-        ),
-      ),
+      create("ul", {}, ...entries.map(companyTaxErrorLine)),
       create(
         "p",
         {},

@@ -10,9 +10,9 @@ import path from "path";
 import { setTimeout as delay } from "timers/promises";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
 import { readSubmitCss } from "./submitCss.js";
-import { addressLine1, registerCompany, REGISTER_COMPANY_NUMBERS } from "@app/http-simulator/fixtures/register.js";
+import { addressLine1, registerCompany } from "@app/http-simulator/fixtures/register.js";
 
-const TEIFI = registerCompany(REGISTER_COMPANY_NUMBERS[5]);
+const TEIFI = registerCompany("00000006");
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
 

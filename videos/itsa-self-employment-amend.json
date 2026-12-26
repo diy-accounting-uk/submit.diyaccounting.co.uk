@@ -78,28 +78,17 @@
     {
       "id": "sign-in",
       "chapter": "Sign in",
-      "still": true,
-      "fastForward": true,
+      "offCamera": true,
       "steps": [
         {
           "action": "click",
-          "target": "a.login-link",
-          "caption": "Sign in with the account you already use.",
-          "headline": "Sign in first",
-          "keyWord": "Sign"
+          "target": "a.login-link"
         },
         {
-          "action": "login",
-          "caption": "Your account keeps a whole year's filings in one place.",
-          "headline": "Confirm your identity",
-          "keyWord": "identity"
+          "action": "login"
         },
         {
           "action": "consent"
-        },
-        {
-          "action": "hold",
-          "ms": 400
         }
       ]
     },
@@ -115,7 +104,7 @@
             "role": "link",
             "name": "Bundles"
           },
-          "caption": "Bundles decide which activities you can run.",
+          "caption": "Bundles unlock activities.",
           "headline": "Open your bundles",
           "keyWord": "bundles"
         },
@@ -432,7 +421,7 @@
           "action": "point",
           "target": "#costOfGoods",
           "dwellMs": 700,
-          "caption": "Materials now hold the £200 of bricks, £7,025 for the year so far.",
+          "caption": "Cost of goods now holds the £200 of bricks, £7,025 for the year so far.",
           "headline": "The bricks are in",
           "keyWord": "bricks",
           "instruction": "Check that the figure you corrected is right for the year so far."
@@ -480,26 +469,31 @@
           "instruction": "Tick the box to confirm that the corrected figures replace the ones you sent before."
         },
         {
-          "action": "click",
+          "action": "point",
           "target": "#itsaCheckFileBtn",
+          "dwellMs": 600,
           "caption": "Send the correction to HMRC.",
           "headline": "Send the correction",
           "keyWord": "correction",
           "instruction": "Choose File amendment."
         },
         {
+          "action": "click",
+          "target": "#itsaCheckFileBtn"
+        },
+        {
           "action": "await",
           "until": "#periodAmendResults",
           "label": "Waiting for HMRC",
-          "timeoutMs": 60000,
-          "caption": "HMRC accepts the amendment.",
-          "headline": "HMRC accepts it",
-          "keyWord": "accepts",
-          "instruction": "Read the result to check that HMRC accepted the amendment."
+          "timeoutMs": 60000
         },
         {
           "action": "scroll",
-          "target": "#periodAmendResults"
+          "target": "#periodAmendResults",
+          "caption": "The simulator accepts the amendment.",
+          "headline": "The simulator accepts it",
+          "keyWord": "accepts",
+          "instruction": "Read the result to check that HMRC accepted the amendment."
         },
         {
           "action": "hold",
@@ -508,7 +502,7 @@
         {
           "action": "point",
           "target": "#periodAmendResults h3",
-          "caption": "Amended. HMRC now holds the corrected figures.",
+          "caption": "Amended. The simulator now holds the corrected figures.",
           "headline": "Amendment accepted",
           "keyWord": "accepted",
           "dwellMs": 600,
@@ -598,7 +592,7 @@
           "action": "point",
           "scrollTo": "#periodDetails .customer-copy-section",
           "target": "#periodDetails .customer-copy-section",
-          "caption": "Below it, the corrected income and expenses HMRC now holds.",
+          "caption": "Below it, the corrected income and expenses the simulator now holds.",
           "headline": "The corrected totals",
           "keyWord": "corrected",
           "dwellMs": 600,

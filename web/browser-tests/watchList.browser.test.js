@@ -12,7 +12,7 @@
 import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
-import { addressLine1, NOT_HELD_COMPANY_NUMBER, registerCompany, REGISTER_COMPANY_NUMBERS } from "@app/http-simulator/fixtures/register.js";
+import { addressLine1, NOT_HELD_COMPANY_NUMBER, registerCompany } from "@app/http-simulator/fixtures/register.js";
 
 const PUBLIC_ROOT = path.join(process.cwd(), "web/public");
 const SCREENSHOT_DIR = path.join(process.cwd(), "target/screenshots/watch-list");
@@ -31,10 +31,10 @@ const CONTENT_TYPES = {
 };
 
 // Four companies of the register, one of them dissolved, with their next dates computed from the day.
-const JOINERY = registerCompany(REGISTER_COMPANY_NUMBERS[0]);
-const BAKERY = registerCompany(REGISTER_COMPANY_NUMBERS[2]);
-const GLENMORE = registerCompany(REGISTER_COMPANY_NUMBERS[10]);
-const NORTHGATE = registerCompany(REGISTER_COMPANY_NUMBERS[1]);
+const JOINERY = registerCompany("00000001");
+const BAKERY = registerCompany("00000003");
+const GLENMORE = registerCompany("SC000001");
+const NORTHGATE = registerCompany("00000002");
 
 const COMPANIES = Object.fromEntries(
   [JOINERY, BAKERY, GLENMORE, NORTHGATE].map((company) => [

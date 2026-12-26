@@ -153,6 +153,7 @@ async function checkOpenObligations(nino, businessId, hmrcGrantId) {
 // What the page says while it asks HMRC for the summary or sends an adjustment, and what a failure leaves behind.
 function triggerWords() {
   return {
+    isSentOnce: true,
     sending: siteText("itsa.narrate-requesting-summary", "Asking HMRC for the year-end summary..."),
     notSent: siteText("itsa.failure-not-sent-summary", "HMRC has not made the year-end summary."),
     answers: siteText("itsa.failure-answers-choices", "Your choices are still in the form."),
@@ -162,6 +163,7 @@ function triggerWords() {
 
 function adjustmentWords() {
   return {
+    isSentOnce: true,
     sending: siteText("itsa.narrate-sending-adjustment", "Sending the adjustment to HMRC..."),
     notSent: siteText("itsa.failure-not-sent-adjustment", "HMRC has not got the adjustment."),
     answers: siteText("itsa.failure-answers-form", "Your figures are still in the form."),
@@ -417,15 +419,18 @@ async function continueAfterOAuth() {
 
     if (pendingTrigger) {
       document.getElementById("taxYear").value = pendingTrigger.taxYear;
+      // Sent once: a reload from here on says that HMRC may have it, and does not send it again.
+      sessionStorage.removeItem("pendingBsasTriggerRequest");
       await runTriggerAndRetrieve(
         pendingTrigger.triggerDetails,
         pendingTrigger.testScenario,
         pendingTrigger.runFraudPreventionHeaderValidation,
         hmrcGrantId,
       );
-      sessionStorage.removeItem("pendingBsasTriggerRequest");
     } else if (pendingAdjust) {
       showLoading();
+      // Sent once: a reload from here on says that HMRC may have it, and does not send it again.
+      sessionStorage.removeItem("pendingBsasAdjustRequest");
       const result = await submitAdjustment(
         pendingAdjust.adjustDetails,
         pendingAdjust.testScenario,
@@ -435,7 +440,6 @@ async function continueAfterOAuth() {
       document.getElementById("summaryContainer").style.display = "none";
       await displayResult(result, pendingAdjust.adjustDetails, pendingAdjust.fillSource);
       hideStatus();
-      sessionStorage.removeItem("pendingBsasAdjustRequest");
     } else {
       return;
     }

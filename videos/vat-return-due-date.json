@@ -42,7 +42,7 @@
       "sidePct": 12.5
     }
   },
-  "suppress": ["#syntheticIndicator", "#feedbackEngagementBanner", "#feedbackEngagementSection"],
+  "suppress": [".task-video", "#syntheticIndicator", "#feedbackEngagementBanner", "#feedbackEngagementSection"],
   "finalHoldMs": 3000,
   "scenes": [
     {
@@ -92,6 +92,22 @@
       ]
     },
     {
+      "id": "notice",
+      "chapter": "Home",
+      "still": true,
+      "walkthrough": false,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "/",
+          "waitFor": "#mainContent",
+          "caption": "This is recorded on a local simulator of HMRC. It is not a live filing.",
+          "headline": "A simulator, not a live filing",
+          "keyWord": "simulator"
+        }
+      ]
+    },
+    {
       "id": "work-it-out",
       "chapter": "Work out the due date",
       "still": true,
@@ -116,7 +132,7 @@
         {
           "action": "fill",
           "target": "#vatPeriodEnd",
-          "value": "2026-09-30",
+          "value": "{{quarterEnd}}",
           "caption": "Enter the last day of the VAT period.",
           "instruction": "Enter the last day of your VAT period and how often you send a return.",
           "headline": "The period end",
@@ -193,12 +209,12 @@
         },
         {
           "action": "testScenario",
-          "value": "QUARTERLY_2026_Q3_OPEN"
+          "value": "CURRENT_YEAR"
         },
         {
-          "action": "click",
+          "action": "point",
           "target": "#retrieveBtn",
-          "expectsNavigation": true,
+          "dwellMs": 600,
           "caption": "The first request sends you to HMRC to grant access.",
           "headline": "Ask HMRC for access",
           "keyWord": "access",
@@ -212,6 +228,11 @@
       "chapter": "Authorise",
       "offCamera": true,
       "steps": [
+        {
+          "action": "click",
+          "target": "#retrieveBtn",
+          "expectsNavigation": true
+        },
         {
           "action": "hmrcAuthorise",
           "timeoutMs": 60000

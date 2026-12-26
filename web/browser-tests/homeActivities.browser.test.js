@@ -266,12 +266,17 @@ test.describe("The fee on the confirmation statement's button", () => {
 
 test.describe("The Company Tax Return's button", () => {
   const LANGUAGES = [
-    { language: "en", address: "/", label: "File Company Tax Return and Accounts (HMRC+Companies House)", cost: " (1 or 2 tokens)" },
+    {
+      language: "en",
+      address: "/",
+      label: "File Company Tax Return and Accounts (HMRC+Companies House)",
+      cost: " (1 token, or 2 with the accounts to Companies House)",
+    },
     {
       language: "cy",
       address: "/cy/index.html",
       label: "Ffeilio Ffurflen Dreth Cwmni a chyfrifon (CThEF+Tŷ'r Cwmnïau)",
-      cost: " (credyd: 1 neu 2)",
+      cost: " (credyd: 1, neu 2 gyda'r cyfrifon i Dŷ'r Cwmnïau)",
     },
   ];
   const account = (tokensRemaining) => ({
@@ -335,6 +340,30 @@ test.describe("The bundles an activity's note names", () => {
 });
 
 test.describe("With no token left", () => {
+  const NOTES = [
+    { address: "/", short: "Insufficient tokens", note: "See your tokens and how to get more on the Bundles page", href: "/bundles.html" },
+    {
+      address: "/cy/index.html",
+      short: "Dim digon o gredyd",
+      note: "Gweld eich credydau (tokens) a sut i gael rhagor ar y dudalen Bundles",
+      href: "/cy/bundles.html",
+    },
+  ];
+  for (const { address, short, note, href } of NOTES) {
+    test(`the button says so once, and a link goes to ${href}`, async ({ page }) => {
+      await serveHomeForResident(page, "prod", { status: 200, body: holderOf("resident-vat") });
+      await page.goto(`http://localhost:3000${address}`, { waitUntil: "networkidle" });
+      const item = page
+        .locator("#dynamicActivities .activity-item")
+        .filter({ has: page.locator("button:disabled") })
+        .first();
+      expect((await item.innerText()).split(short)).toHaveLength(2);
+      const link = item.getByRole("link", { name: note, exact: true });
+      expect(await link.evaluate((element) => element.pathname)).toBe(href);
+      expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(24);
+    });
+  }
+
   const holderOf = (bundleId) => ({ bundles: [{ bundleId, allocated: true, tokensGranted: 100 }], tokensRemaining: 0 });
   const buttonNamed = (page, name) => page.locator("#dynamicActivities").getByRole("button", { name, exact: true });
 

@@ -64,6 +64,11 @@
   margin-top: var(--space-1);
 }
 
+/* The monthly price is a button that reads as a link, tall enough to press. */
+.bundle-note .link-button {
+  min-height: 24px;
+}
+
 .bundle-note--ok {
   color: var(--c-ok);
 }

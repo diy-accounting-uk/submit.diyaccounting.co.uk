@@ -329,6 +329,7 @@ function readAmendData(source, fillSource) {
 // What the page says while it sends the amendment, and what a failure leaves behind.
 function amendWords() {
   return {
+    isSentOnce: true,
     sending: siteText("itsa.narrate-sending-amendment", "Sending the amended period summary to HMRC..."),
     notSent: siteText("itsa.failure-not-sent-amendment", "HMRC has not got the amendment; the period summary it holds is unchanged."),
     answers: siteText("itsa.failure-answers-form", "Your figures are still in the form."),
@@ -396,6 +397,8 @@ async function continuePeriodAmend() {
     showLoading();
     hideStatus();
 
+    // Sent once: a reload from here on says that HMRC may have it, and does not send it again.
+    sessionStorage.removeItem("pendingSelfEmploymentPeriodAmendRequest");
     const result = await amendPeriod(
       pendingRequest.amendData,
       pendingRequest.testScenario,
@@ -408,7 +411,6 @@ async function continuePeriodAmend() {
     window.dispatchEvent(new CustomEvent("bundle-changed"));
 
     sessionStorage.removeItem("currentActivity");
-    sessionStorage.removeItem("pendingSelfEmploymentPeriodAmendRequest");
     sessionStorage.removeItem("oauth_state");
   } catch (error) {
     const refusedForNoPass = window.EntitlementStatus?.isBundleRefusal(error);

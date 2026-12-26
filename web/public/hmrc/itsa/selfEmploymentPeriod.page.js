@@ -364,6 +364,7 @@ function readPeriodData(source) {
 // What the page says while it sends the update, and what a failure leaves behind.
 function quarterlyWords() {
   return {
+    isSentOnce: true,
     sending: siteText("itsa.narrate-sending-quarterly", "Sending the quarterly update to HMRC..."),
     notSent: siteText("itsa.failure-not-sent-quarterly", "HMRC has not got the quarterly update."),
     answers: siteText("itsa.failure-answers-form", "Your figures are still in the form."),
@@ -436,6 +437,8 @@ async function continuePeriodSubmission() {
     showLoading();
     hideStatus();
 
+    // Sent once: a reload from here on says that HMRC may have it, and does not send it again.
+    sessionStorage.removeItem("pendingSelfEmploymentPeriodRequest");
     const result = await submitPeriod(
       pendingRequest.periodData,
       pendingRequest.testScenario,
@@ -449,7 +452,6 @@ async function continuePeriodSubmission() {
     window.dispatchEvent(new CustomEvent("bundle-changed"));
 
     sessionStorage.removeItem("currentActivity");
-    sessionStorage.removeItem("pendingSelfEmploymentPeriodRequest");
     sessionStorage.removeItem("oauth_state");
     console.log("Quarterly update filed successfully");
   } catch (error) {

@@ -245,12 +245,15 @@
       const heldFiling = await import("./companies-house-held-filing.js");
       if (heldFiling.isFilingInProgress(error)) {
         window.endStage();
-        const held = await heldFiling.askAboutHeldFiling(error, (submissionNumber) =>
-          window.pollCompaniesHouseForm(kind, submissionNumber, headers),
-        );
-        heldFiling.showHeldFiling(result, held, error, () =>
-          fileAndShowOutcome({ kind, form, result, headers, filed, onRefusal, onPaymentRequired, onSettled }),
-        );
+        const fileAgain = () => fileAndShowOutcome({ kind, form, result, headers, filed, onRefusal, onPaymentRequired, onSettled });
+        // Try again asks about the earlier filing and sends nothing: once that one is accepted, another send would file twice.
+        const askAndShow = async () => {
+          const held = await heldFiling.askAboutHeldFiling(error, (submissionNumber) =>
+            window.pollCompaniesHouseForm(kind, submissionNumber, headers),
+          );
+          heldFiling.showHeldFiling(result, held, error, fileAgain, held.submissionNumber ? askAndShow : fileAgain);
+        };
+        await askAndShow();
         return null;
       }
       if (onRefusal && onRefusal(error)) return null;

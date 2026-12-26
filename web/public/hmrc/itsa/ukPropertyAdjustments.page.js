@@ -247,6 +247,7 @@ async function writeWithStages(words, send) {
 
 function triggerFilingWords() {
   return {
+    isSentOnce: true,
     sending: siteText("itsa.uk-narrate-sending-trigger", "Asking HMRC for the UK property year-end summary..."),
     notSent: siteText("itsa.uk-failure-not-sent-trigger", "HMRC has not made the UK property year-end summary."),
     answers: siteText("itsa.uk-failure-answers-trigger", "Your answers are still in the form."),
@@ -256,6 +257,7 @@ function triggerFilingWords() {
 
 function adjustmentFilingWords() {
   return {
+    isSentOnce: true,
     sending: siteText("itsa.uk-narrate-sending-adjustment", "Sending the UK property adjustment to HMRC..."),
     notSent: siteText("itsa.uk-failure-not-sent-adjustment", "HMRC has not got the UK property adjustment."),
     answers: siteText("itsa.uk-failure-answers-form", "Your figures are still in the form."),
@@ -380,15 +382,18 @@ async function continueAfterOAuth() {
 
     if (pendingTrigger) {
       document.getElementById("taxYear").value = pendingTrigger.taxYear;
+      // Sent once: a reload from here on says that HMRC may have it, and does not send it again.
+      sessionStorage.removeItem("pendingUkPropertyBsasTriggerRequest");
       await runTriggerAndRetrieve(
         pendingTrigger.triggerDetails,
         pendingTrigger.testScenario,
         pendingTrigger.runFraudPreventionHeaderValidation,
         hmrcGrantId,
       );
-      sessionStorage.removeItem("pendingUkPropertyBsasTriggerRequest");
     } else if (pendingAdjust) {
       showLoading();
+      // Sent once: a reload from here on says that HMRC may have it, and does not send it again.
+      sessionStorage.removeItem("pendingUkPropertyBsasAdjustRequest");
       const result = await writeWithStages(adjustmentFilingWords(), () =>
         submitAdjustment(
           pendingAdjust.adjustDetails,
@@ -400,7 +405,6 @@ async function continueAfterOAuth() {
       document.getElementById("summaryContainer").style.display = "none";
       await displayResult(result, pendingAdjust.adjustDetails);
       hideStatus();
-      sessionStorage.removeItem("pendingUkPropertyBsasAdjustRequest");
     } else {
       return;
     }

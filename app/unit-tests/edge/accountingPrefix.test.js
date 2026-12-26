@@ -23,6 +23,7 @@ describe("accounting prefix function", () => {
     ["/accounting/ltd.html", "/ltd.html"],
     ["/accounting/assets/vendor/jszip.min.js", "/assets/vendor/jszip.min.js"],
     ["/accounting/sw.js", "/sw.js"],
+    ["/accounting/released-files.js", "/released-files.js"],
     ["/accounting/accounting/ltd.html", "/accounting/ltd.html"],
   ])("%s reaches the origin as %s", (uri, originUri) => {
     expect(uriAfter(uri)).toBe(originUri);

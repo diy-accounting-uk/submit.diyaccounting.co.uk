@@ -12,6 +12,7 @@ dotenvConfigIfNotBlank({ path: ".env.test" });
 
 const FILES = {
   "/ltd.html": { type: "text/html", body: "<title>Limited company</title>" },
+  "/released-files.js": { type: "text/javascript", body: "(function () {})();" },
   "/assets/logo.png": { type: "image/png", body: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x00, 0xff]) },
 };
 
@@ -58,6 +59,25 @@ describe("the local server's /accounting/ paths", () => {
 
     expect(response.headers["content-type"]).toBe("image/png");
     expect(response.body).toEqual(FILES["/assets/logo.png"].body);
+  });
+
+  test("the pages' first script runs under this server's policy", async () => {
+    const response = await request(app).get("/accounting/released-files.js").expect(200);
+
+    expect(response.text).toBe(FILES["/released-files.js"].body);
+    expect(response.headers["content-type"]).toContain("text/javascript");
+    expect(response.headers["content-security-policy"]).toMatch(/script-src 'self'/);
+    expect(response.headers["content-security-policy"]).toMatch(/connect-src 'self'/);
+  });
+
+  test("the question which release is live gets the DIYA-GL site's answer each time", async () => {
+    const release = { type: "text/javascript", body: 'self.DIYA_GL_BUILD_STAMP = "one";' };
+    FILES["/build-stamp.js"] = release;
+    expect((await request(app).get("/accounting/build-stamp.js?live=1").expect(200)).text).toBe(release.body);
+    release.body = 'self.DIYA_GL_BUILD_STAMP = "two";';
+    expect((await request(app).get("/accounting/build-stamp.js?live=2").expect(200)).text).toBe(release.body);
+    expect(requests.map(({ url }) => url)).toEqual(["/build-stamp.js", "/build-stamp.js"]);
+    delete FILES["/build-stamp.js"];
   });
 
   test("a miss and a redirect keep the DIYA-GL site's answer", async () => {

@@ -197,7 +197,7 @@ function rejectionList(rejections) {
   return create(
     "ul",
     { id: "filingStatusReasons" },
-    ...(rejections ?? []).map((rejection) => create("li", {}, window.companiesHouseRejections.rejectionDescription(rejection))),
+    ...(rejections ?? []).map((rejection) => create("li", { lang: "en" }, window.companiesHouseRejections.rejectionDescription(rejection))),
   );
 }
 
@@ -505,15 +505,10 @@ function ctPendingAnswer() {
   return window.siteText("ch.filing.ct-status-pending", "HMRC has the return and has not given its final answer yet.");
 }
 
-function ctErrorList(result) {
+async function ctErrorList(result) {
+  const { companyTaxErrorLine } = await import("../lib/company-tax-error-line.js");
   const entries = [...(result.errors ?? []), ...(result.businessErrors ?? [])];
-  return create(
-    "ul",
-    { id: "filingStatusReasons" },
-    ...entries.map((entry) =>
-      create("li", {}, window.siteText("ch.ct.error-line", "Error {number}: {text}", { number: entry.number, text: entry.text })),
-    ),
-  );
+  return create("ul", { id: "filingStatusReasons" }, ...entries.map(companyTaxErrorLine));
 }
 
 const CT_REFUSAL_KEPT_DAYS = 30;
@@ -624,7 +619,7 @@ async function showCtRefusal(result, filing, listed) {
   answer.textContent =
     result.message ||
     window.siteText("ch.filing.ct-status-rejected", "HMRC rejected the return with correlation ID {id}:", { id: filing.correlationId });
-  const reasons = ctErrorList(result);
+  const reasons = await ctErrorList(result);
   answer.after(reasons);
   reasons.after(ctRefusalNext(filing, otherReturnsForThePeriod(filing, listed), await secondReturnLink(filing, listed)));
   if (result.answeredAt) {

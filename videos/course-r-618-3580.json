@@ -297,8 +297,8 @@
           "action": "sheetPoint",
           "cell": "Apr!F8",
           "caption": "The till's cash reaches the bank the same day: {{pounds:L5/Currentaccount.xlsx!Apr!F8}}.",
-          "headline": "The cash is banked later",
-          "keyWord": "later",
+          "headline": "The till's cash is banked",
+          "keyWord": "banked",
           "crop": {
             "cells": "Apr!A1:J12"
           }
@@ -503,7 +503,7 @@
       "steps": [
         {
           "action": "sheetCell",
-          "cell": "TrialBalance!H39",
+          "cell": "TrialBalance!O39",
           "caption": "Double entry puts it in two accounts. The loan account goes up by {{pounds:L7/Financialaccounts.xlsx!TrialBalance!H39}}.",
           "headline": "The loan account goes up",
           "keyWord": "loan",
@@ -514,7 +514,7 @@
         },
         {
           "action": "sheetPoint",
-          "cell": "TrialBalance!H22",
+          "cell": "TrialBalance!B22",
           "caption": "The bank account goes down by the same amount, with April's other payments.",
           "headline": "The bank account goes down",
           "keyWord": "bank",
@@ -2971,11 +2971,31 @@
           "crop": {
             "cells": "PubP&L!A1:F18"
           }
+        }
+      ]
+    },
+    {
+      "id": "ratios-report-setup",
+      "chapter": "Lesson 8: Profitability ratios",
+      "lesson": "financial-accounting-preparing-financial-statements-8",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Report!A140"
         },
         {
           "action": "sheetCell",
-          "cell": "Report!D89"
-        },
+          "cell": "Report!A86"
+        }
+      ]
+    },
+    {
+      "id": "ratios-report",
+      "chapter": "Lesson 8: Profitability ratios",
+      "lesson": "financial-accounting-preparing-financial-statements-8",
+      "still": true,
+      "steps": [
         {
           "action": "sheetCell",
           "cell": "Report!D89",
@@ -3110,11 +3130,11 @@
         },
         {
           "action": "sheetType",
-          "text": "{{text:L1!PurchasesApr!E7}}",
+          "text": "{{text:L1!PurchasesApr!E5}}",
           "then": "Tab",
-          "caption": "It is the shop's insurance. The code {{capital:L1!PurchasesApr!E7}} is other expenses.",
-          "headline": "Letter {{capital:L1!PurchasesApr!E7}}: other expenses",
-          "keyWord": "expenses",
+          "caption": "It is the shop's insurance. The code {{capital:L1!PurchasesApr!E5}} is premises costs, like the rent.",
+          "headline": "Letter {{capital:L1!PurchasesApr!E5}}: premises costs",
+          "keyWord": "premises",
           "crop": {
             "cells": "PurchasesApr!A1:G12"
           }

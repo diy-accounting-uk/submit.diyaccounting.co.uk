@@ -2,13 +2,16 @@
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
 // web/public/lib/ct600-source-cells.js
-// The workbook cells the CT600 table names: reads each `source` of ct600-fields.js into
-// { file, sheet, cell } records and gives each cell its screenshot's file name and URL.
+// The workbook cells the CT600 table names: reads each `source` of ct600-fields.js and
+// company-accounts-fields.js into { file, sheet, cell } records and gives each cell its screenshot's file name and URL.
 
-import * as fields from "./ct600-fields.js";
+import * as boxFields from "./ct600-fields.js";
+import * as accountsFields from "./company-accounts-fields.js";
 import * as pageLines from "./accounts-page-lines.js";
 
 export const SOURCE_IMAGE_DIRECTORY = "images/ct600-sources";
+
+const fields = { ...accountsFields, ...boxFields };
 
 const CELL_PATTERN = /^[A-Z]{1,3}\d{1,5}$/;
 

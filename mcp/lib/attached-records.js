@@ -18,7 +18,9 @@ import { migrateToV5 } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-v5.
 
 const FAULTS_SHOWN = 10;
 
-const WHAT_TO_DO = "Correct each one in the records and attach them again; book_format answers the fields. Nothing has been worked out.";
+const WHAT_TO_DO =
+  "Correct each one in the records and attach them again. Call book_format and copy its example, one whole valid DIYA-GL book; " +
+  "it answers the fields too. Nothing has been worked out.";
 
 function refusal(faults, count = faults.length) {
   const more = count > FAULTS_SHOWN ? [`and ${count - FAULTS_SHOWN} more`] : [];

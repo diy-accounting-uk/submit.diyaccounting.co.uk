@@ -6,6 +6,8 @@
 // number, an empty one, and the dormant box that an empty one ticks.
 
 import { test, expect } from "@playwright/test";
+import { readBookSource } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
+import { savePackageZip } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
 import { accountsSent, bookFile, cardLine, choose, cost, fill, open, sale } from "./companyBook.js";
 
 const trading = [sale("2025-05-01", 10000), cost("2025-05-02", "legal-and-professional", 1000)];
@@ -28,6 +30,7 @@ for (const form of ["micro", "small", "tax"]) {
     await expect(question(page)).toBeVisible({ timeout: 30_000 });
     const [inBook, onForm] = await Promise.all([0, 1].map((index) => question(page).locator("dd").nth(index).boundingBox()));
     expect(onForm.y).toBe(inBook.y);
+    await expect(question(page).locator("dt")).toHaveText(["In the DIYA-GL book", "On this form"]);
     await expect(question(page)).toContainText("Other Ltd");
     await expect(question(page)).toContainText("Precision Code Ltd (00000007)");
     expect(await amountIn(page, form)).toBe(0);
@@ -42,10 +45,44 @@ for (const form of ["micro", "small", "tax"]) {
     await open(page, form);
     await choose(page, noNumber());
     await page.locator("#bookCompanyNo").click();
-    await expect(page.locator("#booksImportStatus")).toHaveText(
-      "precision.json is not the book of the company on this form. Nothing filled.",
-    );
+    await expect(page.locator("#booksImportStatus")).toHaveText("precision.json is not for the company on this form. Nothing filled.");
     expect(await amountIn(page, form)).toBe(0);
+  });
+}
+
+for (const form of ["micro", "small", "tax"]) {
+  test(`a package zip with no company number is named as a package zip on the ${form} form`, async ({ page }) => {
+    const { book, lines } = await readBookSource(noNumber(), "precision.json");
+    const { zip, filename } = await savePackageZip(book, lines, {});
+    await open(page, form);
+    await choose(page, Buffer.from(zip), filename);
+    await expect(question(page).locator("dt")).toHaveText(["In the package zip", "On this form"], { timeout: 120_000 });
+    await page.locator("#bookCompanyYes").click();
+    await expect(page.locator("#booksImportStatus")).toContainText("Filled", { timeout: 60_000 });
+  });
+}
+
+for (const [fileKind, heading] of [
+  ["workbook", "In the spreadsheet"],
+  ["package-zip", "In the package zip"],
+  ["package-set", "In the package zip"],
+  ["diya-gl-zip", "In the DIYA-GL book"],
+  ["json", "In the DIYA-GL book"],
+]) {
+  test(`the question names a file of the kind ${fileKind} with the words "${heading}"`, async ({ page }) => {
+    await open(page, "tax");
+    await page.evaluate(async (kind) => {
+      const { bookIsFormCompanys } = await import("/lib/book-company-question.js");
+      const names = {
+        fileName: "a file",
+        fileKind: kind,
+        bookCompany: "Other Ltd",
+        formCompany: "Precision Code Ltd",
+        formNumber: "00000007",
+      };
+      bookIsFormCompanys(document.getElementById("booksImportStatus"), names);
+    }, fileKind);
+    await expect(question(page).locator("dt")).toHaveText([heading, "On this form"]);
   });
 }
 

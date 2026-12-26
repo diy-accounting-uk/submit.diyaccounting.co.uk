@@ -53,16 +53,11 @@
     {
       "id": "home",
       "chapter": "Home",
-      "still": true,
-      "fastForward": true,
       "steps": [
         {
           "action": "goto",
           "url": "/",
-          "waitFor": "#mainContent",
-          "caption": "This is a sandbox preview against HMRC's test service, not a live filing.",
-          "headline": "A sandbox preview",
-          "keyWord": "sandbox"
+          "waitFor": "#mainContent"
         },
         {
           "action": "point",
@@ -73,26 +68,19 @@
           "action": "hold",
           "ms": 400
         }
-      ]
+      ],
+      "offCamera": true
     },
     {
       "id": "sign-in",
       "chapter": "Sign in",
-      "still": true,
-      "fastForward": true,
       "steps": [
         {
           "action": "click",
-          "target": "a.login-link",
-          "caption": "Sign in with the account you already use.",
-          "headline": "Sign in first",
-          "keyWord": "Sign"
+          "target": "a.login-link"
         },
         {
-          "action": "login",
-          "caption": "Your account keeps a whole year's filings in one place.",
-          "headline": "Confirm your identity",
-          "keyWord": "identity"
+          "action": "login"
         },
         {
           "action": "consent"
@@ -101,35 +89,70 @@
           "action": "hold",
           "ms": 400
         }
-      ]
+      ],
+      "offCamera": true
     },
     {
       "id": "subscription",
       "chapter": "Resident Pro",
-      "still": true,
-      "fastForward": true,
       "steps": [
         {
           "action": "click",
           "target": {
             "role": "link",
             "name": "Bundles"
-          },
-          "caption": "Bundles decide which activities you can run.",
-          "headline": "Open your bundles",
-          "keyWord": "bundles"
+          }
         },
         {
           "action": "ensureBundle",
           "bundle": "Resident Pro",
-          "testPass": true,
-          "caption": "Resident Pro opens the Self Assessment activities.",
-          "headline": "Unlock Self Assessment",
-          "keyWord": "Self"
+          "testPass": true
         },
         {
           "action": "hold",
           "ms": 500
+        },
+        {
+          "action": "click",
+          "target": {
+            "role": "link",
+            "name": "Activities"
+          }
+        },
+        {
+          "action": "await",
+          "until": ".developer-mode-toggle",
+          "label": "Waiting for the activities"
+        }
+      ],
+      "offCamera": true
+    },
+    {
+      "id": "sandbox-notice",
+      "chapter": "A sandbox preview",
+      "still": true,
+      "walkthrough": false,
+      "steps": [
+        {
+          "action": "caption",
+          "text": "This is a sandbox preview against HMRC's test service, not a live filing.",
+          "holdMs": 1200,
+          "headline": "A sandbox preview",
+          "keyWord": "sandbox"
+        },
+        {
+          "action": "caption",
+          "text": "You are already signed in. See the full sign-in walkthrough in our sign-in video.",
+          "holdMs": 1200,
+          "headline": "Already signed in",
+          "keyWord": "signed"
+        },
+        {
+          "action": "caption",
+          "text": "The example is Hollis Lettings, a landlord with UK property.",
+          "holdMs": 1200,
+          "headline": "Hollis Lettings, a landlord",
+          "keyWord": "landlord"
         }
       ]
     },
@@ -202,31 +225,39 @@
           "action": "await",
           "until": "#booksImportStatus:has-text('hollis-lettings-2026-27.json'):not(:has-text('Reading'))",
           "label": "Reading the book",
-          "timeoutMs": 30000,
+          "timeoutMs": 30000
+        },
+        {
+          "action": "point",
+          "target": "#booksImportStatus",
           "caption": "The rent and the expenses fill from the book.",
           "headline": "Filled from your records",
           "keyWord": "records",
-          "instruction": "Read the status line that says the figures are filled from your book."
+          "instruction": "Read the status line that says the figures are filled from your book.",
+          "dwellMs": 600,
+          "headlineBeside": true
         },
         {
-          "scrollTo": "#incomeFields",
+          "scrollTo": ".form-group:has(#toDate)",
           "action": "point",
-          "target": "#periodAmount",
+          "target": ".form-group:has(#periodAmount)",
           "dwellMs": 700,
           "caption": "The rent for the year so far. You type no figure here.",
           "headline": "Rent from the book",
           "keyWord": "Rent",
-          "instruction": "Check the rental income against your records."
+          "instruction": "Check the rental income against your records.",
+          "headlineBeside": true
         },
         {
           "scrollTo": "#expenseFields",
           "action": "point",
-          "target": "#repairsAndMaintenance",
+          "target": ".form-group:has(#repairsAndMaintenance)",
           "dwellMs": 700,
           "caption": "Repairs and the agent's fees come from the same book.",
           "headline": "Expenses from the book",
           "keyWord": "Expenses",
-          "instruction": "Check each expense against your records."
+          "instruction": "Check each expense against your records.",
+          "headlineBeside": true
         },
         {
           "action": "still",
@@ -239,21 +270,28 @@
           "caption": "Press File quarterly update to check it first.",
           "headline": "Check before you file",
           "keyWord": "Check",
-          "instruction": "Choose File quarterly update. The check page opens."
+          "instruction": "Choose File quarterly update. The check page opens.",
+          "headlineBeside": true
         },
         {
           "action": "click",
           "target": "#submitBtn"
         },
         {
-          "scrollTo": "#checkPage",
+          "scrollTo": "h1",
           "action": "await",
           "until": "#itsaCheckHeading",
-          "label": "Opening the check page",
+          "label": "Opening the check page"
+        },
+        {
+          "action": "point",
+          "target": "#itsaCheckHeading",
           "caption": "The check page: nothing has gone to HMRC yet.",
           "headline": "Nothing is sent yet",
           "keyWord": "Nothing",
-          "instruction": "Read the check page. HMRC gets nothing until you file from it."
+          "instruction": "Read the check page. HMRC gets nothing until you file from it.",
+          "dwellMs": 600,
+          "headlineBeside": true
         },
         {
           "scrollTo": "#checkPage .review-table",
@@ -263,7 +301,8 @@
           "caption": "Each figure names the account it came from.",
           "headline": "Where each figure came from",
           "keyWord": "figure",
-          "instruction": "Check each figure and the account that it came from."
+          "instruction": "Check each figure and the account that it came from.",
+          "headlineBeside": true
         },
         {
           "scrollTo": "#checkPage .send-step",
@@ -358,23 +397,25 @@
           "caption": "Ask HMRC for the current total.",
           "headline": "Ask HMRC for the total",
           "keyWord": "Ask",
-          "instruction": "Choose List period summaries to ask HMRC for the total it holds this year."
+          "instruction": "Choose List period summaries to ask HMRC for the total it holds this year.",
+          "headlineBeside": true
         },
         {
           "action": "await",
           "until": "#periodsResults",
           "label": "Waiting for HMRC",
           "timeoutMs": 60000,
-          "caption": "HMRC answers with the year-to-date total.",
-          "headline": "The year-to-date total",
-          "keyWord": "total",
-          "instruction": "Read the year-to-date total in the results table.",
           "scrollTo": "#periodsResults"
         },
         {
           "action": "point",
           "target": "#periodsTable",
-          "dwellMs": 500
+          "dwellMs": 900,
+          "caption": "HMRC's sandbox answers with sample figures, not the ones just filed.",
+          "headline": "The sandbox's sample figures",
+          "keyWord": "sample",
+          "instruction": "Read the year-to-date total in the results table.",
+          "headlineBeside": true
         },
         {
           "action": "still",
@@ -425,23 +466,25 @@
           "target": "#retrieveBtn",
           "caption": "Retrieve it from HMRC.",
           "headline": "Retrieve it",
-          "keyWord": "Retrieve"
+          "keyWord": "Retrieve",
+          "headlineBeside": true
         },
         {
           "action": "await",
           "until": "#periodViewResults",
           "label": "Waiting for HMRC",
           "timeoutMs": 60000,
-          "caption": "HMRC's sandbox answers with sample figures, not the ones just filed.",
-          "headline": "The sandbox's sample figures",
-          "keyWord": "sample",
-          "instruction": "Choose Retrieve period summary, then read the rental income, other income and repairs for the year to date.",
           "scrollTo": "#periodViewResults"
         },
         {
           "action": "point",
           "target": "#periodDetails",
-          "dwellMs": 500
+          "dwellMs": 900,
+          "caption": "The same sample in full: the income, then the expenses.",
+          "headline": "The sample in full",
+          "keyWord": "sample",
+          "instruction": "Choose Retrieve period summary, then read the rental income, other income and repairs for the year to date.",
+          "headlineBeside": true
         },
         {
           "action": "still",
@@ -487,7 +530,7 @@
         {
           "action": "click",
           "target": "#loadCurrentTotalBtn",
-          "caption": "Load what HMRC holds now, to see it beside your records.",
+          "caption": "Load what HMRC holds now. In the sandbox it is the same sample.",
           "headline": "See what HMRC holds",
           "keyWord": "HMRC",
           "instruction": "Choose Load current total from HMRC."
@@ -527,12 +570,13 @@
         {
           "scrollTo": "#expenseFields",
           "action": "point",
-          "target": "#repairsAndMaintenance",
+          "target": ".form-group:has(#repairsAndMaintenance)",
           "dwellMs": 700,
           "caption": "Repairs now hold the £85 gutter repair, £535.25 for the year so far.",
           "headline": "The repair is in",
           "keyWord": "repair",
-          "instruction": "Check that the figure you corrected is right for the year so far."
+          "instruction": "Check that the figure you corrected is right for the year so far.",
+          "headlineBeside": true
         },
         {
           "action": "point",
@@ -541,21 +585,28 @@
           "caption": "Press Amend period summary to check the change.",
           "headline": "Check the change",
           "keyWord": "change",
-          "instruction": "Choose Amend period summary. The check page opens."
+          "instruction": "Choose Amend period summary. The check page opens.",
+          "headlineBeside": true
         },
         {
           "action": "click",
           "target": "#submitBtn"
         },
         {
-          "scrollTo": "#checkPage",
+          "scrollTo": "h1",
           "action": "await",
           "until": "#itsaCheckHeading",
-          "label": "Opening the check page",
+          "label": "Opening the check page"
+        },
+        {
+          "action": "point",
+          "target": "#itsaCheckHeading",
           "caption": "The check page: nothing has gone to HMRC yet.",
           "headline": "Nothing is sent yet",
           "keyWord": "Nothing",
-          "instruction": "Read the check page. HMRC gets nothing until you file from it."
+          "instruction": "Read the check page. HMRC gets nothing until you file from it.",
+          "dwellMs": 600,
+          "headlineBeside": true
         },
         {
           "scrollTo": "#checkPage .review-table",
@@ -565,7 +616,8 @@
           "caption": "The corrected figures, with the account behind each.",
           "headline": "The corrected figures",
           "keyWord": "corrected",
-          "instruction": "Check each corrected figure."
+          "instruction": "Check each corrected figure.",
+          "headlineBeside": true
         },
         {
           "scrollTo": "#checkPage .send-step",
@@ -637,17 +689,26 @@
           "value": "2026-27"
         },
         {
+          "action": "testScenario",
+          "value": "NOT_FOUND"
+        },
+        {
           "action": "click",
           "target": "#loadBtn",
-          "caption": "Load what HMRC holds for the year. Its sandbox holds sample claims.",
+          "caption": "Load what HMRC holds. It holds nothing yet for this year.",
           "headline": "Load the year so far",
           "keyWord": "Load",
-          "instruction": "Choose Load annual submission."
+          "instruction": "Choose Load annual submission.",
+          "headlineBeside": true
         },
         {
           "action": "await",
           "until": "#annualEditForm",
           "label": "Loading the annual submission"
+        },
+        {
+          "action": "testScenario",
+          "value": "UK_PROPERTY"
         },
         {
           "scrollTo": "#booksImport",
@@ -666,14 +727,18 @@
           "timeoutMs": 30000
         },
         {
-          "scrollTo": "#itemisedAllowanceFields",
+          "scrollTo": {
+            "role": "heading",
+            "name": "Allowances"
+          },
           "action": "point",
-          "target": "#annualInvestmentAllowance",
+          "target": ".form-group:has(#annualInvestmentAllowance)",
           "dwellMs": 700,
           "caption": "The new boiler is claimed as an annual investment allowance.",
           "headline": "The boiler's allowance",
           "keyWord": "allowance",
-          "instruction": "Check the allowances against your records."
+          "instruction": "Check the allowances against your records.",
+          "headlineBeside": true
         },
         {
           "action": "point",
@@ -682,31 +747,39 @@
           "caption": "Save it, and the check page opens.",
           "headline": "Check the year",
           "keyWord": "Check",
-          "instruction": "Choose Save annual submission. The check page opens."
+          "instruction": "Choose Save annual submission. The check page opens.",
+          "headlineBeside": true
         },
         {
           "action": "click",
           "target": "#saveBtn"
         },
         {
-          "scrollTo": "#checkPage",
+          "scrollTo": "h1",
           "action": "await",
           "until": "#itsaCheckHeading",
-          "label": "Opening the check page",
+          "label": "Opening the check page"
+        },
+        {
+          "action": "point",
+          "target": "#itsaCheckHeading",
           "caption": "The check page: nothing has gone to HMRC yet.",
           "headline": "Nothing is sent yet",
           "keyWord": "Nothing",
-          "instruction": "Read the check page. HMRC gets nothing until you file from it."
+          "instruction": "Read the check page. HMRC gets nothing until you file from it.",
+          "dwellMs": 600,
+          "headlineBeside": true
         },
         {
           "scrollTo": "#checkPage .review-table",
           "action": "point",
           "target": "#checkPage .review-table",
           "dwellMs": 900,
-          "caption": "The adjustments and allowances for the year, each with its account.",
+          "caption": "Each figure names its account. The two answers are the landlord's own.",
           "headline": "The year's figures",
           "keyWord": "figures",
-          "instruction": "Check each adjustment and allowance."
+          "instruction": "Check each adjustment and allowance, and the two answers that you gave.",
+          "headlineBeside": true
         },
         {
           "scrollTo": "#checkPage .send-step",
@@ -737,13 +810,14 @@
         },
         {
           "action": "point",
-          "scrollTo": "#annualSubmissionCopy .customer-copy-header",
+          "scrollTo": "#annualSubmissionResults",
           "target": "#annualSubmissionCopy .customer-copy-header",
           "caption": "Saved. This is the record as submitted: its reference, its status and the date.",
           "headline": "The record as submitted",
           "keyWord": "record",
           "dwellMs": 600,
-          "instruction": "Read the record for its reference, its status and the date."
+          "instruction": "Read the record for its reference, its status and the date.",
+          "headlineBeside": true
         },
         {
           "action": "hold",
@@ -824,8 +898,8 @@
         {
           "action": "click",
           "target": "#triggerBtn",
-          "caption": "Trigger the summary and read what HMRC calculated.",
-          "headline": "Trigger HMRC's summary",
+          "caption": "Ask for the summary. HMRC's sandbox answers with a sample.",
+          "headline": "Ask for the summary",
           "keyWord": "summary",
           "instruction": "Choose Request year-end summary, then read what HMRC calculated."
         },
@@ -833,16 +907,17 @@
           "action": "await",
           "until": "#summaryContainer",
           "label": "Waiting for HMRC",
-          "timeoutMs": 60000,
-          "caption": "Rental income, expenses and the net profit HMRC worked out.",
-          "headline": "Rent, expenses, profit",
-          "keyWord": "profit",
-          "instruction": "Read the rental income, expenses and net profit in HMRC's summary."
+          "timeoutMs": 60000
         },
         {
           "action": "point",
           "target": "#summaryDetails",
-          "dwellMs": 500
+          "dwellMs": 900,
+          "caption": "These are HMRC's sample figures. Yours come from the quarters you filed.",
+          "headline": "HMRC's sample figures",
+          "keyWord": "sample",
+          "instruction": "Read the rental income, expenses and net profit in HMRC's summary.",
+          "headlineBeside": true
         },
         {
           "scrollTo": "#booksImport",
@@ -876,7 +951,8 @@
           "caption": "Submit the adjustment. HMRC takes one for each summary.",
           "headline": "Submit the adjustment",
           "keyWord": "adjustment",
-          "instruction": "Choose Submit adjustment. HMRC takes one adjustment to each summary."
+          "instruction": "Choose Submit adjustment. HMRC takes one adjustment to each summary.",
+          "headlineBeside": true
         },
         {
           "action": "await",
@@ -892,7 +968,8 @@
           "caption": "The year is not finished: the final declaration still files the tax return.",
           "headline": "The return is still to make",
           "keyWord": "return",
-          "instruction": "Read what is left to do for your tax return."
+          "instruction": "Read what is left to do for your tax return.",
+          "headlineBeside": true
         },
         {
           "action": "still",

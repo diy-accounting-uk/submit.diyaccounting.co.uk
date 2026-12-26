@@ -178,6 +178,16 @@ describe("http-simulator/scenarios/obligations", () => {
     });
   });
 
+  describe("QUARTERLY_2025_Q4_OPEN", () => {
+    test("holds October to December 2025 open after a filed quarter", () => {
+      const { obligations } = getObligationsForScenario("QUARTERLY_2025_Q4_OPEN", "323456789");
+      expect(obligations.map(({ start, end, status }) => ({ start, end, status }))).toEqual([
+        { start: "2025-07-01", end: "2025-09-30", status: "F" },
+        { start: "2025-10-01", end: "2025-12-31", status: "O" },
+      ]);
+    });
+  });
+
   describe("QUARTERLY_2026_Q3_OPEN", () => {
     test("holds July to September 2026 open after a filed quarter, with its own period keys", () => {
       const { obligations } = getObligationsForScenario("QUARTERLY_2026_Q3_OPEN", "323456789");

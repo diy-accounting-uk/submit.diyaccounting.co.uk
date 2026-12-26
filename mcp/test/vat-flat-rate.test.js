@@ -2,7 +2,8 @@
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
 // vat-flat-rate.test.js -- records on the VAT Flat Rate Scheme, by each way they reach a VAT tool: a book that declares
-// the scheme, a package opened from a path, and a package given in the call. Each is refused with the form's words.
+// the scheme, a package opened from a path, and a package given in the call. The library works out each one that gives a
+// percentage, and its refusal of one that gives none reaches the assistant as it is.
 
 import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -23,8 +24,10 @@ vi.setConfig({ testTimeout: 120_000 });
 
 const FIXTURES = resolve(dirname(fileURLToPath(import.meta.url)), "fixtures");
 const PERIOD = { periodEnd: "2025-06-30" };
-const REFUSAL =
-  /use the VAT Flat Rate Scheme, and Submit cannot work out that return from them yet\. Nothing filled\..*Vatreturns\.xlsx.*G9/;
+const NO_PERCENTAGE =
+  /The book declares BrickWork Pro Ltd on the VAT Flat Rate Scheme but states no flat rate percentage \(.+\), so its VAT return cannot be worked out/;
+// The fixture's sales of the quarter are 33,660 with VAT.
+const AT_12_5_PERCENT = { box1: 4207.5, box4: 0, box5: 4207.5, box6: 33660, box7: 0 };
 
 let scratch;
 beforeEach(() => {
@@ -38,13 +41,13 @@ afterEach(() => {
 });
 
 async function expectEachToolRefuses(session) {
-  await expect(deriveVatReturn(session, PERIOD)).rejects.toThrow(REFUSAL);
-  await expect(prepareVatReturn(session, PERIOD)).rejects.toThrow(REFUSAL);
-  await expect(submitVatReturn(session, { vatNumber: "123456789", ...PERIOD })).rejects.toThrow(REFUSAL);
+  await expect(deriveVatReturn(session, PERIOD)).rejects.toThrow(NO_PERCENTAGE);
+  await expect(prepareVatReturn(session, PERIOD)).rejects.toThrow(NO_PERCENTAGE);
+  await expect(submitVatReturn(session, { vatNumber: "123456789", ...PERIOD })).rejects.toThrow(NO_PERCENTAGE);
 }
 
 describe("records on the VAT Flat Rate Scheme", () => {
-  it("are refused when the open book declares the scheme", async () => {
+  it("are refused in the library's words when the open book declares the scheme and no percentage", async () => {
     const session = createSession();
     await openBook(session, { path: join(FIXTURES, "brickwork-pro-ltd-vat") });
     const derived = await deriveVatReturn(session, PERIOD);
@@ -71,19 +74,29 @@ describe("records on the VAT Flat Rate Scheme", () => {
     expect(derived.ratesNote).not.toContain("do not send");
   });
 
-  it("are refused when the package opened from a path uses the scheme, and the open book then declares it", async () => {
+  it("give the scheme's boxes from a book whose VAT table alone has the scheme", async () => {
+    const session = createSession();
+    await openBook(session, { path: join(FIXTURES, "brickwork-pro-ltd-vat") });
+    const { book } = session;
+    session.book = { ...book, tax: { ...book.tax, vat: { ...book.tax?.vat, flatRateScheme: true, flatRatePercentage: 0.125 } } };
+    const derived = await deriveVatReturn(session, PERIOD);
+    expect(derived.scheme).toBe("flat-rate");
+    expect(derived.boxes).toMatchObject(AT_12_5_PERCENT);
+  });
+
+  it("give the scheme's boxes from a package opened from a path, and the open book then declares the scheme", async () => {
     const path = join(scratch, "package.zip");
     writeFileSync(path, await packageWithFlatRate("ltd", { rate: 12.5 }));
     const session = createSession();
     await openBook(session, { path });
     expect(declaresFlatRateScheme(session.book)).toBe(true);
-    await expectEachToolRefuses(session);
+    expect((await deriveVatReturn(session, PERIOD)).boxes).toMatchObject(AT_12_5_PERCENT);
   });
 
-  it("are refused when the call gives the package", async () => {
+  it("are refused when the call gives a package whose rate is no number", async () => {
     const base64 = (await packageWithFlatRate("ltd", { rate: "12.5%", month: "Oct" })).toString("base64");
     for (const tool of [deriveVatReturn, prepareVatReturn]) {
-      await expect(withAttachedRecords(tool)(createSession(), { ...PERIOD, base64 })).rejects.toThrow(REFUSAL);
+      await expect(withAttachedRecords(tool)(createSession(), { ...PERIOD, base64 })).rejects.toThrow(NO_PERCENTAGE);
     }
   });
 

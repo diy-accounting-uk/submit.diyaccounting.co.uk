@@ -3,12 +3,14 @@
 
 // web/unit-tests/vat-flat-rate.test.js
 
+import { deriveVatReturn } from "@diy-accounting-uk/diya-gl";
+import { loadDiyaGlData } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-loader.js";
 import { buildNewBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-new-book.js";
 import { describe, test, expect, vi } from "vitest";
 import { deflateRawSync } from "node:zlib";
 
 import { packageWithFlatRate } from "@app/test-helpers/flatRatePackage.js";
-import { declaresFlatRateScheme, flatRateRecordsOfBook, flatRateRefusal, withFlatRateScheme } from "@app/services/vatFlatRate.js";
+import { declaresFlatRateScheme, flatRateRefusal, withFlatRateScheme } from "@app/services/vatFlatRate.js";
 
 const saved = vi.hoisted(() => []);
 vi.mock("../public/lib/book-store.js", async (importOriginal) => ({
@@ -21,7 +23,21 @@ const { bookUploadOf } = await import("../public/records.page.js");
 globalThis.longDate = { dayText: (isoDate) => isoDate };
 
 const company = (vat) => ({ entityInformation: { "diya-gl:product": "Company" }, tax: { vat } });
-const SCHEME = { declaresFlatRateScheme, flatRateRecordsOfBook, flatRateRefusal };
+const { book: brickwork, lines } = loadDiyaGlData("mcp/test/fixtures/brickwork-pro-ltd-vat");
+const brickworkWith = (vat) => ({ ...brickwork, tax: { ...brickwork.tax, vat: { ...brickwork.tax.vat, ...vat } } });
+// The books whose return the library refuses, with the words of the page.
+const REFUSED = [
+  [
+    "names the scheme and no percentage",
+    brickworkWith({ flatRateScheme: true }),
+    "The book says that BrickWork Pro Ltd is on the VAT Flat Rate Scheme and gives no flat rate percentage, so its VAT return cannot be worked out. Nothing filled.",
+  ],
+  [
+    "gives a percentage and does not name the scheme",
+    brickworkWith({ flatRatePercentage: 0.125 }),
+    "The book gives a flat rate percentage and does not say whether the business is on the VAT Flat Rate Scheme, so its VAT return cannot be worked out. Nothing filled.",
+  ],
+];
 const PERIOD = { periodStart: "2025-04-01", periodEnd: "2025-06-30" };
 
 function formWith(fields) {
@@ -31,9 +47,9 @@ function formWith(fields) {
     fieldValue: (id) => fields[id] ?? "",
     setField: (id, text) => (fields[id] = text),
     figureText: String,
-    withoutFinalStop: (text) => text,
+    withoutFinalStop: (text) => text.replace(/\.$/, ""),
     refusal: (text) => new Error(text),
-    loadBundle: async () => SCHEME,
+    loadBundle: async () => ({ deriveVatReturn, readBookSource: async (bytes) => JSON.parse(new TextDecoder().decode(bytes)) }),
   };
 }
 
@@ -53,20 +69,17 @@ describe("a DIYA-GL book on the VAT Flat Rate Scheme", () => {
     }
   });
 
-  test("fills nothing from a file or the account, and derives nothing", async () => {
+  test.each(REFUSED)("that %s fills nothing from a file or the account, and says why", async (_kind, book, words) => {
     const form = formWith({ ...PERIOD });
-    const deriveVatReturn = vi.fn();
-    const source = { product: "ltd", book: company({ flatRateScheme: true }), lines: [] };
-    await expect(fillVat({ bundle: { ...SCHEME, deriveVatReturn }, source, fileName: "book.zip" }, form)).rejects.toThrow(
-      "Vatreturns.xlsx",
-    );
+    const source = { product: "ltd", book, lines };
+    const refused = await fillVat({ bundle: { deriveVatReturn }, source, fileName: "book.zip" }, form).catch((error) => error);
+    expect(refused.message.startsWith(words), refused.message).toBe(true);
     expect(form.fields).toEqual(PERIOD);
-    expect(deriveVatReturn).not.toHaveBeenCalled();
   });
 
-  test("fills nothing from a link that carries it, and keeps no copy", async () => {
-    const book = { format: "diya-gl", version: 1, product: "ltd", book: company({ flatRateScheme: true }), lines: [] };
-    const carried = { product: "ltd", bookDeflated: deflateRawSync(Buffer.from(JSON.stringify(book), "utf8")).toString("base64url") };
+  test.each(REFUSED)("that %s fills nothing from a link that carries it, and keeps no copy", async (_kind, book, words) => {
+    const document = { format: "diya-gl", version: 1, product: "ltd", book, lines };
+    const carried = { product: "ltd", bookDeflated: deflateRawSync(Buffer.from(JSON.stringify(document), "utf8")).toString("base64url") };
     const handoff = {
       route: "diya-gl-book",
       sourceFileName: "b",
@@ -76,7 +89,7 @@ describe("a DIYA-GL book on the VAT Flat Rate Scheme", () => {
       carried,
     };
     const form = formWith({});
-    await expect(applyVatHandoff(handoff, form)).rejects.toThrow("use the VAT Flat Rate Scheme");
+    await expect(applyVatHandoff(handoff, form)).rejects.toThrow(words);
     expect(form.fields).toEqual({});
     expect(saved).toEqual([]);
   });
@@ -103,7 +116,7 @@ describe("spreadsheets on the VAT Flat Rate Scheme", () => {
   };
 
   test("are refused with the tab of the form's period, before the book is read", async () => {
-    const bundle = { ...SCHEME, flatRateWorkbookOf: async () => records, readBookSource: vi.fn() };
+    const bundle = { flatRateRefusal, flatRateWorkbookOf: async () => records, readBookSource: vi.fn() };
     const source = await readVatSource(bundle, new Uint8Array(), "package.zip");
     expect(bundle.readBookSource).not.toHaveBeenCalled();
     await expect(fillVat({ bundle, source, fileName: "package.zip" }, formWith({ periodEnd: "2025-09-30" }))).rejects.toThrow(
@@ -119,7 +132,7 @@ describe("spreadsheets on the VAT Flat Rate Scheme", () => {
   });
 
   test("say what Submit cannot do, that nothing is filled, and what to do now", () => {
-    const text = flatRateRefusal(flatRateRecordsOfBook(company()), "2025-06-30");
+    const text = flatRateRefusal({ workbook: "Vatreturns.xlsx", tabs: [] }, "2025-06-30");
     for (const words of [
       "use the VAT Flat Rate Scheme",
       "cannot work out that return from them yet",

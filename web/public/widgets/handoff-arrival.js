@@ -127,7 +127,14 @@
   // A link holds the first lines of a long list, and how many there are.
   const countOf = (count, lines) => (Number.isInteger(count) && count > lines.length ? count : lines.length);
 
-  function parseVatHandoff(period, figures, carried, { notCovered, leftOut, leftOutCount, sideUnclear, sideUnclearCount, scheme }) {
+  const WHOLE_POUND_BOXES = ["totalValueSalesExVAT", "totalValuePurchasesExVAT", "totalValueGoodsSuppliedExVAT", "totalAcquisitionsExVAT"];
+
+  function parseVatHandoff(
+    period,
+    figures,
+    carried,
+    { hmrcExact, notCovered, leftOut, leftOutCount, sideUnclear, sideUnclearCount, scheme },
+  ) {
     const { VAT_BOX_FIELDS } = window.booksImport;
     const periodStart = requireDate(period.periodStart, "the period start");
     const periodEnd = requireDate(period.periodEnd, "the period end");
@@ -140,6 +147,9 @@
     return {
       period: { periodStart, periodEnd },
       figures: boxes,
+      ...(hmrcExact === undefined
+        ? {}
+        : { hmrcExact: requireFigures(hmrcExact, "the exact VAT figures", (name) => WHOLE_POUND_BOXES.includes(name)) }),
       notCovered: parseNotCovered(notCovered, { periodStart, periodEnd }),
       leftOut: linesLeftOut,
       leftOutCount: countOf(leftOutCount, linesLeftOut),

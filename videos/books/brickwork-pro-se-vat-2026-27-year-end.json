@@ -12,7 +12,7 @@
       "defaultCurrency": "GBP",
       "entriesComment": "Subset: se-vat — extracted from BrickWork Pro Ltd master data",
       "diya-gl:formatVersion": "diya-gl/5",
-      "diya-gl:engineVersion": "1.2.124+3142ab214",
+      "diya-gl:engineVersion": "1.2.125+4e5665f7e",
       "diya-gl:taxDataHash": "979e9d75bb52",
       "diya-gl:templateHash": "6a1543ba7aab",
       "diya-gl:templateScorecard": "8261 passed, 0 warnings, 0 failed",
@@ -2720,11 +2720,11 @@
       "sourceJournalID": "journal",
       "postingDate": "2027-04-05",
       "accountMainID": "sales-product-a",
-      "debitCreditCode": "D",
+      "debitCreditCode": "C",
       "amount": 600,
       "documentType": "journal",
       "documentReference": "YEAR-END-1",
-      "detailComment": "An invoice counted twice"
+      "detailComment": "An invoice left out"
     }
   ]
 }

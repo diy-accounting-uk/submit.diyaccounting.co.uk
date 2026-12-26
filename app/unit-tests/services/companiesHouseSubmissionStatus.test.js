@@ -272,6 +272,35 @@ describe("pollSubmission", () => {
       },
     );
 
+    test.each(["ACCEPT", "REJECT"])(
+      "is given back by the next poll when the poll that stored %s could not, and the page's answer does not name it",
+      async (statusCode) => {
+        const lib = await import("@aws-sdk/lib-dynamodb");
+        let stored = { status: "pending", data: { kind: "confirmation-statement", filingLockId: LOCK_ID } };
+        let isReleaseFailing = true;
+        mockSend.mockImplementation(async (cmd) => {
+          if (cmd instanceof lib.GetCommand) return { Item: { requestId: cmd.input.Key.requestId, ...stored } };
+          const values = cmd.input.ExpressionAttributeValues ?? {};
+          if (cmd.input.Key?.requestId === LOCK_ID && isReleaseFailing) throw new Error("The table did not answer");
+          if (["completed", "failed"].includes(values[":status"])) stored = { status: values[":status"], data: values[":data"] };
+          return {};
+        });
+        mockParseGatewayResponse.mockReturnValue({
+          errors: [],
+          statuses: [{ statusCode, submissionNumber: "00001A", companyNumber: "00000004", rejections: [] }],
+        });
+        const poll = () => pollSubmission({ userSub: "user-1", submissionNumber: "00001A", kind: "confirmation-statement" });
+        await expect(poll()).rejects.toThrow("The table did not answer");
+
+        isReleaseFailing = false;
+        mockSend.mockClear();
+        const { data } = await poll();
+        expect(data.statusCode).toBe(statusCode);
+        expect(data).not.toHaveProperty("filingLockId");
+        expect(await lockReleases()).toEqual([expect.objectContaining({ ":owner": "00001A" })]);
+      },
+    );
+
     test("is kept while Companies House has not decided", async () => {
       mockParseGatewayResponse.mockReturnValue({
         errors: [],

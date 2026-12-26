@@ -2,7 +2,7 @@
   "title": "File accounts for every client through one codes link",
   "config": {
     "serverName": "diya-submit",
-    "hostedPath": "/mcp",
+    "hostedUrl": "https://submit.diyaccounting.co.uk/mcp",
     "stdioCommand": "node mcp/bin/diya-submit-mcp.js"
   },
   "turns": [

@@ -165,6 +165,7 @@ test.describe("foreign property details", () => {
     await expect(page.locator("#propertyForm")).toBeHidden();
     expect(await page.evaluate(() => window.__writes)).toEqual([
       {
+        isSentOnce: true,
         sending: "Sending the property to HMRC...",
         notSent: "HMRC has not got the property.",
         answers: "Your answers are still in this form.",

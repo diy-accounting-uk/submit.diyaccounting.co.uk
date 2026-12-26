@@ -182,6 +182,21 @@ describe("book_format", () => {
     ]);
   });
 
+  it("answers one whole small book that derive_vat_return takes as it is", async () => {
+    const { bookToml, linesJsonl } = bookFormat(createSession(), {}).example;
+    const { boxes } = await HOSTED_OVERRIDES.derive_vat_return.handler(createSession(), {
+      bookToml,
+      linesJsonl,
+      periodStart: "2026-07-01",
+      periodEnd: "2026-09-30",
+    });
+    expect(boxes).toEqual({ box1: 100, box2: 0, box3: 100, box4: 40, box5: 60, box6: 500, box7: 200, box8: 0, box9: 0 });
+  });
+
+  it("stays short enough for an assistant to read whole", () => {
+    expect(JSON.stringify(bookFormat(createSession(), {}), null, 2).length).toBeLessThan(55_000);
+  });
+
   it("answers the fields of the import log, provisional lines, documents, the history and the partners register", () => {
     const tables = Object.fromEntries(bookFormat(createSession(), {}).tables.map((table) => [table.name, table]));
     expect(Object.keys(tables)).toEqual(["import log", "provisional line", "documents", "history", "partners register"]);

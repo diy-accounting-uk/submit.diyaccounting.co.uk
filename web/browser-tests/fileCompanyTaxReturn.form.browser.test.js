@@ -17,14 +17,14 @@ import { sampleBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-samp
 import { stampV5 } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-v5.js";
 import { loadTaxDataForBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
 import { buildAccountsIxbrl, extractAndValidateAccountsParameters } from "@app/functions/companies-house/companiesHouseAccountsPost.js";
+import { CT600_FORM_FIELDS } from "../public/lib/ct600-fields.js";
 import {
   ACCOUNTS_TEXT_FIELDS,
-  CT600_FORM_FIELDS,
   FIXED_ASSET_CLASSES,
   FIXED_ASSET_FIELDS,
   accountAmountIds,
   noteId,
-} from "../public/lib/ct600-fields.js";
+} from "../public/lib/company-accounts-fields.js";
 import { registerCompany } from "@app/http-simulator/fixtures/register.js";
 import {
   PAGE_URL,

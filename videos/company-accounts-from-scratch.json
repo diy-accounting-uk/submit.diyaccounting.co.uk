@@ -700,31 +700,38 @@
         },
         {
           "action": "point",
-          "target": "text=\"Current assets\"",
+          "target": ".form-row:has-text(\"Current assets\")",
           "dwellMs": 700,
           "caption": "The book makes the accounts. There is £6,680 in the bank at the year end.",
-          "headline": "The accounts, worked out",
+          "headline": "The accounts",
           "keyWord": "accounts",
-          "instruction": "Choose Reports, then Accounts, and read the balance sheet."
+          "instruction": "Choose Reports, then Accounts, and read the balance sheet.",
+          "headlineBeside": true
         },
         {
           "action": "point",
-          "target": "text=\"Creditors: amounts falling due within one year\"",
+          "target": ".form-row:has-text(\"Creditors: amounts falling due within one year\")",
           "dwellMs": 700,
           "caption": "It works out the Corporation Tax you owe, £1,269.20, and counts it here.",
-          "headline": "The tax is counted",
+          "headline": "The tax owed",
           "keyWord": "tax",
-          "instruction": "Check Creditors: amounts falling due within one year. It holds the Corporation Tax for the year."
+          "instruction": "Check Creditors: amounts falling due within one year. It holds the Corporation Tax for the year.",
+          "headlineBeside": true
+        },
+        {
+          "action": "point",
+          "target": "button:has-text(\"File these accounts\")",
+          "dwellMs": 400,
+          "caption": "File these accounts. Your book goes with you to DIY Accounting Submit.",
+          "headline": "File these accounts",
+          "keyWord": "File",
+          "instruction": "Choose File these accounts."
         },
         {
           "action": "click",
           "target": "button:has-text(\"File these accounts\")",
           "opensTab": true,
-          "staysOnTab": true,
-          "caption": "File these accounts. Your book goes with you to DIY Accounting Submit.",
-          "headline": "File these accounts",
-          "keyWord": "File",
-          "instruction": "Choose File these accounts."
+          "staysOnTab": true
         }
       ]
     },
@@ -772,13 +779,19 @@
       "still": true,
       "steps": [
         {
-          "action": "click",
+          "action": "point",
           "target": "#handoffArrivalBundles",
-          "scrollTo": "#handoffArrival",
+          "dwellMs": 400,
           "caption": "The accounts are in the form. To file them you need a bundle.",
           "headline": "You need a bundle",
           "keyWord": "bundle",
-          "instruction": "Choose See the bundle that files this."
+          "instruction": "Choose See the bundle that files this.",
+          "scrollTo": "#handoffArrival"
+        },
+        {
+          "action": "click",
+          "target": "#handoffArrivalBundles",
+          "waitFor": "#catalogBundles .service-item"
         },
         {
           "action": "await",
@@ -798,16 +811,23 @@
         {
           "action": "ensureBundle",
           "bundle": "Resident Ltd",
-          "testPass": true
+          "testPass": true,
+          "label": "Adding the bundle",
+          "waitFor": "#catalogBundles .service-item"
         },
         {
-          "action": "click",
+          "action": "point",
           "target": "#continueToFormLink",
-          "scrollTo": "h1",
+          "dwellMs": 400,
           "caption": "With the bundle in your account, go back to the accounts.",
           "headline": "Back to the accounts",
           "keyWord": "accounts",
-          "instruction": "Choose Continue to File micro-entity accounts."
+          "instruction": "Choose Continue to File micro-entity accounts.",
+          "scrollTo": "h1"
+        },
+        {
+          "action": "click",
+          "target": "#continueToFormLink"
         },
         {
           "action": "await",
@@ -1105,13 +1125,19 @@
           "ms": 1500
         },
         {
-          "action": "click",
+          "action": "point",
           "target": "#filingCopyLink",
-          "expectsNavigation": true,
+          "dwellMs": 400,
           "caption": "Open your copy of the accounts you filed.",
           "headline": "Open your copy",
           "keyWord": "copy",
           "instruction": "Choose See your copy of this filing."
+        },
+        {
+          "action": "click",
+          "target": "#filingCopyLink",
+          "expectsNavigation": true,
+          "waitFor": "#filingContent iframe.filed-document"
         },
         {
           "action": "await",

@@ -221,8 +221,9 @@ function inChromeLanguage(path) {
   return welshChrome && (window.WELSH_COPIES || []).includes(path) ? `cy/${path}` : path;
 }
 
-// One activity row: a button (disabled, or going to href when clicked) and an optional note beneath it.
-function activityItem({ buttonClass, label, href, disabled, note, noteClass }) {
+// One activity row: a button (disabled, or going to href when clicked) and an optional note beneath it,
+// which is a link when it has a noteHref.
+function activityItem({ buttonClass, label, href, disabled, note, noteClass, noteHref }) {
   const item = document.createElement("div");
   item.className = "activity-item";
   const button = document.createElement("button");
@@ -240,7 +241,14 @@ function activityItem({ buttonClass, label, href, disabled, note, noteClass }) {
   if (note) {
     const noteElement = document.createElement("p");
     noteElement.className = noteClass;
-    noteElement.textContent = note;
+    if (noteHref) {
+      const link = document.createElement("a");
+      link.href = SITE_ROOT_PREFIX + inChromeLanguage(noteHref);
+      link.textContent = note;
+      noteElement.append(link);
+    } else {
+      noteElement.textContent = note;
+    }
     item.append(noteElement);
   }
   return item;
@@ -326,7 +334,6 @@ async function renderDynamicActivities() {
         const tokenLabel = isMetered && tokenCost > 0 ? window.tokenCostLabel(activity, language) : "";
         const name = window.activityName(activity, language);
         const feeLabel = window.filingFeeLabel(activity, language);
-        const insufficientText = window.pageText("insufficient", "Insufficient tokens");
 
         // An unlimited-grant bundle (the resident-tax-agent practice licence) covering this
         // activity is exempt from the token count - never insufficient, never blocked.
@@ -341,9 +348,10 @@ async function renderDynamicActivities() {
             activityItem({
               buttonClass: "btn",
               disabled: true,
-              label: `${insufficientText} \u2014 ${name}`,
-              note: insufficientText,
-              noteClass: "activity-note activity-note--warn",
+              label: `${window.pageText("insufficient", "Insufficient tokens")} \u2014 ${name}`,
+              note: window.pageText("tokens-link", "See your tokens and how to get more on the Bundles page"),
+              noteClass: "activity-note",
+              noteHref: "bundles.html",
             }),
           );
         } else {
