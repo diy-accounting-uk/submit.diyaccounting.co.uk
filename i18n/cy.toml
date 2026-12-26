@@ -41044,3 +41044,23 @@ cy = '''Mae’r daenlen yn galw’r nodyn yn “1. Tangible Assets”. Mae nodyn
 [strings."accounts-line.amounts-owed-to-directors-source"]
 hash = "59fa3108ddd7"
 cy = '''Mae ffigur uwch na 0 yn ddyledus i gyfarwyddwr. Mae ffigur is na 0 yn ddyledus gan gyfarwyddwr, ac yn mynd i’r dyledwyr.'''
+
+[strings."fee.paid"]
+hash = "6b2e3bce2476"
+cy = '''Mae’r ffi am y ffeilio hwn wedi’i thalu. Ni chodir dim byd arall.'''
+
+[strings."fee.payment-not-recorded"]
+hash = "d50ce53792bc"
+cy = '''Nid yw Submit wedi cofnodi eich taliad am y ffeilio hwn eto. Ni ffeiliwyd dim byd, ac ni chodwyd dim byd arall. Arhoswch funud, yna rhowch gynnig arall arni. Os ydych yn dal i weld y neges hon, ysgrifennwch at support@diyaccounting.co.uk.'''
+
+[strings."ch.name.service-same-day-fee-paid"]
+hash = "dde8b9712e38"
+cy = '''Gwasanaeth yr un diwrnod: ffi Tŷ’r Cwmnïau £{fee}. Rydych wedi talu {price}, ac ni chodir dim byd arall.'''
+
+[strings."ch.name.service-standard-fee-paid"]
+hash = "3c6994f68957"
+cy = '''Gwasanaeth safonol: ffi Tŷ’r Cwmnïau £{fee}. Rydych wedi talu {price}, ac ni chodir dim byd arall.'''
+
+[strings."ch.name.send-again"]
+hash = "d8b8392e2c54"
+cy = '''Rhowch gynnig arall arni'''

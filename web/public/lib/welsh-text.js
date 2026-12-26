@@ -2540,7 +2540,11 @@ window.WELSH_TEXT = {
     "Mae Tŷ’r Cwmnïau yn rhestru {name} ({number}) gyda’r enw hwn. Dim ond gyda chadarnhad ysgrifenedig y cwmni hwnnw nad oes ganddo wrthwynebiad y caiff cwmni gymryd enw sydd gan gwmni arall: atodwch y llythyr hwnnw, neu dewiswch enw arall.",
   "ch.name.same-name": "Yr enw newydd yw’r enw sydd gan y cwmni eisoes.",
   "ch.name.see-company": "Gweld y cwmni ar y gofrestr",
+  "ch.name.send-again": "Rhowch gynnig arall arni",
+  "ch.name.service-same-day-fee-paid":
+    "Gwasanaeth yr un diwrnod: ffi Tŷ’r Cwmnïau £{fee}. Rydych wedi talu {price}, ac ni chodir dim byd arall.",
   "ch.name.service-same-day-paid": "Gwasanaeth yr un diwrnod: ffi Tŷ’r Cwmnïau £{fee}, rydych yn talu {price}",
+  "ch.name.service-standard-fee-paid": "Gwasanaeth safonol: ffi Tŷ’r Cwmnïau £{fee}. Rydych wedi talu {price}, ac ni chodir dim byd arall.",
   "ch.name.service-standard-paid": "Gwasanaeth safonol: ffi Tŷ’r Cwmnïau £{fee}, rydych yn talu {price}",
   "ch.namesake.appointed": "penodwyd {date}",
   "ch.namesake.born": "ganwyd {month}",
@@ -3693,6 +3697,9 @@ window.WELSH_TEXT = {
   "fee.environment-cap": "Mae ffioedd ffeilio ar gyfer tanysgrifwyr newydd wedi’u hoedi tan {date}.",
   "fee.environment-cap-paused": "Mae ffioedd ffeilio ar gyfer tanysgrifwyr newydd wedi’u hoedi.",
   "fee.needs-paid-subscription": "Mae ffioedd ffeilio ar gyfer tanysgrifwyr sy’n talu.",
+  "fee.paid": "Mae’r ffi am y ffeilio hwn wedi’i thalu. Ni chodir dim byd arall.",
+  "fee.payment-not-recorded":
+    "Nid yw Submit wedi cofnodi eich taliad am y ffeilio hwn eto. Ni ffeiliwyd dim byd, ac ni chodwyd dim byd arall. Arhoswch funud, yna rhowch gynnig arall arni. Os ydych yn dal i weld y neges hon, ysgrifennwch at support@diyaccounting.co.uk.",
   "fee.refunded": "Rydym wedi ad-dalu eich taliad.",
   "fee.refused": "Ni ellir talu’r ffi ffeilio nawr.",
   "fee.sign-in": "Mae eich mewngofnodi wedi dod i ben, felly ni ellid gwirio’r ffi ffeilio.",

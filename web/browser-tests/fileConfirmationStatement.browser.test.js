@@ -291,6 +291,25 @@ test.describe("File Confirmation Statement page", () => {
     await delay(200);
   }
 
+  async function loadWelshPage(page, search = "") {
+    const welshText = fs.readFileSync(path.join(process.cwd(), "web/public/lib/welsh-text.js"), "utf-8");
+    await page.addInitScript((source) => {
+      new Function(source)();
+      window.siteText = (id, english, values) =>
+        (window.WELSH_TEXT[id] ?? english).replace(/\{([a-z]+)\}/g, (whole, name) =>
+          values && name in values ? String(values[name]) : whole,
+        );
+    }, welshText);
+    const welshHtml = fs
+      .readFileSync(path.join(process.cwd(), "web/public/cy/companies-house/fileConfirmationStatement.html"), "utf-8")
+      .replace("<head>", '<head><base href="http://localhost:3000/cy/companies-house/">');
+    await page.route("**/fileConfirmationStatement.html*", (route) =>
+      route.fulfill({ status: 200, contentType: "text/html", body: welshHtml }),
+    );
+    await page.goto(`http://localhost:3000/cy/companies-house/fileConfirmationStatement.html${search}`, { waitUntil: "domcontentloaded" });
+    await delay(200);
+  }
+
   async function lookUpCompany(page, companyNumber = "00000001") {
     await page.fill("#companyNumber", companyNumber);
     await page.click("#companyLookupBtn");
@@ -962,6 +981,149 @@ test.describe("File Confirmation Statement page", () => {
     expect(resume).toBeNull();
   });
 
+  for (const [language, prefix, load, words] of [
+    [
+      "English",
+      "",
+      loadPage,
+      {
+        due: "£61.35 will be charged before this is submitted to Companies House.",
+        pay: "Pay and submit",
+        paid: "The fee for this filing is paid. Nothing more is charged.",
+        submit: "Submit to Companies House",
+        notRecorded: "Submit has not recorded your payment for this filing yet. Nothing was filed, and nothing more was charged.",
+      },
+    ],
+    [
+      "Welsh",
+      "/cy",
+      loadWelshPage,
+      {
+        due: "Bydd £61.35 yn cael ei godi cyn i hyn gael ei gyflwyno i Dŷ’r Cwmnïau.",
+        pay: "Talu a chyflwyno",
+        paid: "Mae’r ffi am y ffeilio hwn wedi’i thalu. Ni chodir dim byd arall.",
+        submit: "Cyflwyno i Dŷ’r Cwmnïau",
+        notRecorded: "Nid yw Submit wedi cofnodi eich taliad am y ffeilio hwn eto. Ni ffeiliwyd dim byd, ac ni chodwyd dim byd arall.",
+      },
+    ],
+  ]) {
+    const paidStatement = { companyNumber: "00000001", reviewDate: "2026-09-21" };
+    const returnFromCheckout = async (page) => {
+      await load(page);
+      await page.evaluate(
+        (paid) => sessionStorage.setItem("companiesHouseConfirmationStatementResume", JSON.stringify(paid)),
+        paidStatement,
+      );
+      await page.goto(`http://localhost:3000${prefix}/companies-house/fileConfirmationStatement.html?checkout=success&session_id=sim_1`, {
+        waitUntil: "domcontentloaded",
+      });
+      await delay(300);
+    };
+    const preview = async (page) => {
+      await enterAuthCode(page);
+      await acceptLawfulPurposeStatement(page);
+      await page.fill("#directorOtherForenames-0", "ELIZABETH");
+      await page.fill("#directorPersonalCode-0", "CWMPS832223");
+      await page.click("#previewBtn");
+      await expect(page.locator("#previewView")).toBeVisible();
+    };
+    const fee = (page) => page.locator("#previewFeeMessage");
+    const button = (page) => page.locator("#submitFilingBtn");
+    const feeRefusal = { status: 403, body: { message: "fee-subscriber-cap", code: "fee-subscriber-cap" } };
+
+    test(`the fee is due before the payment and paid after it, for that statement alone, in ${language}`, async ({ page }) => {
+      setupPage(page);
+      await setupRoutes(page);
+      await load(page);
+      await lookUpCompany(page);
+      await preview(page);
+      await expect(fee(page)).toHaveText(words.due);
+      await expect(button(page)).toHaveText(words.pay);
+
+      await returnFromCheckout(page);
+      await preview(page);
+      await expect(fee(page)).toHaveText(words.paid);
+      await expect(button(page)).toBeVisible();
+      await expect(button(page)).toHaveText(words.submit);
+      expect(await page.evaluate(() => window.__feeChecks)).toEqual([]);
+
+      await page.click("#backToReviewBtn");
+      await expect(page.locator("#feeMessage")).toHaveText(words.paid);
+      await page.fill("#reviewDate", "2026-09-20");
+      await page.click("#previewBtn");
+      await expect(fee(page)).toHaveText(words.due);
+      await expect(button(page)).toHaveText(words.pay);
+    });
+
+    test(`another company after a payment still has its fee to pay, in ${language}`, async ({ page }) => {
+      setupPage(page);
+      await setupRoutes(page, { lookupError: { message: "Companies House did not answer", status: 502 } });
+      await returnFromCheckout(page);
+      await expect(page.locator("#companyView")).toBeVisible();
+      await page.evaluate((profile) => {
+        window.getCompanyProfile = (companyNumber) => Promise.resolve({ ...profile, companyNumber });
+      }, COMPANY_PROFILE);
+
+      await lookUpCompany(page, "00000002");
+      await preview(page);
+      await expect(fee(page)).toHaveText(words.due);
+      await expect(button(page)).toHaveText(words.pay);
+    });
+
+    test(`a payment made before the page was opened again is found by the check, in ${language}`, async ({ page }) => {
+      setupPage(page);
+      await setupRoutes(page, { checkAnswer: { status: 409, body: { message: "already-paid", code: "already-paid" } } });
+      await load(page);
+      await lookUpCompany(page);
+      await preview(page);
+      await expect(fee(page)).toHaveText(words.paid);
+      await expect(button(page)).toBeVisible();
+      await expect(button(page)).toHaveText(words.submit);
+    });
+
+    test(`a paid filing refused for want of the payment says so and opens no second checkout, in ${language}`, async ({ page }) => {
+      setupPage(page);
+      await setupRoutes(page, { feeDueOnSubmit: true, checkAnswer: feeRefusal });
+      await returnFromCheckout(page);
+      await preview(page);
+      await expect(button(page)).toBeVisible();
+      await button(page).click();
+      await expect
+        .poll(() => page.evaluate(() => window.__statusMessages.filter((entry) => entry.type === "error").map((entry) => entry.message)))
+        .toEqual([expect.stringContaining(words.notRecorded)]);
+      expect(page.activityCheckoutRequests).toEqual([]);
+      await expect(page.locator("#previewView")).toBeVisible();
+
+      await page.evaluate(() => {
+        window.submitConfirmationStatement = () =>
+          Promise.resolve({ submissionNumber: "ABC123", gatewayTimestamp: "2026-09-24T00:00:00Z" });
+      });
+      await button(page).click();
+      await expect(page.locator("#resultView")).toBeVisible();
+    });
+  }
+
+  test("a paid statement filed under the reader's own presenter names the presenter's fee", async ({ page }) => {
+    setupPage(page);
+    await setupRoutes(page);
+    await loadPage(page);
+    await page.evaluate(() =>
+      sessionStorage.setItem(
+        "companiesHouseConfirmationStatementResume",
+        JSON.stringify({ companyNumber: "00000001", reviewDate: "2026-09-21" }),
+      ),
+    );
+    await page.goto("http://localhost:3000/companies-house/fileConfirmationStatement.html?checkout=success&session_id=sim_1", {
+      waitUntil: "domcontentloaded",
+    });
+    await delay(300);
+    await page.check("#useOwnPresenter");
+    await page.fill("#ownPresenterId", "OWN-PRES-7731");
+    await page.fill("#ownPresenterCode", "OwnSecretCode42");
+    await enterAuthCode(page);
+    await expect(page.locator("#feeMessage")).toContainText("credit account behind your presenter");
+  });
+
   test("an early filing paid for on one day and finished on the next keeps the date its fee was paid for", async ({ page }) => {
     const paidDay = "2026-11-26";
     const nextDay = "2026-11-27";
@@ -1435,22 +1597,7 @@ test.describe("File Confirmation Statement page", () => {
     await setupRoutes(page, {
       submitError: { message: "Token limit reached", status: 403, body: { message: "Token limit reached", reason: "tokens_exhausted" } },
     });
-    const welshText = fs.readFileSync(path.join(process.cwd(), "web/public/lib/welsh-text.js"), "utf-8");
-    await page.addInitScript((source) => {
-      new Function(source)();
-      window.siteText = (id, english, values) =>
-        (window.WELSH_TEXT[id] ?? english).replace(/\{([a-z]+)\}/g, (whole, name) =>
-          values && name in values ? String(values[name]) : whole,
-        );
-    }, welshText);
-    const welshHtml = fs
-      .readFileSync(path.join(process.cwd(), "web/public/cy/companies-house/fileConfirmationStatement.html"), "utf-8")
-      .replace("<head>", '<head><base href="http://localhost:3000/cy/companies-house/">');
-    await page.route("**/fileConfirmationStatement.html*", (route) =>
-      route.fulfill({ status: 200, contentType: "text/html", body: welshHtml }),
-    );
-    await page.goto("http://localhost:3000/cy/companies-house/fileConfirmationStatement.html", { waitUntil: "domcontentloaded" });
-    await delay(200);
+    await loadWelshPage(page);
     await reachPreview(page);
     await page.click("#submitFilingBtn");
 

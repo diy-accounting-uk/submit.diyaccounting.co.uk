@@ -376,6 +376,11 @@ for (const [language, prefix, words] of [
       sameDay: "Ask for the same-day service (you pay £104.12 in place of £24.69)",
       service: "Same-day service: Companies House's fee £85, you pay £104.12",
       received: "Payment received for this change of name.",
+      paid: "Same-day service: Companies House's fee £85. You have paid £104.12, and nothing more is charged.",
+      standard: "Standard service: Companies House's fee £20, you pay £24.69",
+      change: "Change",
+      notRecorded: "Submit has not recorded your payment for this filing yet. Nothing was filed, and nothing more was charged.",
+      again: "Try again",
     },
   ],
   [
@@ -388,6 +393,11 @@ for (const [language, prefix, words] of [
       sameDay: "Gofyn am y gwasanaeth yr un diwrnod (rydych yn talu £104.12 yn lle £24.69)",
       service: "Gwasanaeth yr un diwrnod: ffi Tŷ’r Cwmnïau £85, rydych yn talu £104.12",
       received: "Cafwyd y taliad am y newid enw hwn.",
+      paid: "Gwasanaeth yr un diwrnod: ffi Tŷ’r Cwmnïau £85. Rydych wedi talu £104.12, ac ni chodir dim byd arall.",
+      standard: "Gwasanaeth safonol: ffi Tŷ’r Cwmnïau £20, rydych yn talu £24.69",
+      change: "Newid",
+      notRecorded: "Nid yw Submit wedi cofnodi eich taliad am y ffeilio hwn eto. Ni ffeiliwyd dim byd, ac ni chodwyd dim byd arall.",
+      again: "Rhowch gynnig arall arni",
     },
   ],
 ]) {
@@ -435,6 +445,45 @@ for (const [language, prefix, words] of [
     await expect(page.locator("#statusMessagesContainer")).toContainText(words.received);
     expect(new URL(page.url()).search).toBe("");
     await shoot(page, `fee-resumed${prefix ? "-cy" : ""}`);
+
+    // Another service is another fee; the service that was paid for has nothing more to pay.
+    const service = page.locator("#reviewList");
+    await page.locator("#noticeGiven").check();
+    await page.locator("#companyAuthCode").fill("SIMCS01");
+    await page.locator("#sameDay").uncheck();
+    await page.getByRole("button", { name: words.cont }).click();
+    await expect(service).toContainText(words.standard);
+    await page.getByRole("button", { name: words.change, exact: true }).click();
+    await page.locator("#sameDay").check();
+    await page.getByRole("button", { name: words.cont }).click();
+    await expect(service).toContainText(words.paid);
+
+    // The payment that Submit has not recorded yet opens no second checkout, and the same filing goes again.
+    await page.getByRole("button", { name: words.file }).click();
+    const message = page.locator('#filingResult [data-fee="refused"]');
+    await expect(message).toContainText(words.notRecorded);
+    expect(checkouts).toHaveLength(1);
+    await message.getByRole("button", { name: words.again }).click();
+    await expect.poll(() => filings.length).toBe(3);
+    expect(filings[2]).toEqual(filings[1]);
+    await expect(message).toContainText(words.notRecorded);
+    expect(checkouts).toHaveLength(1);
+    await shoot(page, `fee-not-recorded${prefix ? "-cy" : ""}`);
+  });
+
+  test(`a fee that was already paid opens no second checkout, in ${language}`, async ({ page }) => {
+    const checkouts = [];
+    await serveSite(page, {
+      checkouts,
+      filingAnswer: { status: 402, body: { message: "pay first", code: "fee-due", activityId: "change-company-name", subjectKey: "key" } },
+      checkAnswer: { status: 409, body: { message: "already-paid", code: "already-paid" } },
+    });
+    await page.goto(`${SITE}${prefix}/companies-house/changeCompanyName.html`, { waitUntil: "networkidle" });
+    await lookUpAndFill(page, { lookUp: words.lookUp, proposedName: "Bramwell Tennant Trading Limited" });
+    await page.getByRole("button", { name: words.cont }).click();
+    await page.getByRole("button", { name: words.file }).click();
+    await expect(page.locator('#filingResult [data-fee="refused"]')).toContainText(words.notRecorded);
+    expect(checkouts).toEqual([]);
   });
 }
 

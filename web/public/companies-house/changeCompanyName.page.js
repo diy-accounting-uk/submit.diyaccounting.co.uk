@@ -28,6 +28,13 @@ const CHECKOUT_RESUME_KEY = "companiesHouseChangeOfNameResume";
 
 let company = null;
 let filing = null;
+// The change of name whose fee was paid, kept from a checkout return. The fee is keyed by the company,
+// the service and the new name.
+let paidChange = null;
+
+function isFeePaidFor({ companyNumber, proposedName, sameDay }) {
+  return paidChange?.companyNumber === companyNumber && paidChange.proposedName === proposedName && paidChange.sameDay === sameDay;
+}
 
 function showView(name) {
   // A message belongs to the view it was shown on: a refusal fixed on the form is not shown above the review.
@@ -258,18 +265,7 @@ function renderReview() {
   if (filing.form.meetingDate) {
     rows.push([window.siteText("ch.name.review-meeting-date", "Date the resolution was passed"), formatDate(filing.form.meetingDate)]);
   }
-  rows.push([
-    window.siteText("ch.name.review-service", "Service and Companies House's fee"),
-    filing.form.sameDay
-      ? window.siteText("ch.name.service-same-day-paid", "Same-day service: Companies House's fee £{fee}, you pay {price}", {
-          fee: FEE.sameDay,
-          price: PRICE.sameDay,
-        })
-      : window.siteText("ch.name.service-standard-paid", "Standard service: Companies House's fee £{fee}, you pay {price}", {
-          fee: FEE.standard,
-          price: PRICE.standard,
-        }),
-  ]);
+  rows.push([window.siteText("ch.name.review-service", "Service and Companies House's fee"), serviceText()]);
   rows.push([
     window.siteText("ch.name.review-letter", "Supporting letter"),
     filing.letter
@@ -286,6 +282,32 @@ function renderReview() {
     dd.textContent = value;
     list.append(dt, dd);
   });
+}
+
+// The service, Companies House's fee for it, and what the filer pays: nothing more once it is paid.
+function serviceText() {
+  if (isFeePaidFor(filing.form)) {
+    return filing.form.sameDay
+      ? window.siteText(
+          "ch.name.service-same-day-fee-paid",
+          "Same-day service: Companies House's fee £{fee}. You have paid {price}, and nothing more is charged.",
+          { fee: FEE.sameDay, price: PRICE.sameDay },
+        )
+      : window.siteText(
+          "ch.name.service-standard-fee-paid",
+          "Standard service: Companies House's fee £{fee}. You have paid {price}, and nothing more is charged.",
+          { fee: FEE.standard, price: PRICE.standard },
+        );
+  }
+  return filing.form.sameDay
+    ? window.siteText("ch.name.service-same-day-paid", "Same-day service: Companies House's fee £{fee}, you pay {price}", {
+        fee: FEE.sameDay,
+        price: PRICE.sameDay,
+      })
+    : window.siteText("ch.name.service-standard-paid", "Standard service: Companies House's fee £{fee}, you pay {price}", {
+        fee: FEE.standard,
+        price: PRICE.standard,
+      });
 }
 
 // After an accepted change, the name the register holds now, read again from the profile.
@@ -319,8 +341,6 @@ async function handleFile() {
     window.EntitlementStatus.showPassNeeded("companiesHouse");
     return;
   }
-  const scenario = document.getElementById("govTestScenario").value.trim();
-  const headers = scenario ? { "Gov-Test-Scenario": scenario } : {};
   document.getElementById("registerNow").style.display = "none";
   // The letter and the authentication code go into the filing and stay nowhere on the page.
   const form = filing.form;
@@ -328,6 +348,12 @@ async function handleFile() {
   document.getElementById("letterFile").value = "";
   document.getElementById("companyAuthCode").value = "";
   showView("resultView");
+  await sendFiling(form);
+}
+
+async function sendFiling(form) {
+  const scenario = document.getElementById("govTestScenario").value.trim();
+  const headers = scenario ? { "Gov-Test-Scenario": scenario } : {};
   showLoading();
   try {
     await window.companiesHouseFormPage.fileAndShowOutcome({
@@ -371,6 +397,7 @@ function showFeeCameBack(answer) {
   const code = typeof body?.code === "string" ? body.code : "";
   const cameBack = (answer?.status === 402 || answer?.status === 403) && code.startsWith("fee-") && code !== "fee-due";
   if (!cameBack) return false;
+  paidChange = null;
   showRefundedMessage(body);
   return true;
 }
@@ -380,14 +407,35 @@ async function showRefundedMessage(body) {
   showFeeMessage(refundedText(body));
 }
 
+// A payment that the reader made and Submit had not recorded when the filing was sent: no new
+// checkout, which would take the fee twice, and a button that sends the same filing again.
+async function showPaymentNotRecorded(form) {
+  const { paymentNotRecordedText } = await import("/lib/filing-fee-gate.js");
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "secondary-button";
+  button.dataset.fee = "send-again";
+  button.textContent = window.siteText("ch.name.send-again", "Try again");
+  button.addEventListener("click", () => sendFiling(form), { once: true });
+  showFeeMessage(paymentNotRecordedText(), " ", button);
+}
+
 // Opens the Stripe checkout for the fee of the service the filing asks for, only when the gate
 // allows it now. The checkout is a full page navigation, so the filing's non-secret parts go into
 // session storage for the return.
 async function startCheckout(due, form) {
+  if (isFeePaidFor(form)) {
+    await showPaymentNotRecorded(form);
+    return;
+  }
   const { checkFeeAllowed, feeNotOfferedNodes } = await import("/lib/filing-fee-gate.js");
   const allowed = await checkFeeAllowed({ activityId: due.activityId, subjectKey: due.subjectKey, priceKey: due.priceKey });
   if (!allowed.allowed) {
     showFeeMessage(...feeNotOfferedNodes(allowed, () => startCheckout(due, form)));
+    return;
+  }
+  if (allowed.alreadyPaid) {
+    await showPaymentNotRecorded(form);
     return;
   }
   const { startActivityCheckout } = await import("/lib/stripe-checkout.js");
@@ -427,6 +475,7 @@ async function resumeAfterCheckout() {
   }
   if (!saved) return;
   const resumed = JSON.parse(saved);
+  paidChange = { companyNumber: resumed.companyNumber, proposedName: resumed.proposedName, sameDay: resumed.sameDay };
   document.getElementById("companyNumber").value = resumed.companyNumber;
   await handleCompanySubmit(new Event("submit"));
   if (!company) return;
@@ -447,6 +496,7 @@ async function resumeAfterCheckout() {
 function startAgain() {
   company = null;
   filing = null;
+  paidChange = null;
   document.getElementById("changeForm").reset();
   updateLetter();
   document.getElementById("filingResult").replaceChildren();

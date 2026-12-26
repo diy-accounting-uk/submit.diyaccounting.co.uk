@@ -209,6 +209,10 @@ function renderPublicPscs(pscs) {
 // the date that was paid for.
 let paidStatement = null;
 
+function isFeePaidFor({ companyNumber, reviewDate }) {
+  return paidStatement?.companyNumber === companyNumber && paidStatement.reviewDate === reviewDate;
+}
+
 // The date this company's statement is made up to: the date its fee was paid for, while that is not
 // after today, or else the register's next date, or today when that is still to come.
 function statementDateToFile(profile) {
@@ -221,7 +225,6 @@ function statementDateToFile(profile) {
 
 async function handleCompanySubmit(event) {
   event.preventDefault();
-  paidStatement = null;
   if (!window.formErrors.requireFields(["companyNumber"])) return;
   const companyNumber = window.normaliseCompanyNumber(document.getElementById("companyNumber").value);
   await lookUpCompany(companyNumber);
@@ -630,7 +633,9 @@ async function handleAuthSubmit(event) {
     renderDirectorRows(currentDirectorOfficers);
 
     const feePaid = filingData.paymentPeriodPaid === true;
-    document.getElementById("feeMessage").textContent = feeMessageText(feePaid);
+    const submitFeePaid = !feePaid && !ownPresenter && isFeePaidFor({ companyNumber: company.companyNumber, reviewDate: madeUpDate });
+    const { feePaidText } = await feeGate;
+    document.getElementById("feeMessage").textContent = submitFeePaid ? feePaidText() : feeMessageText(feePaid);
 
     showView("reviewView");
   } catch (error) {
@@ -926,13 +931,18 @@ async function handleReviewFormSubmit(event) {
     // answer at the time the register data was read - the 402 handled in handleSubmitFiling
     // is the actual gate, re-checked fresh at submit time.
     const feeDue = filingData?.paymentPeriodPaid !== true;
-    const submitFee = feeDue && !ownPresenter;
+    const submitFeePaid = feeDue && !ownPresenter && isFeePaidFor(payload);
+    const submitFee = feeDue && !ownPresenter && !submitFeePaid;
     const fee = submitFee ? await confirmationStatementFee() : "";
     const previewFeeMessage = document.getElementById("previewFeeMessage");
     previewFeeMessage.style.display = "block";
-    previewFeeMessage.textContent = submitFee
-      ? window.siteText("ch.cs.fee-charged", "{fee} will be charged before this is submitted to Companies House.", { fee })
-      : feeMessageText(!feeDue);
+    const { feePaidText } = await feeGate;
+    if (submitFeePaid) previewFeeMessage.textContent = feePaidText();
+    else {
+      previewFeeMessage.textContent = submitFee
+        ? window.siteText("ch.cs.fee-charged", "{fee} will be charged before this is submitted to Companies House.", { fee })
+        : feeMessageText(!feeDue);
+    }
     document.getElementById("submitFilingBtn").textContent = submitFee
       ? window.siteText("ch.cs.pay-and-submit", "Pay and submit")
       : window.siteText("ch.cs.submit", "Submit to Companies House");
@@ -959,11 +969,19 @@ async function offerFeeIfAllowed(payload, fee) {
   const previewFeeMessage = document.getElementById("previewFeeMessage");
   const submitButton = document.getElementById("submitFilingBtn");
   submitButton.style.display = "none";
-  const { checkFeeAllowed, feeNotOfferedNodes } = await feeGate;
+  const { checkFeeAllowed, feeNotOfferedNodes, feePaidText } = await feeGate;
   const allowed = await checkFeeAllowed({
     activityId: CONFIRMATION_STATEMENT_ACTIVITY_ID,
     subjectKey: `${payload.companyNumber}:${payload.reviewDate}`,
   });
+  if (allowed.alreadyPaid) {
+    paidStatement = { companyNumber: payload.companyNumber, reviewDate: payload.reviewDate };
+    previewFeeMessage.textContent = feePaidText();
+    delete previewFeeMessage.dataset.fee;
+    submitButton.textContent = window.siteText("ch.cs.submit", "Submit to Companies House");
+    submitButton.style.display = "";
+    return;
+  }
   if (allowed.allowed) {
     previewFeeMessage.textContent = window.siteText(
       "ch.cs.fee-charged",
@@ -1482,6 +1500,8 @@ async function handleSubmitFiling() {
       ...govTestScenarioHeaders,
       ...languageHeaders(),
     });
+    // The paid fee is used once Companies House takes the statement.
+    paidStatement = null;
     showSubmissionProgress(...window.companiesHouseGatewayPoll.acknowledgedSentence(submission));
     showView("resultView");
 
@@ -1492,10 +1512,16 @@ async function handleSubmitFiling() {
     // Checkout instead of showing an error - this is the live gate, independent of
     // filingData.paymentPeriodPaid, which can be stale by the time the customer submits.
     // A payment that came back (a 402 naming why it was refunded, or the 403 of a held account)
-    // says so, and offers no new checkout.
-    const { isFeeRefusal, refundedText } = await feeGate;
+    // says so, and offers no new checkout. Nor does a payment that the page knows of and Submit has
+    // not recorded: a new checkout would take the fee twice.
+    const { isFeeRefusal, refundedText, paymentNotRecordedText } = await feeGate;
     if ((error.status === 402 || error.status === 403) && isFeeRefusal(error.body?.code)) {
+      paidStatement = null;
       showStatus(refundedText(error.body), "error");
+      return;
+    }
+    if (error.status === 402 && payload && isFeePaidFor(payload)) {
+      showStatus(paymentNotRecordedText(), "error");
       return;
     }
     if (error.status === 402 && payload) {
