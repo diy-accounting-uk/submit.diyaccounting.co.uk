@@ -1711,10 +1711,81 @@ test.describe("File Confirmation Statement page", () => {
       await send.click();
       await expect(result).toContainText(words.rejected);
 
+      const [button, box] = [await send.boundingBox(), await result.locator(".outcome").boundingBox()];
+      expect(box.y - (button.y + button.height)).toBeGreaterThanOrEqual(12);
+
       await result.locator("#refileBtn").click();
       await expect(result).toContainText(words.accepted);
+      await expect(result.locator(".outcome")).toHaveClass("outcome outcome--ok");
       await expect(send).toBeDisabled();
       expect(await page.evaluate(() => window.__pscVerificationSubmitCalls.length)).toBe(4);
+    });
+  }
+
+  test("a PSC verification statement that files after a rejected one has no colour of the rejection", async ({ page }) => {
+    setupPage(page);
+    await setupRoutes(page);
+    await loadPage(page);
+    await reachPreview(page);
+    await page.click("#submitFilingBtn");
+    await expect(page.locator("#pscFollowUp")).toBeVisible();
+    await page.fill("#pscPersonalCode-0", "CWMPS832223");
+    await page.evaluate(() => {
+      window.__pscPollStatuses = ["REJECT", "ACCEPT"];
+      const send = window.submitPscVerificationStatement;
+      window.submitPscVerificationStatement = () => {
+        window.submitPscVerificationStatement = send;
+        const body = { code: "COMPANIES_HOUSE_FILING_IN_PROGRESS", submissionNumber: "VS0001" };
+        return Promise.reject(Object.assign(new Error("held"), { status: 409, body }));
+      };
+    });
+    await page.locator('[data-psc-verify-index="0"]').click();
+    const result = page.locator("#pscVerifyResult-0");
+    await expect(result.locator(".outcome--error")).toBeVisible();
+    await result.locator("#refileBtn").click();
+    await expect(result).toHaveAttribute("data-status-code", "ACCEPT");
+    await expect(result).toHaveClass("psc-verify-result");
+    await expect(result.locator(".outcome--error")).toHaveCount(0);
+  });
+
+  for (const [language, load, intro] of [
+    ["English", loadPage, "Nothing has been submitted to Companies House yet."],
+    ["Welsh", loadWelshPage, "Nid oes dim wedi’i gyflwyno i Dŷ’r Cwmnïau eto."],
+  ]) {
+    test(`the preview of a statement whose earlier filing was accepted does not say that nothing was submitted, in ${language}`, async ({
+      page,
+    }) => {
+      setupPage(page);
+      const body = { code: "COMPANIES_HOUSE_FILING_IN_PROGRESS", submissionNumber: "CS0001" };
+      await setupRoutes(page, { submitError: { message: "held", status: 409, body } });
+      await load(page);
+      await reachPreview(page);
+      const preview = page.locator("#previewView");
+      await expect(preview).toContainText(intro);
+
+      await page.evaluate(() => {
+        window.pollConfirmationStatement = (submissionNumber) =>
+          Promise.resolve({ submissionNumber, statusCode: "PENDING", rejections: [] });
+      });
+      await page.click("#submitFilingBtn");
+      const held = page.locator("#heldFiling");
+      await expect(held).toContainText("CS0001");
+      await expect(preview).toContainText(intro);
+      const [fee, box] = [await page.locator("#previewFeeMessage").boundingBox(), await held.boundingBox()];
+      expect(box.y - (fee.y + fee.height)).toBeGreaterThanOrEqual(12);
+
+      await page.evaluate(() => {
+        window.pollConfirmationStatement = (submissionNumber) =>
+          Promise.resolve({ submissionNumber, statusCode: "ACCEPT", rejections: [] });
+      });
+      await page.click("#submitFilingBtn");
+      await expect(held).toHaveClass(/outcome--ok/);
+      await expect(page.locator("#previewIntro")).toBeHidden();
+
+      await page.click("#backToReviewBtn");
+      await page.click("#previewBtn");
+      await expect(page.locator("#previewIntro")).toBeVisible();
+      await expect(held).toBeHidden();
     });
   }
 

@@ -463,7 +463,14 @@ for (const [language, prefix, words] of [
     const message = page.locator('#filingResult [data-fee="refused"]');
     await expect(message).toContainText(words.notRecorded);
     expect(checkouts).toHaveLength(1);
-    await message.getByRole("button", { name: words.again }).click();
+    const again = message.getByRole("button", { name: words.again });
+    const wordsEnd = await message.evaluate((element) => {
+      const range = document.createRange();
+      range.selectNodeContents(element.firstChild);
+      return range.getBoundingClientRect().bottom;
+    });
+    expect((await again.boundingBox()).y).toBeGreaterThanOrEqual(wordsEnd);
+    await again.click();
     await expect.poll(() => filings.length).toBe(3);
     expect(filings[2]).toEqual(filings[1]);
     await expect(message).toContainText(words.notRecorded);

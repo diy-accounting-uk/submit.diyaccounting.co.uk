@@ -946,7 +946,7 @@ async function handleReviewFormSubmit(event) {
     document.getElementById("submitFilingBtn").textContent = submitFee
       ? window.siteText("ch.cs.pay-and-submit", "Pay and submit")
       : window.siteText("ch.cs.submit", "Submit to Companies House");
-    document.getElementById("submitFilingBtn").style.display = "";
+    for (const id of ["previewIntro", "submitFilingBtn"]) document.getElementById(id).style.display = "";
     delete previewFeeMessage.dataset.fee;
     if (submitFee) await offerFeeIfAllowed(payload, fee);
 
@@ -1324,7 +1324,10 @@ async function handlePscVerificationSubmit(index, matches) {
         window.pollPscVerificationStatement(submissionNumber, ownPresenterHeaders()),
       );
       window.endStage();
-      heldFiling.showHeldFiling(resultContainer, held, error, () => handlePscVerificationSubmit(index, matches));
+      // The box is its own element: the row keeps its class and its space, and the next answer has no colour of this one.
+      const box = document.createElement("div");
+      resultContainer.replaceChildren(box);
+      heldFiling.showHeldFiling(box, held, error, () => handlePscVerificationSubmit(index, matches));
       // A press while the earlier statement is pending asks for its result again; once it is accepted there is nothing to send.
       submitButton.disabled = heldFiling.isHeldFilingAccepted(held);
       return;
@@ -1553,7 +1556,7 @@ async function handleSubmitFiling() {
         document.getElementById("submitFilingBtn").click(),
       );
       if (heldFiling.isHeldFilingAccepted(held)) {
-        for (const id of ["submitFilingBtn", "previewFeeMessage"]) document.getElementById(id).style.display = "none";
+        for (const id of ["previewIntro", "submitFilingBtn", "previewFeeMessage"]) document.getElementById(id).style.display = "none";
       }
       return;
     }
