@@ -16,7 +16,6 @@ What no customer sees: the logs that prod keeps, the deploy, and the tests. Open
 ### Logs
 
 - [ ] **UKF26. The CloudTrail audit logs on prod are never deleted.** Nothing deletes the CloudTrail audit logs on prod; the privacy page says so. Keep them for three months (operator, 2026-12-26).
-- [ ] **UKF16. The edge access log keeps the path of a sealed book link.** The edge access log keeps the path of a sealed book link, which ends after 15 minutes (`CloudFrontAccessLogs.java:81`).
 
 ### Deploys and the build
 
