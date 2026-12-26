@@ -348,10 +348,10 @@
         {
           "action": "sheetPoint",
           "cell": "SalesApr!F1",
-          "caption": "Save the workbook. Submit reads it to send your quarterly updates to HMRC.",
-          "headline": "Save, then use Submit",
+          "caption": "Save the workbook. Submit fills a quarterly update from it, for HMRC's test service today.",
+          "headline": "Save, then try Submit",
           "keyWord": "Submit",
-          "instruction": "Save the workbook, then drop it on DIY Accounting Submit's quarterly update form.",
+          "instruction": "Save the workbook, then drop it on DIY Accounting Submit's quarterly update form. The update goes to HMRC's sandbox today, so nothing reaches your HMRC record.",
           "crop": {
             "cells": "SalesApr!A1:F10"
           }
