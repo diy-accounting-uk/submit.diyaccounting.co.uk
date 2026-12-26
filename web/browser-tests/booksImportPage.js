@@ -12,12 +12,12 @@ import { loadTaxDataForBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/prod
 import { sampleBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-sample-book.js";
 import { canonicalBookToml, canonicalLinesJsonl } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-canonical.js";
 import { stampV5 } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-v5.js";
-import { PEOPLE, registerCompany, REGISTER_COMPANY_NUMBERS } from "@app/http-simulator/fixtures/register.js";
+import { PEOPLE, registerCompany } from "@app/http-simulator/fixtures/register.js";
 
 export const PUBLIC_ROOT = path.join(process.cwd(), "web/public");
 
 // The company of the example company books.
-export const PRECISION = registerCompany(REGISTER_COMPANY_NUMBERS[6]);
+export const PRECISION = registerCompany("00000007");
 
 export const BOOKS_DIR = path.join(process.cwd(), "mcp/test/fixtures");
 

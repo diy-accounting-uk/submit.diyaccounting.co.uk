@@ -25,7 +25,7 @@ import { buildSmallCompanyAccounts } from "@app/services/smallCompanyAccountsIxb
 import { buildAccountsIxbrl, extractAndValidateAccountsParameters } from "@app/functions/companies-house/companiesHouseAccountsPost.js";
 import { screenshotAtBothWidths } from "./revisedAccountsScreenshots.js";
 import { pageScrollsSideways } from "./submissionRecordAssets.js";
-import { registerCompany, REGISTER_COMPANY_NUMBERS } from "@app/http-simulator/fixtures/register.js";
+import { registerCompany } from "@app/http-simulator/fixtures/register.js";
 import { createSession, openBook } from "../../mcp/lib/book-tools.js";
 import { prepareCompanyTaxReturn, prepareMicroEntityAccounts, prepareSmallCompanyAccounts } from "../../mcp/lib/handoff-tools.js";
 import {
@@ -50,7 +50,7 @@ import {
 dotenvConfigIfNotBlank({ path: ".env.test" });
 
 // A second company of the register, which a file of PRECISION does not match.
-const JOINERY = registerCompany(REGISTER_COMPANY_NUMBERS[0]);
+const JOINERY = registerCompany("00000001");
 
 // The next year of a fixture book, as roll_forward starts it: its previous year is the fixture's year.
 async function zippedRolledBook(directory) {

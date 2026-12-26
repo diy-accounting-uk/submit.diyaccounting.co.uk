@@ -15,7 +15,7 @@ import JSZip from "jszip";
 import { buildSmallCompanyAccounts } from "@app/services/smallCompanyAccountsIxbrl.js";
 import { buildMicroEntityAccounts } from "@app/services/microEntityAccountsIxbrl.js";
 import { SMALL_COMPANY_CASE_INPUT, microInputFromTestServiceCase } from "@app/test-helpers/accountsDocumentCases.js";
-import { addDays, registerCompany, registerDates, REGISTER_COMPANY_NUMBERS } from "@app/http-simulator/fixtures/register.js";
+import { addDays, registerCompany, registerDates } from "@app/http-simulator/fixtures/register.js";
 
 const PUBLIC_ROOT = path.join(process.cwd(), "web/public");
 const SCREENSHOT_DIR = path.join(process.cwd(), "target/screenshots/accounts-prior-year");
@@ -118,7 +118,7 @@ const EARLIER_MICRO_ACCOUNTS = { ...MICRO_ACCOUNTS, period: { start: DATES.earli
 
 // The company of the precision-code-ltd fixture book, here with last filed accounts that end the day
 // before the book's year starts.
-const BOOK_COMPANY = REGISTER_COMPANY_NUMBERS[6];
+const BOOK_COMPANY = "00000007";
 const BOOK_COMPANY_FILED = { ...SMALL_ACCOUNTS, period: { start: "2024-04-01", end: "2025-03-31" }, approvalDate: "2025-09-01" };
 const COMPANIES = {
   "00000001": {

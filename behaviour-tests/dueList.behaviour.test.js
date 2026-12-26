@@ -26,7 +26,6 @@ import {
 import { consentToDataCollection, goToHomePageExpectNotLoggedIn } from "./steps/behaviour-steps.js";
 import { clickLogIn, loginWithCognitoOrMockAuth, verifyLoggedInStatus } from "./steps/behaviour-login-steps.js";
 import { ensureBundlePresent, ensureBundleViaPassApi, goToBundlesPage } from "./steps/behaviour-bundle-steps.js";
-import { REGISTER_COMPANY_NUMBERS } from "@app/http-simulator/fixtures/register.js";
 
 dotenvConfigIfNotBlank({ path: ".env" }); // Not checked in, real credentials for the ci/prod lanes
 
@@ -51,7 +50,7 @@ const hmrcTestUsername = getEnvVarAndLog("hmrcTestUsername", "TEST_HMRC_USERNAME
 const hmrcTestPassword = getEnvVarAndLog("hmrcTestPassword", "TEST_HMRC_PASSWORD", null);
 
 // The first company of the simulator's register.
-const companyNumber = REGISTER_COMPANY_NUMBERS[0];
+const companyNumber = "00000001";
 
 // The HMRC test user the run signs in as: the one the environment names, or one made in HMRC's sandbox.
 async function hmrcTestUser(serviceNames = ["mtd-vat"]) {

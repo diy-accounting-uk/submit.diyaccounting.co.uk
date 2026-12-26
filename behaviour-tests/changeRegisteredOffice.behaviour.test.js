@@ -15,7 +15,6 @@ import {
   runLocalOAuth2Server,
 } from "./helpers/behaviour-helpers.js";
 import { consentToDataCollection, goToHomePageExpectNotLoggedIn } from "./steps/behaviour-steps.js";
-import { REGISTER_COMPANY_NUMBERS } from "@app/http-simulator/fixtures/register.js";
 import {
   clickLogIn,
   loginWithCognitoOrMockAuth,
@@ -59,7 +58,7 @@ const receiptsTableName = getEnvVarAndLog("receiptsTableName", "RECEIPTS_DYNAMOD
 
 // The first company of the simulator's register (app/http-simulator/fixtures/register.js). Outside
 // the simulator lane, beforeAll below replaces this with a freshly created sandbox company.
-let existingCompanyNumber = REGISTER_COMPANY_NUMBERS[0];
+let existingCompanyNumber = "00000001";
 const validationErrorCompanyNumber = "00000422";
 
 const newAddress = {

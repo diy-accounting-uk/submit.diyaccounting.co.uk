@@ -11,7 +11,7 @@ import { TOTP, Secret } from "otpauth";
 import { loggedClick, loggedFill, timestamp, takeScreenshot } from "../helpers/behaviour-helpers.js";
 import { askCompaniesHouseAgainWhilePending } from "../helpers/companiesHouseAskAgain.js";
 import { createTestCompany, deleteTestCompany } from "../../scripts/companies-house-test-company.js";
-import { registerCompany, REGISTER_COMPANY_NUMBERS } from "@app/http-simulator/fixtures/register.js";
+import { registerCompany } from "@app/http-simulator/fixtures/register.js";
 
 const defaultScreenshotPath = "target/behaviour-test-results/screenshots/behaviour-companies-house-filing-steps";
 
@@ -39,7 +39,7 @@ export function isCompaniesHouseSimulatorLane(envFilePath) {
  */
 export function companiesHouseLookupFixture(envFilePath) {
   if (isCompaniesHouseSimulatorLane(envFilePath)) {
-    const company = registerCompany(REGISTER_COMPANY_NUMBERS[0]);
+    const company = registerCompany("00000001");
     return { searchTerm: company.address.street, companyName: company.name, companyNumber: company.number };
   }
   return { searchTerm: "DIY Accounting", companyName: "DIY ACCOUNTING LIMITED", companyNumber: "06846849" };

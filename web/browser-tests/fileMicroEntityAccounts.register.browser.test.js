@@ -12,7 +12,7 @@ import path from "path";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
 import { accountsDocumentCases, microInputFromTestServiceCase, onRegisterCompany } from "@app/test-helpers/accountsDocumentCases.js";
 import { buildMicroEntityAccounts } from "@app/services/microEntityAccountsIxbrl.js";
-import { addressLine1, PEOPLE, registerCompany, REGISTER_COMPANY_NUMBERS } from "@app/http-simulator/fixtures/register.js";
+import { addressLine1, PEOPLE, registerCompany } from "@app/http-simulator/fixtures/register.js";
 import { openRegisterRevision, lookUpToRevise } from "./accountsRegisterRevisionPage.js";
 import { screenshotAtBothWidths } from "./revisedAccountsScreenshots.js";
 import { longDateText as longDate } from "../public/lib/long-period.js";
@@ -20,7 +20,7 @@ import { longDateText as longDate } from "../public/lib/long-period.js";
 dotenvConfigIfNotBlank({ path: ".env.test" });
 
 const PAGE_PATH = "companies-house/fileMicroEntityAccounts.html";
-const JOINERY = registerCompany(REGISTER_COMPANY_NUMBERS[0]);
+const JOINERY = registerCompany("00000001");
 const MICRO_TEST_CASE = onRegisterCompany(
   JSON.parse(fs.readFileSync(path.join(process.cwd(), "scripts/fixtures/companies-house-test-service-cases.json"), "utf8")).find(
     (testCase) => testCase.name === "micro-entity-accounts",

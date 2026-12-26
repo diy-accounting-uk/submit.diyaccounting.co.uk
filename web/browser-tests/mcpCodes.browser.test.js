@@ -8,9 +8,9 @@ import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
 import { readSubmitCss } from "./submitCss.js";
-import { registerCompany, REGISTER_COMPANY_NUMBERS } from "@app/http-simulator/fixtures/register.js";
+import { registerCompany } from "@app/http-simulator/fixtures/register.js";
 
-const PRECISION = registerCompany(REGISTER_COMPANY_NUMBERS[6]);
+const PRECISION = registerCompany("00000007");
 const GLENMORE = registerCompany("SC000001");
 
 const PUBLIC_DIR = path.join(process.cwd(), "web/public");

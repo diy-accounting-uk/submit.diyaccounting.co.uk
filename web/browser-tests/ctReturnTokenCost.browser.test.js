@@ -11,9 +11,9 @@ import fs from "fs";
 import path from "path";
 import JSZip from "jszip";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
-import { registerCompany, REGISTER_COMPANY_NUMBERS } from "@app/http-simulator/fixtures/register.js";
+import { registerCompany } from "@app/http-simulator/fixtures/register.js";
 
-const PRECISION = registerCompany(REGISTER_COMPANY_NUMBERS[6]);
+const PRECISION = registerCompany("00000007");
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
 
