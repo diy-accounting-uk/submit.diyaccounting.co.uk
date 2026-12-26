@@ -319,7 +319,7 @@
         {
           "action": "sheetCell",
           "cell": "Mar!A6",
-          "caption": "The Current account workbook matches your bank statement.",
+          "caption": "Enter the bank lines in the Current account workbook.",
           "headline": "Your bank lines",
           "keyWord": "bank",
           "instruction": "Open Currentaccount.xlsx and enter each receipt and payment from your bank statement.",
@@ -411,6 +411,34 @@
           "action": "sheetType",
           "text": "480",
           "then": "Enter"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Mar!A3",
+          "caption": "Then the balance on the bank statement: £6,720.",
+          "headline": "The statement's balance",
+          "keyWord": "balance",
+          "instruction": "Enter the closing balance of the bank statement in Statement Bank Balance.",
+          "crop": {
+            "cells": "Mar!A1:F8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "6720",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Mar!B12",
+          "caption": "The difference is 0.00: the workbook matches the bank statement.",
+          "headline": "The difference is 0.00",
+          "keyWord": "difference",
+          "instruction": "Read the line under the balance: the difference between the workbook and the statement is 0.00.",
+          "note": "The pointer waits on an empty row, so the headline does not cover the line it names.",
+          "crop": {
+            "cells": "Mar!A1:F8"
+          }
         },
         {
           "action": "sheetSave",
@@ -647,7 +675,7 @@
           "action": "type",
           "target": "#tradeName",
           "text": "Software development",
-          "scrollTo": "#tradeName",
+          "scrollTo": ".form-group:has(> #tradeName)",
           "caption": "The spreadsheet gives no trade name, so the form asks for it.",
           "headline": "The trade name",
           "keyWord": "trade",
@@ -658,7 +686,7 @@
           "target": "#directorName",
           "text": "Sam Patel",
           "clear": true,
-          "scrollTo": "#directorName",
+          "scrollTo": ".form-group:has(> #directorName)",
           "caption": "Name the director who approves the accounts.",
           "headline": "The approving director",
           "keyWord": "director",
@@ -673,10 +701,10 @@
           "target": "#workedTax",
           "scrollTo": "#workedTax",
           "dwellMs": 700,
-          "caption": "The tax is worked out beside your answers.",
+          "caption": "The tax is worked out below your answers.",
           "headline": "The tax is worked out",
           "keyWord": "tax",
-          "instruction": "Read the tax that is worked out beside your answers."
+          "instruction": "Read the tax that is worked out below your answers."
         },
         {
           "action": "hold",
@@ -913,7 +941,7 @@
             "role": "heading",
             "name": "Computations"
           },
-          "caption": "The tax computation sits beside the return.",
+          "caption": "The tax computation sits below the return.",
           "headline": "The tax computation",
           "keyWord": "computation",
           "dwellMs": 600,

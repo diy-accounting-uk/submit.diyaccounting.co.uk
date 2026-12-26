@@ -259,10 +259,10 @@
           "target": "#workedTax",
           "scrollTo": "#workedTax",
           "dwellMs": 700,
-          "caption": "The tax is worked out beside your answers.",
+          "caption": "The tax is worked out below your answers.",
           "headline": "The tax is worked out",
           "keyWord": "tax",
-          "instruction": "Read the tax that is worked out beside your answers."
+          "instruction": "Read the tax that is worked out below your answers."
         },
         {
           "action": "hold",
@@ -369,7 +369,7 @@
             "role": "heading",
             "name": "Computations"
           },
-          "caption": "The tax computation sits beside the return.",
+          "caption": "The tax computation sits below the return.",
           "headline": "The tax computation",
           "keyWord": "computation",
           "dwellMs": 600,

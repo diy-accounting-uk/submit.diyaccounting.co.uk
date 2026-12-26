@@ -577,7 +577,7 @@
             "role": "heading",
             "name": "Computations"
           },
-          "caption": "The tax computation sits beside the return.",
+          "caption": "The tax computation sits below the return.",
           "headline": "The tax computation",
           "keyWord": "computation",
           "dwellMs": 600,
