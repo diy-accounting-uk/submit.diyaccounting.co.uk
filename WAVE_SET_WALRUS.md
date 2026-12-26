@@ -118,9 +118,9 @@ State: building since 2026-12-26 03:00Z: filing flint, receipts garnet, wording 
 | accounts | the pin, UKF31 with UKF18's half, UKF1's half | Opus | `package.json`, `mcp/package.json`, `mcp/server.json`, `microEntityAccountsFromResults.js`, `companyBookResults.js`, `company-books-fill.js`, `companyFormEntries.browser.test.js` |
 | vat-link | UKF29's half, UKF3's half, UKF4, CAR1's half | Sonnet | `mcp/lib/hosted-filing-link.js`, `mcp/lib/hosted-write-tools.js`, `web/public/lib/vat-whole-return.js`, `mcpPrepareVatReturn.behaviour.test.js` |
 
-State: building since 2026-12-26 04:00Z on the packed engine of b0d32654a: pebble UKF18's half and UKF31, garnet UKF29's half. Landed: UKF29's half (0fa119354), CAR1's half (4f0241846). Queued: pebble UKF1's half; garnet UKF3's half and UKF4 (`ukf3-ukf4`). Anvil prepares the pin (`pin-prep`: released-files.js under /accounting/). 
+State: every task is landed on claude/walrus-w01 (6df28b5c0), with a lock against the same company filing on a later day. Open: `web/public/lib/ct600-fields.js` is over its size limit (4149 lines, limit 3995), so `check-file-sizes.mjs` fails until it is split; the split waits for the operator, because a cloud session was refused the read. The pin of 1.2.125 follows the npm publish.
 
-**W3 (look wave)**: `visual-review` of the receipts, home, bundles and confirmation statement pages, English and Welsh, at 1440, 390 and 320, light and dark; the guide's pictures that show a changed page. State: pending
+**W3 (look wave)**: `visual-review` of the receipts, home, bundles and confirmation statement pages, English and Welsh, at 1440, 390 and 320, light and dark; the guide's pictures that show a changed page. State: building since 06:00Z: jasper receipts, home and the Welsh notes (`look-receipts-home`), indigo the confirmation statement, change of name and bundles (`look-confirmation-bundles`). The guide's pictures follow
 
 `i18n/cy.toml`, `web/public/lib/books-bundle.js`, the help index, the Welsh pages and `web/public/submit.bundle.js` are registry or generated files: each batch adds its own entries, and the integrator joins and builds them.
 
