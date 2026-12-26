@@ -13,6 +13,8 @@
 
 Opened 2026-12-21. MKS1 is done: on `main` by PR #994 (c25cdb8140), live on marketing.diyaccounting.co.uk by `deploy-environment` run 50894047043 (2026-12-21). The plan is not held off the board since 2026-12-25 (operator): a task goes on `NEXT.md` when it is dispatched. Wave set `venture` (`WAVE_SET_VENTURE.md`, defined 2026-12-25) carries MKS2 to MKS6, and takes the chat app and Microsoft Excel pictures in one sitting with the operator. The Companies House register picture waits for CHL2.
 
+MKS2, MKS3, MKS4 and MKS6 are live on marketing.diyaccounting.co.uk since 2026-12-26 (PR #1018). MKS5's post waits until the catalogue lists the practice on prod.
+
 ## Tasks
 
 - [x] **MKS1. Review the marketing site's pictures and add real screenshots and feature posts.** Read https://marketing.diyaccounting.co.uk/ (built from `web/marketing/` by `scripts/build-marketing-site.mjs`, capability SITE-25) as a person who wants material to post. For each image, say whether it is a real screen. Swap or add real screenshots from the sources that exist: the spreadsheets packages and their pictures (`web/public/images/spreadsheets/`), the guide frames (`web/public/videos/<id>/`), the user guides, and the drafts in `../private.diyaccounting.co.uk/strategy/marketing/` (the three how-to slide sets of 2026-12-21). Add one post for each feature that has screenshots, in the site's post form. Run `visual-review` on the changed pages. Then write "Hard to get" below. **Owner**: Claude Code. **Model**: Opus. **Repository**: submit, spreadsheets (read), private (read).

@@ -19,7 +19,7 @@ The operator then ran `/wave-set` with the session's answer as its text (2026-12
 
 ## Status
 
-approved 2026-12-25 (the operator's `/collab-loop venture`). Spreadsheets: every wave is on prod (PR #273), on npm (1.2.124) and in the packages. Submit: every wave is on `main` (PR #1018, 2bf96dc20, 2026-12-26 00:18Z); the prod deploy runs.
+approved 2026-12-25 (the operator's `/collab-loop venture`). Spreadsheets: every wave is on prod (PR #273), on npm (1.2.124) and in the packages. Submit: every wave is on `main` (PR #1018) and on prod since 2026-12-26 01:10Z (prod-2bf96dc), with every prod suite and the prod proofs passed. Left: the recordings and JNL14.
 
 ## The goal
 
