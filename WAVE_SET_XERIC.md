@@ -13,6 +13,8 @@
 
 "Correct the page (Recommended)" (operator, 2026-12-26), to what UKF57 changes: "The page says that commission is paid as credit on a subscription today and that cash payments are not open yet. No money moves."
 
+> Re-read CLAUDE.md and make use of cloud sessions where possible for tasks and max the cloud session usage for the xeric wave set. (operator, 2026-12-26)
+
 "3 months" (operator, 2026-12-26), to "UKF26: the CloudTrail audit logs on prod are never deleted. ... How long should they be kept?"
 
 ## Status
@@ -159,7 +161,7 @@ State: building since 2026-12-26 13:50Z: figures iota, accounts linden, books pi
 | pipeline | UKF6, UKF68, UKF76, UKF23 | Sonnet | `test.yml`, `test-unit.yml`, `.env.proxy`, `environment-setup.sh`, `scripts/browser-test-times.json` |
 | journeys | UKF5, UKF61 | Sonnet | a new behaviour test of `diyaGlBehaviour`, `playwright.config.js`, `scripts/lib/video/overlay-runtime.js` |
 
-State: building since 2026-12-26 13:50Z: tax-return flint, income-tax kestrel (UKF56 epoch), bundles garnet (UKF55, UKF57) and lantern (UKF58, UKF59), filing-pages pebble, vat indigo, logs jasper, licences cyclone, pipeline bugle (UKF68 nimbus), journeys dusk (UKF5) and harbour (UKF61). Integrator: anvil. Landed: UKF68 (2b1b3b3d8), UKF6 (8114769e1), UKF58 (0d76f095b), UKF63 (348810b8e), LIC1's HMRC part, UKF5 (86eae0c3c), UKF23 (451434297), UKF61 (d263e8cc6), UKF56 (2400d7d47), UKF55 (65c707d6b), UKF62 (19c11a934), UKF76 (e79deabef), UKF44 (ebf7539f8).
+State: building since 2026-12-26 13:50Z: tax-return flint, income-tax kestrel (UKF56 epoch), bundles garnet (UKF55, UKF57) and lantern (UKF58, UKF59), filing-pages pebble, vat indigo, logs jasper, licences cyclone, pipeline bugle (UKF68 nimbus), journeys dusk (UKF5) and harbour (UKF61). Integrator: anvil. Landed: UKF68 (2b1b3b3d8), UKF6 (8114769e1), UKF58 (0d76f095b), UKF63 (348810b8e), LIC1's HMRC part, UKF5 (86eae0c3c), UKF23 (451434297), UKF61 (d263e8cc6), UKF56 (2400d7d47), UKF55 (65c707d6b), UKF62 (19c11a934), UKF76 (e79deabef), UKF44 (ebf7539f8), UKF57 (5964884f5), UKF47 (423fce2c5). Since 14:18Z: UKF64 bugle, UKF19 onyx, DLD2 lantern (from the board), the look of the public pages anvil.
 
 **W2**
 
@@ -168,7 +170,7 @@ State: building since 2026-12-26 13:50Z: tax-return flint, income-tax kestrel (U
 | rejections | UKF51, UKF42 | Sonnet | the four filing pages, `lib/companies-house-held-filing.js`, `lib/companies-house-form-page.js`, `lib/filing-failure.js`, `lib/accounts-filing-failure.js`, `hmrc/itsa/taxCalculation.page.js` |
 | pin | the new diya-gl from spreadsheets | Sonnet | `package.json`, `mcp/package.json`, `mcp/server.json`, both lockfiles |
 
-It follows `tax-return` and `income-tax`, whose pages `rejections` changes. The pin is built on `npm pack` of spreadsheets W1 and moves to npm's version before the push. State: rejections is in flint's queue behind tax-return; pin pending.
+It follows `tax-return` and `income-tax`, whose pages `rejections` changes. The pin is built on `npm pack` of spreadsheets W1 and moves to npm's version before the push. State: rejections builds since 14:18Z: UKF51 dusk, UKF42 epoch; pin pending.
 
 **W3**: UKF60, with the Welsh of every text that W1 and W2 changed (Sonnet; `i18n/cy.toml`, `npm run build:welsh`). A batch of W1 or W2 adds its own Welsh entries, and the integrator joins them. State: UKF60 is in indigo's queue behind UKF47.
 
@@ -176,7 +178,7 @@ It follows `tax-return` and `income-tax`, whose pages `rejections` changes. The 
 
 ## Gates
 
-On each wave branch: `scripts/batch-check.sh`, then the simulator suites that the wave reaches. On the set branch: every simulator suite, the Welsh proof, the docker build, and the proxy suites `submitVatBehaviour`, `itsaUkPropertyAnnualSubmissionBehaviour` and `paymentBehaviour` (UKF76). Spreadsheets: `npm test`, with the router's `PASS`.
+On each wave branch: `scripts/batch-check.sh`, then the simulator suites that the wave reaches. Each gate runs split across the idle cloud workers, on one head; the proxy suites run on a worker with ci credentials. On the set branch: every simulator suite, the Welsh proof, the docker build, and the proxy suites `submitVatBehaviour`, `itsaUkPropertyAnnualSubmissionBehaviour` and `paymentBehaviour` (UKF76). Spreadsheets: `npm test`, with the router's `PASS`.
 
 ## The push
 
