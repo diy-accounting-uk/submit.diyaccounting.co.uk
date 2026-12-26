@@ -38,6 +38,9 @@ const ENVIRONMENT_EXPRESSIONS = [
   "ci",
 ];
 
+// A simulator run of a job that can record the simulator skips the rotation, so it may leave the lane's queue.
+const OWN_GROUP_ON_THE_SIMULATOR = "${{ needs.params.outputs.environment-name == 'simulator' && format('-{0}', github.run_id) || '' }}";
+
 // One shell argument: a `${{ ... }}` expression or a bare word, optionally quoted.
 const ARGUMENT = String.raw`['"]?(\$\{\{[^}]*\}\}|[^'"\s]+)['"]?`;
 const ROTATION = new RegExp(String.raw`ensure-cognito-test-user\.js['"]?\s+${ARGUMENT}\s+${ARGUMENT}`);
@@ -99,7 +102,7 @@ describe("workflow jobs that rotate a lane's durable Cognito user", () => {
         if (!concurrency) {
           offenders.push(`${name} job ${job.id}: no job-level concurrency block`);
         } else {
-          if (concurrency.group !== expectedGroup) {
+          if (![expectedGroup, `${expectedGroup}${OWN_GROUP_ON_THE_SIMULATOR}`].includes(concurrency.group)) {
             offenders.push(`${name} job ${job.id}: concurrency.group is ${concurrency.group}, expected ${expectedGroup}`);
           }
           if (concurrency.cancelInProgress !== "false") {
