@@ -55,8 +55,8 @@ export function resultsWithCompanyTax(results, companyTax) {
  * One calculation of a book, for the Company Tax Return and the accounts to share.
  * @param {Object} book
  * @param {Object[]} lines
- * @param {{associatedCompanies?: number, lossesBroughtForward?: number, claimLossAgainstTotalProfits?: boolean}} [answers] - what
- *   a person says on the return and the book does not
+ * @param {{associatedCompanies?: number[], lossesBroughtForward?: number, claimLossAgainstTotalProfits?: number[]}} [answers] - what
+ *   a person says on the return and the book does not; a list has one entry for each accounting period of the book
  * @returns {Promise<{results: Object, scenario: Object, companyTax?: Object}>} companyTax is absent for a book of another
  *   product, whose results carry no accounts either
  */

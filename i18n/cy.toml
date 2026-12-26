@@ -40410,8 +40410,8 @@ hash = "3a316f40db7c"
 cy = '''Mae’r elw sy’n cael ei drethu yn dilyn {causes}.'''
 
 [strings."ch.tax-difference.reason-tax-period"]
-hash = "1fe9e9c34ca1"
-cy = '''Mae’r daenlen yn codi treth am un flwyddyn gyfan, ond {period}.'''
+hash = "723c7920fb3f"
+cy = '''Mae’r daenlen yn codi treth ar un cyfnod gyda lwfansau blwyddyn lawn, ond {period}.'''
 
 [strings."ch.tax-difference.reason-associated-companies"]
 hash = "c8a4a4a5372a"
@@ -41086,3 +41086,18 @@ cy = '''Mae’r llyfr yn rhoi canran cyfradd unffurf ac nid yw’n dweud a yw’
 [strings."ch.held.no-number-yet"]
 hash = "79a34f8b977d"
 cy = '''Mae ffeilio cynharach o hyn ar ei ffordd i Dŷ’r Cwmnïau. Arhoswch ychydig funudau, yna ffeiliwch eto i weld y canlyniad. Nid oes dim byd arall wedi’i anfon.'''
+[strings."ch.tax-difference.reason-part-loss-claim"]
+hash = "cb7794da28e1"
+cy = '''Rydych yn hawlio rhan o’ch colled fasnachu yn erbyn eich elw arall, ac mae’r daenlen yn gosod cymaint ohoni ag y gall yr elw hwnnw ei gymryd.'''
+
+[strings."ch.tax-difference.reason-sold-above-cost"]
+hash = "77e17b4b190c"
+cy = '''Mae’r daenlen yn tynnu’r cyfan a gafwyd am werthiant oddi ar eich cronfa, ond nid yw’r gyfraith yn tynnu mwy na chost yr ased, a gall yr hyn a gafwyd uwchlaw hynny fod yn enillion trethadwy.'''
+
+[strings."ch.tax-difference.reason-pool-before-sale"]
+hash = "1fdbb62be9c3"
+cy = '''Nid yw’r hyn sydd ar ôl mewn cronfa i dynnu gwerthiant oddi arno yr un fath yma ag yn y daenlen, am y rhesymau a roddir gyda’i lwfans.'''
+
+[strings."ch.tax-difference.reason-limits-began"]
+hash = "8beb26296839"
+cy = '''Dechreuodd y terfynau ar gyfer y gyfradd is ar 1 Ebrill 2023, o fewn eich blwyddyn. Mae CThEF yn cymryd eich diwrnodau o hynny ymlaen fel rhan o’r 366 diwrnod hyd at 31 Mawrth 2024, ac mae’r daenlen yn eu cymryd fel rhan o 365.'''

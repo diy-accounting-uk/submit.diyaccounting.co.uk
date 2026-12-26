@@ -3350,6 +3350,8 @@ window.WELSH_TEXT = {
     "Nid oes gan y daenlen le ar gyfer colledion blynyddoedd cynharach, ac rydych yn dweud bod gennych rai i’w gosod yn erbyn elw masnachu eleni.",
   "ch.tax-difference.reason-gain-on-sale":
     "Mae’r daenlen yn gadael yr enillion o {amount} ar asedau a werthoch yn yr elw y mae’n ei drethu, ond mae’r gwerthiant eisoes yn dod oddi ar eich lwfansau cyfalaf, felly mae’r enillion yn cael eu tynnu allan.",
+  "ch.tax-difference.reason-limits-began":
+    "Dechreuodd y terfynau ar gyfer y gyfradd is ar 1 Ebrill 2023, o fewn eich blwyddyn. Mae CThEF yn cymryd eich diwrnodau o hynny ymlaen fel rhan o’r 366 diwrnod hyd at 31 Mawrth 2024, ac mae’r daenlen yn eu cymryd fel rhan o 365.",
   "ch.tax-difference.reason-long-funding-lease":
     "Nid yw’r daenlen yn rhoi lwfans buddsoddi blynyddol ar ased yr ydych yn ei brydlesu, ond mae prydles ariannu hir yn rhoi’r lwfansau i’ch cwmni fel ei berchennog, ar {amount}.",
   "ch.tax-difference.reason-loss-follows": "Mae’r golled a osodwyd yn erbyn eich elw arall yn dilyn {causes}.",
@@ -3357,6 +3359,10 @@ window.WELSH_TEXT = {
     "Mae’r daenlen yn gadael y golled o {amount} ar asedau a werthoch yn yr elw y mae’n ei drethu, ond lwfansau cyfalaf yn unig sy’n rhoi rhyddhad am gost ased, felly mae’r golled yn cael ei hychwanegu’n ôl.",
   "ch.tax-difference.reason-no-loss-claim":
     "Mae’r daenlen yn gosod colled fasnachu eleni yn erbyn eich llog, ond dewis y mae eich cwmni yn ei wneud drwy hawliad yw hynny, ac nid oes hawliad yma.",
+  "ch.tax-difference.reason-part-loss-claim":
+    "Rydych yn hawlio rhan o’ch colled fasnachu yn erbyn eich elw arall, ac mae’r daenlen yn gosod cymaint ohoni ag y gall yr elw hwnnw ei gymryd.",
+  "ch.tax-difference.reason-pool-before-sale":
+    "Nid yw’r hyn sydd ar ôl mewn cronfa i dynnu gwerthiant oddi arno yr un fath yma ag yn y daenlen, am y rhesymau a roddir gyda’i lwfans.",
   "ch.tax-difference.reason-pool-over-limit":
     "Mae’r hyn a warioch uwchlaw’r lwfans buddsoddi blynyddol yn mynd i’r gronfa ac yn cael lwfans yno.",
   "ch.tax-difference.reason-pool-period": "Mae’r daenlen yn cyfrifo lwfans blwyddyn gyfan, ond {period}.",
@@ -3366,10 +3372,12 @@ window.WELSH_TEXT = {
     "Mae’r daenlen yn cau lwfansau ased yn y flwyddyn yr ydych yn ei werthu, ond mae’r gyfraith yn rhoi eich asedau mewn un gronfa ac yn tynnu’r gwerthiant oddi ar y gronfa, ac mae gwerth yr hyn sydd ar ôl yn lleihau tra byddwch yn dal i fasnachu.",
   "ch.tax-difference.reason-pool-special":
     "Mae’r daenlen yn lleihau gwerth pob ased ar y brif gyfradd, ac mae eich cofnodion yn rhoi ased yn y gronfa cyfradd arbennig, sydd â chyfradd is.",
+  "ch.tax-difference.reason-sold-above-cost":
+    "Mae’r daenlen yn tynnu’r cyfan a gafwyd am werthiant oddi ar eich cronfa, ond nid yw’r gyfraith yn tynnu mwy na chost yr ased, a gall yr hyn a gafwyd uwchlaw hynny fod yn enillion trethadwy.",
   "ch.tax-difference.reason-special-pool":
     "Nid oes gan y daenlen gronfa cyfradd arbennig, ac mae eich cofnodion yn rhoi ased ynddi, lle mae ei werth yn lleihau ar y gyfradd is.",
   "ch.tax-difference.reason-tax-follows": "Mae’r dreth yn dilyn yr elw sy’n cael ei drethu.",
-  "ch.tax-difference.reason-tax-period": "Mae’r daenlen yn codi treth am un flwyddyn gyfan, ond {period}.",
+  "ch.tax-difference.reason-tax-period": "Mae’r daenlen yn codi treth ar un cyfnod gyda lwfansau blwyddyn lawn, ond {period}.",
   "ch.tax-difference.reason-taxed-profit": "Mae’r elw sy’n cael ei drethu yn dilyn {causes}.",
   "ch.tax-difference.reason-trading-profit": "Mae’r elw masnachu yn dilyn {causes}.",
   "ch.tax-difference.special-rate-pool": "Lwfansau’r gronfa cyfradd arbennig",

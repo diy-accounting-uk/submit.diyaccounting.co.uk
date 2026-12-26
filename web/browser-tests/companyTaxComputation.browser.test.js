@@ -9,7 +9,7 @@
 import { test, expect } from "@playwright/test";
 import { loadDiyaGlData } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-loader.js";
 import { writeBookJson } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
-import { accountsSent, bookFile, cost, fill, open, returnSent, sale } from "./companyBook.js";
+import { bank, accountsSent, bookFile, cost, fill, open, returnSent, sale } from "./companyBook.js";
 
 const panel = (page) => page.locator("#companyTaxDifferences");
 const rowOf = (page, name) =>
@@ -119,6 +119,50 @@ test("a book of fifteen months fills each return's own allowances, and the two a
   await expect(page.locator("#annualInvestmentAllowanceAp2")).toHaveValue("4000");
   await expect(page.locator("#longPeriodPanel")).not.toContainText("The book covers 12 months");
   await expect(rowOf(page, "Corporation Tax")).toContainText("more than one accounting period");
+});
+
+const eighteenMonths = (book) => {
+  book.documentInfo.periodCoveredStart = "2025-01-01";
+};
+const taxOfReturns = (returns) => returns.map(({ boxes }) => boxes[440]);
+
+test("the accounts follow another number of associated companies in each of two accounting periods", async ({ page }) => {
+  const previews = await open(page, "tax");
+  await fill(page, bookFile([sale("2025-05-01", 109200)], { yearEnd: "2026-06-30", set: eighteenMonths }));
+  await page.locator("#associatedCompanies").fill("2");
+  await page.locator("#associatedCompaniesAp2").fill("1");
+  await expect(page.locator("#currentTax")).toHaveValue("26758");
+  const { returns, request, problems } = await returnSent(page, previews, { regime: "small" });
+  expect(problems).toBeUndefined();
+  expect(taxOfReturns(returns)).toEqual([18095, 8663.21]);
+  expect(request.smallCompany.profitAndLoss.currentYear.tax).toBe(26758);
+});
+
+// A loss of £9,000 and interest of £3,600 in 546 days: 19% of £3,600 is £684, and £1,000 of the loss takes £190 off it.
+test("the accounts follow a claim for a part of the loss of one accounting period", async ({ page }) => {
+  const previews = await open(page, "tax");
+  const lines = [sale("2025-05-01", 1000), cost("2025-05-02", "advertising", 10000), bank("2025-05-01", "K", "D", 3600)];
+  await fill(page, bookFile(lines, { yearEnd: "2026-06-30", set: eighteenMonths }));
+  await expect(page.locator("#currentTax")).toHaveValue("684");
+  await page.locator("#lossAgainstTotalProfits").evaluate((node) => {
+    for (let fold = node.closest("details"); fold; fold = fold.parentElement?.closest("details")) fold.open = true;
+  });
+  await page.locator("#lossAgainstTotalProfits").fill("1000");
+  await expect(page.locator("#currentTax")).toHaveValue("494");
+  const { returns, request, problems } = await returnSent(page, previews, { regime: "small" });
+  expect(problems).toBeUndefined();
+  expect(Math.abs(taxOfReturns(returns).reduce((total, tax) => total + tax, 0) - 494)).toBeLessThan(1);
+  expect(request.smallCompany.profitAndLoss.currentYear.tax).toBe(494);
+});
+
+test("a period changed on the form to another number of accounting periods leaves the book's tax", async ({ page }) => {
+  await open(page, "tax");
+  await fill(page, bookFile(profit));
+  await page.locator("#periodStart").fill("2025-01-01");
+  await expect(page.locator("#associatedCompaniesAp2")).toBeVisible();
+  await page.locator("#associatedCompaniesAp2").fill("3");
+  await page.locator("#associatedCompanies").fill("1");
+  await expect(page.locator("#currentTax")).toHaveValue("7600");
 });
 
 test("a purchase on the side of a refund is asked about before a figure fills", async ({ page }) => {

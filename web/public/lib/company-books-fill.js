@@ -71,16 +71,21 @@ export function companyFills(card) {
   }
 
   // Works the book's tax again when the person gives an answer that the book does not hold: the number of associated
-  // companies, the losses of earlier years, or a claim for this year's loss. Only a field that still holds what the book
-  // gave it takes the new figure.
+  // companies in each accounting period, the losses of earlier years, or how much of each period's loss is claimed. Only a
+  // field that still holds what the book gave it takes the new figure. While the form's dates make another number of
+  // accounting periods than the book's, its answers are for other periods and the book's tax stays.
   function taxFollower({ derive, derived, entriesOf, fileName, applyFormEntries }) {
     let shown = new Map(entriesOf(derived));
     let latest = 0;
-    const stated = derived.figures.associatedCompanies ?? derived.figures.accountingPeriods?.[0].associatedCompanies ?? 0;
-    let worked = JSON.stringify({ associatedCompanies: stated, lossesBroughtForward: 0, claimLossAgainstTotalProfits: false });
+    const periods = derived.figures.accountingPeriods ?? [derived.figures];
+    let worked = JSON.stringify({
+      associatedCompanies: periods.map(({ associatedCompanies = 0 }) => associatedCompanies),
+      lossesBroughtForward: 0,
+      claimLossAgainstTotalProfits: periods.map(() => 0),
+    });
     return async (answers, isCurrent) => {
       const turn = ++latest;
-      if (JSON.stringify(answers) === worked) return null;
+      if (answers.associatedCompanies.length !== periods.length || JSON.stringify(answers) === worked) return null;
       const next = await derive(answers);
       if (turn !== latest || !isCurrent()) return null;
       worked = JSON.stringify(answers);

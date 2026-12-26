@@ -12,6 +12,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { parse as parseToml } from "@iarna/toml";
+import { accountingPeriodEnds } from "@diy-accounting-uk/diya-gl/dist/app/lib/derivations/company-tax.js";
 import { financialYearNumber } from "@diy-accounting-uk/diya-gl/dist/app/lib/tax/corporation-tax.js";
 import { escapeXmlText } from "../lib/xmlDom.js";
 import { companyBookResults } from "./companyBookResults.js";
@@ -308,7 +309,7 @@ export async function deriveCompanyTaxReturn(session, company, options) {
   const { results, companyTax } = await companyBookResults(
     session.book,
     session.lines,
-    associatedCompanies === undefined ? {} : { associatedCompanies },
+    associatedCompanies === undefined ? {} : { associatedCompanies: accountingPeriodEnds(session.book).map(() => associatedCompanies) },
   );
   // The return reads the profit and loss account alone, so a balance sheet line the accounts paths
   // do not file yet (deferred tax among them) does not stop it.
