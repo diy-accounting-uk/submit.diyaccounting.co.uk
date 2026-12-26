@@ -6,6 +6,7 @@
 import { describe, test, expect } from "vitest";
 import { substituteValues, REGISTER_FIELDS } from "../../../scripts/lib/video/values.js";
 import { registerCompany } from "../../../app/http-simulator/fixtures/register.js";
+import { currentYearObligations } from "../../http-simulator/scenarios/current-year.js";
 
 const now = new Date("2026-09-04T10:00:00Z");
 
@@ -35,6 +36,23 @@ describe("substituteValues", () => {
     expect(substituteValues("{{daysAgo:10}}", {}, now)).toBe("2026-08-25");
     expect(substituteValues("{{monthsAgo:11}}", {}, now)).toBe("2025-10-04");
     expect(substituteValues("{{yearsAgo:2}}", {}, now)).toBe("2024-09-04");
+  });
+
+  test("resolves the last day of the calendar quarter in progress", () => {
+    const onDay = (day) => substituteValues("{{quarterEnd}}", {}, new Date(`${day}T12:00:00Z`));
+    expect(onDay("2026-01-01")).toBe("2026-03-31");
+    expect(onDay("2026-09-30")).toBe("2026-09-30");
+    expect(onDay("2026-12-26")).toBe("2026-12-31");
+  });
+
+  test("the quarter's end is the open period of the simulator's current-year VAT account", () => {
+    for (const day of ["2026-02-11", "2026-10-01", "2026-12-31"]) {
+      const at = new Date(`${day}T12:00:00Z`);
+      const { end, status, due } = currentYearObligations(at).at(-1);
+      expect(substituteValues("{{quarterEnd}}", {}, at)).toBe(end);
+      expect(status).toBe("O");
+      expect(due > day).toBe(true);
+    }
   });
 
   test("clamps a month shift onto a day the target month has", () => {

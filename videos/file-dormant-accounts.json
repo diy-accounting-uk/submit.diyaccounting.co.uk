@@ -91,16 +91,29 @@
       ]
     },
     {
+      "id": "notice",
+      "chapter": "Home",
+      "still": true,
+      "walkthrough": false,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "/",
+          "waitFor": "button:has-text('File Micro-entity Accounts (Companies House)')",
+          "caption": "This is recorded on a local simulator of Companies House. It is not a live filing.",
+          "headline": "A simulator, not a live filing",
+          "keyWord": "simulator"
+        }
+      ]
+    },
+    {
       "id": "company-lookup",
       "chapter": "Which company?",
       "still": true,
       "steps": [
         {
           "action": "click",
-          "target": {
-            "role": "button",
-            "name": "File Micro-entity Accounts (Companies House)"
-          },
+          "target": "#dynamicActivities button:has-text('File Micro-entity Accounts (Companies House)')",
           "expectsNavigation": true
         },
         {
@@ -436,17 +449,17 @@
           "button": "#checkAgainBtn",
           "label": "Waiting for Companies House",
           "timeoutMs": 180000,
-          "caption": "The filing goes to Companies House, which checks it.",
+          "caption": "The simulator checks the filing and answers as Companies House does.",
           "instruction": "Choose Submit to Companies House, then wait for Companies House to accept the filing.",
-          "headline": "Companies House checks it",
+          "headline": "The simulator checks it",
           "keyWord": "checks"
         },
         {
           "action": "point",
           "target": "#filingResult",
-          "caption": "Accepted. It says micro-entity accounts, because a dormant company files those.",
+          "caption": "The simulator accepts them as micro-entity accounts, which a dormant company files.",
           "instruction": "Read the outcome Companies House reports. Find your copy on the Receipts page.",
-          "headline": "Accepted",
+          "headline": "Accepted by the simulator",
           "keyWord": "accepted",
           "dwellMs": 600
         },

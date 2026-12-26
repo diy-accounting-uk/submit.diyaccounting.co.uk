@@ -1354,7 +1354,7 @@
     },
     "substitutedText": {
       "type": "string",
-      "description": "Typed or filled text. {{hmrcVatNumber}} resolves to the run's HMRC test user's VAT registration number. {{hmrcNino}} resolves to that user's National Insurance number and needs \"mtd-income-tax\" in the script's hmrcServices. {{companiesHouseNumber}} resolves to the run's Companies House test company and needs companiesHouseTestCompany. {{today}}, {{daysAgo:N}}, {{monthsAgo:N}} and {{yearsAgo:N}} resolve to a date in YYYY-MM-DD, from one clock fixed at the start of the run. An unknown placeholder, or one the run never resolved, fails the run."
+      "description": "Typed or filled text. {{hmrcVatNumber}} resolves to the run's HMRC test user's VAT registration number. {{hmrcNino}} resolves to that user's National Insurance number and needs \"mtd-income-tax\" in the script's hmrcServices. {{companiesHouseNumber}} resolves to the run's Companies House test company and needs companiesHouseTestCompany. {{today}}, {{daysAgo:N}}, {{monthsAgo:N}}, {{yearsAgo:N}} and {{quarterEnd}}, the last day of the calendar quarter in progress, resolve to a date in YYYY-MM-DD, from one clock fixed at the start of the run. An unknown placeholder, or one the run never resolved, fails the run."
     },
     "secret": {
       "type": "boolean",
