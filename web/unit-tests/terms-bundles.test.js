@@ -22,7 +22,7 @@ function whatItGives(bundleName) {
 }
 
 function descriptionWithoutPrice(description) {
-  return description.replace(/\s*£.*cancel anytime\.$/, "").trim();
+  return description.replace(/\s*£[\d.]+\/yr.*$/, "").trim();
 }
 
 describe("terms.html bundles table", () => {

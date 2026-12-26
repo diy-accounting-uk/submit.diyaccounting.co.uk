@@ -373,7 +373,7 @@ window.WELSH_TEXT = {
   "bundles.deleted-one": "Dilëwyd 1 tocyn",
   "bundles.deleted-skipped": ", {count} heb eu dileu (wedi’u dileu eisoes neu nid chi biau nhw)",
   "bundles.description-resident-ltd":
-    "Ffeilio cyfrifon a datganiadau cadarnhau gyda Thŷ’r Cwmnïau. {year} y flwyddyn / {month} y mis, canslo unrhyw bryd.",
+    "Ffeilio cyfrifon a datganiadau cadarnhau gyda Thŷ’r Cwmnïau. {year} y flwyddyn / {month} y mis, canslo unrhyw bryd. Mae gan ddatganiad cadarnhau ei ffi ei hun, hyd at £61.35.",
   "bundles.description-resident-pro":
     "Cyflwyno Ffurflenni TAW i CThEF a chyfrifon i Dŷ’r Cwmnïau, cadw eich llyfrau DIYA-GL yn eich cyfrif, a lawrlwytho taenlenni heb gam rhoi rhodd, wedi’u cadw mewn rhestr. {year} y flwyddyn / {month} y mis, canslo unrhyw bryd.",
   "bundles.description-resident-se":
@@ -489,7 +489,7 @@ window.WELSH_TEXT = {
   "bundles.remove-failed": "Methu dileu’r Bundle: {reason}",
   "bundles.removed": "Dilëwyd y Bundle “{name}”.",
   "bundles.removing": "Yn dileu’r Bundle “{name}”...",
-  "bundles.request": "Gofyn am {name}",
+  "bundles.request": "Gofyn am Bundle — {name}",
   "bundles.request-bundle": "Gofyn am Bundle",
   "bundles.request-error": "Methu gofyn am y Bundle. Gwall: {reason}.",
   "bundles.request-failed": "Methu gofyn am y Bundle: {reason}",

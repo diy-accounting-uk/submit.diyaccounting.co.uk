@@ -56,6 +56,22 @@ async function openBundles(page, pagePath, apiBodies = API_BODIES) {
   await expect(page.locator("button[data-bundle-id]").first()).toBeVisible();
 }
 
+test.describe("The monthly price", () => {
+  for (const pagePath of ["bundles.html", "cy/bundles.html"]) {
+    for (const width of [1440, 320]) {
+      test(`is a target of 24 px or more on ${pagePath} at ${width} wide`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await openBundles(page, pagePath);
+        const heights = await page
+          .locator('button[data-interval="monthly"]:visible')
+          .evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().height));
+        expect(heights.length).toBeGreaterThan(0);
+        for (const height of heights) expect(height).toBeGreaterThanOrEqual(24);
+      });
+    }
+  }
+});
+
 test.describe("Welsh Bundles page", () => {
   test("the bundle cards read in Welsh and keep the product names and prices", async ({ page }) => {
     await openBundles(page, "cy/bundles.html");
@@ -68,6 +84,19 @@ test.describe("Welsh Bundles page", () => {
     for (const english of ["Subscribe £", "or £0.99/month", "tokens each month", "One day, no card", "cancel anytime"]) {
       expect(text).not.toContain(english);
     }
+  });
+
+  test("the day pass has its Welsh name on its button, and once it is held", async ({ page }) => {
+    await openBundles(page, "cy/bundles.html");
+    const card = page.locator('#catalogBundles button[data-bundle-id="day-guest"]');
+    await expect(card).toHaveText("Gofyn am Bundle — Tocyn diwrnod (am ddim)");
+
+    await openBundles(page, "cy/bundles.html", {
+      ...API_BODIES,
+      "/api/v1/bundle": { bundles: [{ bundleId: "day-guest", allocated: true, tokensGranted: 3, tokensRemaining: 3 }] },
+    });
+    await expect(page.locator("#currentBundles .bundle-row-name")).toHaveText("Tocyn diwrnod");
+    await expect(page.locator("main")).not.toContainText("Day pass");
   });
 
   test("the passes and affiliate text read in Welsh", async ({ page }) => {

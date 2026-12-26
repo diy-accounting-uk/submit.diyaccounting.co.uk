@@ -765,8 +765,8 @@ hash = "fce499e342ba"
 cy = '''Cyflwyno Ffurflenni TAW i CThEF. {year} y flwyddyn / {month} y mis, canslo unrhyw bryd.'''
 
 [strings."bundles.description-resident-ltd"]
-hash = "4090b85aa6d6"
-cy = '''Ffeilio cyfrifon a datganiadau cadarnhau gyda Thŷ’r Cwmnïau. {year} y flwyddyn / {month} y mis, canslo unrhyw bryd.'''
+hash = "ba08a82126d4"
+cy = '''Ffeilio cyfrifon a datganiadau cadarnhau gyda Thŷ’r Cwmnïau. {year} y flwyddyn / {month} y mis, canslo unrhyw bryd. Mae gan ddatganiad cadarnhau ei ffi ei hun, hyd at £61.35.'''
 
 [strings."bundles.description-resident-pro"]
 hash = "7a325ede92c3"
@@ -862,7 +862,7 @@ cy = '''Mae pob tocyn diwrnod yn cael ei ddefnyddio. Rhowch gynnig arall arni yf
 
 [strings."bundles.request"]
 hash = "d85d88384504"
-cy = '''Gofyn am {name}'''
+cy = '''Gofyn am Bundle — {name}'''
 
 [strings."bundles.day-pass-note"]
 hash = "0d3914c01ad8"

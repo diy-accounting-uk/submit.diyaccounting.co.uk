@@ -17,12 +17,13 @@ function siteText(id, english, values) {
 const BUNDLE_DESCRIPTIONS = {
   "Submit VAT returns to HMRC. {year}/yr / {month}/mo, cancel anytime.": (prices) =>
     siteText("bundles.description-resident-vat", "Submit VAT returns to HMRC. {year}/yr / {month}/mo, cancel anytime.", prices),
-  "File accounts and confirmation statements to Companies House. {year}/yr / {month}/mo, cancel anytime.": (prices) =>
-    siteText(
-      "bundles.description-resident-ltd",
-      "File accounts and confirmation statements to Companies House. {year}/yr / {month}/mo, cancel anytime.",
-      prices,
-    ),
+  "File accounts and confirmation statements to Companies House. {year}/yr / {month}/mo, cancel anytime. A confirmation statement has its own fee of up to £61.35.":
+    (prices) =>
+      siteText(
+        "bundles.description-resident-ltd",
+        "File accounts and confirmation statements to Companies House. {year}/yr / {month}/mo, cancel anytime. A confirmation statement has its own fee of up to £61.35.",
+        prices,
+      ),
   "Send Income Tax quarterly updates and the year end to HMRC. {year}/yr / {month}/mo, cancel anytime.": (prices) =>
     siteText(
       "bundles.description-resident-se",
