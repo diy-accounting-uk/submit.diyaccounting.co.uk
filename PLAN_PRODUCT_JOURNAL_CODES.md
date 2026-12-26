@@ -311,7 +311,7 @@ The toolkit loads Submit's parsers from the pinned worktree, so nothing changes 
 
 ## JNL15: remove the old template address (spreadsheets)
 
-In wave set `walrus` (`WAVE_SET_WALRUS.md`, defined 2026-12-26).
+In wave set `walrus` (`../private.diyaccounting.co.uk/engineering/submit/archive/WAVE_SET_WALRUS.md`, defined 2026-12-26).
 
 When Submit's prod runs release C, take the old tree out of `scripts/build-diya-gl-bundle.mjs` and delete `app/templates-1/`. An engine from before release B then gets a 404 that names the address (`ResourceUnavailableError`, `app/lib/app-resources.js`), in place of a wrong workbook. An engine that has its templates in its cache still works.
 

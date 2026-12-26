@@ -29,7 +29,7 @@ Estimate: about 20 to 22 hours from the start to Submit on prod. The basis is so
 
 ## The set
 
-26 tasks. The briefs of the JNL tasks are in `PLAN_PRODUCT_JOURNAL_CODES.md`, of YT23, VMF1 and VMF2 in `PLAN_GROWTH_YOUTUBE.md`, of MKS2 to MKS6 in `PLAN_GROWTH_MARKETING_SCREENSHOTS.md`, and of the others in "The tasks from ukulele's follow-ups".
+26 tasks. The briefs of the JNL tasks are in `PLAN_PRODUCT_JOURNAL_CODES.md`, of YT23, VMF1 and VMF2 in `PLAN_GROWTH_YOUTUBE.md`, of MKS2 to MKS6 in `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_GROWTH_MARKETING_SCREENSHOTS.md`, and of the others in "The tasks from ukulele's follow-ups".
 
 | Where | Tasks |
 |---|---|
@@ -209,7 +209,7 @@ State: on prod since 2026-12-26 01:10Z (PR #1018, prod-2bf96dc). MKS5's post is 
 - The UTR typed in Business details on diya-gl.co.uk does not reach the Company Tax Return form.
 - A confirmed payroll line in a Basic Sole Trader or a Taxi Driver book counts in no figure and in no cell of the workbook. No page, command or tool can import one into such a book today.
 - A headline can stay over the page after HMRC's permission step in five more scripts, and the Save headline has no target in five (lantern's report on `claude/venture-vmf-scripts` names them). Look at them when each is recorded.
-- The Self Employed page cannot say that a bought asset is a car: CAR1 of `WAVE_SET_WALRUS.md` (operator, 2026-12-26).
+- The Self Employed page cannot say that a bought asset is a car: CAR1 of `../private.diyaccounting.co.uk/engineering/submit/archive/WAVE_SET_WALRUS.md` (operator, 2026-12-26).
 - **Browser shards in CI.** With the two longest files split, the three shards take about 21 minutes each, because the total is 242 minutes of tests on 12 workers. A fourth shard gives about 15 minutes.
 - **A payroll line in a sole trader's or a taxi driver's book counts in no cost** (kelp). No page and no tool makes one: the tool that adds a payslip is for a company's book and needs a declared employee, and only code that calls the engine's import reaches it. Either the calculators and the workbook writer count it in employee costs, or the engine refuses it in those books.
 - **A sale in a Taxi Driver book on another account than fares** (fusion): the workbook holds it as a fare and reads it back so, while the report leaves it out of turnover (sales-product-c, other-income, investment-grants-received, bad-debts-written-off). It was so before the long codes.

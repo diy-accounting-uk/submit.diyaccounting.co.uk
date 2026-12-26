@@ -209,7 +209,7 @@ IA7 ──► UH3 ──► UH2 ──► UH1
 Backlog row 11 (ITSA phase 2 and the recognition application) closes with IA7.
 ### The assistant's Income Tax link (AFJ6), its design
 
-Moved from `PLAN_GROWTH_ASSISTANT_JOURNEYS.md` on 2026-12-24 (operator). "VAT" and V1 to V10 are the VAT journey of that plan, "The design (AFJ1)", which AFJ2 builds with wave set `ukulele`; `public/` is `web/diya-gl.co.uk/public/` in spreadsheets.
+Moved from `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_GROWTH_ASSISTANT_JOURNEYS.md` on 2026-12-24 (operator). "VAT" and V1 to V10 are the VAT journey of that plan, "The design (AFJ1)", which AFJ2 builds with wave set `ukulele`; `public/` is `web/diya-gl.co.uk/public/` in spreadsheets.
 
 Income Tax is a later task, after NMK11 is on prod and prod lists `itsa-quarterly` and `itsa-annual`. Until then no hosted Income Tax link exists, and the assistant on prod offers none.
 
