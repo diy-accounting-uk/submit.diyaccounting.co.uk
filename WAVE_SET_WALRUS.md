@@ -95,7 +95,7 @@ State: building since 2026-12-26 03:00Z: links iota, car fusion, vat mistral, lo
 |---|---|---|---|
 | view | UKF3, then `visual-review` of the filing view with a first period and of the forms that CAR1 changes, at 1440, 390 and 320, light and dark | Sonnet | `web/diya-gl.co.uk/public/shell.js`, `filing-view.js` |
 
-State: every task, the review's faults and the look pass are landed; claude/walrus-w01 is 7d538ef71, stamped 1.2.125. The whole router runs split on that head since 06:20Z (`gate-7d538ef71-*`: browser 1 to 8 nadir granite osprey dynamo jetty kelp pinnacle linden, unit iota, infra everest, calc apex ltd, blizzard se, mistral bst and taxi). When it is green: the push and the pull request.
+State: spreadsheets PR 274 is open since 06:38Z on f912771b3. The whole router was green on 7d538ef71, split over 13 workers; the head adds one line to a test. The four generators run on the branch with `skip-commit`. The browser profile that visited ci before the deploy is `target/walrus/ci-proof/profile-before` (the main checkout). Next: the ci proofs of "The push", `/auto-merge`, prod.
 
 ### submit
 
