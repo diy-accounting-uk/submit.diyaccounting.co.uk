@@ -46,6 +46,14 @@ describe("testScenario action", () => {
     expect(result).toEqual({ waitMs: 0, rect: null });
   });
 
+  test("chooses nothing for an empty value when the page has no empty option", async () => {
+    const select = fakeSelect(["UK_PROPERTY", "NOT_FOUND"]);
+    select.selectedIndex = 0;
+    await executeAction(pageWithSelect(select), { action: "testScenario", value: "" }, ctx);
+    expect(select.selectedIndex).toBe(-1);
+    expect(select.dispatched).toEqual(["change"]);
+  });
+
   test("fails naming the option when the page does not offer it", async () => {
     const select = fakeSelect(["", "SINGLE_PAYMENT"]);
     await expect(executeAction(pageWithSelect(select), { action: "testScenario", value: "RENAMED_SCENARIO" }, ctx)).rejects.toThrow(

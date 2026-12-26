@@ -388,14 +388,17 @@ async function doDropFile(page, step, ctx) {
 // hidden select directly: the form submits it with the rest, the page keeps it through the
 // authorise redirect, and nothing about the developer panel reaches the frame. An option the
 // page does not offer fails the step, so a renamed scenario cannot quietly record "no data".
+// An empty value sends no scenario: where the page has no empty option, the select is left with
+// nothing chosen, and its value reads as "".
 async function doTestScenario(page, step, ctx) {
   const selector = step.target || "#testScenario";
   const outcome = await page.evaluate(
     ({ selector, value }) => {
       const select = document.querySelector(selector);
       if (!select) return "missing";
-      if (![...select.options].some((option) => option.value === value)) return "no-option";
-      select.value = value;
+      if ([...select.options].some((option) => option.value === value)) select.value = value;
+      else if (value === "") select.selectedIndex = -1;
+      else return "no-option";
       select.dispatchEvent(new Event("change", { bubbles: true }));
       return "set";
     },
