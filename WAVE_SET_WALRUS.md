@@ -13,7 +13,7 @@
 
 ## Status
 
-approved 2026-12-26 (the operator's `/collab-loop walrus`, 02:55Z). Spreadsheets is on prod since 07:16Z (PR #274). All 60 workbooks of the Excel sweep opened clean at 08:29Z, and diya-gl 1.2.125 is on npm since 08:35Z. Submit is landed on `claude/walrus-w01` (7d2fbeb9f, with the pin) and its last full tests passed; PR #1019 (caef0940c) is open since 09:20Z.
+approved 2026-12-26 (the operator's `/collab-loop walrus`, 02:55Z). Spreadsheets is on prod since 07:16Z (PR #274). All 60 workbooks of the Excel sweep opened clean at 08:29Z, and diya-gl 1.2.125 is on npm since 08:35Z. Submit is landed on `claude/walrus-w01` (7d2fbeb9f, with the pin) its last full tests and its ci proofs passed, and PR #1019 is merged (661bd1cfd, 10:27Z); the prod deploy runs.
 
 ## The goal
 
@@ -118,7 +118,7 @@ State: landed on `claude/walrus-w01`; UKF7 is 245f46ee7.
 | accounts | the pin, UKF31 with UKF18's half, UKF1's half | Opus | `package.json`, `mcp/package.json`, `mcp/server.json`, `microEntityAccountsFromResults.js`, `companyBookResults.js`, `company-books-fill.js`, `companyFormEntries.browser.test.js` |
 | vat-link | UKF29's half, UKF3's half, UKF4, CAR1's half | Sonnet | `mcp/lib/hosted-filing-link.js`, `mcp/lib/hosted-write-tools.js`, `web/public/lib/vat-whole-return.js`, `mcpPrepareVatReturn.behaviour.test.js` |
 
-State: landed. The rehearsal of the pin on the packed engine passed every test (22,661 unit and system, 1,140 mcp, 276 browser files), and the pin changes 17 files, named in `target/walrus/pin-files.md`. The full test run on 9aa5438bf passed, but for stale tests, ten lint errors and two files over the size limit; all are corrected. `ct600-fields.js` and `company-accounts-fields.js` now share the fields, and the pin is 7d2fbeb9f. The last full run passed: 22,673 unit and system, 1,140 mcp, 5,327 browser, 60 in ten simulator suites, 799 Java, the Docker build and two proxy suites. Open: the checks and ci proofs of PR #1019, the merge, the prod proofs.
+State: landed. The rehearsal of the pin on the packed engine passed every test (22,661 unit and system, 1,140 mcp, 276 browser files), and the pin changes 17 files, named in `target/walrus/pin-files.md`. The full test run on 9aa5438bf passed, but for stale tests, ten lint errors and two files over the size limit; all are corrected. `ct600-fields.js` and `company-accounts-fields.js` now share the fields, and the pin is 7d2fbeb9f. The last full run passed: 22,673 unit and system, 1,140 mcp, 5,327 browser, 60 in ten simulator suites, 799 Java, the Docker build and two proxy suites. The ci proofs passed on `ci-set2`: `submitVat`, `mcpHosted` (5 of 5), `mcpPrepareVatReturn` (2 of 2), and accounts on the Companies House test service with a reload while they waited: submission 0000BO went once, and the second press got a 409 that names it. Merged as 661bd1cfd. Open: the prod deploy and its proofs, the guide's pictures.
 
 **W3 (look wave)**: `visual-review` of the receipts, home, bundles and confirmation statement pages, English and Welsh, at 1440, 390 and 320, light and dark; the guide's pictures that show a changed page. State: landed (bd80e3fd1, 432f8bcca, 8f50a2bae). The guide's pictures follow the pin.
 
