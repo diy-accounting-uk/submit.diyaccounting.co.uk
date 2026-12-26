@@ -13,7 +13,7 @@
 
 ## Status
 
-defined 2026-12-26. Held until the operator starts it with `/collab-loop walrus`.
+approved 2026-12-26 (the operator's `/collab-loop walrus`, 02:55Z). W1 of both repositories builds since 03:00Z on `claude/walrus-w01`.
 
 ## The goal
 
@@ -87,7 +87,7 @@ Not in the set:
 | tax | UKF2, UKF1 | Opus | `app/lib/derivations/company-tax.js` |
 | source | UKF41 | Sonnet | the spreadsheets site's `lib/analytics.js`, `company-lookup.js`, `company-register.js` |
 
-State: pending
+State: building since 2026-12-26 03:00Z: links iota, car fusion, vat mistral, loan linden, tax apex, source blizzard. Integrator: everest.
 
 **W2**
 
@@ -109,7 +109,7 @@ State: pending
 | assistant | AFJ7 | Sonnet | `scripts/build-mcp-help-index.mjs`, `mcp/lib/help-tools.js`, `help-index.json` |
 | source | UKF41 | Sonnet | `web/public/lib/analytics.js` |
 
-State: pending
+State: building since 2026-12-26 03:00Z: filing flint, receipts garnet, wording lantern, assistant epoch, source pebble. Beside them, indigo corrects the captions of venture's three Income Tax videos. Integrator: anvil.
 
 **W2** (starts on `npm pack` of spreadsheets W1; the pin moves to npm before the push)
 
