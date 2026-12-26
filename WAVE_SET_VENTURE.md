@@ -19,7 +19,7 @@ The operator then ran `/wave-set` with the session's answer as its text (2026-12
 
 ## Status
 
-approved 2026-12-25 (the operator's `/collab-loop venture`). Spreadsheets: every wave is on prod (PR #273), on npm (1.2.124) and in the packages. Submit: every wave is on `main` (PR #1018) and on prod since 2026-12-26 01:10Z (prod-2bf96dc), with every prod suite and the prod proofs passed. JNL14 is done (private 778307c). Left: 19 of the 28 recordings, which run since 2026-12-26 02:49Z, their `visual-review`, and the publish.
+approved 2026-12-25 (the operator's `/collab-loop venture`). Spreadsheets: every wave is on prod (PR #273), on npm (1.2.124) and in the packages. Submit: every wave is on `main` (PR #1018) and on prod since 2026-12-26 01:10Z (prod-2bf96dc), with every prod suite and the prod proofs passed. JNL14 is done (private 778307c). Left: the second take. 26 of the 28 recordings are made (2026-12-26 03:20Z) and 25 are reviewed: the figures agree in nearly all, and captions, the simulator's sign-in page and a workbook's note go back for correction (cyclone the recorder and the four from-scratch scripts, bugle the words and descriptions, jasper the workbook videos, nimbus the Company Tax Return videos, indigo the Income Tax year videos, epoch the connector video). Then one parallel take of each changed video, a review of what changed, and the publish. NMK14 and CTB1 turn public only after the new descriptions are on YouTube.
 
 ## The goal
 

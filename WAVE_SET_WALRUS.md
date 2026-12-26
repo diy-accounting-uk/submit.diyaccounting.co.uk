@@ -87,7 +87,7 @@ Not in the set:
 | tax | UKF2, UKF1 | Opus | `app/lib/derivations/company-tax.js` |
 | source | UKF41 | Sonnet | the spreadsheets site's `lib/analytics.js`, `company-lookup.js`, `company-register.js` |
 
-State: building since 2026-12-26 03:00Z: links iota, car fusion, vat mistral, loan linden, tax apex, source blizzard. Integrator: everest.
+State: building since 2026-12-26 03:00Z: links iota, car fusion, vat mistral, loan linden, tax apex, source blizzard. Integrator: everest. Landed: UKF41 (e5863830c), UKF2 (7512001a1). ETA on prod 08:00Z.
 
 **W2**
 
@@ -109,7 +109,7 @@ State: pending
 | assistant | AFJ7 | Sonnet | `scripts/build-mcp-help-index.mjs`, `mcp/lib/help-tools.js`, `help-index.json` |
 | source | UKF41 | Sonnet | `web/public/lib/analytics.js` |
 
-State: building since 2026-12-26 03:00Z: filing flint, receipts garnet, wording lantern, assistant epoch, source pebble. Beside them, indigo corrects the captions of venture's three Income Tax videos. Integrator: anvil.
+State: building since 2026-12-26 03:00Z: filing flint, receipts garnet, wording lantern, assistant epoch, source pebble. Beside them, indigo corrects the captions of venture's three Income Tax videos. Integrator: anvil. Landed: UKF14 (e3b761703), AFJ7 (59f9e9dd6, 9784242ba), UKF15 (3b494e521), UKF41 (ecf6b083b). Flint corrects the fee words after a payment before UKF7 (`cs-paid-preview`). ETA on prod 13:00Z, after the sweep.
 
 **W2** (starts on `npm pack` of spreadsheets W1; the pin moves to npm before the push)
 
