@@ -25,13 +25,13 @@ All the work and its tests run where they are already paid for: the laptop and t
 
 ## The set
 
-35 tasks with a pull request, and 3 beside.
+35 tasks with a pull request, and 2 beside. UKF75 left the set on 2026-12-26 (operator: "no, drop UKF75").
 
 | Where | Tasks |
 |---|---|
 | submit, one pull request (28) | UKF5, UKF6, UKF16, UKF19, UKF23, UKF26, UKF42, UKF44, UKF45, UKF47, UKF49, UKF51, UKF52, UKF53, UKF55, UKF56, UKF57, UKF58, UKF59, UKF60, UKF61, UKF62, UKF63, UKF64, UKF67, UKF68, UKF76, and part 1 of LIC1 |
 | spreadsheets, one pull request (7) | UKF43, UKF48, UKF50, UKF70, UKF71, UKF73, UKF74 |
-| Beside (3) | LIC4a; the study of UKF72 and of UKF75, which ends in the exact cells for the operator |
+| Beside (2) | LIC4a; the study of UKF72, which ends in the exact cells for the operator |
 
 The entries of the UKF tasks are in `PLAN_PRODUCT_WORKBOOK_AND_BOOK_FIGURES.md`, `PLAN_PRODUCT_WEBSITE_FAULTS.md`, `PLAN_GROWTH_CONTENT_CORRECTIONS.md` and `PLAN_OPS_DEPLOYS_LOGS_AND_TESTS.md`; of UKF19, UKF49, UKF55, UKF63 and UKF64 on `NEXT.md`; of LIC1 and LIC4a in `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`.
 
@@ -80,7 +80,7 @@ Beside each task's own entry. A file under `target/` is on the operator's Mac al
 - **UKF26.** `TrailBucket` in `ObservabilityStack.java` (about line 307): one lifecycle rule, 90 days, current and non-current versions. `LakeStack.java` has the pattern; `ObservabilityStackTest.java` has the test. `privacy.html` line 826 says "Until we delete them, with no set end date". The bucket holds 17.4 GB since 2026-04-24.
 - **UKF16.** The token is a part of the path (`BOOK_LINK_PATH` in `app/lib/bookLink.js`). The delivery (`EdgeStack.java` line 1122) names no fields, so it takes them all, and seven queries read the path. Read that the server refuses a token after its 15 minutes, and who can read the raw log. When both hold, close it with that reason: an entry that reaches the lake is of no use to its reader.
 
-**licences** (Opus). LIC1 part 1, in its entry.
+**licences** (Opus). LIC1 part 1, in its entry. "ship 'only the names our code writes' and drop the rest" (operator, 2026-12-26): both repositories, one batch each.
 
 **pipeline** (Sonnet)
 
@@ -123,7 +123,7 @@ For the operator's yes, one by one. Each reaches the packages that customers dow
 | UKF40 | `bst/bst-excel.xlsx`, `se/Financialaccounts.xlsx`, `taxi/taxi-excel.xlsx` | 14 dates in column S move one day: Basic and Taxi `Business Details!S12`, `S18`, `SE Short!S17`, `S23`; Self Employed `Business Details!S16`, `S21`, `SE Short!S17`, `S23`, `SE Full!S19`, `S24` |
 | UKF54 | `ltd/Financialaccounts.xlsx` | `CT600!C76`: "ono-trading" becomes "non-trading". The sheet says at X6 and X7 that it follows the 2008 form and that the guide has today's numbers, so the numbers stay |
 
-UKF72 is not a wrong cell yet: `Profit & Loss Account!C44:N44` read the year's forecast (`Profit Forecast!C46`), which looks ahead during the year, and `Income Tax!E18` reads the figures to date. The study says which figure the health check should show, and which cells carry the transition profit. UKF75's study starts from `SE Short!D46`, which already puts every vehicle cost in cost of goods.
+UKF72 is not a wrong cell yet: `Profit & Loss Account!C44:N44` read the year's forecast (`Profit Forecast!C46`), which looks ahead during the year, and `Income Tax!E18` reads the figures to date. The study says which figure the health check should show, and which cells carry the transition profit.
 
 ## Waves
 
@@ -139,7 +139,7 @@ UKF72 is not a wrong cell yet: `Profit & Loss Account!C44:N44` read the year's f
 | pages | UKF74, UKF50 | Sonnet | `web/diya-gl.co.uk/public/` (`shell.js` and `edits.js` in series) |
 | course | UKF48 | Sonnet | `web/spreadsheets.diyaccounting.co.uk/public/courses/` and its sample |
 
-State: building since 2026-12-26 13:50Z: figures iota, accounts linden, books pinnacle, pages husky, course jetty; beside, the studies of UKF72 granite and of UKF75 mistral (done, with the operator). Integrator: apex.
+State: building since 2026-12-26 13:50Z: figures iota, accounts linden, books pinnacle, pages husky, course jetty; licences mistral (LIC1's names); beside, the study of UKF72 granite. Integrator: apex.
 
 **W2 (look wave)**: `visual-review` of the changed diya-gl.co.uk pages at 1440, 390 and 320 wide. State: pending.
 
@@ -159,7 +159,7 @@ State: building since 2026-12-26 13:50Z: figures iota, accounts linden, books pi
 | pipeline | UKF6, UKF68, UKF76, UKF23 | Sonnet | `test.yml`, `test-unit.yml`, `.env.proxy`, `environment-setup.sh`, `scripts/browser-test-times.json` |
 | journeys | UKF5, UKF61 | Sonnet | a new behaviour test of `diyaGlBehaviour`, `playwright.config.js`, `scripts/lib/video/overlay-runtime.js` |
 
-State: building since 2026-12-26 13:50Z: tax-return flint, income-tax kestrel (UKF56 epoch), bundles garnet (UKF55, UKF57) and lantern (UKF58, UKF59), filing-pages pebble, vat indigo, logs jasper, licences cyclone, pipeline bugle (UKF68 nimbus), journeys dusk (UKF5) and harbour (UKF61). Integrator: anvil. Landed: UKF68 (2b1b3b3d8), UKF6 (8114769e1), UKF58 (0d76f095b), UKF63 (348810b8e), LIC1's HMRC part, UKF5 (86eae0c3c), UKF23 (451434297), UKF61 (d263e8cc6), UKF56.
+State: building since 2026-12-26 13:50Z: tax-return flint, income-tax kestrel (UKF56 epoch), bundles garnet (UKF55, UKF57) and lantern (UKF58, UKF59), filing-pages pebble, vat indigo, logs jasper, licences cyclone, pipeline bugle (UKF68 nimbus), journeys dusk (UKF5) and harbour (UKF61). Integrator: anvil. Landed: UKF68 (2b1b3b3d8), UKF6 (8114769e1), UKF58 (0d76f095b), UKF63 (348810b8e), LIC1's HMRC part, UKF5 (86eae0c3c), UKF23 (451434297), UKF61 (d263e8cc6), UKF56 (2400d7d47), UKF55 (65c707d6b), UKF62 (19c11a934).
 
 **W2**
 
@@ -191,7 +191,7 @@ On each wave branch: `scripts/batch-check.sh`, then the simulator suites that th
 
 - **OUKF23**, the operator's: paste `.claude/skills/new-cloud-session/environment-setup.sh` into the setup script of the cloud environment.
 - The recordings of UKF53, UKF52 and UKF67: about 16 videos, on the simulator and on ci, then their uploads (19 a day at most) and one pull request that shows them.
-- The study's answers for UKF72 and UKF75 go to the operator with their cells.
+- The study's answer for UKF72 goes to the operator with its cells.
 
 ## When the set branch fails
 
