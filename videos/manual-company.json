@@ -498,7 +498,7 @@
         },
         {
           "action": "sheetCell",
-          "cell": "Schedule!A1"
+          "cell": "Schedule!A60"
         }
       ]
     },
@@ -509,23 +509,23 @@
       "steps": [
         {
           "action": "sheetCell",
-          "cell": "Schedule!C38",
+          "cell": "Schedule!C50",
           "caption": "Plant, cars and vans each have their own rows on the Schedule.",
           "headline": "The Schedule",
           "keyWord": "Schedule",
           "instruction": "Enter each asset on its type's rows of the Schedule sheet.",
           "crop": {
-            "cells": "Schedule!B36:M44"
+            "cells": "Schedule!B43:M51"
           }
         },
         {
           "action": "sheetPoint",
-          "cell": "Schedule!M38",
+          "cell": "Schedule!M50",
           "caption": "Column M takes a vehicle's private use.",
           "headline": "Private use",
           "keyWord": "Private",
           "crop": {
-            "cells": "Schedule!B36:M44"
+            "cells": "Schedule!B43:M51"
           }
         },
         {
@@ -690,7 +690,9 @@
       "chapter": "A December year end",
       "still": true,
       "steps": [
-        { "action": "nextVideo" },
+        {
+          "action": "nextVideo"
+        },
         {
           "action": "sheetPoint",
           "cell": "PubP&L!D3",
@@ -705,8 +707,12 @@
           "action": "hold",
           "ms": 5000
         },
-        { "action": "subscribeAsk" },
-        { "action": "endCard" }
+        {
+          "action": "subscribeAsk"
+        },
+        {
+          "action": "endCard"
+        }
       ]
     }
   ]

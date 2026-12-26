@@ -584,10 +584,10 @@
           "until": "#selfEmploymentPeriodResults",
           "label": "Filing the quarter",
           "timeoutMs": 60000,
-          "caption": "HMRC accepts the quarterly update.",
-          "headline": "HMRC accepts it",
+          "caption": "The simulator accepts the quarterly update.",
+          "headline": "The simulator accepts it",
           "keyWord": "accepts",
-          "instruction": "Read the result to check that HMRC accepted the quarterly update."
+          "instruction": "Read the result to check that the quarterly update is accepted."
         },
         {
           "action": "scroll",

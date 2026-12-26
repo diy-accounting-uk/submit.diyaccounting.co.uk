@@ -77,7 +77,9 @@
       "chapter": "Sales",
       "still": true,
       "steps": [
-        { "action": "callToAction" },
+        {
+          "action": "callToAction"
+        },
         {
           "action": "sheetCell",
           "cell": "Jul!A5",
@@ -338,7 +340,7 @@
         {
           "action": "sheetCell",
           "cell": "Jul!A6",
-          "caption": "The Bank workbook matches your bank statement.",
+          "caption": "Enter your bank lines in the Bank workbook.",
           "headline": "Your bank lines",
           "keyWord": "Bank",
           "instruction": "Open Bank.xlsx and enter each receipt and payment from your bank statement.",
@@ -432,6 +434,34 @@
           "then": "Enter"
         },
         {
+          "action": "sheetCell",
+          "cell": "Jul!A3",
+          "caption": "Then the balance on your bank statement: £720.",
+          "headline": "The statement's balance",
+          "keyWord": "balance",
+          "instruction": "Enter the closing balance of your bank statement in Statement Bank Balance.",
+          "crop": {
+            "cells": "Jul!A1:F8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "720",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Jul!B12",
+          "caption": "The difference is 0.00: the workbook matches the bank statement.",
+          "headline": "The difference is 0.00",
+          "keyWord": "difference",
+          "instruction": "Read the line under the balance: the difference between the workbook and the statement is 0.00.",
+          "note": "The pointer waits on an empty row, so the headline does not cover the line it names.",
+          "crop": {
+            "cells": "Jul!A1:F8"
+          }
+        },
+        {
           "action": "sheetSave",
           "caption": "Save. Your records are ready for the VAT return.",
           "headline": "Your records are ready",
@@ -501,12 +531,26 @@
           "keyWord": "bundles"
         },
         {
+          "action": "await",
+          "until": "button[data-bundle-id='day-guest']",
+          "label": "Your bundles"
+        },
+        {
+          "action": "point",
+          "target": {
+            "role": "button",
+            "name": "Request Day pass"
+          },
+          "dwellMs": 600,
+          "caption": "Request the free day pass. It opens the VAT activities for a day.",
+          "headline": "Get a day pass",
+          "keyWord": "pass",
+          "instruction": "Choose Request Day pass on the Bundles page."
+        },
+        {
           "action": "ensureBundle",
           "bundle": "Day pass",
-          "testPass": true,
-          "caption": "A day pass opens the VAT activities for a day.",
-          "headline": "Get a day pass",
-          "keyWord": "pass"
+          "testPass": true
         },
         {
           "action": "hold",
@@ -687,15 +731,17 @@
       "chapter": "Submitted",
       "still": true,
       "steps": [
-        { "action": "nextVideo" },
+        {
+          "action": "nextVideo"
+        },
         {
           "action": "await",
           "until": "#receiptDisplay",
           "label": "Waiting for HMRC",
           "timeoutMs": 60000,
-          "caption": "HMRC confirms the return is filed.",
-          "headline": "HMRC confirms it's filed",
-          "keyWord": "filed"
+          "caption": "The simulator accepts the return.",
+          "headline": "The simulator accepts the return",
+          "keyWord": "accepts"
         },
         {
           "action": "scroll",
@@ -713,8 +759,13 @@
           "headline": "The period",
           "keyWord": "period"
         },
-        { "action": "rest" },
-        { "action": "hold", "ms": 2500 },
+        {
+          "action": "rest"
+        },
+        {
+          "action": "hold",
+          "ms": 2500
+        },
         {
           "action": "point",
           "target": ".receipt-item:has(#formBundleNumber)",
@@ -724,8 +775,13 @@
           "keyWord": "reference",
           "instruction": "Check the period and note the form bundle number on the receipt."
         },
-        { "action": "rest" },
-        { "action": "hold", "ms": 2500 },
+        {
+          "action": "rest"
+        },
+        {
+          "action": "hold",
+          "ms": 2500
+        },
         {
           "action": "still",
           "name": "vat-from-excel-self-employed-receipt"
@@ -734,8 +790,12 @@
           "action": "hold",
           "ms": 1500
         },
-        { "action": "subscribeAsk" },
-        { "action": "endCard" }
+        {
+          "action": "subscribeAsk"
+        },
+        {
+          "action": "endCard"
+        }
       ]
     }
   ]
