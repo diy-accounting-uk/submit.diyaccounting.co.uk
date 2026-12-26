@@ -177,6 +177,11 @@ async function probeAroundTarget(page, rect) {
   }
 }
 
+/** Covers the page with a picture, or moves the one that is up from its present box to another. Boxes are in CSS pixels. */
+export async function picture(page, src, boxes, durationMs) {
+  return svcCall(page, "picture", src, boxes, durationMs);
+}
+
 export async function banner(page, text) {
   return svcCall(page, "banner", text);
 }

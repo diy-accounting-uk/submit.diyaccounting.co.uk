@@ -39,6 +39,7 @@
     trailCtx,
     headlineBox,
     bannerBox,
+    pictureEl,
     endCardEl,
     chapterLabel,
     heartbeatEl,
@@ -457,6 +458,43 @@
     log("end-card", { heading: content.heading });
   }
 
+  // A picture stands in for a page that the recorder cannot open. It goes under the rest of the overlay, on the end card's
+  // background, and the page beneath takes no part in the frame. The same picture moves on from the box it is in.
+  async function picture(src, { whole, target }, durationMs) {
+    ensureDom();
+    if (!root) throw new Error("a picture needs a loaded page to be drawn over");
+    let image = pictureEl?.querySelector("img");
+    if (image?.src !== src) {
+      const next = new Image();
+      next.src = src;
+      await next.decode();
+      next.alt = "";
+      next.style.cssText = "position:absolute;max-width:none;";
+      if (!pictureEl) {
+        pictureEl = document.createElement("div");
+        pictureEl.style.cssText = "position:absolute;inset:0;background:#0c0e12;overflow:hidden;";
+        root.prepend(pictureEl);
+      }
+      document.body.style.setProperty("display", "none", "important");
+      pictureEl.replaceChildren(next);
+      image = next;
+      drawPictureAt(image, whole);
+      placeChapter();
+      // The whole picture stands still first, so a viewer sees which part the camera moves to.
+      if (target.width !== whole.width) await new Promise((resolve) => setTimeout(resolve, durationMs));
+    }
+    const from = { left: image.offsetLeft, top: image.offsetTop, width: image.offsetWidth, height: image.offsetHeight };
+    const between = (side, e) => from[side] + (target[side] - from[side]) * e;
+    await animate(durationMs, (e) =>
+      drawPictureAt(image, { left: between("left", e), top: between("top", e), width: between("width", e), height: between("height", e) }),
+    );
+    log("picture", target);
+  }
+
+  function drawPictureAt(image, { left, top, width, height }) {
+    Object.assign(image.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` });
+  }
+
   // A portrait frame (a Short) shows no chapter label: YouTube shows no chapters on a Short, and a
   // 360 px wide page has no margin the label could take without covering the page's own text.
   function chapter(text) {
@@ -726,6 +764,7 @@
     highlight,
     headline,
     banner,
+    picture,
     endCard,
     chapter,
     timerStart,

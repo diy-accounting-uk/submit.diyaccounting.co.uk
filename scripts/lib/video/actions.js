@@ -18,6 +18,8 @@ import path from "path";
 import * as overlay from "./overlay.js";
 import { substituteValues } from "./values.js";
 import { bookWithVatNumber } from "./bookVatNumber.js";
+import { imageSize } from "./imageSize.js";
+import { placePicture } from "./picturePlacement.js";
 import {
   waitForWorkbook,
   prepareWorkbook,
@@ -509,6 +511,35 @@ async function doHighlight(page, step, ctx) {
   return { waitMs: 0, rect };
 }
 
+const PICTURE_MOVE_MS = 900;
+
+// Shows a still picture in the frame in place of a page that the recorder cannot open, then moves the camera to the
+// step's zoom rectangle. The next step that shows the same picture moves on from there.
+async function doPicture(page, step, ctx) {
+  const fail = (reason) => {
+    throw new SceneStepError(`scene "${ctx.sceneId}" step ${ctx.stepIndex} (picture): ${reason}`, {
+      sceneId: ctx.sceneId,
+      stepIndex: ctx.stepIndex,
+      target: step.file,
+    });
+  };
+  const file = path.resolve(step.file);
+  if (!fs.existsSync(file)) fail(`no picture at ${file}`);
+  const bytes = fs.readFileSync(file);
+  let boxes;
+  try {
+    boxes = placePicture(imageSize(file), page.viewportSize(), step.zoom);
+  } catch (error) {
+    fail(`${step.file}: ${error.message}`);
+  }
+  const { width, height } = page.viewportSize();
+  await overlay.pointTo(page, width - REST_MARGIN_PX, height - REST_MARGIN_PX);
+  const src = `data:image/${path.extname(file).slice(1)};base64,${bytes.toString("base64")}`;
+  await overlay.picture(page, src, { whole: boxes.whole, target: boxes.target }, ctx.pacing.betweenActionsMs === 0 ? 0 : PICTURE_MOVE_MS);
+  if (ctx.onTargetRect) await ctx.onTargetRect(boxes.shown);
+  return { waitMs: 0, rect: boxes.shown };
+}
+
 async function doAwait(page, step, ctx) {
   const locator = page.locator(step.until).first();
   const start = Date.now();
@@ -979,6 +1010,7 @@ const HANDLERS = {
   notePeriod: doNotePeriod,
   scroll: doScroll,
   highlight: doHighlight,
+  picture: doPicture,
   await: doAwait,
   companiesHouseAskAgain: doCompaniesHouseAskAgain,
   login: doLogin,

@@ -38,6 +38,7 @@ const STEP_GROUP = {
   notePeriod: null,
   scroll: 3,
   highlight: 2,
+  picture: 2,
   sheetPrepare: null,
   sheetZoom: null,
   sheetHideColumns: null,

@@ -228,6 +228,8 @@ function describeStep(step, waitMs, values, now) {
       return step.target ? `scrolls to ${describeTarget(step.target)}` : `scrolls to the ${step.to}`;
     case "highlight":
       return `highlights ${describeTarget(step.target)}`;
+    case "picture":
+      return "shows a picture";
     case "sheetPrepare":
       return "opens the workbook";
     case "sheetZoom":

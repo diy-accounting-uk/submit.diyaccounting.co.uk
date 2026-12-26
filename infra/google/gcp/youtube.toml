@@ -94,6 +94,8 @@ path = [
   "vat-from-excel-company",
   "vat-hmrc-assist",
   "assistant-vat-handoff",
+  "assistant-vat-claude",
+  "assistant-vat-chatgpt",
   "view-return",
   "view-liabilities",
   "view-payments",

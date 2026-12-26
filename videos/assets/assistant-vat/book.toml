@@ -1,0 +1,132 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
+# Copyright (C) 2006-2026 DIY Accounting Limited
+[documentInfo]
+entriesType = "journal"
+language = "en"
+periodCoveredStart = 2026-04-06
+periodCoveredEnd = 2027-04-05
+defaultCurrency = "GBP"
+entriesComment = "New book for Hill Street Builders"
+"diya-gl:formatVersion" = "diya-gl/5"
+
+[entityInformation]
+organizationIdentifier = "Hill Street Builders"
+"diya-gl:product" = "SelfEmployed"
+"diya-gl:vatRegistered" = true
+"diya-gl:basisOfAccounting" = "cash"
+
+[accounts.sales."sales-product-a"]
+accountMainDescription = "Sales Product A"
+"diya-gl:accountClass" = "income"
+
+[accounts.sales."sales-product-b"]
+accountMainDescription = "Sales Product B"
+"diya-gl:accountClass" = "income"
+
+[accounts.sales."sales-product-c"]
+accountMainDescription = "Sales Product C"
+"diya-gl:accountClass" = "income"
+
+[accounts.sales."other-income"]
+accountMainDescription = "Other Income"
+"diya-gl:accountClass" = "income"
+
+[accounts.sales."investment-grants-received"]
+accountMainDescription = "Investment Grants received"
+"diya-gl:accountClass" = "income"
+
+[accounts.sales."bad-debts-written-off"]
+accountMainDescription = "Bad Debts written off"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."stock-and-materials"]
+accountMainDescription = "Purchases after stock adjustment"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."subcontractors"]
+accountMainDescription = "Sub contractors"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."other-direct-costs"]
+accountMainDescription = "Other Direct Cost of Sales"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."wages-and-salaries"]
+accountMainDescription = "Wages and Salaries"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."premises-costs"]
+accountMainDescription = "Premises Rent Rates Power"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."repairs-and-maintenance"]
+accountMainDescription = "Repairs & Maintenance"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."advertising"]
+accountMainDescription = "Advertising & Promotion"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."general-admin"]
+accountMainDescription = "General Administrative Expenses"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."travel-and-hotels"]
+accountMainDescription = "Travel Hotel & Subsistence"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."motor-expenses"]
+accountMainDescription = "Motor Expenses"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."legal-and-professional"]
+accountMainDescription = "Legal & Professional Fees"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."other-expenses"]
+accountMainDescription = "Other Expenses"
+"diya-gl:accountClass" = "expense"
+
+[accounts.purchases."fixed-asset-purchases"]
+accountMainDescription = "Fixed asset purchases"
+"diya-gl:accountClass" = "asset"
+
+[accounts.bank."current-account"]
+accountMainDescription = "Current account"
+accountType = "bank"
+"diya-gl:accountClass" = "asset"
+
+[accounts.bank."cash-account"]
+accountMainDescription = "Cash account"
+accountType = "bank"
+"diya-gl:accountClass" = "asset"
+
+[tax.incomeTax]
+personalAllowance = 12570.00
+personalAllowanceTaperThreshold = 100000.00
+basicRate = 0.2000
+basicRateLimit = 37700.00
+higherRate = 0.4000
+higherRateThreshold = 50270.00
+additionalRate = 0.4500
+additionalRateThreshold = 125140.00
+
+[tax.nationalInsurance]
+class2WeeklyRate = 3.65
+class2SmallProfitsThreshold = 7105.00
+class4MainRate = 0.0600
+class4UpperRate = 0.0200
+class4LowerProfits = 12570.00
+class4UpperProfits = 50270.00
+
+[tax.vat]
+standardRate = 0.2000
+registrationThreshold = 90000.00
+
+[tax.capitalAllowances]
+mainRateWDA = 0.1400
+specialRateWDA = 0.0600
+
+[tax.mileage]
+carFirst10000 = 0.55
+carOver10000 = 0.25

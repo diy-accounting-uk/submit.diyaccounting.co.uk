@@ -651,6 +651,45 @@
           }
         },
         {
+          "if": { "properties": { "action": { "const": "picture" } } },
+          "then": {
+            "additionalProperties": false,
+            "required": ["action", "file"],
+            "description": "Shows a still picture in the frame, for a page that the recorder cannot open. It keeps its own proportions on the dark background of the end card. It stays until the next goto, so a step that acts on the page needs a goto first.",
+            "properties": {
+              "action": {},
+              "frame": { "$ref": "#/definitions/frame" },
+              "file": {
+                "type": "string",
+                "pattern": "\\.(png|webp)$",
+                "description": "The PNG or WebP file, as a path from the root of the repository. A file that is not there fails the recording."
+              },
+              "zoom": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["x", "y", "width", "height"],
+                "description": "The part of the picture that the camera moves to, in the picture's own pixels. The whole picture when left out.",
+                "properties": {
+                  "x": { "type": "number", "minimum": 0 },
+                  "y": { "type": "number", "minimum": 0 },
+                  "width": { "type": "number", "exclusiveMinimum": 0 },
+                  "height": { "type": "number", "exclusiveMinimum": 0 }
+                }
+              },
+              "caption": { "type": "string" },
+              "instruction": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The step as an instruction for a reader of the guide and the how-to pages. The recording does not read it."
+              },
+              "headline": { "type": "string", "minLength": 1 },
+              "keyWord": { "type": "string", "minLength": 1 },
+              "pauseMs": { "type": "number", "minimum": 0 },
+              "note": { "type": "string" }
+            }
+          }
+        },
+        {
           "if": { "properties": { "action": { "const": "sheetPrepare" } } },
           "then": {
             "additionalProperties": false,

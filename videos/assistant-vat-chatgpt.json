@@ -1,0 +1,404 @@
+{
+  "$schema": "./scene-script.schema.json",
+  "name": "assistant-vat-chatgpt",
+  "title": "VAT return in ChatGPT, filed by you",
+  "description": "A builder asks ChatGPT to work out a VAT return from six sales and purchases. The nine boxes show in the chat, and a button opens the records on diya-gl.co.uk, where the builder checks the figures and the lines behind them. The builder then opens the VAT form, connects to HMRC, makes the declaration and files, and the receipt shows. The chat and the diya-gl.co.uk page are pictures. The filing is recorded on a simulator. Sign-in, the day pass and HMRC's access grant run off camera.",
+  "auth": "user",
+  "pages": ["web/public/auth/login.html", "web/public/bundles.html", "web/public/hmrc/vat/submitVat.html"],
+  "hmrcServices": ["mtd-vat"],
+  "environments": ["simulator"],
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "deviceScaleFactor": 2,
+  "fps": 30,
+  "pacing": {
+    "perCharMs": 80,
+    "betweenActionsMs": 500,
+    "aroundMotionMs": 500,
+    "minResidualMs": 120,
+    "timerThresholdMs": 250,
+    "timerFullScaleMs": 5000,
+    "waitCompressionAfterMs": 6000,
+    "waitCompressionFactor": 8
+  },
+  "captions": {
+    "fontPx": 40,
+    "lineHeightPx": 56,
+    "maxLines": 2,
+    "maxCharsPerLine": 46,
+    "charsPerSecond": 16,
+    "minMs": 1200,
+    "fadeMs": 200,
+    "safeArea": {
+      "topPct": 5,
+      "bottomPct": 5,
+      "sidePct": 12.5
+    }
+  },
+  "suppress": ["#syntheticIndicator", "#feedbackEngagementBanner", "#feedbackEngagementSection"],
+  "finalHoldMs": 2500,
+  "scenes": [
+    {
+      "id": "setup",
+      "chapter": "Setup",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "/"
+        },
+        {
+          "action": "click",
+          "target": "a.login-link"
+        },
+        {
+          "action": "login"
+        },
+        {
+          "action": "consent"
+        },
+        {
+          "action": "click",
+          "target": {
+            "role": "link",
+            "name": "Bundles"
+          }
+        },
+        {
+          "action": "ensureBundle",
+          "bundle": "Day pass",
+          "testPass": true
+        },
+        {
+          "action": "hold",
+          "ms": 500
+        }
+      ]
+    },
+    {
+      "id": "chat",
+      "chapter": "The chat in ChatGPT",
+      "still": true,
+      "steps": [
+        {
+          "action": "picture",
+          "file": "videos/assets/assistant-vat/chatgpt-1.png",
+          "instruction": "In ChatGPT, connected to DIY Accounting, give your sales and purchases for the quarter and ask for the VAT return.",
+          "caption": "This is ChatGPT. A builder asks for a VAT return from six sales and purchases.",
+          "headline": "Ask ChatGPT",
+          "keyWord": "ChatGPT"
+        },
+        {
+          "action": "picture",
+          "file": "videos/assets/assistant-vat/chatgpt-2.png",
+          "zoom": {
+            "x": 334,
+            "y": 56,
+            "width": 900,
+            "height": 540
+          },
+          "instruction": "Read the nine boxes in the chat.",
+          "caption": "The nine boxes show in the chat. Box 5 is £1,980.00 to pay.",
+          "headline": "Nine boxes, £1,980.00 to pay",
+          "keyWord": "boxes"
+        },
+        {
+          "action": "picture",
+          "file": "videos/assets/assistant-vat/chatgpt-3.png",
+          "zoom": {
+            "x": 434,
+            "y": 380,
+            "width": 700,
+            "height": 200
+          },
+          "instruction": "Press See your records and file on the card.",
+          "caption": "ChatGPT files nothing. Press “See your records and file”.",
+          "headline": "See your records and file",
+          "keyWord": "records"
+        },
+        {
+          "action": "hold",
+          "ms": 600
+        }
+      ]
+    },
+    {
+      "id": "records",
+      "chapter": "Your records",
+      "still": true,
+      "steps": [
+        {
+          "action": "picture",
+          "file": "videos/assets/assistant-vat/diya-gl-1.png",
+          "zoom": {
+            "x": 234,
+            "y": 40,
+            "width": 1100,
+            "height": 572
+          },
+          "instruction": "Check the nine boxes on diya-gl.co.uk.",
+          "caption": "The button opens your records on diya-gl.co.uk, at “Check your VAT return”.",
+          "headline": "Check your VAT return",
+          "keyWord": "Check"
+        },
+        {
+          "action": "picture",
+          "file": "videos/assets/assistant-vat/diya-gl-2.png",
+          "zoom": {
+            "x": 334,
+            "y": 200,
+            "width": 900,
+            "height": 300
+          },
+          "instruction": "Press See the 3 lines to read the sales or purchases behind a box.",
+          "caption": "“See the 3 lines” shows the sales behind box 1.",
+          "headline": "See the 3 lines",
+          "keyWord": "lines"
+        },
+        {
+          "action": "picture",
+          "file": "videos/assets/assistant-vat/diya-gl-3.png",
+          "zoom": {
+            "x": 434,
+            "y": 380,
+            "width": 700,
+            "height": 200
+          },
+          "instruction": "Press File with DIY Accounting Submit.",
+          "caption": "All correct? Press “File with DIY Accounting Submit”.",
+          "headline": "Go to the VAT form",
+          "keyWord": "form"
+        },
+        {
+          "action": "hold",
+          "ms": 600
+        }
+      ]
+    },
+    {
+      "id": "form",
+      "chapter": "The VAT form",
+      "still": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "/hmrc/vat/submitVat.html?utm_source=diya-gl&utm_medium=filing-view&utm_campaign=chatgpt#books=eyJraW5kIjoidmF0Iiwic291cmNlRmlsZU5hbWUiOiJIaWxsIFN0cmVldCBCdWlsZGVycyIsInBhY2thZ2VWZXJzaW9uIjoiMS4yLjEyNCIsInBlcmlvZCI6eyJwZXJpb2RTdGFydCI6IjIwMjYtMDctMDEiLCJwZXJpb2RFbmQiOiIyMDI2LTA5LTMwIn0sImZpZ3VyZXMiOnsidmF0RHVlU2FsZXMiOjIyMDAsInZhdER1ZUFjcXVpc2l0aW9ucyI6MCwidmF0UmVjbGFpbWVkQ3VyclBlcmlvZCI6MjIwLCJ0b3RhbFZhbHVlU2FsZXNFeFZBVCI6MTEwMDAsInRvdGFsVmFsdWVQdXJjaGFzZXNFeFZBVCI6MTEwMCwidG90YWxWYWx1ZUdvb2RzU3VwcGxpZWRFeFZBVCI6MCwidG90YWxBY3F1aXNpdGlvbnNFeFZBVCI6MH0sImJvb2tJZCI6IjY5ZjczMjJkLTBiM2UtNDYxMS1hNTYxLWE5ZGFjODA3MGRiYyIsInByb2R1Y3QiOiJzZSIsImJvb2tEZWZsYXRlZCI6InBWZE5jOXMyRVAwckdCeHlLWm1TbENoWnZQa3JqbHJIOFZocTBwbE9EMHR5S2FHaEFBNEF5blk5LXUtZEJTbUpUbVJGVW5VU2dMZjc4QmE3NE9LRkYwb3Z3UEtFNS1JWl9GbkpQYjVFYllTU1BBazlYbW1WMXhtdEctUWVUNVg2eHBNWG5xdXNYcUMwWTFrb0dxTzBXcUNaUGxmSUVfNlBxclVFY2xXQ25OVXdvMG1VM09NVmFxSHlTN1ZFamZuRWdpYlBVUkFOX0tEdkI0UHZFZGN5YjlhSGJqM21Icy14Z0xxMGw3WFdLTE5ubnZDYmkzdnVyWGR3cVJhMEw1N3dPM3hrdEYxV0tNMC1pckprRTZzUkxidW9SWm1qTnVTczBadzBRZml5MXIyZV96WHVZRkRPaE1RdEpud2Z2US1qX2ktOXNCOUJHb1g5RHRiQzB4VlktQWhtemhNLUdvNXdsQV9qTkkyakxnZ1hWUWtXVzlRQXdyamZTMkVJa081QVRUS2xNUU5OQVRtTEJpR3J3QmpNUFJhd1I5QlN5Sm1oX3dXSUV2T092Y1pNeVl3bUtUU0NJaE9uMkN2T2VsbUFneEhtX1N5TjRyU0loX21nbHhVeDlNNzZfVkUwSE1RRlg3bXdDdnRNeDB3UmNzcGZ1Tkl6a09KZk54N25CQ2tFYXA3d240UjVtMHdUTEl2clJWV3E1MWViWFlKOXdKa3dsZzZmSjFiWHVGMU13UWp6dVRqUE1sVkxLLVNNSnp5ajJLMDhEczJrb2QwWktISDd4MjlKZmFDcEZ2Y0poTHhDazJsUk5acjRoTERzdnNHeTg4NmVXcFBMRW96aENSY3lVd3NrenRmdTB5UGNYeHp2UGp2Q19lVWg3cFdkb19iYjhUN2Zud25JeGczd0FNZENMdEZZS2tKX3BrRmE0MnZNVUN6cFFQZlFqRGRtN01hWnNZM1pBYVFwNUg2T3FUWC1veGJXb3ZSVlVlemx1NENjWFpFRmF5MFlXYnhKaFU4VlNvTjh0Zko0VmV0c0RxWk5NcXV5Yno3STNGLUFSUzJnTkh0NTc5ZkdEQXFMbWpsN0J2a19kYVAtZ0MxNDNOUnBwcVRWa0ZtbDlfTk42cFIxc1llNGIzSWpGeG9wODVTeC15bWFETGx5Y0hhcGpHV3FZQzRsRDJKN2hCa2FGMEVESmRBbHZwZnRLOEVaeUp3b0d2Z2hMSlhHaFRCb0R0QnozMExaQTJYakExaXFMZldJLWlBaWpSVUliZHFVRU5LaUJKbnRyN0dIeG9hOVk1ODZGb2V3UWI1RWJZVngxLUVlaHZNdGpyMmptMktoM01vaEhET1VxS0gwSVY4SXVaZmxwa0d5YzBJS1l6VllzVVIyM2ZnNjdLQ3NoaVdXTG54elpmRW41VFIxYVBhUmtPd2RtOVNwb2NfSG9lRmJLS3Uwai12OTdXUDZSTkRqcEpRNGcwWkpwVldCaGpvSEtQZXkzSkpKYzBJYkFfWUJEeVJzQ3ZjZ09VM1JIaVduRUUtWS05UjJXUF9WSGZnbXlRZXlZTTZDYlMzZTVISkFkOFdtSUYyZm1iazJ6X290Y0M5WjB4SmF0c1p1dW9LMkszVS1mOGJ0dVpiaU1ENHc4XzlIUmtvdFBCRkw4eW1iTm9NS3RhR0RQeTlMOWRoY0htRVVEd1B2eDVVcFZLaW5jNDFtcnNxY0oyRkFQd3FnRVJsZFhUd0oza2VkOGExd1RXQnZPQ1RZWE16bXFOZTRmbmVpNHpRT0lpS0hQQmZXWmVUR0lQNS10cnVWS0E3N3djcmpFcHIxc1RTMVh0LUZHWVVpLW9yNHJYeHUzUFhlRDJLdm5aOHNvQ3lwQm9RMUhaZkRNRmhELW5RZzYzMEVnX1hzSDFXMTFSTkU2LWxidXI1YmY1dGdkaXcyUzA3cXl1TkxzTTNYSFdRT091OUVVcnNHVlR0Tm5hMk5LTzR1ZlNwaE93ZmtDbVRSN3ZYcjFUbDVDZnNlTnhWbW9vbFpPeHNNNkVJU0picjMwZ3ZQUUg4UTJsaDNwQVNJU1R2b3owdlVtN2tvZGxsVUNrbE1melV2c2VlN2VwRzZobno2NTUwZkJBRzlUWXlxZFlhX05VLXo4UlZQZUxjaUsyV29wYjV5T3RzWDJkQVBldHZFcG5nN3MxMGRqOGRoMFJUTWFCQjRtLWRoV3d4Q0xwVm9idVIyNFFFTDFPNldUdmpGLVBiV0Q5M1R6b0lvdHktNHFYQXFYSTFjcXB5d2syYTBPWTZWOTRiaWNLZGkwellsdTlXNko5d1Bhcjk3Ukd5VjlzLUNZNldPNzc3c1ZQcTdzTmtjSlN1RWRRLWJreVJIUjBzLTg4UHdLTWxSX3lUSjBRN0pONkJ6bE93Unl2STB1ZkZKT1gzbWg2TWRrbmQwdks5VW41TFN1MVJQbFNyWlhHZzhUZlBnSk0walB6Zzd1bzdENkNUUnZSMmk3Nm1uUFUxdzctaWNIdmxSZEZST0Q0S1RjbnFYME9zbmk5STBiZlVlc1gtdl9nTSJ9",
+          "waitFor": "#vatLoadedLine:not(:empty)",
+          "caption": "From here the filing goes to a simulator. No return is sent to HMRC.",
+          "headline": "A simulator from here",
+          "keyWord": "simulator"
+        },
+        {
+          "action": "callToAction"
+        },
+        {
+          "action": "point",
+          "target": "#handoffArrival .handoff-arrival-summary",
+          "dwellMs": 600,
+          "caption": "The form has your figures: £1,980.00 to pay for 1 July to 30 September 2026.",
+          "headline": "Your figures, £1,980.00 to pay",
+          "keyWord": "figures"
+        },
+        {
+          "action": "point",
+          "target": "#handoffArrivalConnect",
+          "dwellMs": 300,
+          "instruction": "Press Connect to HMRC, sign in and give permission. You come back to the form.",
+          "caption": "Press “Connect to HMRC”. You sign in there and come back to this page.",
+          "headline": "You connect to HMRC",
+          "keyWord": "connect"
+        },
+        {
+          "action": "click",
+          "target": "#handoffArrivalConnect",
+          "expectsNavigation": true
+        }
+      ]
+    },
+    {
+      "id": "authorise",
+      "chapter": "HMRC access",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "hmrcAuthorise",
+          "timeoutMs": 60000
+        },
+        {
+          "action": "await",
+          "until": "#vatLoadedLine:not(:empty)",
+          "timeoutMs": 30000
+        },
+        {
+          "action": "hold",
+          "ms": 500
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "chapter": "Check and declare",
+      "still": true,
+      "steps": [
+        {
+          "action": "type",
+          "target": "#vatNumber",
+          "text": "{{hmrcVatNumber}}",
+          "clear": true,
+          "instruction": "Enter your VAT registration number.",
+          "headline": "Enter your VAT number",
+          "keyWord": "number"
+        },
+        {
+          "action": "checkHidden",
+          "target": "#allowSyntheticObligations"
+        },
+        {
+          "action": "scroll",
+          "target": "#vatDueSales"
+        },
+        {
+          "action": "point",
+          "target": "#vatDueSales",
+          "dwellMs": 500,
+          "instruction": "Check box 1, the VAT due on sales.",
+          "caption": "Box 1: £2,200.00 of VAT on your sales.",
+          "headline": "Box 1: £2,200.00",
+          "keyWord": "2,200.00"
+        },
+        {
+          "action": "point",
+          "target": "#vatReclaimedCurrPeriod",
+          "dwellMs": 500,
+          "instruction": "Check box 4, the VAT you reclaim on purchases.",
+          "caption": "Box 4: £220.00 to reclaim on your purchases.",
+          "headline": "Box 4: £220.00",
+          "keyWord": "220.00"
+        },
+        {
+          "action": "point",
+          "target": "#netVatDue",
+          "dwellMs": 500,
+          "instruction": "Check box 5, the VAT you pay.",
+          "caption": "Box 5: £1,980.00 to pay, the same as in the chat.",
+          "headline": "Box 5: £1,980.00 to pay",
+          "keyWord": "1,980.00"
+        },
+        {
+          "action": "click",
+          "target": "#declaration",
+          "instruction": "Tick the declaration that the information is true and complete.",
+          "caption": "Tick the declaration. You file the return, not ChatGPT.",
+          "headline": "You make the declaration",
+          "keyWord": "declaration"
+        },
+        {
+          "action": "hold",
+          "ms": 800
+        }
+      ]
+    },
+    {
+      "id": "submit",
+      "chapter": "File the return",
+      "still": true,
+      "steps": [
+        {
+          "action": "point",
+          "target": "#submitBtn",
+          "dwellMs": 300,
+          "instruction": "Press Submit VAT return.",
+          "caption": "Press “Submit VAT return”.",
+          "headline": "You submit the return",
+          "keyWord": "submit"
+        },
+        {
+          "action": "click",
+          "target": "#submitBtn"
+        },
+        {
+          "action": "await",
+          "until": "#receiptDisplay",
+          "label": "Waiting for HMRC",
+          "timeoutMs": 60000
+        }
+      ]
+    },
+    {
+      "id": "receipt",
+      "chapter": "Submitted",
+      "still": true,
+      "steps": [
+        {
+          "action": "nextVideo"
+        },
+        {
+          "action": "caption",
+          "headline": "The return is filed",
+          "keyWord": "filed",
+          "text": "The simulator answers as HMRC does: the return is filed."
+        },
+        {
+          "action": "hold",
+          "ms": 1000
+        },
+        {
+          "action": "scroll",
+          "target": "#receiptDisplay"
+        },
+        {
+          "action": "hold",
+          "ms": 1500
+        },
+        {
+          "action": "point",
+          "target": "#filedPeriodItem",
+          "dwellMs": 600,
+          "caption": "Period: the quarter this return covers.",
+          "headline": "The period",
+          "keyWord": "period"
+        },
+        {
+          "action": "rest"
+        },
+        {
+          "action": "hold",
+          "ms": 2500
+        },
+        {
+          "action": "point",
+          "target": ".receipt-item:has(#formBundleNumber)",
+          "dwellMs": 600,
+          "caption": "Form bundle number: HMRC's reference for this return.",
+          "headline": "HMRC's reference",
+          "keyWord": "reference",
+          "instruction": "Check the period and note the form bundle number on the receipt."
+        },
+        {
+          "action": "rest"
+        },
+        {
+          "action": "hold",
+          "ms": 2500
+        },
+        {
+          "action": "still",
+          "name": "assistant-vat-chatgpt-receipt"
+        },
+        {
+          "action": "hold",
+          "ms": 1500
+        },
+        {
+          "action": "subscribeAsk"
+        },
+        {
+          "action": "endCard"
+        }
+      ]
+    }
+  ],
+  "consentAnswer": "declined"
+}

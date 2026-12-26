@@ -13856,6 +13856,38 @@
       "videoId": "wizkFWmQJ4c"
     },
     {
+      "id": "assistant-vat-claude",
+      "group": "vat",
+      "publish": false,
+      "publishHeldBecause": "The chat pictures are stand-ins.",
+      "pipelineVersion": 12,
+      "sourceRun": null,
+      "sourceArtifact": "video-assistant-vat-claude-simulator",
+      "videoFile": "target/videos/video-assistant-vat-claude-simulator/assistant-vat-claude.mp4",
+      "captionFile": "target/videos/video-assistant-vat-claude-simulator/assistant-vat-claude.vtt",
+      "title": "VAT return in Claude, filed by you | DIY Accounting Submit",
+      "description": "Do this now: https://submit.diyaccounting.co.uk/go/assistant-vat-claude\n\nA builder gives Claude six sales and purchases and asks for the VAT return. Claude, connected to DIY Accounting, works out the nine boxes in the chat. It files nothing. A button opens the records on diya-gl.co.uk, where the builder checks the boxes and the sales behind them. The VAT form then opens with the figures. The builder connects to HMRC, makes the declaration and files the return. The chat and the diya-gl.co.uk page are pictures of the real ones. The filing is recorded on a simulator with a sample business, and no return is sent to HMRC. Read more at https://submit.diyaccounting.co.uk/mcp.html?utm_source=youtube&utm_medium=video.",
+      "landingPath": "/mcp.html",
+      "tags": ["DIY Accounting", "AI VAT return", "Claude", "MCP", "MTD VAT", "HMRC"],
+      "categoryId": "27"
+    },
+    {
+      "id": "assistant-vat-chatgpt",
+      "group": "vat",
+      "publish": false,
+      "publishHeldBecause": "The chat pictures are stand-ins.",
+      "pipelineVersion": 12,
+      "sourceRun": null,
+      "sourceArtifact": "video-assistant-vat-chatgpt-simulator",
+      "videoFile": "target/videos/video-assistant-vat-chatgpt-simulator/assistant-vat-chatgpt.mp4",
+      "captionFile": "target/videos/video-assistant-vat-chatgpt-simulator/assistant-vat-chatgpt.vtt",
+      "title": "VAT return in ChatGPT, filed by you | DIY Accounting Submit",
+      "description": "Do this now: https://submit.diyaccounting.co.uk/go/assistant-vat-chatgpt\n\nA builder gives ChatGPT six sales and purchases and asks for the VAT return. ChatGPT, connected to DIY Accounting, works out the nine boxes in the chat. It files nothing. A button opens the records on diya-gl.co.uk, where the builder checks the boxes and the sales behind them. The VAT form then opens with the figures. The builder connects to HMRC, makes the declaration and files the return. The chat and the diya-gl.co.uk page are pictures of the real ones. The filing is recorded on a simulator with a sample business, and no return is sent to HMRC. Read more at https://submit.diyaccounting.co.uk/mcp.html?utm_source=youtube&utm_medium=video.",
+      "landingPath": "/mcp.html",
+      "tags": ["DIY Accounting", "AI VAT return", "ChatGPT", "MCP", "MTD VAT", "HMRC"],
+      "categoryId": "27"
+    },
+    {
       "id": "short-submit-return",
       "catalogueActivity": "submit-vat",
       "group": "vat",
