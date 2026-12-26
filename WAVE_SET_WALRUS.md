@@ -87,7 +87,7 @@ Not in the set:
 | tax | UKF2, UKF1 | Opus | `app/lib/derivations/company-tax.js` |
 | source | UKF41 | Sonnet | the spreadsheets site's `lib/analytics.js`, `company-lookup.js`, `company-register.js` |
 
-State: building since 2026-12-26 03:00Z: links iota, car fusion, vat mistral, loan linden, tax apex, source blizzard. Integrator: everest. Landed: UKF41 (e5863830c), UKF2 (7512001a1). ETA on prod 08:00Z.
+State: building since 2026-12-26 03:00Z: links iota, car fusion, vat mistral, loan linden, tax apex, source blizzard. Integrator: everest. Landed: UKF41 (e5863830c), UKF2 (7512001a1), UKF29 (1f240c031), UKF18 (b0d32654a), UKF1. Left: CAR1, AFJ8, JNL15, and mistral's `ukf29-scheme-kept` (the scheme through a roll forward, the long period on the summary page). ETA on prod 08:00Z.
 
 **W2**
 
@@ -109,7 +109,7 @@ State: pending
 | assistant | AFJ7 | Sonnet | `scripts/build-mcp-help-index.mjs`, `mcp/lib/help-tools.js`, `help-index.json` |
 | source | UKF41 | Sonnet | `web/public/lib/analytics.js` |
 
-State: building since 2026-12-26 03:00Z: filing flint, receipts garnet, wording lantern, assistant epoch, source pebble. Beside them, indigo corrects the captions of venture's three Income Tax videos. Integrator: anvil. Landed: UKF14 (e3b761703), AFJ7 (59f9e9dd6, 9784242ba), UKF15 (3b494e521), UKF41 (ecf6b083b). Flint corrects the fee words after a payment before UKF7 (`cs-paid-preview`). ETA on prod 13:00Z, after the sweep.
+State: building since 2026-12-26 03:00Z: filing flint, receipts garnet, wording lantern, assistant epoch, source pebble. Beside them, indigo corrects the captions of venture's three Income Tax videos. Integrator: anvil. Landed: UKF14 (e3b761703, and the paid fee 6d226d9c6: the 402 after a payment opened a second checkout), AFJ7 (59f9e9dd6, 9784242ba), UKF15 (3b494e521, 6c70e6252), UKF41 (ecf6b083b), UKF12 (ead1dc21d), UKF13 (9ffcfb10c), UKF10 (ed3249b0d). Left: UKF7 (flint). ETA on prod 13:00Z, after the sweep.
 
 **W2** (starts on `npm pack` of spreadsheets W1; the pin moves to npm before the push)
 
@@ -118,7 +118,7 @@ State: building since 2026-12-26 03:00Z: filing flint, receipts garnet, wording 
 | accounts | the pin, UKF31 with UKF18's half, UKF1's half | Opus | `package.json`, `mcp/package.json`, `mcp/server.json`, `microEntityAccountsFromResults.js`, `companyBookResults.js`, `company-books-fill.js`, `companyFormEntries.browser.test.js` |
 | vat-link | UKF29's half, UKF3's half, UKF4, CAR1's half | Sonnet | `mcp/lib/hosted-filing-link.js`, `mcp/lib/hosted-write-tools.js`, `web/public/lib/vat-whole-return.js`, `mcpPrepareVatReturn.behaviour.test.js` |
 
-State: pending
+State: building since 2026-12-26 04:00Z on the packed engine of b0d32654a: pebble UKF18's half and UKF31, garnet UKF29's half. UKF1's half, UKF3's half, UKF4 and CAR1's half follow the engine.
 
 **W3 (look wave)**: `visual-review` of the receipts, home, bundles and confirmation statement pages, English and Welsh, at 1440, 390 and 320, light and dark; the guide's pictures that show a changed page. State: pending
 
