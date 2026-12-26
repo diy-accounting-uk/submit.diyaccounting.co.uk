@@ -95,11 +95,10 @@ describe("video-capture.yml", () => {
     expect(workflow).not.toMatch(/^concurrency:/m);
   });
 
-  test("queues both capture jobs in one group keyed on the resolved environment", () => {
+  test("queues both capture jobs in one group keyed on the resolved environment, and a simulator capture in a group of its own", () => {
     const groups = [...workflow.matchAll(/^ {4}concurrency:\n {6}group: (.+)$/gm)].map((match) => match[1]);
-    expect(groups).toEqual([
-      "behaviour-test-user-${{ needs.names.outputs.environment-name || needs.params.outputs.environment-name }}-videoCapture",
-      "behaviour-test-user-${{ needs.names.outputs.environment-name || needs.params.outputs.environment-name }}-videoCapture",
-    ]);
+    const lane = "behaviour-test-user-${{ needs.names.outputs.environment-name || needs.params.outputs.environment-name }}-videoCapture";
+    const ownGroupOnTheSimulator = "${{ needs.params.outputs.environment-name == 'simulator' && format('-{0}', github.run_id) || '' }}";
+    expect(groups).toEqual([`${lane}${ownGroupOnTheSimulator}`, lane]);
   });
 });
