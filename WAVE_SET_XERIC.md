@@ -159,7 +159,7 @@ State: building since 2026-12-26 13:50Z: figures iota, accounts linden, books pi
 | pipeline | UKF6, UKF68, UKF76, UKF23 | Sonnet | `test.yml`, `test-unit.yml`, `.env.proxy`, `environment-setup.sh`, `scripts/browser-test-times.json` |
 | journeys | UKF5, UKF61 | Sonnet | a new behaviour test of `diyaGlBehaviour`, `playwright.config.js`, `scripts/lib/video/overlay-runtime.js` |
 
-State: building since 2026-12-26 13:50Z: tax-return flint, income-tax kestrel (UKF56 epoch), bundles garnet (UKF55, UKF57) and lantern (UKF58, UKF59), filing-pages pebble, vat indigo, logs jasper, licences cyclone, pipeline bugle (UKF68 nimbus), journeys dusk (UKF5) and harbour (UKF61). Integrator: anvil.
+State: building since 2026-12-26 13:50Z: tax-return flint, income-tax kestrel (UKF56 epoch), bundles garnet (UKF55, UKF57) and lantern (UKF58, UKF59), filing-pages pebble, vat indigo, logs jasper, licences cyclone, pipeline bugle (UKF68 nimbus), journeys dusk (UKF5) and harbour (UKF61). Integrator: anvil. Landed: UKF68 (2b1b3b3d8), UKF6 (8114769e1).
 
 **W2**
 

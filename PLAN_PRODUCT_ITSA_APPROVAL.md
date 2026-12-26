@@ -197,6 +197,15 @@ operator's approval to enable it for live users on prod.
   (wave set `ukulele`). **Owner**: Claude Code. **Model**: Opus. **Size**: ~12 files. **Repository**:
   submit, spreadsheets.
 
+- [ ] **UKF77. "How the total is made up" can miss its Income Tax.** The tax calculation and the final
+  declaration show "—" beside Income Tax when HMRC's answer has no `incomeTax.totalIncomeTaxDue`,
+  and the lines then do not add up to the total. HMRC's schema marks that field as optional
+  (Individual Calculations 8.0, `taxCalculation.json`). HMRC's sandbox shows it for the scenario
+  `UK_SE_GIFTAID_EXAMPLE`: National Insurance 6,239.74 and a total of 71,589.74. Read the raw answer,
+  then say under the table that HMRC gave no Income Tax figure, or show the field that HMRC does
+  give; never a figure that we work out (`TAX_CALCULATION_FIELDS` in `web/public/lib/hmrc-field-table.js`).
+  Before UH3. **Source**: the review of `itsa-year`, run 51949937569, 2026-12-26. **Owner**: Claude
+  Code. **Model**: Sonnet. **Repository**: submit.
 - [ ] **YT23. The video "How to do a Self Assessment in the UK, from scratch".** The last of the
   from-scratch videos (operator, 2026-12-14); the other four are recorded. The records are typed into a
   DIYA-GL book in the browser with no account, then filed in Submit with the bundle that it needs. It has
