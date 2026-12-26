@@ -26,11 +26,11 @@ describe("a phone run of a desktop script", () => {
     expect(largestViewport(phoneScript(script)).width).toBe(390);
   });
 
-  test("fills the workbooks off camera and shows the site's scenes", () => {
+  test("fills the workbooks off camera, as the sign-in already is, and shows the site's other scenes", () => {
     const offCamera = phoneScript(desktop())
       .scenes.filter((scene) => scene.offCamera)
       .map((scene) => scene.id);
-    expect(offCamera).toEqual(["sales-setup", "sales", "purchases-setup", "purchases", "bank-setup", "bank"]);
+    expect(offCamera).toEqual(["sales-setup", "sales", "purchases-setup", "purchases", "bank-setup", "bank", "sign-in"]);
   });
 
   test("keeps every step, and leaves the desktop script as it was", () => {
