@@ -643,8 +643,8 @@
           "label": "Waiting for HMRC",
           "timeoutMs": 60000,
           "caption": "The sandbox now has this quarter for the self-employment and for the UK property.",
-          "headline": "Both updates now filed",
-          "keyWord": "filed",
+          "headline": "Both in the sandbox",
+          "keyWord": "Both",
           "instruction": "Read the result to check that HMRC accepted the property update as well."
         },
         {
@@ -1010,9 +1010,9 @@
         {
           "action": "checkHidden",
           "target": "#suspendTemporalValidations",
-          "caption": "The sandbox's current tax year hasn't really ended, so suspend that check.",
-          "headline": "Suspend the tax year check",
-          "keyWord": "Suspend",
+          "caption": "This tax year hasn't ended, so the sandbox's year-end check is set aside.",
+          "headline": "The year has not ended",
+          "keyWord": "ended",
           "instruction": "Tick Suspend temporal validations; the sandbox's tax year has not ended."
         },
         {
@@ -1037,7 +1037,7 @@
           "action": "fill",
           "target": "#currentYearLosses",
           "value": "200",
-          "caption": "If a year makes a loss, type here what carries forward. £200 is an example.",
+          "caption": "Type here what carries forward. £200 is an example; the other figures are samples.",
           "headline": "If a year makes a loss",
           "keyWord": "loss",
           "instruction": "Enter the loss to carry forward in This year's loss to carry forward."
@@ -1077,7 +1077,7 @@
           "action": "goto",
           "url": "/hmrc/itsa/taxCalculation.html",
           "waitFor": "#itsaCalculationTriggerForm",
-          "caption": "With every business and the year-end steps in, HMRC can calculate.",
+          "caption": "Once each business has its quarters and year end in, HMRC can calculate.",
           "headline": "HMRC can now calculate",
           "keyWord": "calculate",
           "instruction": "Choose Go to tax calculation on the Self Assessment dashboard."
@@ -1247,7 +1247,7 @@
           "action": "point",
           "scrollTo": "#declarationCopy .customer-copy-header",
           "target": "#declarationCopy .customer-copy-header",
-          "caption": "Filed. This is the declaration as made: the calculation ID, its status and the date.",
+          "caption": "This is the declaration as made: the calculation ID, its status and the date.",
           "headline": "The declaration as made",
           "keyWord": "declaration",
           "dwellMs": 600,
