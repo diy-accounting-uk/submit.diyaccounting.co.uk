@@ -261,6 +261,8 @@ window.WELSH_TEXT = {
     "Costau’r cyfnod hwn nad ydynt wedi’u hanfonebu eto, a ddangosir o fewn y credydwyr sy’n ddyledus o fewn 12 mis.",
   "accounts-line.amounts-owed-to-directors": "O hynny, symiau sy’n ddyledus i gyfarwyddwyr",
   "accounts-line.amounts-owed-to-directors-hint": "Y rhan o’r symiau hynny sydd gan y cwmni’n ddyledus i’w gyfarwyddwyr.",
+  "accounts-line.amounts-owed-to-directors-source":
+    "Mae ffigur uwch na 0 yn ddyledus i gyfarwyddwr. Mae ffigur is na 0 yn ddyledus gan gyfarwyddwr, ac yn mynd i’r dyledwyr.",
   "accounts-line.amounts-owed-to-group-undertakings": "O hynny, symiau sy’n ddyledus i ymgymeriadau grŵp",
   "accounts-line.amounts-owed-to-group-undertakings-hint": "Y rhan o’r symiau hynny sydd gan y cwmni’n ddyledus i gwmnïau yn ei grŵp.",
   "accounts-line.called-up-share-capital-not-paid": "Cyfalaf cyfranddaliadau a alwyd heb ei dalu",
@@ -1254,6 +1256,8 @@ window.WELSH_TEXT = {
     "Mae ffigurau’r llynedd yn dangos wrth ymyl rhai eleni. Mae cyfrifon nad ydynt yn gyfrifon cyntaf y cwmni yn eu cynnwys.",
   "ch.ct.include-fixed-assets-note": "Cynnwys y nodyn asedau sefydlog diriaethol",
   "ch.ct.include-fixed-assets-note-hint": "Mae’r nodyn yn rhoi cost a dibrisiant pob dosbarth o ased sefydlog diriaethol.",
+  "ch.ct.include-fixed-assets-note-source":
+    "Mae’r daenlen yn galw’r nodyn yn “1. Tangible Assets”. Mae nodyn y Rheoliadau ar asedau sefydlog; mae nodyn Submit yn cwmpasu’r rhai diriaethol.",
   "ch.ct.irmark-part": "IRmark Ffurflen {part} o 2: ",
   "ch.ct.is": ": ",
   "ch.ct.is-still": ": ",
@@ -1300,10 +1304,14 @@ window.WELSH_TEXT = {
   "ch.ct.line-total-allowances": "Llai: cyfanswm y lwfansau cyfalaf",
   "ch.ct.loan-amount": "Y swm sy’n dal yn ddyledus ar ddiwedd y cyfnod",
   "ch.ct.loan-amount-hint": "Er enghraifft, £12,000",
+  "ch.ct.loan-amount-source":
+    "Mae’r daenlen yn cadw cyfrif benthyciad y cyfarwyddwr ar y dechrau ac ar y diwedd. Mae llenwi o’ch cofnodion yn rhoi’r cynnydd yn y swm sy’n ddyledus gan y cyfarwyddwr i mewn. Rhowch bob benthyciad a wnaed yn y cyfnod ac sy’n dal yn ddyledus.",
   "ch.ct.loan-lent": "O hyn, y swm a fenthycwyd ar ddyddiad newid y gyfradd neu ar ôl hynny",
   "ch.ct.loan-lent-hint": "Gadewch hwn yn wag pan na fenthycwyd dim ar ôl y newid",
   "ch.ct.loan-name": "Enw’r cyfranogwr neu’r cysylltai",
   "ch.ct.loan-name-hint": "Y cyfranogwr, neu ei gysylltai, y rhoddwyd y benthyciad iddo.",
+  "ch.ct.loan-name-source":
+    "Mae llenwi o’ch cofnodion yn enwi’r cyfarwyddwr cyntaf (OpenAccounts!E5) ar gyfer yr un rhes fenthyciad y mae’n ei llenwi.",
   "ch.ct.loan-rate": "Cyfradd adran 455 ar gyfer y benthyciad hwn, os ydych am ddefnyddio un arall (%)",
   "ch.ct.loan-rate-for": "Cyfradd adran 455 ar gyfer {name}",
   "ch.ct.loan-rate-from": "Cyfradd adran 455 ar gyfer {name} (wedi’i fenthyca o {from})",
@@ -1552,11 +1560,15 @@ window.WELSH_TEXT = {
   "ch.ct600.accounting-policies": "Polisïau cyfrifyddu",
   "ch.ct600.accounting-policies-hint": "Sut y caiff y cyfrifon eu paratoi, er enghraifft o dan adran 1A FRS 102 ar sail cost hanesyddol.",
   "ch.ct600.amortisation": "Addasiadau, amorteiddiad",
+  "ch.ct600.amortisation-source":
+    "Dim ond ewyllys da a ddilëwyd y mae’r daenlen yn ei hadio’n ôl. Adiwch unrhyw amorteiddiad arall at ffigur y daenlen.",
   "ch.ct600.annual-investment-allowance-hint": "Yr uchafswm yw £1,000,000 am 12 mis, wedi’i leihau’n gymesur ar gyfer cyfnod byrrach.",
   "ch.ct600.annual-investment-allowance-outside-trade-hint":
     "Lwfans buddsoddi blynyddol a hawliwyd y tu allan i’r cyfrifiad o elw masnachu. Nid yw’n newid yr elw masnachu.",
   "ch.ct600.asset-additions": "Ychwanegiadau",
   "ch.ct600.asset-additions-hint": "Cost asedau’r dosbarth hwn a brynwyd yn y cyfnod.",
+  "ch.ct600.asset-additions-source":
+    "Mae’r daenlen yn dweud “Additions”, ac mae Submit yn dweud “Ychwanegiadau”. Mae’r Rheoliadau yn eu galw’n gaffaeliadau.",
   "ch.ct600.asset-class-computer-equipment": "Cyfarpar cyfrifiadurol",
   "ch.ct600.asset-class-computer-equipment-hint": "Cyfrifiaduron a’r offer a ddefnyddir gyda nhw.",
   "ch.ct600.asset-class-furniture-fittings": "Gosodiadau a ffitiadau",
@@ -1569,13 +1581,21 @@ window.WELSH_TEXT = {
   "ch.ct600.asset-class-plant-machinery-hint": "Peiriannau, offer a chyfarpar a ddefnyddir yn y fasnach.",
   "ch.ct600.asset-cost-at-start": "Cost ar ddechrau’r cyfnod",
   "ch.ct600.asset-cost-at-start-hint": "Cost asedau’r dosbarth hwn, ar ddechrau’r cyfnod.",
+  "ch.ct600.asset-cost-at-start-source":
+    "Mae’r daenlen yn rhoi’r pennawd “Original Cost” ar y rhesi ac yn dangos y dyddiad dechrau yn A8. Rhowch res 8.",
   "ch.ct600.asset-depreciation-at-start": "Dibrisiant ar ddechrau’r cyfnod",
   "ch.ct600.asset-depreciation-at-start-hint": "Y dibrisiant a godwyd ar yr asedau hyn hyd at ddechrau’r cyfnod.",
+  "ch.ct600.asset-depreciation-at-start-source":
+    "Mae’r daenlen yn rhoi’r pennawd “Depreciation” ar y rhesi ac yn dangos y dyddiad dechrau yn A14. Rhowch res 14.",
   "ch.ct600.asset-depreciation-charge": "Tâl dibrisiant ar gyfer y cyfnod",
   "ch.ct600.asset-depreciation-charge-hint": "Y dibrisiant a godwyd ar yr asedau hyn am y cyfnod hwn.",
+  "ch.ct600.asset-depreciation-charge-source":
+    "Mae’r daenlen yn galw hwn yn “Charge for the year”, sef y dibrisiant a ddarparwyd ar gyfer y flwyddyn.",
   "ch.ct600.asset-depreciation-on-disposals": "Dibrisiant ar warediadau",
   "ch.ct600.asset-depreciation-on-disposals-hint":
     "Y dibrisiant a dynnwyd i ffwrdd ar gyfer yr asedau a werthwyd neu a sgrapiwyd yn y cyfnod.",
+  "ch.ct600.asset-depreciation-on-disposals-source":
+    "Mae’r daenlen yn galw hwn yn “On Disposals”. Y dibrisiant a dynnwyd i ffwrdd ar gyfer yr asedau a waredwyd ydyw.",
   "ch.ct600.asset-disposals": "Gwarediadau (cost)",
   "ch.ct600.asset-disposals-hint": "Cost wreiddiol asedau’r dosbarth hwn a werthwyd neu a sgrapiwyd yn y cyfnod.",
   "ch.ct600.associated-companies-hint":
@@ -1587,37 +1607,60 @@ window.WELSH_TEXT = {
     "Mae eich cofnodion yn dangos cyfrif benthyciad y cyfarwyddwr wedi’i orddrafftio o £{end} ar y diwedd a £{start} ar y dechrau.",
   "ch.ct600.box-1": "Enw’r cwmni",
   "ch.ct600.box-1-rule": "Mae chwilio am y cwmni yn rhoi’r enw",
+  "ch.ct600.box-1-source":
+    "Mae’r daenlen yn gofyn am enw’r cwmni gan gynnwys “Limited”. Yr un enw ydyw. Mae Submit yn ei gymryd o’r chwiliad am y cwmni.",
   "ch.ct600.box-145": "Cyfanswm y trosiant o fasnachu",
   "ch.ct600.box-145-rule": "Blwch 145 yw’r trosiant yn y cyfrif elw a cholled",
+  "ch.ct600.box-145-source":
+    "Mae blwch 1 y daenlen yn dweud “trade or profession”. Blwch 145 CThEF yw “Cyfanswm y trosiant o fasnachu”. Rhowch yr un ffigur.",
   "ch.ct600.box-155": "Elw masnachu",
   "ch.ct600.box-155-rule": "Mae blwch 155 yn hafal i’r elw wedi’i addasu yn y cyfrifiant",
+  "ch.ct600.box-155-source":
+    "Blwch 3 y daenlen, “Trading and professional profits”, yw blwch 155 CThEF, “Elw masnachu”. Mae Submit yn cyfrifo blwch 155 o’r cyfrifiant.",
   "ch.ct600.box-160": "Colledion masnachu a ddygwyd ymlaen wedi’u gosod yn erbyn elw masnachu",
+  "ch.ct600.box-160-source":
+    "Blwch 4 y daenlen, “Trading losses brought forward claimed against profits”, yw blwch 160 CThEF. Ei ffigur yw OpenAccounts!Q5, “Loss brought forward”.",
   "ch.ct600.box-165": "Elw masnachu net",
   "ch.ct600.box-165-rule": "Blwch 165 yw blwch 155 llai blwch 160",
+  "ch.ct600.box-165-source": "Blwch 5 y daenlen, “Net trading and professional profits”, yw blwch 165 CThEF.",
   "ch.ct600.box-170": "Llog banc, cymdeithas adeiladu neu arall, ac elw o gysylltiadau benthyciadau anfasnachol",
+  "ch.ct600.box-170-source":
+    "Mae’r daenlen yn galw hwn yn “Add gross bank interest received”. Mae blwch 170 CThEF hefyd yn cymryd llog arall ac elw o gysylltiadau benthyciadau anfasnachol.",
   "ch.ct600.box-2": "Rhif cofrestru’r cwmni",
   "ch.ct600.box-2-rule": "Mae chwilio am y cwmni yn rhoi’r rhif",
   "ch.ct600.box-235": "Elw cyn didyniadau a rhyddhadau eraill",
   "ch.ct600.box-235-rule": "Blwch 235 yw blwch 165 adio blwch 170",
   "ch.ct600.box-275": "Cyfanswm colledion masnachu’r cyfnod cyfrifyddu hwn neu gyfnod hwyrach",
+  "ch.ct600.box-275-source":
+    "Mae blwch 30 y daenlen yn gosod colled fasnachu yn erbyn llog banc ohono’i hun. Mae llenwi o’ch cofnodion yn rhoi 0 ym mlwch 275 Submit. Rhowch ffigur y daenlen pan fydd y cwmni’n gwneud yr hawliad hwn.",
   "ch.ct600.box-280": "Rhowch ‘X’ ym mlwch 280 os yw symiau a gariwyd yn ôl o gyfnodau cyfrifyddu hwyrach wedi’u cynnwys ym mlwch 275",
   "ch.ct600.box-280-rule": "Mae blwch 280 wedi’i dicio pan fydd colled y cyfnod cyfrifyddu nesaf yn cael ei chario’n ôl i flwch 275",
   "ch.ct600.box-285": "Colledion masnachu a gariwyd ymlaen ac a hawliwyd yn erbyn cyfanswm yr elw",
   "ch.ct600.box-295": "Cyfanswm y didyniadau a’r rhyddhadau",
   "ch.ct600.box-295-rule": "Blwch 295 yw cyfanswm blychau 275 a 285",
   "ch.ct600.box-3": "Cyfeirnod treth",
+  "ch.ct600.box-3-source":
+    "Mae’r daenlen yn galw hwn yn “Tax Reference per CT603 Notice”. Dyma Gyfeirnod Unigryw y Trethdalwr y cwmni, sy’n 10 digid. Mae llenwi o’ch cofnodion yn ei adael yn wag; teipiwch ef.",
   "ch.ct600.box-30": "Y cyfnod y mae’r Ffurflen Dreth yn ei gwmpasu: o",
   "ch.ct600.box-300": "Elw cyn cyfraniadau cymhwysol a rhyddhad grŵp",
   "ch.ct600.box-300-rule": "Blwch 300 yw blwch 235 llai blwch 295",
   "ch.ct600.box-305": "Cyfraniadau cymhwysol",
   "ch.ct600.box-305-rule": "Mae’r rhoddion a adiwyd yn ôl yn cael eu hawlio yma, hyd at yr elw ym mlwch 300",
+  "ch.ct600.box-305-source":
+    "Mae’r daenlen yn galw hwn yn “Charitable Donations”. Blwch 305 CThEF yw “Cyfraniadau cymhwysol”; dim ond cyfraniadau sy’n gymwys sy’n mynd yma.",
   "ch.ct600.box-315": "Elw sy’n agored i Dreth Gorfforaeth",
   "ch.ct600.box-315-rule": "Blwch 315 yw blwch 300 llai blwch 305",
   "ch.ct600.box-326": "Nifer y cwmnïau cysylltiedig yn y cyfnod hwn",
   "ch.ct600.box-327": "Nifer y cwmnïau cysylltiedig yn y flwyddyn ariannol gyntaf",
+  "ch.ct600.box-327-source":
+    "Mae blychau 40 a 41 y daenlen yn gadael y geiriau “Number of” allan. Mae Submit yn ffeilio’r nifer a deipiwch ar gyfer blwch 326 yn y ddau.",
   "ch.ct600.box-328": "Nifer y cwmnïau cysylltiedig yn yr ail flwyddyn ariannol",
+  "ch.ct600.box-328-source":
+    "Mae blychau 40 a 41 y daenlen yn gadael y geiriau “Number of” allan. Mae Submit yn ffeilio’r nifer a deipiwch ar gyfer blwch 326 yn y ddau.",
   "ch.ct600.box-329": "Rhowch ‘X’ ym mlwch 329 os yw’r cwmni’n agored i’r gyfradd elw bychan neu â hawl i ryddhad ffiniol",
   "ch.ct600.box-329-rule": "Mae ‘X’ ym mlwch 329 pan fydd cyfran yn agored i’r gyfradd elw bychan neu’n cael rhyddhad ffiniol",
+  "ch.ct600.box-329-source":
+    "Mae blwch 42 y daenlen yn gofyn am y gyfradd gychwynnol a chyfradd y cwmnïau bach. Mae blwch 329 CThEF yn gofyn am y gyfradd elw bychan neu ryddhad ffiniol. Mae Submit yn ticio blwch 329 ohono’i hun.",
   "ch.ct600.box-330": "Blwyddyn ariannol (bbbb), y rhes gyntaf",
   "ch.ct600.box-330-rule": "Rheol 9198: mae’r elw yn cael ei rannu rhwng blynyddoedd ariannol yn ôl diwrnodau",
   "ch.ct600.box-335": "Swm yr elw, y rhes gyntaf",
@@ -1640,10 +1683,15 @@ window.WELSH_TEXT = {
   "ch.ct600.box-430-rule": "Blwch 430 yw blwch 345 adio blwch 395",
   "ch.ct600.box-435": "Rhyddhad ffiniol",
   "ch.ct600.box-435-rule": "Blwch 435 yw’r rhyddhad ffiniol ar flwch 315, ar ôl ystyried cwmnïau cysylltiedig a blwch 620",
+  "ch.ct600.box-435-source": "Mae’r daenlen yn galw hwn yn “Marginal rate relief”. Mae CThEF yn ei alw’n “Rhyddhad ffiniol”.",
   "ch.ct600.box-440": "Treth Gorfforaeth sy’n daladwy",
   "ch.ct600.box-440-rule": "Blwch 440 yw blwch 430 llai blwch 435",
+  "ch.ct600.box-440-source":
+    "Blwch 65 y daenlen, “Corporation tax net of marginal rate relief”, yw blwch 440 CThEF, “Treth Gorfforaeth sy’n daladwy”.",
   "ch.ct600.box-475": "Rhwymedigaeth net Treth Gorfforaeth",
   "ch.ct600.box-475-rule": "Blwch 475 yw blwch 430 llai blwch 435",
+  "ch.ct600.box-475-source":
+    "Enw blwch 70 y daenlen yw “Corporation tax chargeable”, ond blwch 475 CThEF ydyw, “Rhwymedigaeth net Treth Gorfforaeth”. Blwch 440 yw “Treth Gorfforaeth sy’n daladwy” CThEF.",
   "ch.ct600.box-480": "Treth sy’n daladwy ar fenthyciadau a threfniadau i gyfranogwyr",
   "ch.ct600.box-480-rule": "Blwch 480 yw’r dreth ym mlwch A80 ar dudalen atodol CT600A",
   "ch.ct600.box-485": "Rhowch ‘X’ ym mlwch 485 os gwnaethoch lenwi blwch A70 yn y tudalennau atodol CT600A",
@@ -1652,18 +1700,29 @@ window.WELSH_TEXT = {
   "ch.ct600.box-50-rule": "Mae blwch 50 wedi’i dicio ar bob Ffurflen Dreth ar gyfer cyfnod cyfrifon sy’n hirach na 12 mis",
   "ch.ct600.box-510": "Y dreth a godir",
   "ch.ct600.box-510-rule": "Blwch 510 yw blwch 475 adio blwch 480",
+  "ch.ct600.box-510-source":
+    "Mae blwch 70 y daenlen hefyd yn rhoi blwch 510 CThEF, “Y dreth a godir”, pan nad oes treth ar fenthyciadau i gyfranogwyr.",
   "ch.ct600.box-515": "Treth Incwm a ddidynnwyd o incwm gros a gafodd ei gynnwys mewn elw",
+  "ch.ct600.box-515-source":
+    "Mae’r daenlen yn galw hwn yn “Deduct Income tax deducted from gross bank interest”. Mae blwch 515 CThEF yn cymryd Treth Incwm a ddidynnwyd o unrhyw incwm gros yn yr elw.",
   "ch.ct600.box-525": "Hunanasesiad o’r dreth sy’n daladwy cyn y dreth iawndal a gordaliadau’r cynllun cymorth yn sgil coronafeirws",
   "ch.ct600.box-525-rule": "Blwch 525 yw blwch 440 llai blwch 515",
+  "ch.ct600.box-525-source":
+    "Mae blwch 86 y daenlen, “Tax payable - this is your self-assessment of tax payable”, yn rhoi blychau 525 a 528 CThEF.",
   "ch.ct600.box-528": "Hunanasesiad o’r dreth sy’n daladwy",
   "ch.ct600.box-528-rule": "Blwch 528 yw blwch 440 llai blwch 515",
+  "ch.ct600.box-528-source":
+    "Mae blwch 86 y daenlen, “Tax payable - this is your self-assessment of tax payable”, yn rhoi blychau 525 a 528 CThEF.",
   "ch.ct600.box-595": "Treth sydd eisoes wedi’i thalu (a heb ei had-dalu eisoes)",
   "ch.ct600.box-600": "Treth sydd heb ei thalu",
   "ch.ct600.box-600-rule": "Blwch 600 yw blwch 525 llai blwch 595",
   "ch.ct600.box-620": "Incwm buddsoddiad ffrancedig/Dosbarthiadau ABGH wedi’u hesemptio",
+  "ch.ct600.box-620-source":
+    "Mae’r daenlen yn galw hwn yn “Add franked investment income (exempt distributions received)”. Blwch 620 CThEF ydyw.",
   "ch.ct600.box-688": "Treuliau llawn: lwfansau cyfalaf",
   "ch.ct600.box-689": "Gwariant llawn: costau mantoli",
   "ch.ct600.box-690": "Lwfans buddsoddi blynyddol: lwfansau cyfalaf",
+  "ch.ct600.box-690-source": "Mae’r daenlen yn galw hwn yn “Annual Investment Allowances plant & equipment bought”. Blwch 690 CThEF ydyw.",
   "ch.ct600.box-693": "Peiriannau ac offer – lwfans cyfradd arbennig: lwfansau cyfalaf",
   "ch.ct600.box-694": "Peiriannau ac offer – lwfans cyfradd arbennig: taliadau mantoli",
   "ch.ct600.box-695": "Peiriannau ac offer – cronfa cyfradd arbennig: lwfansau cyfalaf",
@@ -1671,13 +1730,21 @@ window.WELSH_TEXT = {
   "ch.ct600.box-700": "Peiriannau ac offer – cronfa cyfradd arbennig: taliadau mantoli",
   "ch.ct600.box-705": "Peiriannau ac offer – prif gronfa: lwfansau cyfalaf",
   "ch.ct600.box-705-rule": "Mae blwch 705 yn cynnwys y lwfans buddsoddi blynyddol ym mlwch 690",
+  "ch.ct600.box-705-source":
+    "Mae’r daenlen yn rhannu’r lwfans gostwng gwerth rhwng ceir (I16) ac asedion a brynwyd cyn y cyfnod (I17). Mae blwch 705 CThEF yn cymryd y ddau, a lwfans mantoli yn I18 pan fydd I18 yn uwch na 0.",
   "ch.ct600.box-710": "Peiriannau ac offer – prif gronfa: taliadau mantoli",
+  "ch.ct600.box-710-source":
+    "Mae I18 y daenlen yn dâl mantoli pan fydd yn is na 0. Mae blwch 710 CThEF yn cymryd y tâl hwnnw fel ffigur positif.",
   "ch.ct600.box-735": "Lwfans buddsoddi blynyddol (lwfansau heb eu cynnwys wrth gyfrifo elw a cholledion masnachu)",
   "ch.ct600.box-760": "Peiriannau ac offer y mae lwfans blwyddyn gyntaf wedi ei hawlio arnynt",
+  "ch.ct600.box-760-source":
+    "Mae blwch 118 y daenlen yn ychwanegu “Expenditure on”. Mae llenwi o’ch cofnodion yn rhoi 0 ym mlwch 760 Submit. Rhowch ffigur y daenlen.",
   "ch.ct600.box-773": "Peiriannau ac offer – lwfans cyfradd arbennig (gwariant cymhwysol)",
   "ch.ct600.box-775": "Peiriannau ac offer eraill (gwariant cymhwysol)",
   "ch.ct600.box-780": "Colledion masnach a gynhaliwyd yn gyfan gwbl neu’n rhannol yn y DU: swm sy’n codi",
   "ch.ct600.box-780-rule": "Blwch 780 yw’r golled wedi’i haddasu yn y cyfrifiant",
+  "ch.ct600.box-780-source":
+    "Blwch 122 y daenlen, “Trading losses Case 1”, yw blwch 780 CThEF. Mae Submit yn cyfrifo blwch 780 o’r cyfrifiant.",
   "ch.ct600.box-790": "Colledion masnach a gynhaliwyd yn gyfan gwbl y tu allan i’r DU: swm sy’n codi",
   "ch.ct600.box-790-rule": "Blwch 790 yw’r golled wedi’i haddasu yn y cyfrifiant",
   "ch.ct600.box-85": "Mae’r cyfrifon atodedig ar gyfer cyfnod gwahanol",
@@ -1687,15 +1754,21 @@ window.WELSH_TEXT = {
   "ch.ct600.box-95-rule":
     "Mae blwch 95 wedi’i dicio pan roddodd y cwmni fenthyg i gyfranogwyr a bod tudalen atodol CT600A gyda’r Ffurflen Dreth",
   "ch.ct600.box-975": "Enw (datganiad)",
+  "ch.ct600.box-975-source":
+    "Mae’r daenlen yn galw hwn yn “First Director's Name”. Blwch 975 CThEF yw enw’r person sy’n gwneud y datganiad.",
   "ch.ct600.box-985": "Statws (datganiad)",
   "ch.ct600.box-label": "{label} (blwch {box})",
   "ch.ct600.bs-amounts-owed-by-directors": "O hynny, symiau dyledus gan gyfarwyddwyr",
   "ch.ct600.bs-amounts-owed-by-directors-hint":
     "Y rhan o’r dyledwyr sydd gan gyfarwyddwyr yn ddyledus i’r cwmni. Mae’r nodyn ar flaensymiau i gyfarwyddwyr yn rhoi’r manylion.",
+  "ch.ct600.bs-amounts-owed-by-directors-source":
+    "Mae’r daenlen yn dangos cyfrif benthyciad y cyfarwyddwr; mae ffigur is na 0 yn ddyledus gan y cyfarwyddwr. Mae adran 413 yn galw hwn yn flaenswm neu’n gredyd i gyfarwyddwr. Mae Submit yn llenwi’r swm sy’n ddyledus, gyda’r arwydd wedi’i droi.",
   "ch.ct600.bs-bank-loans-after-one-year": "O hynny, benthyciadau banc",
   "ch.ct600.bs-bank-loans-after-one-year-hint": "Y rhan o’r symiau hynny sy’n fenthyciadau banc a gorddrafftiau.",
   "ch.ct600.bs-bank-loans-overdrafts": "Benthyciadau banc a gorddrafftiau (dyledus o fewn blwyddyn)",
   "ch.ct600.bs-bank-loans-overdrafts-hint": "Benthyciadau banc a gorddrafftiau y mae’n rhaid i’r cwmni eu had-dalu o fewn 12 mis.",
+  "ch.ct600.bs-bank-loans-overdrafts-source":
+    "Mae’r daenlen yn galw hwn yn “Bank Overdraft”. Mae’r fformat yn ei alw’n “Benthyciadau banc a gorddrafftiau”.",
   "ch.ct600.bs-called-up-share-capital": "Cyfalaf cyfranddaliadau wedi’i alw",
   "ch.ct600.bs-called-up-share-capital-hint": "Gwerth enwol y cyfranddaliadau y mae’r cwmni wedi’u dyroddi a’u galw.",
   "ch.ct600.bs-cash-at-bank": "Arian yn y banc ac mewn llaw",
@@ -1705,8 +1778,12 @@ window.WELSH_TEXT = {
     "Treth Gorfforaeth sydd gan y cwmni’n ddyledus am y cyfnod hwn a chyfnodau cynharach, yn daladwy o fewn 12 mis.",
   "ch.ct600.bs-creditors-after-one-year": "Credydwyr: symiau sy’n ddyledus ar ôl mwy na blwyddyn",
   "ch.ct600.bs-creditors-after-one-year-hint": "Symiau sydd gan y cwmni’n ddyledus ac sy’n daladwy fwy na 12 mis ar ôl diwedd y cyfnod.",
+  "ch.ct600.bs-creditors-after-one-year-source":
+    "Mae F31 y daenlen yn ychwanegu cyfrif benthyciad y cyfarwyddwr (E29) at y credydwyr sy’n ddyledus ar ôl mwy na blwyddyn (E30). Pan fydd y cyfarwyddwr mewn dyled i’r cwmni, mae Submit yn symud y swm hwnnw i’r dyledwyr.",
   "ch.ct600.bs-debtors": "Dyledwyr",
   "ch.ct600.bs-debtors-hint": "Arian sy’n ddyledus i’r cwmni, gan gynnwys unrhyw swm sydd gan gyfarwyddwr yn ddyledus.",
+  "ch.ct600.bs-debtors-source":
+    "Dim ond “Trade Debtors” y mae’r daenlen yn ei ddangos. Mae Submit yn ychwanegu cyfrif benthyciad y cyfarwyddwr pan fydd y cyfarwyddwr mewn dyled i’r cwmni (E29 yn is na 0), am fod “Dyledwyr” y fformat yn ei gynnwys.",
   "ch.ct600.bs-fixed-assets": "Asedau sefydlog",
   "ch.ct600.bs-fixed-assets-hint":
     "Yr hyn y mae’r cwmni’n berchen arno at ddefnydd hirdymor, fel offer a cherbydau, ar gost llai dibrisiant.",
@@ -1715,13 +1792,18 @@ window.WELSH_TEXT = {
     "Unrhyw swm arall sydd gan y cwmni’n ddyledus o fewn 12 mis, fel cyflogau a difidendau sy’n ddyledus.",
   "ch.ct600.bs-profit-and-loss-account": "Cyfrif elw a cholled",
   "ch.ct600.bs-profit-and-loss-account-hint": "Yr elw a gadwyd yn y cwmni dros y blynyddoedd, llai colledion a difidendau a dalwyd.",
+  "ch.ct600.bs-profit-and-loss-account-source":
+    "Mae’r daenlen yn dangos “Retained Profit and Loss account” a “Capital Reserves”. Mae’r fformat yn galw’r gronfa wrth gefn yn “Cyfrif elw a cholled”. Mae Submit yn cymryd cronfeydd y cyfranddalwyr (F39) llai’r cyfalaf cyfranddaliadau, sef F37 ac F38.",
   "ch.ct600.bs-stocks": "Stociau",
   "ch.ct600.bs-stocks-hint":
     "Nwyddau a ddelir i’w gwerthu a deunyddiau nas defnyddiwyd eto, ar y lleiaf o’r gost a’r hyn y byddent yn ei werthu amdano.",
+  "ch.ct600.bs-stocks-source": "Mae’r daenlen yn galw hwn yn “Stock at cost”. Mae’r fformat yn ei alw’n “Stociau”.",
   "ch.ct600.bs-taxation-social-security": "Trethiant a nawdd cymdeithasol (dyledus o fewn blwyddyn)",
   "ch.ct600.bs-taxation-social-security-hint": "TAW, TWE ac Yswiriant Gwladol sydd gan y cwmni’n ddyledus, yn daladwy o fewn 12 mis.",
   "ch.ct600.bs-trade-creditors": "Credydwyr masnach (dyledus o fewn blwyddyn)",
   "ch.ct600.bs-trade-creditors-hint": "Arian sydd gan y cwmni’n ddyledus i’w gyflenwyr, yn daladwy o fewn 12 mis.",
+  "ch.ct600.bs-trade-creditors-source":
+    "Mae “Trade Creditors” y daenlen hefyd yn cynnwys cyflogau net, didyniadau o gyflogau a difidendau dyledus. Mae llenwi o’ch cofnodion yn rhoi 0 yng nghredydwyr eraill Submit eleni; symudwch y symiau hynny i’r credydwyr eraill os yw’r cwmni’n eu dangos ar wahân.",
   "ch.ct600.company-type": "A yw’r cwmni yn un o’r mathau a restrir ar gyfer blwch 4?",
   "ch.ct600.company-type-hint":
     "Mae blwch 4 yn rhestru cymdeithasau cydweithredol, clybiau chwaraeon amatur cymunedol, cymdeithasau tai a mathau tebyg. Mae’r rhan fwyaf o gwmnïau’n ateb Na.",
@@ -1735,28 +1817,43 @@ window.WELSH_TEXT = {
   "ch.ct600.depreciation-hint": "Mae’n dechrau fel tâl y nodyn ar gyfer y flwyddyn, pan roddir nodyn.",
   "ch.ct600.director-date-approved": "Dyddiad cymeradwyo",
   "ch.ct600.director-date-approved-hint": "Y diwrnod y cymeradwyodd y bwrdd y cyfrifon. Nid yw ar ôl heddiw.",
+  "ch.ct600.director-date-approved-source":
+    "Mae “Date Signed” y daenlen yn dangos dyddiad heddiw (TODAY()). Mae llenwi o’ch cofnodion yn gadael y maes hwn yn wag; rhowch y dyddiad y cymeradwyodd y bwrdd y cyfrifon.",
   "ch.ct600.director-name": "Y cyfarwyddwr sy’n cymeradwyo’r cyfrifon",
   "ch.ct600.director-name-hint": "Y cyfarwyddwr sy’n llofnodi’r fantolen ar ran y bwrdd.",
+  "ch.ct600.director-name-source": "Mae “Name of Director” y daenlen (PubBalSht!C56) yn dangos y cyfarwyddwr cyntaf (OpenAccounts!E5).",
   "ch.ct600.directors": "Cyfarwyddwyr a oedd yn y swydd yn ystod y cyfnod (un enw ar bob llinell)",
   "ch.ct600.directors-advance-at-start": "Yn ddyledus gan y cyfarwyddwr hwnnw ar ddechrau’r cyfnod, mewn punnoedd cyfan",
   "ch.ct600.directors-advance-at-start-hint": "Yr hyn oedd gan y cyfarwyddwr hwnnw’n ddyledus i’r cwmni ar ddechrau’r cyfnod.",
+  "ch.ct600.directors-advance-at-start-source":
+    "Mae cyfrif benthyciad agoriadol y cyfarwyddwr yn y daenlen (OpenAccounts!E30) yn is na 0 pan fydd y cyfarwyddwr mewn dyled i’r cwmni. Mae Submit yn llenwi’r swm sy’n ddyledus, gyda’r arwydd wedi’i droi.",
   "ch.ct600.directors-advance-made": "Wedi’i roi ymlaen llaw i’r cyfarwyddwr hwnnw yn y cyfnod, mewn punnoedd cyfan",
   "ch.ct600.directors-advance-made-hint": "Yr hyn a roddodd y cwmni ymlaen llaw i’r cyfarwyddwr hwnnw yn y cyfnod.",
+  "ch.ct600.directors-advance-made-source":
+    "Dim ond y balans ar y dechrau ac ar y diwedd y mae’r daenlen yn ei gadw. Mae llenwi o’ch cofnodion yn rhoi’r cynnydd i mewn fel swm a roddwyd ymlaen llaw, neu’r gostyngiad fel swm a ad-dalwyd; rhowch y symiau pan oedd y ddau.",
   "ch.ct600.directors-advance-name":
     "Cyfarwyddwr sydd mewn dyled i’r cwmni (pan fydd y fantolen yn dangos symiau dyledus gan gyfarwyddwyr)",
   "ch.ct600.directors-advance-name-hint": "Y cyfarwyddwr a oedd ag arian yn ddyledus i’r cwmni yn y cyfnod.",
+  "ch.ct600.directors-advance-name-source":
+    "Mae llenwi o’ch cofnodion yn enwi’r cyfarwyddwr cyntaf (OpenAccounts!E5). Newidiwch ef pan fydd cyfarwyddwr arall mewn dyled i’r cwmni.",
   "ch.ct600.directors-advance-repaid": "Wedi’i ad-dalu gan y cyfarwyddwr hwnnw yn y cyfnod, mewn punnoedd cyfan",
   "ch.ct600.directors-advance-repaid-hint": "Yr hyn a ad-dalodd y cyfarwyddwr hwnnw yn y cyfnod.",
+  "ch.ct600.directors-advance-repaid-source":
+    "Dim ond y balans ar y dechrau ac ar y diwedd y mae’r daenlen yn ei gadw. Mae llenwi o’ch cofnodion yn rhoi’r cynnydd i mewn fel swm a roddwyd ymlaen llaw, neu’r gostyngiad fel swm a ad-dalwyd; rhowch y symiau pan oedd y ddau.",
   "ch.ct600.directors-advance-terms": "Cyfradd llog a phrif amodau blaenswm y cyfarwyddwr hwnnw",
   "ch.ct600.directors-advance-terms-hint": "Y gyfradd llog, unrhyw sicrwydd a phryd y caiff y blaensum ei ad-dalu.",
   "ch.ct600.directors-hint": "Pawb a fu’n gyfarwyddwr ar unrhyw adeg yn y cyfnod, un enw i bob llinell.",
   "ch.ct600.directors-review": "Cyfarwyddwyr a oedd yn y swydd yn ystod y cyfnod",
+  "ch.ct600.directors-source":
+    "Mae’r daenlen yn enwi hyd at ddau gyfarwyddwr, y cyntaf a’r ail. Rhestrwch bob cyfarwyddwr a oedd yn y swydd yn ystod y cyfnod.",
   "ch.ct600.donations": "Rhoddion a adiwyd yn ôl ac a hawliwyd (blwch 305)",
   "ch.ct600.donations-hint":
     "Cyfraniadau cymhwysol i elusennau. Maen nhw’n cael eu hadio’n ôl at yr elw masnachu ac yn cael eu hawlio yn erbyn cyfanswm yr elw. Dim mwy na chost gwerthiant adio treuliau gweinyddol.",
   "ch.ct600.donations-paid": "Cyfraniadau cymhwysol a dalwyd yn y cyfnod cyfrifyddu (blwch 305)",
   "ch.ct600.donations-paid-hint":
     "Cyfraniadau cymhwysol i elusennau a dalwyd yn y cyfnod cyfrifyddu hwn. Maen nhw’n cael eu hawlio yn erbyn cyfanswm yr elw ym mlwch 305 y Ffurflen Dreth hon.",
+  "ch.ct600.donations-paid-source":
+    "Mae’r daenlen yn dangos “Charitable Donations” ar gyfer cyfnod cyfan y cyfrifon. Rhowch y cyfraniadau cymhwysol a dalwyd ym mhob cyfnod cyfrifyddu.",
   "ch.ct600.entertaining": "Addasiadau, adloniant",
   "ch.ct600.entertaining-hint": "Dim mwy na chost gwerthiant adio treuliau gweinyddol.",
   "ch.ct600.first-period-start-question": "A yw’r cyfnod cyfrifyddu cyntaf yn dechrau ar {start}?",
@@ -1787,6 +1884,8 @@ window.WELSH_TEXT = {
     "A wnaeth y cwmni fenthyg arian i gyfarwyddwr, cyfranddaliwr neu eu cysylltai yn y cyfnod hwn a oedd yn dal yn ddyledus ar ei ddiwedd?",
   "ch.ct600.loans-made-hint":
     "Benthyciad, neu drefniant sy’n rhoi budd, i gyfranogwr yn y cwmni caeedig hwn neu i’w gysylltai, sy’n dal yn ddyledus ar ddiwedd y cyfnod. Mae’n mynd ar y dudalen atodol CT600A.",
+  "ch.ct600.loans-made-source":
+    "Mae’r daenlen yn dangos cyfrif benthyciad y cyfarwyddwr; mae ffigur is na 0 yn golygu bod y cyfarwyddwr mewn dyled i’r cwmni. Pan fydd ar y cyfarwyddwr fwy ar y diwedd nag ar y dechrau (OpenAccounts!E30), mae llyfr yn ateb Oes ac yn llenwi un rhes fenthyciad.",
   "ch.ct600.long-period-donations": "Rhoddion a adiwyd yn ôl (y cyfnod cyfrifon cyfan)",
   "ch.ct600.loss-against-total-profits-hint":
     "Colled fasnachu’r cyfnod hwn wedi’i gosod yn erbyn elw arall y cyfnod hwn, fel llog banc. Gadewch ar 0 i gario’r golled gyfan ymlaen.",
@@ -1808,31 +1907,50 @@ window.WELSH_TEXT = {
   "ch.ct600.micro-bs-creditors-after-one-year": "Credydwyr: symiau sy’n ddyledus ar ôl mwy na blwyddyn",
   "ch.ct600.micro-bs-creditors-after-one-year-hint":
     "Symiau sydd gan y cwmni’n ddyledus ac sy’n daladwy fwy na 12 mis ar ôl diwedd y cyfnod.",
+  "ch.ct600.micro-bs-creditors-after-one-year-source":
+    "Mae F31 y daenlen yn ychwanegu cyfrif benthyciad y cyfarwyddwr (E29) at y credydwyr sy’n ddyledus ar ôl mwy na blwyddyn (E30). Pan fydd y cyfarwyddwr mewn dyled i’r cwmni, mae Submit yn symud y swm hwnnw i’r dyledwyr.",
   "ch.ct600.micro-bs-creditors-within-one-year": "Credydwyr: symiau sy’n ddyledus o fewn blwyddyn",
   "ch.ct600.micro-bs-creditors-within-one-year-hint": "Popeth sydd gan y cwmni’n ddyledus ac sy’n daladwy o fewn 12 mis.",
+  "ch.ct600.micro-bs-creditors-within-one-year-source":
+    "Mae’r daenlen yn galw hwn yn “Current Liabilities”. Mae’r fformat yn ei alw’n “Credydwyr: symiau sy’n ddyledus o fewn blwyddyn”.",
   "ch.ct600.micro-bs-current-assets": "Asedau cyfredol",
   "ch.ct600.micro-bs-current-assets-hint": "Stoc, arian sy’n ddyledus i’r cwmni ac arian yn y banc, ar ddiwedd y cyfnod.",
+  "ch.ct600.micro-bs-current-assets-source":
+    "Mae Submit yn ychwanegu cyfrif benthyciad y cyfarwyddwr at ffigur y daenlen pan fydd y cyfarwyddwr mewn dyled i’r cwmni (E29 yn is na 0).",
   "ch.ct600.micro-bs-fixed-assets": "Asedau sefydlog",
   "ch.ct600.micro-bs-fixed-assets-hint":
     "Yr hyn y mae’r cwmni’n berchen arno at ddefnydd hirdymor, fel offer a cherbydau, ar gost llai dibrisiant.",
   "ch.ct600.micro-bs-profit-and-loss-account": "Cyfrif elw a cholled",
   "ch.ct600.micro-bs-profit-and-loss-account-hint": "Yr elw a gadwyd yn y cwmni dros y blynyddoedd, llai colledion a difidendau a dalwyd.",
+  "ch.ct600.micro-bs-profit-and-loss-account-source":
+    "Mae’r daenlen yn dangos “Retained Profit and Loss account” a “Capital Reserves”. Mae’r fformat yn galw’r gronfa wrth gefn yn “Cyfrif elw a cholled”. Mae Submit yn cymryd cronfeydd y cyfranddalwyr (F39) llai’r cyfalaf cyfranddaliadau, sef F37 ac F38.",
   "ch.ct600.micro-pl-depreciation": "Dibrisiad, amorteiddiad ac amhariad",
   "ch.ct600.micro-pl-depreciation-hint": "Y dibrisiant a godwyd ar asedau sefydlog y cwmni yn y cyfnod.",
+  "ch.ct600.micro-pl-depreciation-source":
+    "“Depreciation” (E43) y daenlen yw’r ffigur y mae Submit yn ei ddarllen drwy CorporationTax!I8. Mae colled ar waredu asedau (E42) yn aros yn y treuliau gweithredol eraill.",
   "ch.ct600.micro-pl-other-charges": "Treuliau gweithredol eraill",
   "ch.ct600.micro-pl-other-charges-admin-hint": "Pob cost arall y cyfnod: y treuliau gweinyddol llai’r costau staff a’r dibrisiant.",
+  "ch.ct600.micro-pl-other-charges-source":
+    "“Treuliau gweithredol eraill” y fformat yw treuliau gweinyddol y daenlen, llai’r dibrisiant a’r costau staff.",
   "ch.ct600.micro-pl-other-income": "Incwm gweithredol arall",
   "ch.ct600.micro-pl-other-income-hint": "Incwm y tu allan i fasnach y cwmni, fel llog banc.",
   "ch.ct600.micro-pl-raw-materials": "Cost deunyddiau crai a defnyddiau traul",
   "ch.ct600.micro-pl-raw-materials-cost-of-sales-hint":
     "Cost y deunyddiau a’r defnyddiau traul a ddefnyddiwyd. Mae’r llenwi o’ch cofnodion yn rhoi cost gwerthiannau yma.",
+  "ch.ct600.micro-pl-raw-materials-source":
+    "Mae’r daenlen yn galw hwn yn “Cost of Sales”, ac mae’r fformat yn ei alw’n “Cost deunyddiau crai a defnyddiau traul”.",
   "ch.ct600.micro-pl-staff-costs": "Costau staff",
+  "ch.ct600.micro-pl-staff-costs-source":
+    "Mae’r daenlen yn dangos y costau staff fel tair llinell o’r treuliau gweinyddol. Mae’r fformat yn eu dangos fel un llinell, ac mae’r treuliau gweithredol eraill yn eu gadael allan.",
   "ch.ct600.micro-pl-staff-costs-wages-hint":
     "Cyflogau, Yswiriant Gwladol y cyflogwr a chyfraniadau pensiwn. Mae’r llenwi o’ch cofnodion yn rhoi’r cyflogau, cyflogau’r cyfarwyddwyr ac Yswiriant Gwladol y cyflogwr yma.",
   "ch.ct600.micro-pl-tax": "Treth",
   "ch.ct600.micro-pl-tax-hint": "Y Dreth Gorfforaeth a godwyd ar elw’r cyfnod hwn.",
+  "ch.ct600.micro-pl-tax-source":
+    "Mae’r Ffurflen Dreth yn cymryd y Dreth Gorfforaeth sy’n daladwy ar elw’r cyfnod hwn (CorporationTax!K35). Mae “Corporation tax” y cyfrif elw a cholled (PubP&L!F50) yn ychwanegu unrhyw dreth ohiriedig. Mae’r fformat yn ei alw’n “Treth”.",
   "ch.ct600.micro-pl-turnover": "Trosiant",
   "ch.ct600.micro-pl-turnover-hint": "Gwerthiannau nwyddau a gwasanaethau yn y cyfnod, ar ôl gostyngiadau masnach a chyn TAW.",
+  "ch.ct600.micro-pl-turnover-source": "Mae’r daenlen yn galw hwn yn “Sales Turnover”. Mae’r fformat yn ei alw’n “Trosiant”.",
   "ch.ct600.money-hint": "Er enghraifft, £600 neu £1,200",
   "ch.ct600.no": "Na",
   "ch.ct600.non-trading-loan-relationship-credits-hint": "Mae’n dechrau fel llog derbyniadwy’r cyfrifon.",
@@ -1848,6 +1966,8 @@ window.WELSH_TEXT = {
   "ch.ct600.own-corporation-tax": "Treth Gorfforaeth sy’n daladwy",
   "ch.ct600.own-corporation-tax-hint":
     "Eich cyfrifiad eich hun o’r ffigur hwn, fel gwiriad yn unig. Os yw’n wahanol i flwch 440 o fwy na £5, mae’r adolygiad yn stopio ac yn enwi’r ddau ffigur.",
+  "ch.ct600.own-corporation-tax-source":
+    "Cyfrifiad y daenlen ei hun o’r dreth yw “Corporation Tax chargeable” yn CorporationTax!K35. Mae llenwi o’ch cofnodion yn gadael y maes hwn yn wag; teipiwch K35 yma i wirio blwch 440 Submit.",
   "ch.ct600.period": "Y cyfnod y mae’r Ffurflen Dreth yn ei gwmpasu",
   "ch.ct600.period-hint":
     "Mae’r cyfrifon yn cwmpasu’r cyfnod hwn. Mae’n dechrau ar 1 Ebrill 2015 neu ar ôl hynny, yn dod i ben cyn heddiw ac yn para hyd at 18 mis. Mae cyfnod dros 12 mis yn cael ei ffeilio fel dwy Ffurflen Dreth.",
@@ -1865,12 +1985,18 @@ window.WELSH_TEXT = {
   "ch.ct600.pl-interest-payable-hint": "Llog a dalodd y cwmni, fel ar orddrafft banc neu fenthyciad.",
   "ch.ct600.pl-interest-receivable": "Llog derbyniadwy arall ac incwm tebyg",
   "ch.ct600.pl-interest-receivable-hint": "Llog a gafodd y cwmni, fel llog banc.",
+  "ch.ct600.pl-interest-receivable-source":
+    "Mae’r daenlen yn galw hwn yn “Other Income”; y llog a gafwyd ydyw. Mae’r fformat yn ei alw’n “Llog derbyniadwy arall ac incwm tebyg”. Mae Submit yn ei gyfrifo fel yr elw cyn treth (F49) llai’r elw gweithredol, sy’n rhoi F48.",
   "ch.ct600.pl-other-operating-income": "Incwm gweithredol arall",
   "ch.ct600.pl-other-operating-income-hint": "Incwm y busnes nad yw’n werthiannau, fel grantiau. Gyda’r trosiant, mae’n rhoi blwch 145.",
   "ch.ct600.pl-tax": "Treth ar elw neu golled",
   "ch.ct600.pl-tax-hint": "Y Dreth Gorfforaeth a godwyd ar elw’r cyfnod hwn, fel yn y cyfrifon.",
+  "ch.ct600.pl-tax-source":
+    "Mae’r Ffurflen Dreth yn cymryd y Dreth Gorfforaeth sy’n daladwy ar elw’r cyfnod hwn (CorporationTax!K35). Mae “Corporation tax” y cyfrif elw a cholled (PubP&L!F50) yn ychwanegu unrhyw dreth ohiriedig. Mae’r fformat yn ei alw’n “Treth ar elw neu golled”.",
   "ch.ct600.pl-turnover": "Trosiant",
   "ch.ct600.pl-turnover-hint": "Gwerthiannau nwyddau a gwasanaethau yn y cyfnod, ar ôl gostyngiadau masnach a chyn TAW.",
+  "ch.ct600.pl-turnover-source":
+    "Mae’r daenlen yn galw hwn yn “Sales Turnover”, ac mae’n cynnwys grantiau buddsoddi a gafwyd (F8). Mae’r fformat yn ei alw’n “Trosiant”.",
   "ch.ct600.principal-activity": "Prif weithgarwch",
   "ch.ct600.principal-activity-hint": "Beth mae’r cwmni’n ei wneud, mewn ychydig eiriau.",
   "ch.ct600.prior-period-chargeable-profits": "Elw trethadwy’r cyfnod blaenorol (blwch 315 ar ei Ffurflen Dreth)",
@@ -1969,13 +2095,19 @@ window.WELSH_TEXT = {
     "Mae gan y cwmni hawl i eithriad rhag archwiliad o dan adran 477 o Ddeddf Cwmnïau 2006 sy’n ymwneud â chwmnïau bach.",
   "ch.ct600.statement-section477-exemption-hint":
     "Y datganiad y mae cwmni bach yn ei wneud ar ei fantolen pan fydd yn manteisio ar yr esemptiad rhag archwiliad.",
+  "ch.ct600.statement-section477-exemption-source":
+    "Mae’r daenlen yn dweud bod gan y cwmni hawl (“was entitled”) i’r eithriad “for year end” a’i ddyddiad. Mae’r datganiad ar y cyfrifon yn dweud bod ganddo hawl nawr (“is entitled”).",
   "ch.ct600.statement-small-companies-regime":
     "Paratowyd y cyfrifon hyn yn unol â’r darpariaethau sy’n berthnasol i gwmnïau sy’n ddarostyngedig i’r drefn cwmnïau bach.",
   "ch.ct600.statement-small-companies-regime-hint": "Y datganiad sydd ar gyfrifon cwmni bach uwchben llofnod y cyfarwyddwr.",
+  "ch.ct600.statement-small-companies-regime-source":
+    "Mae datganiad (e) y daenlen yn dweud “special provisions of the Companies Act relating to small companies”. Mae adran 414(3)(b) yn gofyn am y geiriau yn label Submit. Mae datganiad (d) y daenlen yn defnyddio’r geiriau hynny ar gyfer y cyfrifon fel y’u cyflwynwyd.",
   "ch.ct600.tax-already-paid-hint": "Er enghraifft, £600 neu £193.54. Dim mwy na’r dreth sy’n daladwy ym mlwch 525.",
   "ch.ct600.this-year": "eleni",
   "ch.ct600.trade-name": "Enw’r fasnach",
   "ch.ct600.trade-name-hint": "Enw’r fasnach, a ddangosir yn y cyfrifiannau. Mae’n dechrau fel y prif weithgarwch.",
+  "ch.ct600.trade-name-source":
+    "Mae’r daenlen yn cadw’r prif weithgarwch, ac mae Submit yn dechrau enw’r fasnach ohono. Newidiwch ef pan fydd gan y fasnach enw arall.",
   "ch.ct600.trading-losses-brought-forward": "Colledion masnachu a ddygwyd ymlaen",
   "ch.ct600.trading-losses-brought-forward-hint":
     "Y colledion sydd ar gael. Blwch 160 yw’r rhan a osodir yn erbyn elw masnachu; mae’r gweddill yn cael ei gario ymlaen.",

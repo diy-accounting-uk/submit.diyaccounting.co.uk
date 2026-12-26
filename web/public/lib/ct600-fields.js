@@ -63,8 +63,10 @@ export const CT600_BOX_ROWS = [
     source: {
       thisYear: sheetCell("OpenAccounts!E2"),
       workbookLabel: "Company Name (including Limited)",
-      differenceNote:
-        'The spreadsheet asks for the company name including "Limited". It is the same name. Submit takes it from the company lookup.',
+      differenceNote: siteText(
+        "ch.ct600.box-1-source",
+        "The spreadsheet asks for the company name including “Limited”. It is the same name. Submit takes it from the company lookup.",
+      ),
     },
   },
   {
@@ -87,8 +89,10 @@ export const CT600_BOX_ROWS = [
       thisYear: sheetCell("OpenAccounts!O3"),
       labelCell: sheetCell("OpenAccounts!O2"),
       workbookLabel: "Tax Reference per CT603 Notice",
-      differenceNote:
-        'The spreadsheet calls this the "Tax Reference per CT603 Notice". It is the company\'s 10-digit Unique Taxpayer Reference. The fill from your records leaves it empty; type it.',
+      differenceNote: siteText(
+        "ch.ct600.box-3-source",
+        "The spreadsheet calls this the “Tax Reference per CT603 Notice”. It is the company's 10-digit Unique Taxpayer Reference. The fill from your records leaves it empty; type it.",
+      ),
     },
   },
   {
@@ -157,8 +161,10 @@ export const CT600_BOX_ROWS = [
     source: {
       thisYear: sheetCell("CT600!AK66"),
       workbookLabel: "Total turnover from trade or profession",
-      differenceNote:
-        'The spreadsheet\'s box 1 says "trade or profession". HMRC\'s box 145 is "Total turnover from trade". Enter the same figure.',
+      differenceNote: siteText(
+        "ch.ct600.box-145-source",
+        "The spreadsheet's box 1 says “trade or profession”. HMRC's box 145 is “Total turnover from trade”. Enter the same figure.",
+      ),
     },
   },
   {
@@ -171,8 +177,10 @@ export const CT600_BOX_ROWS = [
     source: {
       thisYear: sheetCell("CT600!Z70"),
       workbookLabel: "Trading and professional profits",
-      differenceNote:
-        'The spreadsheet\'s box 3, "Trading and professional profits", is HMRC\'s box 155, "Trading profits". Submit works box 155 out from the computation.',
+      differenceNote: siteText(
+        "ch.ct600.box-155-source",
+        "The spreadsheet's box 3, “Trading and professional profits”, is HMRC's box 155, “Trading profits”. Submit works box 155 out from the computation.",
+      ),
     },
   },
   {
@@ -185,8 +193,10 @@ export const CT600_BOX_ROWS = [
     source: {
       thisYear: sheetCell("CT600!Z72"),
       workbookLabel: "Trading losses brought forward claimed against profits",
-      differenceNote:
-        'The spreadsheet\'s box 4, "Trading losses brought forward claimed against profits", is HMRC\'s box 160. Its figure is OpenAccounts!Q5, "Loss brought forward".',
+      differenceNote: siteText(
+        "ch.ct600.box-160-source",
+        "The spreadsheet's box 4, “Trading losses brought forward claimed against profits”, is HMRC's box 160. Its figure is OpenAccounts!Q5, “Loss brought forward”.",
+      ),
     },
   },
   {
@@ -199,8 +209,10 @@ export const CT600_BOX_ROWS = [
     source: {
       thisYear: sheetCell("CT600!Z98"),
       workbookLabel: "Trading losses of this or a later accounting period",
-      differenceNote:
+      differenceNote: siteText(
+        "ch.ct600.box-275-source",
         "The spreadsheet's box 30 sets a trading loss against bank interest by itself. The fill from your records puts 0 in Submit's box 275. Enter the spreadsheet's figure when the company makes this claim.",
+      ),
     },
   },
   {
@@ -240,8 +252,10 @@ export const CT600_BOX_ROWS = [
     source: {
       thisYear: sheetCell("MnthP&L!B37"),
       workbookLabel: "Charitable Donations",
-      differenceNote:
-        'The spreadsheet calls this "Charitable Donations". HMRC\'s box 305 is "Qualifying donations"; only donations that qualify go here.',
+      differenceNote: siteText(
+        "ch.ct600.box-305-source",
+        "The spreadsheet calls this “Charitable Donations”. HMRC's box 305 is “Qualifying donations”; only donations that qualify go here.",
+      ),
     },
   },
   {
@@ -255,8 +269,10 @@ export const CT600_BOX_ROWS = [
       thisYear: sheetCell("CT600!Q206"),
       labelCell: sheetCell("CT600!D205"),
       workbookLabel: "Trading losses Case 1",
-      differenceNote:
-        "The spreadsheet's box 122, \"Trading losses Case 1\", is HMRC's box 780. Submit works box 780 out from the computation.",
+      differenceNote: siteText(
+        "ch.ct600.box-780-source",
+        "The spreadsheet's box 122, “Trading losses Case 1”, is HMRC's box 780. Submit works box 780 out from the computation.",
+      ),
     },
   },
   {
@@ -277,7 +293,10 @@ export const CT600_BOX_ROWS = [
     source: {
       thisYear: sheetCell("CT600!AJ74"),
       workbookLabel: "Net trading and professional profits",
-      differenceNote: "The spreadsheet's box 5, \"Net trading and professional profits\", is HMRC's box 165.",
+      differenceNote: siteText(
+        "ch.ct600.box-165-source",
+        "The spreadsheet's box 5, “Net trading and professional profits”, is HMRC's box 165.",
+      ),
     },
   },
   {
@@ -290,8 +309,10 @@ export const CT600_BOX_ROWS = [
     source: {
       thisYear: sheetCell("CorporationTax!K24"),
       workbookLabel: "Add gross bank interest received",
-      differenceNote:
-        'The spreadsheet calls this "Add gross bank interest received". HMRC\'s box 170 also takes other interest and profits from non-trading loan relationships.',
+      differenceNote: siteText(
+        "ch.ct600.box-170-source",
+        "The spreadsheet calls this “Add gross bank interest received”. HMRC's box 170 also takes other interest and profits from non-trading loan relationships.",
+      ),
     },
   },
   {
@@ -338,7 +359,10 @@ export const CT600_BOX_ROWS = [
     source: {
       thisYear: sheetCell("CT600!Y118"),
       workbookLabel: "Associated companies in the first financial year",
-      differenceNote: 'The spreadsheet\'s boxes 40 and 41 leave out "Number of". Submit files the number you type for box 326 in both.',
+      differenceNote: siteText(
+        "ch.ct600.box-327-source",
+        "The spreadsheet's boxes 40 and 41 leave out “Number of”. Submit files the number you type for box 326 in both.",
+      ),
     },
   },
   {
@@ -351,7 +375,10 @@ export const CT600_BOX_ROWS = [
     source: {
       thisYear: sheetCell("CT600!Y120"),
       workbookLabel: "Associated companies in the second financial year",
-      differenceNote: 'The spreadsheet\'s boxes 40 and 41 leave out "Number of". Submit files the number you type for box 326 in both.',
+      differenceNote: siteText(
+        "ch.ct600.box-328-source",
+        "The spreadsheet's boxes 40 and 41 leave out “Number of”. Submit files the number you type for box 326 in both.",
+      ),
     },
   },
   {
@@ -367,8 +394,10 @@ export const CT600_BOX_ROWS = [
     source: {
       thisYear: sheetCell("CT600!AI122"),
       workbookLabel: "Put an 'X' in box 22 if the company claims to be charged at the starting rate…",
-      differenceNote:
+      differenceNote: siteText(
+        "ch.ct600.box-329-source",
         "The spreadsheet's box 42 asks about the starting rate and the small companies' rate. HMRC's box 329 asks about the small profit rate or marginal relief. Submit ticks box 329 by itself.",
+      ),
     },
   },
   {
@@ -462,7 +491,10 @@ export const CT600_BOX_ROWS = [
     source: {
       thisYear: sheetCell("CT600!Y133"),
       workbookLabel: "Marginal rate relief",
-      differenceNote: 'The spreadsheet calls this "Marginal rate relief". HMRC calls it "Marginal relief".',
+      differenceNote: siteText(
+        "ch.ct600.box-435-source",
+        "The spreadsheet calls this “Marginal rate relief”. HMRC calls it “Marginal relief”.",
+      ),
     },
   },
   {
@@ -475,8 +507,10 @@ export const CT600_BOX_ROWS = [
     source: {
       thisYear: sheetCell("CT600!Y135"),
       workbookLabel: "Corporation tax net of marginal rate relief",
-      differenceNote:
-        'The spreadsheet\'s box 65, "Corporation tax net of marginal rate relief", is HMRC\'s box 440, "Corporation Tax chargeable".',
+      differenceNote: siteText(
+        "ch.ct600.box-440-source",
+        "The spreadsheet's box 65, “Corporation tax net of marginal rate relief”, is HMRC's box 440, “Corporation Tax chargeable”.",
+      ),
     },
   },
   {
@@ -489,8 +523,10 @@ export const CT600_BOX_ROWS = [
     source: {
       thisYear: sheetCell("CT600!AJ145"),
       workbookLabel: "Corporation tax chargeable",
-      differenceNote:
-        'The spreadsheet\'s box 70 is called "Corporation tax chargeable", but it is HMRC\'s box 475, "Net Corporation Tax liability". HMRC\'s "Corporation Tax chargeable" is box 440.',
+      differenceNote: siteText(
+        "ch.ct600.box-475-source",
+        "The spreadsheet's box 70 is called “Corporation tax chargeable”, but it is HMRC's box 475, “Net Corporation Tax liability”. HMRC's “Corporation Tax chargeable” is box 440.",
+      ),
     },
   },
   {
@@ -519,8 +555,10 @@ export const CT600_BOX_ROWS = [
     source: {
       thisYear: sheetCell("CT600!AJ145"),
       workbookLabel: "Corporation tax chargeable",
-      differenceNote:
-        "The spreadsheet's box 70 also gives HMRC's box 510, \"Tax chargeable\", when there is no tax on loans to participators.",
+      differenceNote: siteText(
+        "ch.ct600.box-510-source",
+        "The spreadsheet's box 70 also gives HMRC's box 510, “Tax chargeable”, when there is no tax on loans to participators.",
+      ),
     },
   },
   {
@@ -533,8 +571,10 @@ export const CT600_BOX_ROWS = [
     source: {
       thisYear: sheetCell("CorporationTax!K37"),
       workbookLabel: "Deduct Income tax deducted from gross bank interest",
-      differenceNote:
-        'The spreadsheet calls this "Deduct Income tax deducted from gross bank interest". HMRC\'s box 515 takes Income Tax deducted from any gross income in the profits.',
+      differenceNote: siteText(
+        "ch.ct600.box-515-source",
+        "The spreadsheet calls this “Deduct Income tax deducted from gross bank interest”. HMRC's box 515 takes Income Tax deducted from any gross income in the profits.",
+      ),
     },
   },
   {
@@ -550,8 +590,10 @@ export const CT600_BOX_ROWS = [
     source: {
       thisYear: sheetCell("CT600!AJ159"),
       workbookLabel: "Tax payable - this is your self-assessment of tax payable",
-      differenceNote:
-        "The spreadsheet's box 86, \"Tax payable - this is your self-assessment of tax payable\", gives HMRC's boxes 525 and 528.",
+      differenceNote: siteText(
+        "ch.ct600.box-525-source",
+        "The spreadsheet's box 86, “Tax payable - this is your self-assessment of tax payable”, gives HMRC's boxes 525 and 528.",
+      ),
     },
   },
   {
@@ -564,8 +606,10 @@ export const CT600_BOX_ROWS = [
     source: {
       thisYear: sheetCell("CT600!AJ159"),
       workbookLabel: "Tax payable - this is your self-assessment of tax payable",
-      differenceNote:
-        "The spreadsheet's box 86, \"Tax payable - this is your self-assessment of tax payable\", gives HMRC's boxes 525 and 528.",
+      differenceNote: siteText(
+        "ch.ct600.box-528-source",
+        "The spreadsheet's box 86, “Tax payable - this is your self-assessment of tax payable”, gives HMRC's boxes 525 and 528.",
+      ),
     },
   },
   {
@@ -596,7 +640,10 @@ export const CT600_BOX_ROWS = [
     source: {
       thisYear: sheetCell("CorporationTax!K29"),
       workbookLabel: "Add franked investment income (exempt distributions received)",
-      differenceNote: 'The spreadsheet calls this "Add franked investment income (exempt distributions received)". It is HMRC\'s box 620.',
+      differenceNote: siteText(
+        "ch.ct600.box-620-source",
+        "The spreadsheet calls this “Add franked investment income (exempt distributions received)”. It is HMRC's box 620.",
+      ),
     },
   },
   {
@@ -609,7 +656,10 @@ export const CT600_BOX_ROWS = [
     source: {
       thisYear: sheetCell("CorporationTax!I15"),
       workbookLabel: "Annual Investment Allowances plant & equipment bought",
-      differenceNote: 'The spreadsheet calls this "Annual Investment Allowances plant & equipment bought". It is HMRC\'s box 690.',
+      differenceNote: siteText(
+        "ch.ct600.box-690-source",
+        "The spreadsheet calls this “Annual Investment Allowances plant & equipment bought”. It is HMRC's box 690.",
+      ),
     },
   },
   {
@@ -623,8 +673,10 @@ export const CT600_BOX_ROWS = [
     source: {
       thisYear: sheetCell("CorporationTax!I16+I17"),
       workbookLabel: "Writing Down Allowance cars bought between; … assets purchased prior to",
-      differenceNote:
+      differenceNote: siteText(
+        "ch.ct600.box-705-source",
         "The spreadsheet splits the writing down allowance into cars (I16) and assets bought before the period (I17). HMRC's box 705 takes both, and a balancing allowance in I18 when I18 is above 0.",
+      ),
     },
   },
   {
@@ -637,8 +689,10 @@ export const CT600_BOX_ROWS = [
     source: {
       thisYear: sheetCell("CorporationTax!I18"),
       workbookLabel: "Balancing charges on assets disposed of between",
-      differenceNote:
+      differenceNote: siteText(
+        "ch.ct600.box-710-source",
         "The spreadsheet's I18 is a balancing charge when it is below 0. HMRC's box 710 takes that charge as a positive figure.",
+      ),
     },
   },
   {
@@ -711,8 +765,10 @@ export const CT600_BOX_ROWS = [
     source: {
       thisYear: sheetCell("CT600!AL194"),
       workbookLabel: "Expenditure on machinery and plant on which first year allowance is claimed",
-      differenceNote:
-        "The spreadsheet's box 118 adds \"Expenditure on\". The fill from your records puts 0 in Submit's box 760. Enter the spreadsheet's figure.",
+      differenceNote: siteText(
+        "ch.ct600.box-760-source",
+        "The spreadsheet's box 118 adds “Expenditure on”. The fill from your records puts 0 in Submit's box 760. Enter the spreadsheet's figure.",
+      ),
     },
   },
   {
@@ -741,8 +797,10 @@ export const CT600_BOX_ROWS = [
     source: {
       thisYear: sheetCell("OpenAccounts!E5"),
       workbookLabel: "First Director's Name",
-      differenceNote:
-        "The spreadsheet calls this \"First Director's Name\". HMRC's box 975 is the name of the person who makes the declaration.",
+      differenceNote: siteText(
+        "ch.ct600.box-975-source",
+        "The spreadsheet calls this “First Director's Name”. HMRC's box 975 is the name of the person who makes the declaration.",
+      ),
     },
   },
   {
@@ -952,8 +1010,10 @@ export const CT600_FORM_FIELDS = [
     source: {
       thisYear: sheetCell("OpenAccounts!E8"),
       workbookLabel: "The principal activity of the company is",
-      differenceNote:
+      differenceNote: siteText(
+        "ch.ct600.trade-name-source",
         "The spreadsheet holds the principal activity, and Submit starts the trade name from it. Change it when the trade has another name.",
+      ),
     },
   },
   {
@@ -987,7 +1047,10 @@ export const CT600_FORM_FIELDS = [
     source: {
       thisYear: sheetCell("CorporationTax!I7"),
       workbookLabel: "Add back goodwill written off",
-      differenceNote: "The spreadsheet adds back only goodwill written off. Add any other amortisation to the spreadsheet's figure.",
+      differenceNote: siteText(
+        "ch.ct600.amortisation-source",
+        "The spreadsheet adds back only goodwill written off. Add any other amortisation to the spreadsheet's figure.",
+      ),
     },
   },
   {
@@ -1267,8 +1330,10 @@ export const CT600_FORM_FIELDS = [
     source: {
       thisYear: sheetCell("CorporationTax!K35"),
       workbookLabel: "Corporation Tax chargeable",
-      differenceNote:
-        "The spreadsheet's own working of the tax is \"Corporation Tax chargeable\" in CorporationTax!K35. The fill from your records leaves this field empty; type K35 here to check Submit's box 440.",
+      differenceNote: siteText(
+        "ch.ct600.own-corporation-tax-source",
+        "The spreadsheet's own working of the tax is “Corporation Tax chargeable” in CorporationTax!K35. The fill from your records leaves this field empty; type K35 here to check Submit's box 440.",
+      ),
     },
   },
   {
@@ -1290,8 +1355,10 @@ export const CT600_FORM_FIELDS = [
     source: {
       thisYear: sheetCell("PubBalSht!E29"),
       workbookLabel: "Directors Loan Account",
-      differenceNote:
+      differenceNote: siteText(
+        "ch.ct600.loans-made-source",
         "The spreadsheet shows the director's loan account; a figure below 0 means the director owes the company. When the director owes more at the end than at the start (OpenAccounts!E30), a book answers Yes and fills one loan row.",
+      ),
     },
   },
   {
@@ -1376,8 +1443,10 @@ export const DONATIONS_PAID_FIELD = {
   source: {
     thisYear: sheetCell("MnthP&L!B37"),
     workbookLabel: "Charitable Donations",
-    differenceNote:
-      'The spreadsheet shows "Charitable Donations" for the whole period of account. Enter the qualifying donations paid in each accounting period.',
+    differenceNote: siteText(
+      "ch.ct600.donations-paid-source",
+      "The spreadsheet shows “Charitable Donations” for the whole period of account. Enter the qualifying donations paid in each accounting period.",
+    ),
   },
 };
 
@@ -1397,8 +1466,10 @@ export const STATEMENT_FIELDS = [
     source: {
       thisYear: sheetCell("PubBalSht!C41"),
       workbookLabel: "the company was entitled to exemption from audit under section 477 …",
-      differenceNote:
-        'The spreadsheet says the company "was entitled" to the exemption "for year end" and its date. The statement on the accounts says it "is entitled".',
+      differenceNote: siteText(
+        "ch.ct600.statement-section477-exemption-source",
+        "The spreadsheet says the company “was entitled” to the exemption “for year end” and its date. The statement on the accounts says it “is entitled”.",
+      ),
     },
   },
   {
@@ -1445,8 +1516,10 @@ export const STATEMENT_FIELDS = [
       thisYear: sheetCell("PubBalSht!A52"),
       workbookLabel:
         "e) The accounts have been prepared in accordance with the special provisions of the Companies Act relating to small …",
-      differenceNote:
-        "The spreadsheet's statement (e) says \"special provisions of the Companies Act relating to small companies\". Section 414(3)(b) asks for the words in Submit's label. The spreadsheet's statement (d) uses those words for the accounts as delivered.",
+      differenceNote: siteText(
+        "ch.ct600.statement-small-companies-regime-source",
+        "The spreadsheet's statement (e) says “special provisions of the Companies Act relating to small companies”. Section 414(3)(b) asks for the words in Submit's label. The spreadsheet's statement (d) uses those words for the accounts as delivered.",
+      ),
     },
   },
 ];
@@ -1525,7 +1598,10 @@ export const MICRO_PROFIT_AND_LOSS_FIELDS = [
       thisYear: sheetCell("PubP&L!F9"),
       lastYear: sheetCell("PubP&L!B9"),
       workbookLabel: "Sales Turnover",
-      differenceNote: 'The spreadsheet calls this "Sales Turnover". The format calls it "Turnover".',
+      differenceNote: siteText(
+        "ch.ct600.micro-pl-turnover-source",
+        "The spreadsheet calls this “Sales Turnover”. The format calls it “Turnover”.",
+      ),
     },
   },
   {
@@ -1549,7 +1625,10 @@ export const MICRO_PROFIT_AND_LOSS_FIELDS = [
       thisYear: sheetCell("PubP&L!F16"),
       lastYear: sheetCell("PubP&L!B16"),
       workbookLabel: "Cost of Sales",
-      differenceNote: 'The spreadsheet calls this "Cost of Sales". The format calls it "Cost of raw materials and consumables".',
+      differenceNote: siteText(
+        "ch.ct600.micro-pl-raw-materials-source",
+        "The spreadsheet calls this “Cost of Sales”. The format calls it “Cost of raw materials and consumables”.",
+      ),
     },
   },
   {
@@ -1564,8 +1643,10 @@ export const MICRO_PROFIT_AND_LOSS_FIELDS = [
     source: {
       thisYear: sheetCell("MnthP&L!B18+B19+B20"),
       workbookLabel: "Wages and Salaries; Directors Wages; Employers National Insurance",
-      differenceNote:
+      differenceNote: siteText(
+        "ch.ct600.micro-pl-staff-costs-source",
         "The spreadsheet shows the staff costs as three lines of the administrative expenses. The format shows them as one line, and other charges leaves them out.",
+      ),
     },
   },
   {
@@ -1578,8 +1659,10 @@ export const MICRO_PROFIT_AND_LOSS_FIELDS = [
       thisYear: sheetCell("PubP&L!E43"),
       lastYear: sheetCell("PubP&L!A43"),
       workbookLabel: "Depreciation",
-      differenceNote:
-        'The spreadsheet\'s "Depreciation" (E43) is the figure Submit reads through CorporationTax!I8. A loss on disposal of assets (E42) stays in other charges.',
+      differenceNote: siteText(
+        "ch.ct600.micro-pl-depreciation-source",
+        "The spreadsheet's “Depreciation” (E43) is the figure Submit reads through CorporationTax!I8. A loss on disposal of assets (E42) stays in other charges.",
+      ),
     },
   },
   {
@@ -1594,8 +1677,10 @@ export const MICRO_PROFIT_AND_LOSS_FIELDS = [
     source: {
       thisYear: sheetCell("PubP&L!F44-E43-Financialaccounts.xlsx!MnthP&L!B18-B19-B20"),
       workbookLabel: "Administrative Expenses; Depreciation; Wages and Salaries; Directors Wages; Employers National Insurance",
-      differenceNote:
-        "The format's \"Other charges\" is the spreadsheet's administrative expenses, less the depreciation and the staff costs.",
+      differenceNote: siteText(
+        "ch.ct600.micro-pl-other-charges-source",
+        "The format's “Other charges” is the spreadsheet's administrative expenses, less the depreciation and the staff costs.",
+      ),
     },
   },
   {
@@ -1608,8 +1693,10 @@ export const MICRO_PROFIT_AND_LOSS_FIELDS = [
       thisYear: sheetCell("CorporationTax!K35"),
       lastYear: sheetCell("PubP&L!B50"),
       workbookLabel: "Corporation Tax chargeable",
-      differenceNote:
-        'The return takes the Corporation Tax chargeable on this period\'s profit (CorporationTax!K35). The profit and loss account\'s "Corporation tax" (PubP&L!F50) adds any deferred tax. The format calls it "Tax".',
+      differenceNote: siteText(
+        "ch.ct600.micro-pl-tax-source",
+        "The return takes the Corporation Tax chargeable on this period's profit (CorporationTax!K35). The profit and loss account's “Corporation tax” (PubP&L!F50) adds any deferred tax. The format calls it “Tax”.",
+      ),
     },
   },
 ];
@@ -1639,8 +1726,10 @@ export const MICRO_BALANCE_SHEET_FIELDS = [
       thisYear: sheetCell("PubBalSht!E13"),
       lastYear: sheetCell("PubBalSht!A13"),
       workbookLabel: "Current Assets",
-      differenceNote:
+      differenceNote: siteText(
+        "ch.ct600.micro-bs-current-assets-source",
         "Submit adds the director's loan account to the spreadsheet's figure when the director owes the company (E29 below 0).",
+      ),
     },
   },
   {
@@ -1653,8 +1742,10 @@ export const MICRO_BALANCE_SHEET_FIELDS = [
       thisYear: sheetCell("PubBalSht!E20"),
       lastYear: sheetCell("PubBalSht!A20"),
       workbookLabel: "Current Liabilities",
-      differenceNote:
-        'The spreadsheet calls this "Current Liabilities". The format calls it "Creditors: amounts falling due within one year".',
+      differenceNote: siteText(
+        "ch.ct600.micro-bs-creditors-within-one-year-source",
+        "The spreadsheet calls this “Current Liabilities”. The format calls it “Creditors: amounts falling due within one year”.",
+      ),
     },
   },
   {
@@ -1671,8 +1762,10 @@ export const MICRO_BALANCE_SHEET_FIELDS = [
       lastYear: sheetCell("PubBalSht!B31"),
       labelCell: sheetCell("PubBalSht!C30"),
       workbookLabel: "Creditors (falling due after more than one year)",
-      differenceNote:
+      differenceNote: siteText(
+        "ch.ct600.micro-bs-creditors-after-one-year-source",
         "The spreadsheet's F31 adds the director's loan account (E29) to the creditors due after more than one year (E30). When the director owes the company, Submit moves that amount to debtors.",
+      ),
     },
   },
   {
@@ -1703,8 +1796,10 @@ export const MICRO_BALANCE_SHEET_FIELDS = [
       thisYear: sheetCell("PubBalSht!F37+F38"),
       lastYear: sheetCell("PubBalSht!B37+B38"),
       workbookLabel: "Retained Profit and Loss account; Capital Reserves",
-      differenceNote:
-        'The spreadsheet shows "Retained Profit and Loss account" and "Capital Reserves". The format calls the reserve "Profit and loss account". Submit takes shareholders\' funds (F39) less share capital, which is F37 and F38.',
+      differenceNote: siteText(
+        "ch.ct600.micro-bs-profit-and-loss-account-source",
+        "The spreadsheet shows “Retained Profit and Loss account” and “Capital Reserves”. The format calls the reserve “Profit and loss account”. Submit takes shareholders' funds (F39) less share capital, which is F37 and F38.",
+      ),
     },
   },
 ];
@@ -1726,8 +1821,10 @@ export const PROFIT_AND_LOSS_FIELDS = [
       thisYear: sheetCell("PubP&L!F9"),
       lastYear: sheetCell("PubP&L!B9"),
       workbookLabel: "Sales Turnover",
-      differenceNote:
-        'The spreadsheet calls this "Sales Turnover", and it includes investment grants received (F8). The format calls it "Turnover".',
+      differenceNote: siteText(
+        "ch.ct600.pl-turnover-source",
+        "The spreadsheet calls this “Sales Turnover”, and it includes investment grants received (F8). The format calls it “Turnover”.",
+      ),
     },
   },
   {
@@ -1790,8 +1887,10 @@ export const PROFIT_AND_LOSS_FIELDS = [
       thisYear: sheetCell("PubP&L!F48"),
       lastYear: sheetCell("PubP&L!B48"),
       workbookLabel: "Other Income",
-      differenceNote:
-        'The spreadsheet calls this "Other Income"; it is the interest received. The format calls it "Other interest receivable and similar income". Submit works it out as profit before tax (F49) less the operating profit, which gives F48.',
+      differenceNote: siteText(
+        "ch.ct600.pl-interest-receivable-source",
+        "The spreadsheet calls this “Other Income”; it is the interest received. The format calls it “Other interest receivable and similar income”. Submit works it out as profit before tax (F49) less the operating profit, which gives F48.",
+      ),
     },
   },
   {
@@ -1811,8 +1910,10 @@ export const PROFIT_AND_LOSS_FIELDS = [
       thisYear: sheetCell("CorporationTax!K35"),
       lastYear: sheetCell("PubP&L!B50"),
       workbookLabel: "Corporation Tax chargeable",
-      differenceNote:
-        'The return takes the Corporation Tax chargeable on this period\'s profit (CorporationTax!K35). The profit and loss account\'s "Corporation tax" (PubP&L!F50) adds any deferred tax. The format calls it "Tax on profit or loss".',
+      differenceNote: siteText(
+        "ch.ct600.pl-tax-source",
+        "The return takes the Corporation Tax chargeable on this period's profit (CorporationTax!K35). The profit and loss account's “Corporation tax” (PubP&L!F50) adds any deferred tax. The format calls it “Tax on profit or loss”.",
+      ),
     },
   },
 ];
@@ -1842,7 +1943,7 @@ export const BALANCE_SHEET_FIELDS = [
       thisYear: sheetCell("PubBalSht!E10"),
       lastYear: sheetCell("PubBalSht!A10"),
       workbookLabel: "Stock at cost",
-      differenceNote: 'The spreadsheet calls this "Stock at cost". The format calls it "Stocks".',
+      differenceNote: siteText("ch.ct600.bs-stocks-source", "The spreadsheet calls this “Stock at cost”. The format calls it “Stocks”."),
     },
   },
   {
@@ -1855,8 +1956,10 @@ export const BALANCE_SHEET_FIELDS = [
       thisYear: sheetCell("PubBalSht!E11"),
       lastYear: sheetCell("PubBalSht!A11"),
       workbookLabel: "Trade Debtors",
-      differenceNote:
-        'The spreadsheet shows "Trade Debtors" only. Submit adds the director\'s loan account when the director owes the company (E29 below 0), because the format\'s "Debtors" includes it.',
+      differenceNote: siteText(
+        "ch.ct600.bs-debtors-source",
+        "The spreadsheet shows “Trade Debtors” only. Submit adds the director's loan account when the director owes the company (E29 below 0), because the format's “Debtors” includes it.",
+      ),
     },
   },
   {
@@ -1872,8 +1975,10 @@ export const BALANCE_SHEET_FIELDS = [
       thisYear: sheetCell("PubBalSht!E29"),
       lastYear: sheetCell("PubBalSht!A29"),
       workbookLabel: "Directors Loan Account",
-      differenceNote:
+      differenceNote: siteText(
+        "ch.ct600.bs-amounts-owed-by-directors-source",
         "The spreadsheet shows the director's loan account; a figure below 0 is owed by the director. Section 413 calls this an advance or credit to a director. Submit fills the amount owed, with the sign turned.",
+      ),
     },
   },
   {
@@ -1897,7 +2002,10 @@ export const BALANCE_SHEET_FIELDS = [
       thisYear: sheetCell("PubBalSht!E19"),
       lastYear: sheetCell("PubBalSht!A19"),
       workbookLabel: "Bank Overdraft",
-      differenceNote: 'The spreadsheet calls this "Bank Overdraft". The format calls it "Bank loans and overdrafts".',
+      differenceNote: siteText(
+        "ch.ct600.bs-bank-loans-overdrafts-source",
+        "The spreadsheet calls this “Bank Overdraft”. The format calls it “Bank loans and overdrafts”.",
+      ),
     },
   },
   {
@@ -1910,8 +2018,10 @@ export const BALANCE_SHEET_FIELDS = [
       thisYear: sheetCell("PubBalSht!E16"),
       lastYear: sheetCell("PubBalSht!A16"),
       workbookLabel: "Trade Creditors",
-      differenceNote:
-        "The spreadsheet's \"Trade Creditors\" also holds net wages, wage deductions and dividends due. The fill from your records puts 0 in Submit's other creditors this year; move those amounts to other creditors if the company shows them apart.",
+      differenceNote: siteText(
+        "ch.ct600.bs-trade-creditors-source",
+        "The spreadsheet's “Trade Creditors” also holds net wages, wage deductions and dividends due. The fill from your records puts 0 in Submit's other creditors this year; move those amounts to other creditors if the company shows them apart.",
+      ),
     },
   },
   {
@@ -1957,8 +2067,10 @@ export const BALANCE_SHEET_FIELDS = [
       lastYear: sheetCell("PubBalSht!B31"),
       labelCell: sheetCell("PubBalSht!C30"),
       workbookLabel: "Creditors (falling due after more than one year)",
-      differenceNote:
+      differenceNote: siteText(
+        "ch.ct600.bs-creditors-after-one-year-source",
         "The spreadsheet's F31 adds the director's loan account (E29) to the creditors due after more than one year (E30). When the director owes the company, Submit moves that amount to debtors.",
+      ),
     },
   },
   {
@@ -1993,8 +2105,10 @@ export const BALANCE_SHEET_FIELDS = [
       thisYear: sheetCell("PubBalSht!F37+F38"),
       lastYear: sheetCell("PubBalSht!B37+B38"),
       workbookLabel: "Retained Profit and Loss account; Capital Reserves",
-      differenceNote:
-        'The spreadsheet shows "Retained Profit and Loss account" and "Capital Reserves". The format calls the reserve "Profit and loss account". Submit takes shareholders\' funds (F39) less share capital, which is F37 and F38.',
+      differenceNote: siteText(
+        "ch.ct600.bs-profit-and-loss-account-source",
+        "The spreadsheet shows “Retained Profit and Loss account” and “Capital Reserves”. The format calls the reserve “Profit and loss account”. Submit takes shareholders' funds (F39) less share capital, which is F37 and F38.",
+      ),
     },
   },
 ];
@@ -2046,7 +2160,10 @@ export const FIXED_ASSET_FIELDS = [
     source: {
       labelCell: sheetCell("PubNotes!A7"),
       workbookLabel: "Original Cost",
-      differenceNote: 'The spreadsheet heads the rows "Original Cost" and shows the start date in A8. Enter row 8.',
+      differenceNote: siteText(
+        "ch.ct600.asset-cost-at-start-source",
+        "The spreadsheet heads the rows “Original Cost” and shows the start date in A8. Enter row 8.",
+      ),
       row: 8,
     },
   },
@@ -2058,7 +2175,10 @@ export const FIXED_ASSET_FIELDS = [
     termSource: regulationsParagraph(48),
     source: {
       workbookLabel: "Additions",
-      differenceNote: 'The spreadsheet and Submit say "Additions". The Regulations call them acquisitions.',
+      differenceNote: siteText(
+        "ch.ct600.asset-additions-source",
+        "The spreadsheet and Submit say “Additions”. The Regulations call them acquisitions.",
+      ),
       row: 9,
     },
   },
@@ -2079,7 +2199,10 @@ export const FIXED_ASSET_FIELDS = [
     source: {
       labelCell: sheetCell("PubNotes!A13"),
       workbookLabel: "Depreciation",
-      differenceNote: 'The spreadsheet heads the rows "Depreciation" and shows the start date in A14. Enter row 14.',
+      differenceNote: siteText(
+        "ch.ct600.asset-depreciation-at-start-source",
+        "The spreadsheet heads the rows “Depreciation” and shows the start date in A14. Enter row 14.",
+      ),
       row: 14,
     },
   },
@@ -2091,7 +2214,10 @@ export const FIXED_ASSET_FIELDS = [
     termSource: regulationsParagraph(48),
     source: {
       workbookLabel: "Charge for the year",
-      differenceNote: 'The spreadsheet calls this "Charge for the year". It is the depreciation provided for the year.',
+      differenceNote: siteText(
+        "ch.ct600.asset-depreciation-charge-source",
+        "The spreadsheet calls this “Charge for the year”. It is the depreciation provided for the year.",
+      ),
       row: 15,
     },
   },
@@ -2106,7 +2232,10 @@ export const FIXED_ASSET_FIELDS = [
     termSource: regulationsParagraph(48),
     source: {
       workbookLabel: "On Disposals",
-      differenceNote: 'The spreadsheet calls this "On Disposals". It is the depreciation taken off for the assets disposed of.',
+      differenceNote: siteText(
+        "ch.ct600.asset-depreciation-on-disposals-source",
+        "The spreadsheet calls this “On Disposals”. It is the depreciation taken off for the assets disposed of.",
+      ),
       row: 16,
     },
   },
@@ -2147,7 +2276,10 @@ export const ACCOUNTS_TEXT_FIELDS = [
     source: {
       thisYear: [sheetCell("OpenAccounts!E5"), sheetCell("OpenAccounts!E6")],
       workbookLabel: "First Director's Name; Second Director's Name",
-      differenceNote: "The spreadsheet names up to two directors, first and second. List every director who held office in the period.",
+      differenceNote: siteText(
+        "ch.ct600.directors-source",
+        "The spreadsheet names up to two directors, first and second. List every director who held office in the period.",
+      ),
     },
   },
   {
@@ -2163,8 +2295,10 @@ export const ACCOUNTS_TEXT_FIELDS = [
     source: {
       thisYear: sheetCell("OpenAccounts!E5"),
       workbookLabel: "First Director's Name",
-      differenceNote:
+      differenceNote: siteText(
+        "ch.ct600.directors-advance-name-source",
         "The fill from your records names the first director (OpenAccounts!E5). Change it when another director owes the company.",
+      ),
     },
   },
   {
@@ -2185,8 +2319,10 @@ export const ACCOUNTS_TEXT_FIELDS = [
     source: {
       thisYear: sheetCell("OpenAccounts!E30"),
       workbookLabel: "Directors Loan Account",
-      differenceNote:
+      differenceNote: siteText(
+        "ch.ct600.directors-advance-at-start-source",
         "The spreadsheet's opening director's loan account (OpenAccounts!E30) is below 0 when the director owes the company. Submit fills the amount owed, with the sign turned.",
+      ),
     },
   },
   {
@@ -2199,8 +2335,10 @@ export const ACCOUNTS_TEXT_FIELDS = [
     source: {
       thisYear: `${sheetCell("PubBalSht!E29")}-${sheetCell("OpenAccounts!E30")}`,
       workbookLabel: "Directors Loan Account, end less start",
-      differenceNote:
+      differenceNote: siteText(
+        "ch.ct600.directors-advance-made-source",
         "The spreadsheet holds the balance at the start and at the end only. The fill from your records puts the increase in as advanced, or the decrease as repaid; enter the amounts when there were both.",
+      ),
     },
   },
   {
@@ -2213,8 +2351,10 @@ export const ACCOUNTS_TEXT_FIELDS = [
     source: {
       thisYear: `${sheetCell("OpenAccounts!E30")}-${sheetCell("PubBalSht!E29")}`,
       workbookLabel: "Directors Loan Account, start less end",
-      differenceNote:
+      differenceNote: siteText(
+        "ch.ct600.directors-advance-repaid-source",
         "The spreadsheet holds the balance at the start and at the end only. The fill from your records puts the increase in as advanced, or the decrease as repaid; enter the amounts when there were both.",
+      ),
     },
   },
   {
@@ -2238,7 +2378,10 @@ export const ACCOUNTS_TEXT_FIELDS = [
     source: {
       thisYear: sheetCell("PubBalSht!C56"),
       workbookLabel: "Name of Director",
-      differenceNote: 'The spreadsheet\'s "Name of Director" (PubBalSht!C56) shows the first director (OpenAccounts!E5).',
+      differenceNote: siteText(
+        "ch.ct600.director-name-source",
+        "The spreadsheet's “Name of Director” (PubBalSht!C56) shows the first director (OpenAccounts!E5).",
+      ),
     },
   },
   {
@@ -2251,8 +2394,10 @@ export const ACCOUNTS_TEXT_FIELDS = [
     source: {
       thisYear: sheetCell("PubBalSht!C57"),
       workbookLabel: "Date Signed",
-      differenceNote:
-        "The spreadsheet's \"Date Signed\" shows today's date (TODAY()). The fill from your records leaves this field empty; enter the date the board approved the accounts.",
+      differenceNote: siteText(
+        "ch.ct600.director-date-approved-source",
+        "The spreadsheet's “Date Signed” shows today's date (TODAY()). The fill from your records leaves this field empty; enter the date the board approved the accounts.",
+      ),
     },
   },
 ];
@@ -2713,7 +2858,10 @@ export const LOAN_ROW_FIELDS = [
     source: {
       thisYear: sheetCell("OpenAccounts!E5"),
       workbookLabel: "First Director's Name",
-      differenceNote: "The fill from your records names the first director (OpenAccounts!E5) for the one loan row it fills.",
+      differenceNote: siteText(
+        "ch.ct.loan-name-source",
+        "The fill from your records names the first director (OpenAccounts!E5) for the one loan row it fills.",
+      ),
     },
   },
   {
@@ -2725,8 +2873,10 @@ export const LOAN_ROW_FIELDS = [
     source: {
       thisYear: `${sheetCell("PubBalSht!E29")}-${sheetCell("OpenAccounts!E30")}`,
       workbookLabel: "Directors Loan Account, end less start",
-      differenceNote:
+      differenceNote: siteText(
+        "ch.ct.loan-amount-source",
         "The spreadsheet holds the director's loan account at the start and at the end. The fill from your records puts in the increase in the amount the director owes. Enter each loan made in the period and still owed.",
+      ),
     },
   },
   {
@@ -2822,8 +2972,10 @@ export const PAGE_QUESTION_FIELDS = [
     source: {
       thisYear: sheetCell("PubNotes!A3"),
       workbookLabel: "1. Tangible Assets",
-      differenceNote:
-        "The spreadsheet calls the note \"1. Tangible Assets\". The Regulations' note is on fixed assets; Submit's note covers the tangible ones.",
+      differenceNote: siteText(
+        "ch.ct.include-fixed-assets-note-source",
+        "The spreadsheet calls the note “1. Tangible Assets”. The Regulations' note is on fixed assets; Submit's note covers the tangible ones.",
+      ),
     },
   },
   {

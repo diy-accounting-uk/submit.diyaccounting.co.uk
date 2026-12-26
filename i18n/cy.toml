@@ -40768,3 +40768,279 @@ cy = '''Nid oes gan CThEF gyflwyniad blynyddol eto ar gyfer y flwyddyn dreth hon
 [strings."index.rt-tokens-link"]
 hash = "8eab111801a6"
 cy = '''Gweld eich credydau (tokens) a sut i gael rhagor ar y dudalen Bundles'''
+
+[strings."ch.ct600.box-1-source"]
+hash = "67374521d9e3"
+cy = '''Mae’r daenlen yn gofyn am enw’r cwmni gan gynnwys “Limited”. Yr un enw ydyw. Mae Submit yn ei gymryd o’r chwiliad am y cwmni.'''
+
+[strings."ch.ct600.box-3-source"]
+hash = "aea71eb94574"
+cy = '''Mae’r daenlen yn galw hwn yn “Tax Reference per CT603 Notice”. Dyma Gyfeirnod Unigryw y Trethdalwr y cwmni, sy’n 10 digid. Mae llenwi o’ch cofnodion yn ei adael yn wag; teipiwch ef.'''
+
+[strings."ch.ct600.box-145-source"]
+hash = "c502bdab79be"
+cy = '''Mae blwch 1 y daenlen yn dweud “trade or profession”. Blwch 145 CThEF yw “Cyfanswm y trosiant o fasnachu”. Rhowch yr un ffigur.'''
+
+[strings."ch.ct600.box-155-source"]
+hash = "6b1d5ddaee9e"
+cy = '''Blwch 3 y daenlen, “Trading and professional profits”, yw blwch 155 CThEF, “Elw masnachu”. Mae Submit yn cyfrifo blwch 155 o’r cyfrifiant.'''
+
+[strings."ch.ct600.box-160-source"]
+hash = "109105a4b428"
+cy = '''Blwch 4 y daenlen, “Trading losses brought forward claimed against profits”, yw blwch 160 CThEF. Ei ffigur yw OpenAccounts!Q5, “Loss brought forward”.'''
+
+[strings."ch.ct600.box-275-source"]
+hash = "cda2cc8ac971"
+cy = '''Mae blwch 30 y daenlen yn gosod colled fasnachu yn erbyn llog banc ohono’i hun. Mae llenwi o’ch cofnodion yn rhoi 0 ym mlwch 275 Submit. Rhowch ffigur y daenlen pan fydd y cwmni’n gwneud yr hawliad hwn.'''
+
+[strings."ch.ct600.box-305-source"]
+hash = "b4beb8828f8c"
+cy = '''Mae’r daenlen yn galw hwn yn “Charitable Donations”. Blwch 305 CThEF yw “Cyfraniadau cymhwysol”; dim ond cyfraniadau sy’n gymwys sy’n mynd yma.'''
+
+[strings."ch.ct600.box-780-source"]
+hash = "ca19098351aa"
+cy = '''Blwch 122 y daenlen, “Trading losses Case 1”, yw blwch 780 CThEF. Mae Submit yn cyfrifo blwch 780 o’r cyfrifiant.'''
+
+[strings."ch.ct600.box-165-source"]
+hash = "e7bbf9f9d290"
+cy = '''Blwch 5 y daenlen, “Net trading and professional profits”, yw blwch 165 CThEF.'''
+
+[strings."ch.ct600.box-170-source"]
+hash = "e7950d5f0d8d"
+cy = '''Mae’r daenlen yn galw hwn yn “Add gross bank interest received”. Mae blwch 170 CThEF hefyd yn cymryd llog arall ac elw o gysylltiadau benthyciadau anfasnachol.'''
+
+[strings."ch.ct600.box-327-source"]
+hash = "03d1798ba1f1"
+cy = '''Mae blychau 40 a 41 y daenlen yn gadael y geiriau “Number of” allan. Mae Submit yn ffeilio’r nifer a deipiwch ar gyfer blwch 326 yn y ddau.'''
+
+[strings."ch.ct600.box-328-source"]
+hash = "03d1798ba1f1"
+cy = '''Mae blychau 40 a 41 y daenlen yn gadael y geiriau “Number of” allan. Mae Submit yn ffeilio’r nifer a deipiwch ar gyfer blwch 326 yn y ddau.'''
+
+[strings."ch.ct600.box-329-source"]
+hash = "cb933389e738"
+cy = '''Mae blwch 42 y daenlen yn gofyn am y gyfradd gychwynnol a chyfradd y cwmnïau bach. Mae blwch 329 CThEF yn gofyn am y gyfradd elw bychan neu ryddhad ffiniol. Mae Submit yn ticio blwch 329 ohono’i hun.'''
+
+[strings."ch.ct600.box-435-source"]
+hash = "b6e0ed38f96f"
+cy = '''Mae’r daenlen yn galw hwn yn “Marginal rate relief”. Mae CThEF yn ei alw’n “Rhyddhad ffiniol”.'''
+
+[strings."ch.ct600.box-440-source"]
+hash = "2a70ea16d703"
+cy = '''Blwch 65 y daenlen, “Corporation tax net of marginal rate relief”, yw blwch 440 CThEF, “Treth Gorfforaeth sy’n daladwy”.'''
+
+[strings."ch.ct600.box-475-source"]
+hash = "b04acce230b4"
+cy = '''Enw blwch 70 y daenlen yw “Corporation tax chargeable”, ond blwch 475 CThEF ydyw, “Rhwymedigaeth net Treth Gorfforaeth”. Blwch 440 yw “Treth Gorfforaeth sy’n daladwy” CThEF.'''
+
+[strings."ch.ct600.box-510-source"]
+hash = "ea574a35fed8"
+cy = '''Mae blwch 70 y daenlen hefyd yn rhoi blwch 510 CThEF, “Y dreth a godir”, pan nad oes treth ar fenthyciadau i gyfranogwyr.'''
+
+[strings."ch.ct600.box-515-source"]
+hash = "3660b4ebf04e"
+cy = '''Mae’r daenlen yn galw hwn yn “Deduct Income tax deducted from gross bank interest”. Mae blwch 515 CThEF yn cymryd Treth Incwm a ddidynnwyd o unrhyw incwm gros yn yr elw.'''
+
+[strings."ch.ct600.box-525-source"]
+hash = "4e2ab4b652e5"
+cy = '''Mae blwch 86 y daenlen, “Tax payable - this is your self-assessment of tax payable”, yn rhoi blychau 525 a 528 CThEF.'''
+
+[strings."ch.ct600.box-528-source"]
+hash = "4e2ab4b652e5"
+cy = '''Mae blwch 86 y daenlen, “Tax payable - this is your self-assessment of tax payable”, yn rhoi blychau 525 a 528 CThEF.'''
+
+[strings."ch.ct600.box-620-source"]
+hash = "02454a5cd6e8"
+cy = '''Mae’r daenlen yn galw hwn yn “Add franked investment income (exempt distributions received)”. Blwch 620 CThEF ydyw.'''
+
+[strings."ch.ct600.box-690-source"]
+hash = "48e56f78b079"
+cy = '''Mae’r daenlen yn galw hwn yn “Annual Investment Allowances plant & equipment bought”. Blwch 690 CThEF ydyw.'''
+
+[strings."ch.ct600.box-705-source"]
+hash = "92a9b8468bbd"
+cy = '''Mae’r daenlen yn rhannu’r lwfans gostwng gwerth rhwng ceir (I16) ac asedion a brynwyd cyn y cyfnod (I17). Mae blwch 705 CThEF yn cymryd y ddau, a lwfans mantoli yn I18 pan fydd I18 yn uwch na 0.'''
+
+[strings."ch.ct600.box-710-source"]
+hash = "7e0546a4a760"
+cy = '''Mae I18 y daenlen yn dâl mantoli pan fydd yn is na 0. Mae blwch 710 CThEF yn cymryd y tâl hwnnw fel ffigur positif.'''
+
+[strings."ch.ct600.box-760-source"]
+hash = "f0cc50a55b6a"
+cy = '''Mae blwch 118 y daenlen yn ychwanegu “Expenditure on”. Mae llenwi o’ch cofnodion yn rhoi 0 ym mlwch 760 Submit. Rhowch ffigur y daenlen.'''
+
+[strings."ch.ct600.box-975-source"]
+hash = "33df074cc8a0"
+cy = '''Mae’r daenlen yn galw hwn yn “First Director's Name”. Blwch 975 CThEF yw enw’r person sy’n gwneud y datganiad.'''
+
+[strings."ch.ct600.trade-name-source"]
+hash = "2b7395fa518e"
+cy = '''Mae’r daenlen yn cadw’r prif weithgarwch, ac mae Submit yn dechrau enw’r fasnach ohono. Newidiwch ef pan fydd gan y fasnach enw arall.'''
+
+[strings."ch.ct600.amortisation-source"]
+hash = "26966a469fec"
+cy = '''Dim ond ewyllys da a ddilëwyd y mae’r daenlen yn ei hadio’n ôl. Adiwch unrhyw amorteiddiad arall at ffigur y daenlen.'''
+
+[strings."ch.ct600.own-corporation-tax-source"]
+hash = "c9d6af02de2c"
+cy = '''Cyfrifiad y daenlen ei hun o’r dreth yw “Corporation Tax chargeable” yn CorporationTax!K35. Mae llenwi o’ch cofnodion yn gadael y maes hwn yn wag; teipiwch K35 yma i wirio blwch 440 Submit.'''
+
+[strings."ch.ct600.loans-made-source"]
+hash = "08cc8825e7ce"
+cy = '''Mae’r daenlen yn dangos cyfrif benthyciad y cyfarwyddwr; mae ffigur is na 0 yn golygu bod y cyfarwyddwr mewn dyled i’r cwmni. Pan fydd ar y cyfarwyddwr fwy ar y diwedd nag ar y dechrau (OpenAccounts!E30), mae llyfr yn ateb Oes ac yn llenwi un rhes fenthyciad.'''
+
+[strings."ch.ct600.donations-paid-source"]
+hash = "3af5d0be4235"
+cy = '''Mae’r daenlen yn dangos “Charitable Donations” ar gyfer cyfnod cyfan y cyfrifon. Rhowch y cyfraniadau cymhwysol a dalwyd ym mhob cyfnod cyfrifyddu.'''
+
+[strings."ch.ct600.statement-section477-exemption-source"]
+hash = "5a1ca4e74214"
+cy = '''Mae’r daenlen yn dweud bod gan y cwmni hawl (“was entitled”) i’r eithriad “for year end” a’i ddyddiad. Mae’r datganiad ar y cyfrifon yn dweud bod ganddo hawl nawr (“is entitled”).'''
+
+[strings."ch.ct600.statement-small-companies-regime-source"]
+hash = "4c7d77832865"
+cy = '''Mae datganiad (e) y daenlen yn dweud “special provisions of the Companies Act relating to small companies”. Mae adran 414(3)(b) yn gofyn am y geiriau yn label Submit. Mae datganiad (d) y daenlen yn defnyddio’r geiriau hynny ar gyfer y cyfrifon fel y’u cyflwynwyd.'''
+
+[strings."ch.ct600.micro-pl-turnover-source"]
+hash = "afad6595ee72"
+cy = '''Mae’r daenlen yn galw hwn yn “Sales Turnover”. Mae’r fformat yn ei alw’n “Trosiant”.'''
+
+[strings."ch.ct600.micro-pl-raw-materials-source"]
+hash = "08c3b78a37cd"
+cy = '''Mae’r daenlen yn galw hwn yn “Cost of Sales”, ac mae’r fformat yn ei alw’n “Cost deunyddiau crai a defnyddiau traul”.'''
+
+[strings."ch.ct600.micro-pl-staff-costs-source"]
+hash = "7e6b36c604ba"
+cy = '''Mae’r daenlen yn dangos y costau staff fel tair llinell o’r treuliau gweinyddol. Mae’r fformat yn eu dangos fel un llinell, ac mae’r treuliau gweithredol eraill yn eu gadael allan.'''
+
+[strings."ch.ct600.micro-pl-depreciation-source"]
+hash = "fc8305589fe5"
+cy = '''“Depreciation” (E43) y daenlen yw’r ffigur y mae Submit yn ei ddarllen drwy CorporationTax!I8. Mae colled ar waredu asedau (E42) yn aros yn y treuliau gweithredol eraill.'''
+
+[strings."ch.ct600.micro-pl-other-charges-source"]
+hash = "cb6351df4538"
+cy = '''“Treuliau gweithredol eraill” y fformat yw treuliau gweinyddol y daenlen, llai’r dibrisiant a’r costau staff.'''
+
+[strings."ch.ct600.micro-pl-tax-source"]
+hash = "dc0034eff04d"
+cy = '''Mae’r Ffurflen Dreth yn cymryd y Dreth Gorfforaeth sy’n daladwy ar elw’r cyfnod hwn (CorporationTax!K35). Mae “Corporation tax” y cyfrif elw a cholled (PubP&L!F50) yn ychwanegu unrhyw dreth ohiriedig. Mae’r fformat yn ei alw’n “Treth”.'''
+
+[strings."ch.ct600.micro-bs-current-assets-source"]
+hash = "a9d729a07be5"
+cy = '''Mae Submit yn ychwanegu cyfrif benthyciad y cyfarwyddwr at ffigur y daenlen pan fydd y cyfarwyddwr mewn dyled i’r cwmni (E29 yn is na 0).'''
+
+[strings."ch.ct600.micro-bs-creditors-within-one-year-source"]
+hash = "2f29082e937a"
+cy = '''Mae’r daenlen yn galw hwn yn “Current Liabilities”. Mae’r fformat yn ei alw’n “Credydwyr: symiau sy’n ddyledus o fewn blwyddyn”.'''
+
+[strings."ch.ct600.micro-bs-creditors-after-one-year-source"]
+hash = "61a9e2c48226"
+cy = '''Mae F31 y daenlen yn ychwanegu cyfrif benthyciad y cyfarwyddwr (E29) at y credydwyr sy’n ddyledus ar ôl mwy na blwyddyn (E30). Pan fydd y cyfarwyddwr mewn dyled i’r cwmni, mae Submit yn symud y swm hwnnw i’r dyledwyr.'''
+
+[strings."ch.ct600.micro-bs-profit-and-loss-account-source"]
+hash = "069b54f5afbf"
+cy = '''Mae’r daenlen yn dangos “Retained Profit and Loss account” a “Capital Reserves”. Mae’r fformat yn galw’r gronfa wrth gefn yn “Cyfrif elw a cholled”. Mae Submit yn cymryd cronfeydd y cyfranddalwyr (F39) llai’r cyfalaf cyfranddaliadau, sef F37 ac F38.'''
+
+[strings."ch.ct600.pl-turnover-source"]
+hash = "857512531b5a"
+cy = '''Mae’r daenlen yn galw hwn yn “Sales Turnover”, ac mae’n cynnwys grantiau buddsoddi a gafwyd (F8). Mae’r fformat yn ei alw’n “Trosiant”.'''
+
+[strings."ch.ct600.pl-interest-receivable-source"]
+hash = "dbb0de6fdd12"
+cy = '''Mae’r daenlen yn galw hwn yn “Other Income”; y llog a gafwyd ydyw. Mae’r fformat yn ei alw’n “Llog derbyniadwy arall ac incwm tebyg”. Mae Submit yn ei gyfrifo fel yr elw cyn treth (F49) llai’r elw gweithredol, sy’n rhoi F48.'''
+
+[strings."ch.ct600.pl-tax-source"]
+hash = "68729ee64bd3"
+cy = '''Mae’r Ffurflen Dreth yn cymryd y Dreth Gorfforaeth sy’n daladwy ar elw’r cyfnod hwn (CorporationTax!K35). Mae “Corporation tax” y cyfrif elw a cholled (PubP&L!F50) yn ychwanegu unrhyw dreth ohiriedig. Mae’r fformat yn ei alw’n “Treth ar elw neu golled”.'''
+
+[strings."ch.ct600.bs-stocks-source"]
+hash = "9497a1b5f3b8"
+cy = '''Mae’r daenlen yn galw hwn yn “Stock at cost”. Mae’r fformat yn ei alw’n “Stociau”.'''
+
+[strings."ch.ct600.bs-debtors-source"]
+hash = "1ba977055ee4"
+cy = '''Dim ond “Trade Debtors” y mae’r daenlen yn ei ddangos. Mae Submit yn ychwanegu cyfrif benthyciad y cyfarwyddwr pan fydd y cyfarwyddwr mewn dyled i’r cwmni (E29 yn is na 0), am fod “Dyledwyr” y fformat yn ei gynnwys.'''
+
+[strings."ch.ct600.bs-amounts-owed-by-directors-source"]
+hash = "89b969f60749"
+cy = '''Mae’r daenlen yn dangos cyfrif benthyciad y cyfarwyddwr; mae ffigur is na 0 yn ddyledus gan y cyfarwyddwr. Mae adran 413 yn galw hwn yn flaenswm neu’n gredyd i gyfarwyddwr. Mae Submit yn llenwi’r swm sy’n ddyledus, gyda’r arwydd wedi’i droi.'''
+
+[strings."ch.ct600.bs-bank-loans-overdrafts-source"]
+hash = "c91459d1f49c"
+cy = '''Mae’r daenlen yn galw hwn yn “Bank Overdraft”. Mae’r fformat yn ei alw’n “Benthyciadau banc a gorddrafftiau”.'''
+
+[strings."ch.ct600.bs-trade-creditors-source"]
+hash = "c7cd096c2c7d"
+cy = '''Mae “Trade Creditors” y daenlen hefyd yn cynnwys cyflogau net, didyniadau o gyflogau a difidendau dyledus. Mae llenwi o’ch cofnodion yn rhoi 0 yng nghredydwyr eraill Submit eleni; symudwch y symiau hynny i’r credydwyr eraill os yw’r cwmni’n eu dangos ar wahân.'''
+
+[strings."ch.ct600.bs-creditors-after-one-year-source"]
+hash = "61a9e2c48226"
+cy = '''Mae F31 y daenlen yn ychwanegu cyfrif benthyciad y cyfarwyddwr (E29) at y credydwyr sy’n ddyledus ar ôl mwy na blwyddyn (E30). Pan fydd y cyfarwyddwr mewn dyled i’r cwmni, mae Submit yn symud y swm hwnnw i’r dyledwyr.'''
+
+[strings."ch.ct600.bs-profit-and-loss-account-source"]
+hash = "069b54f5afbf"
+cy = '''Mae’r daenlen yn dangos “Retained Profit and Loss account” a “Capital Reserves”. Mae’r fformat yn galw’r gronfa wrth gefn yn “Cyfrif elw a cholled”. Mae Submit yn cymryd cronfeydd y cyfranddalwyr (F39) llai’r cyfalaf cyfranddaliadau, sef F37 ac F38.'''
+
+[strings."ch.ct600.asset-cost-at-start-source"]
+hash = "3a7eb98d5914"
+cy = '''Mae’r daenlen yn rhoi’r pennawd “Original Cost” ar y rhesi ac yn dangos y dyddiad dechrau yn A8. Rhowch res 8.'''
+
+[strings."ch.ct600.asset-additions-source"]
+hash = "36349b75e52a"
+cy = '''Mae’r daenlen yn dweud “Additions”, ac mae Submit yn dweud “Ychwanegiadau”. Mae’r Rheoliadau yn eu galw’n gaffaeliadau.'''
+
+[strings."ch.ct600.asset-depreciation-at-start-source"]
+hash = "dd2ff4095326"
+cy = '''Mae’r daenlen yn rhoi’r pennawd “Depreciation” ar y rhesi ac yn dangos y dyddiad dechrau yn A14. Rhowch res 14.'''
+
+[strings."ch.ct600.asset-depreciation-charge-source"]
+hash = "45c74080173f"
+cy = '''Mae’r daenlen yn galw hwn yn “Charge for the year”, sef y dibrisiant a ddarparwyd ar gyfer y flwyddyn.'''
+
+[strings."ch.ct600.asset-depreciation-on-disposals-source"]
+hash = "d8e92820b263"
+cy = '''Mae’r daenlen yn galw hwn yn “On Disposals”. Y dibrisiant a dynnwyd i ffwrdd ar gyfer yr asedau a waredwyd ydyw.'''
+
+[strings."ch.ct600.directors-source"]
+hash = "39a3d7a1627c"
+cy = '''Mae’r daenlen yn enwi hyd at ddau gyfarwyddwr, y cyntaf a’r ail. Rhestrwch bob cyfarwyddwr a oedd yn y swydd yn ystod y cyfnod.'''
+
+[strings."ch.ct600.directors-advance-name-source"]
+hash = "83f0721b64c7"
+cy = '''Mae llenwi o’ch cofnodion yn enwi’r cyfarwyddwr cyntaf (OpenAccounts!E5). Newidiwch ef pan fydd cyfarwyddwr arall mewn dyled i’r cwmni.'''
+
+[strings."ch.ct600.directors-advance-at-start-source"]
+hash = "5e3fadb12515"
+cy = '''Mae cyfrif benthyciad agoriadol y cyfarwyddwr yn y daenlen (OpenAccounts!E30) yn is na 0 pan fydd y cyfarwyddwr mewn dyled i’r cwmni. Mae Submit yn llenwi’r swm sy’n ddyledus, gyda’r arwydd wedi’i droi.'''
+
+[strings."ch.ct600.directors-advance-made-source"]
+hash = "5cffcb6e427f"
+cy = '''Dim ond y balans ar y dechrau ac ar y diwedd y mae’r daenlen yn ei gadw. Mae llenwi o’ch cofnodion yn rhoi’r cynnydd i mewn fel swm a roddwyd ymlaen llaw, neu’r gostyngiad fel swm a ad-dalwyd; rhowch y symiau pan oedd y ddau.'''
+
+[strings."ch.ct600.directors-advance-repaid-source"]
+hash = "5cffcb6e427f"
+cy = '''Dim ond y balans ar y dechrau ac ar y diwedd y mae’r daenlen yn ei gadw. Mae llenwi o’ch cofnodion yn rhoi’r cynnydd i mewn fel swm a roddwyd ymlaen llaw, neu’r gostyngiad fel swm a ad-dalwyd; rhowch y symiau pan oedd y ddau.'''
+
+[strings."ch.ct600.director-name-source"]
+hash = "bb9d609e2bc7"
+cy = '''Mae “Name of Director” y daenlen (PubBalSht!C56) yn dangos y cyfarwyddwr cyntaf (OpenAccounts!E5).'''
+
+[strings."ch.ct600.director-date-approved-source"]
+hash = "6ae9dd41c3a2"
+cy = '''Mae “Date Signed” y daenlen yn dangos dyddiad heddiw (TODAY()). Mae llenwi o’ch cofnodion yn gadael y maes hwn yn wag; rhowch y dyddiad y cymeradwyodd y bwrdd y cyfrifon.'''
+
+[strings."ch.ct.loan-name-source"]
+hash = "ef926f93b7da"
+cy = '''Mae llenwi o’ch cofnodion yn enwi’r cyfarwyddwr cyntaf (OpenAccounts!E5) ar gyfer yr un rhes fenthyciad y mae’n ei llenwi.'''
+
+[strings."ch.ct.loan-amount-source"]
+hash = "3280659b7076"
+cy = '''Mae’r daenlen yn cadw cyfrif benthyciad y cyfarwyddwr ar y dechrau ac ar y diwedd. Mae llenwi o’ch cofnodion yn rhoi’r cynnydd yn y swm sy’n ddyledus gan y cyfarwyddwr i mewn. Rhowch bob benthyciad a wnaed yn y cyfnod ac sy’n dal yn ddyledus.'''
+
+[strings."ch.ct.include-fixed-assets-note-source"]
+hash = "fe63eaf64010"
+cy = '''Mae’r daenlen yn galw’r nodyn yn “1. Tangible Assets”. Mae nodyn y Rheoliadau ar asedau sefydlog; mae nodyn Submit yn cwmpasu’r rhai diriaethol.'''
+
+[strings."accounts-line.amounts-owed-to-directors-source"]
+hash = "59fa3108ddd7"
+cy = '''Mae ffigur uwch na 0 yn ddyledus i gyfarwyddwr. Mae ffigur is na 0 yn ddyledus gan gyfarwyddwr, ac yn mynd i’r dyledwyr.'''

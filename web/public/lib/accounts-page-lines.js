@@ -194,7 +194,10 @@ export const SMALL_PAGE_LINES = {
       thisYear: sheetCell("PubBalSht!E29"),
       lastYear: sheetCell("PubBalSht!A29"),
       workbookLabel: "Directors Loan Account",
-      differenceNote: "A figure above 0 is owed to a director. A figure below 0 is owed by a director, and goes in debtors.",
+      differenceNote: siteText(
+        "accounts-line.amounts-owed-to-directors-source",
+        "A figure above 0 is owed to a director. A figure below 0 is owed by a director, and goes in debtors.",
+      ),
     },
   ),
   amountsOwedToGroupUndertakings: line(
