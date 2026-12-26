@@ -44,10 +44,17 @@ gtag("consent", "default", {
 // click ids that Google Ads and Microsoft Advertising match conversions on, and nothing else.
 const MEASURED_CLICK_IDS = ["gclid", "gbraid", "wbraid", "msclkid"];
 
+// Google puts googsrc=ai-uk, and no campaign tag, on the unpaid links of its AI answers in the UK.
+function withAiAnswerSource(params) {
+  const isTagged = [...params.keys()].some((name) => name.startsWith("utm_"));
+  if (isTagged || params.get("googsrc") !== "ai-uk") return params;
+  return new URLSearchParams([...params, ["utm_source", "google"], ["utm_medium", "ai-answer"]]);
+}
+
 function measuredAddress(address) {
   try {
     const url = new URL(address);
-    const kept = [...url.searchParams].filter(([name]) => name.startsWith("utm_") || MEASURED_CLICK_IDS.includes(name));
+    const kept = [...withAiAnswerSource(url.searchParams)].filter(([name]) => name.startsWith("utm_") || MEASURED_CLICK_IDS.includes(name));
     const query = kept.length > 0 ? `?${new URLSearchParams(kept)}` : "";
     return `${url.protocol}//${url.host}${url.pathname}${query}`;
   } catch {
@@ -178,7 +185,7 @@ const ATTRIBUTION_URL_PARAMS = [
 function readLandingParamsFromUrl() {
   const landing = {};
   try {
-    const params = new URLSearchParams(window.location.search);
+    const params = withAiAnswerSource(new URLSearchParams(window.location.search));
     for (const [param, key] of ATTRIBUTION_URL_PARAMS) {
       const value = params.get(param);
       if (value) landing[key] = value;

@@ -26,7 +26,6 @@ import { HOSTED_OVERRIDES } from "../mcp/lib/hosted-tools.js";
 import { createServer } from "../mcp/lib/server.js";
 import { installDiyaGlSubmitOrigin } from "../scripts/lib/video/diyaGlHandoff.js";
 import { vatBox, vatBoxFigure } from "../web/public/lib/vat-box-labels.js";
-import { filingViewHandoff } from "./helpers/filing-view-handoff.js";
 import {
   addOnPageLogging,
   createHmrcTestUser,
@@ -74,9 +73,6 @@ const runDynamoDb = getEnvVarAndLog("runDynamoDb", "TEST_DYNAMODB", null);
 const bundleTableName = getEnvVarAndLog("bundleTableName", "BUNDLE_DYNAMODB_TABLE_NAME", null);
 const hmrcApiRequestsTableName = getEnvVarAndLog("hmrcApiRequestsTableName", "HMRC_API_REQUESTS_DYNAMODB_TABLE_NAME", null);
 const receiptsTableName = getEnvVarAndLog("receiptsTableName", "RECEIPTS_DYNAMODB_TABLE_NAME", null);
-// "run" goes through the filing view on the site of DIYA_GL_BASE_URL. Any other value stops at that site's page and goes on
-// from the hand-off that the view's File button makes, for a site that does not have the view yet.
-const usesFilingView = getEnvVarAndLog("usesFilingView", "TEST_DIYA_GL_FILING_VIEW", null) === "run";
 const diyaGlBaseUrl = getEnvVarAndLog("diyaGlBaseUrl", "DIYA_GL_BASE_URL", null);
 
 let mockOAuth2Process;
@@ -230,7 +226,7 @@ async function followTheNextSteps(page, prepared, derived, business) {
 test("the card's link opens the DIYA-GL book, and its File button leads to a filed return that links the book", async ({
   page,
   context,
-}, testInfo) => {
+}) => {
   addOnPageLogging(page);
   process.env.DIYA_SUBMIT_BASE_URL = baseUrl;
   await installDiyaGlSubmitOrigin(context, baseUrl);
@@ -258,15 +254,6 @@ test("the card's link opens the DIYA-GL book, and its File button leads to a fil
   });
 
   await test.step("The File button opens the VAT form", async () => {
-    if (!usesFilingView) {
-      const message =
-        `Stopped at ${new URL(diyaGlBaseUrl).origin}: the filing view is not on this site yet, so the test goes on from the ` +
-        "hand-off that its File button makes. Set TEST_DIYA_GL_FILING_VIEW=run to go through the view.";
-      console.log(message);
-      testInfo.annotations.push({ type: "filing view", description: message });
-      await page.goto((await filingViewHandoff(baseUrl, link)).link);
-      return;
-    }
     await expect(page.getByRole("heading", { name: "Check your VAT return" })).toBeVisible({ timeout: 30_000 });
     await shoot(page, "filing-view");
     await page.getByRole("button", { name: "File with DIY Accounting Submit" }).first().click();
@@ -276,7 +263,7 @@ test("the card's link opens the DIYA-GL book, and its File button leads to a fil
   await followTheNextSteps(page, prepared, derived, business);
 
   await test.step("The receipt names the DIYA-GL book and links it", async () => {
-    await expect(page.locator("#filedFillSource")).toContainText("From your DIYA-GL book");
+    await expect(page.locator("#filedFillSource")).toContainText(/From your (.+ )?DIYA-GL book/);
     await expect(page.locator("#filedOpenBookLink")).toHaveAttribute("href", /#book=/);
     await shoot(page, "receipt-with-book");
   });

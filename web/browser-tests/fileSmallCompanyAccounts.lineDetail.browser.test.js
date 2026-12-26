@@ -22,12 +22,15 @@ test.describe("File small company accounts page - each line's format item, note 
     await expect(disclosure).not.toHaveAttribute("open", "");
     await disclosure.locator("summary").click();
     await expect(disclosure.locator("dl")).toContainText("E10");
-    await expect(disclosure).toContainText('The spreadsheet calls this "Stock at cost".');
+    await expect(disclosure).toContainText("The spreadsheet calls this “Stock at cost”.");
     await expect(disclosure.locator("img").first()).toHaveAttribute("src", "/images/ct600-sources/PubBalSht-E10.webp");
     await expect(lineHeading(page, "currentTradeDebtors").locator(".line-label")).toHaveText(
       "Of which, trade debtors (Balance sheet item C.II.1)",
     );
-    await expect(page.locator("#lineOtherCreditors-source")).toContainText("The spreadsheets have no cell for this.");
+    await expect(page.locator("#lineBankLoansAfterOneYear-source")).toContainText("The spreadsheets have no cell for this.");
+    const otherCreditors = page.locator("#lineOtherCreditors-source");
+    await expect(otherCreditors).toContainText("E29");
+    await expect(otherCreditors).toContainText("a loan with no term is repayable on demand");
   });
 
   test("last year's table names its lines without a second disclosure and says where its figures came from", async ({ page }) => {

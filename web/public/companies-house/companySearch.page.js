@@ -851,79 +851,6 @@ function slugText(slug) {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-// The officer roles the register gives a company, in the reader's language. The English is the
-// register's role as slugText writes it; a role this list does not hold (a partnership's, an
-// overseas entity's) reads as the register's words.
-const COMPANY_OFFICER_ROLES = {
-  "director": () => window.siteText("ch.drill.role-director", "Director"),
-  "corporate-director": () => window.siteText("ch.drill.role-corporate-director", "Corporate director"),
-  "nominee-director": () => window.siteText("ch.drill.role-nominee-director", "Nominee director"),
-  "corporate-nominee-director": () => window.siteText("ch.drill.role-corporate-nominee-director", "Corporate nominee director"),
-  "secretary": () => window.siteText("ch.drill.role-secretary", "Secretary"),
-  "corporate-secretary": () => window.siteText("ch.drill.role-corporate-secretary", "Corporate secretary"),
-  "nominee-secretary": () => window.siteText("ch.drill.role-nominee-secretary", "Nominee secretary"),
-  "corporate-nominee-secretary": () => window.siteText("ch.drill.role-corporate-nominee-secretary", "Corporate nominee secretary"),
-  "cic-manager": () => window.siteText("ch.drill.role-cic-manager", "CIC manager"),
-  "judicial-factor": () => window.siteText("ch.drill.role-judicial-factor", "Judicial factor"),
-  "receiver-and-manager": () => window.siteText("ch.drill.role-receiver-and-manager", "Receiver and manager"),
-  // A UK Societas's organs.
-  "member-of-a-management-organ": () => window.siteText("ch.drill.role-management-organ", "Member of a management organ"),
-  "corporate-member-of-a-management-organ": () =>
-    window.siteText("ch.drill.role-corporate-management-organ", "Corporate member of a management organ"),
-  "member-of-a-supervisory-organ": () => window.siteText("ch.drill.role-supervisory-organ", "Member of a supervisory organ"),
-  "corporate-member-of-a-supervisory-organ": () =>
-    window.siteText("ch.drill.role-corporate-supervisory-organ", "Corporate member of a supervisory organ"),
-  "member-of-an-administrative-organ": () => window.siteText("ch.drill.role-administrative-organ", "Member of an administrative organ"),
-  "corporate-member-of-an-administrative-organ": () =>
-    window.siteText("ch.drill.role-corporate-administrative-organ", "Corporate member of an administrative organ"),
-  // A limited liability partnership's members.
-  "llp-member": () => window.siteText("ch.drill.role-llp-member", "LLP member"),
-  "llp-designated-member": () => window.siteText("ch.drill.role-llp-designated-member", "LLP designated member"),
-  "corporate-llp-member": () => window.siteText("ch.drill.role-corporate-llp-member", "Corporate LLP member"),
-  "corporate-llp-designated-member": () =>
-    window.siteText("ch.drill.role-corporate-llp-designated-member", "Corporate LLP designated member"),
-  // The persons an overseas company names for its UK establishment.
-  "person-authorised-to-accept": () => window.siteText("ch.drill.role-authorised-to-accept", "Person authorised to accept"),
-  "person-authorised-to-represent": () => window.siteText("ch.drill.role-authorised-to-represent", "Person authorised to represent"),
-  "person-authorised-to-represent-and-accept": () =>
-    window.siteText("ch.drill.role-authorised-to-represent-and-accept", "Person authorised to represent and accept"),
-};
-
-// An officer's role in the reader's language.
-function roleText(role) {
-  return Object.hasOwn(COMPANY_OFFICER_ROLES, role) ? COMPANY_OFFICER_ROLES[role]() : slugText(role);
-}
-
-// A nature of control as the register's words give it, in the reader's language: the right, the
-// band of shares or votes, and whether it is held through a trust or a firm. A nature the register
-// has beyond these (an LLP's, an overseas entity's) reads as its words.
-function natureText(slug) {
-  const words = String(slug || "");
-  const holding = /-as-(trust|firm)$/.exec(words)?.[1];
-  const base = holding ? words.slice(0, -`-as-${holding}`.length) : words;
-  const bands = {
-    "25-to-50-percent": window.siteText("ch.drill.band-25", "25 to 50 percent"),
-    "50-to-75-percent": window.siteText("ch.drill.band-50", "50 to 75 percent"),
-    "75-to-100-percent": window.siteText("ch.drill.band-75", "75 to 100 percent"),
-  };
-  const band = (right) => bands[base.slice(right.length + 1)];
-  let text;
-  if (base.startsWith("ownership-of-shares-") && band("ownership-of-shares")) {
-    text = window.siteText("ch.drill.nature-shares", "Ownership of shares {band}", { band: band("ownership-of-shares") });
-  } else if (base.startsWith("voting-rights-") && band("voting-rights")) {
-    text = window.siteText("ch.drill.nature-votes", "Voting rights {band}", { band: band("voting-rights") });
-  } else if (base === "right-to-appoint-and-remove-directors") {
-    text = window.siteText("ch.drill.nature-directors", "Right to appoint and remove directors");
-  } else if (base === "significant-influence-or-control") {
-    text = window.siteText("ch.drill.nature-influence", "Significant influence or control");
-  } else {
-    return slugText(words);
-  }
-  if (holding === "trust") return window.siteText("ch.drill.nature-as-trust", "{nature} as trust", { nature: text });
-  if (holding === "firm") return window.siteText("ch.drill.nature-as-firm", "{nature} as firm", { nature: text });
-  return text;
-}
-
 function table(headings, rows) {
   const element = document.createElement("table");
   element.className = "data-table";
@@ -1469,7 +1396,7 @@ async function renderOfficers(container, companyNumber) {
         window.siteText("ch.drill.column-role", "Role"),
         window.siteText("ch.drill.column-appointed", "Appointed"),
       ],
-      officers.map((officer) => [officer.name, roleText(officer.role), labels().formatCompanyDate(officer.appointedOn)]),
+      officers.map((officer) => [officer.name, labels().officerRoleLabel(officer.role), labels().formatCompanyDate(officer.appointedOn)]),
     ),
   );
   await appendRemoveOfficerLinks(container, companyNumber, officers);
@@ -1545,7 +1472,7 @@ async function appendOfficerLinks(container, companyNumber, officers, { activity
 // An officer's role, then what tells them apart from a current officer of the same name: one bracket
 // in the link's words, "Director, born January 1970".
 function roleWithNote(officer, note) {
-  return note ? `${roleText(officer.role)}, ${note}` : roleText(officer.role);
+  return note ? `${labels().officerRoleLabel(officer.role)}, ${note}` : labels().officerRoleLabel(officer.role);
 }
 
 // The officer resignation form's link for each current director or secretary.
@@ -1591,7 +1518,7 @@ async function renderPscs(container, companyNumber) {
       // Two PSCs of one name are told apart by month and year of birth; the Notified column dates each.
       pscs.map((psc) => [
         window.companiesHouseNamesakes.namedApart(psc, pscs),
-        psc.naturesOfControl.map(natureText).join("; "),
+        psc.naturesOfControl.map(labels().natureOfControlLabel).join("; "),
         labels().formatCompanyDate(psc.notifiedOn),
       ]),
     ),

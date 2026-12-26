@@ -10,10 +10,10 @@
 import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
-import { PEOPLE, registerCompany, REGISTER_COMPANY_NUMBERS } from "@app/http-simulator/fixtures/register.js";
+import { PEOPLE, registerCompany } from "@app/http-simulator/fixtures/register.js";
 
-const JOINERY = registerCompany(REGISTER_COMPANY_NUMBERS[0]);
-const SECRETARIES = registerCompany(REGISTER_COMPANY_NUMBERS[8]).name;
+const JOINERY = registerCompany("00000001");
+const SECRETARIES = registerCompany("00000009").name;
 const NEW_SECRETARIES_NAME = "OAKWAY SECRETARIAL SERVICES LIMITED";
 
 const PUBLIC_ROOT = path.join(process.cwd(), "web/public");

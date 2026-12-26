@@ -19,7 +19,7 @@ The operator then ran `/wave-set` with the session's answer as its text (2026-12
 
 ## Status
 
-approved 2026-12-25 (the operator's `/collab-loop venture`). Spreadsheets: every wave is on prod (PR #273), on npm (1.2.124) and in the packages. Submit: every wave is on `main` (PR #1018) and on prod since 2026-12-26 01:10Z (prod-2bf96dc), with every prod suite and the prod proofs passed. Left: the recordings and JNL14.
+approved 2026-12-25 (the operator's `/collab-loop venture`). Spreadsheets: every wave is on prod (PR #273), on npm (1.2.124) and in the packages. Submit: every wave is on `main` (PR #1018) and on prod since 2026-12-26 01:10Z (prod-2bf96dc), with every prod suite and the prod proofs passed. JNL14 is done (private 778307c). Left: 19 of the 28 recordings, which run since 2026-12-26 02:49Z, their `visual-review`, and the publish.
 
 ## The goal
 
@@ -186,9 +186,8 @@ State: landed on `claude/venture-w01`. MKS5's post is a draft until the catalogu
 
 ## After the deploy
 
-- **28 recordings**: CAP1's 15, and `accounts-and-tax-from-excel-company` and `mcp-harness`, whose captions named a test service too, VMF1's `manual-basic-sole-trader`, `short-file-small-company-accounts` and `vat-return-due-date`, VMF2's `file-dormant-accounts`, YT23's four and JNL13's `manual-company`. The course videos `course-k-618-3584` and `course-r-618-3580` are recorded again too, so 28: they show the old Journals sheet and L7's old Corporation Tax (£12,116.18, now £12,646.28). They run one after another. Before the set's push, `PIPELINE_VERSION` in `scripts/lib/video/pipelineVersion.js` goes from 11 to 12, because the recorder draws a headline in another place; `video:stale` then lists the older recordings, and records nothing by itself. Then `visual-review`, the publish and the guide's pictures.
+- **28 recordings**: CAP1's 15, and `accounts-and-tax-from-excel-company` and `mcp-harness`, whose captions named a test service too, VMF1's `manual-basic-sole-trader`, `short-file-small-company-accounts` and `vat-return-due-date`, VMF2's `file-dormant-accounts`, YT23's four and JNL13's `manual-company`. The course videos `course-k-618-3584` and `course-r-618-3580` are recorded again too, so 28: they show the old Journals sheet and L7's old Corporation Tax (£12,116.18, now £12,646.28). The simulator's run at the same time from `claude/venture-recordings`; ci's run one after another. Before the set's push, `PIPELINE_VERSION` in `scripts/lib/video/pipelineVersion.js` goes from 11 to 12, because the recorder draws a headline in another place; `video:stale` then lists the older recordings, and records nothing by itself. Then `visual-review`, the publish and the guide's pictures.
 - **YouTube takes at most 19 uploads with captions in a day** (500 of the day's 10,000 units each), so the uploads take two days.
-- **JNL14** in the private repository.
 - The sitting with the operator, on the day that they choose.
 
 ## When the set branch fails
@@ -210,7 +209,7 @@ State: landed on `claude/venture-w01`. MKS5's post is a draft until the catalogu
 - The UTR typed in Business details on diya-gl.co.uk does not reach the Company Tax Return form.
 - A confirmed payroll line in a Basic Sole Trader or a Taxi Driver book counts in no figure and in no cell of the workbook. No page, command or tool can import one into such a book today.
 - A headline can stay over the page after HMRC's permission step in five more scripts, and the Save headline has no target in five (lantern's report on `claude/venture-vmf-scripts` names them). Look at them when each is recorded.
-- **The Self Employed page cannot say that a bought asset is a car.** A car recorded with a purchase line lands on a Plant row and claims the annual investment allowance: £10,000 for a £10,000 car, where £1,800 is right, or £600 over 50g/km. The page does not ask for the CO2 emissions either. The first task for the next set.
+- The Self Employed page cannot say that a bought asset is a car: CAR1 of `WAVE_SET_WALRUS.md` (operator, 2026-12-26).
 - **Browser shards in CI.** With the two longest files split, the three shards take about 21 minutes each, because the total is 242 minutes of tests on 12 workers. A fourth shard gives about 15 minutes.
 - **A payroll line in a sole trader's or a taxi driver's book counts in no cost** (kelp). No page and no tool makes one: the tool that adds a payslip is for a company's book and needs a declared employee, and only code that calls the engine's import reaches it. Either the calculators and the workbook writer count it in employee costs, or the engine refuses it in those books.
 - **A sale in a Taxi Driver book on another account than fares** (fusion): the workbook holds it as a fare and reads it back so, while the report leaves it out of turnover (sales-product-c, other-income, investment-grants-received, bad-debts-written-off). It was so before the long codes.

@@ -410,7 +410,7 @@ describe("tokenCostLabel", () => {
     const cost = (id) => catalogue.activities.find((entry) => entry.id === id);
     const taxReturn = cost("file-company-tax-return");
     expect(taxReturn.maxTokenCost).toBe(taxReturn.tokenCost + cost("file-micro-entity-accounts").tokenCost);
-    expect(tokenCostLabel(taxReturn, "en")).toBe(" (1 or 2 tokens)");
-    expect(tokenCostLabel(taxReturn, "cy")).toBe(" (credyd: 1 neu 2)");
+    expect(tokenCostLabel(taxReturn, "en")).toBe(" (1 token, or 2 with the accounts to Companies House)");
+    expect(tokenCostLabel(taxReturn, "cy")).toBe(" (credyd: 1, neu 2 gyda'r cyfrifon i Dŷ'r Cwmnïau)");
   });
 });

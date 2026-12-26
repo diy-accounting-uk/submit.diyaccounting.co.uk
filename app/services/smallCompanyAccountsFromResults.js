@@ -15,6 +15,7 @@ import { smallCompanyPriorYearFromPublishedAccount, smallCompanyProfitAndLossFro
 import { accountsFacts } from "@diy-accounting-uk/diya-gl/dist/app/lib/accounts-facts.js";
 import {
   directorsAdvancesFrom,
+  directorsLoanNotes,
   factValues,
   priorYearOfBook,
   reserveFromResults,
@@ -116,6 +117,12 @@ function withShareCapitalNotPaidInDebtors({ calledUpShareCapitalNotPaid, ...line
   };
 }
 
+// The form's own line for what the company owes its directors is a part of the creditors due after more than one year. A
+// loan with no term is due within one year, where Format 1 has no item for it but other creditors (E.4).
+function withDirectorsLoanInOtherCreditors(lines) {
+  return { ...lines, otherCreditors: lines.otherCreditors + lines.amountsOwedToDirectors, amountsOwedToDirectors: 0 };
+}
+
 /**
  * The balance sheet sub-lines, unrounded, from the engine's accountsFacts for its published
  * balance sheet and the trial balance rows it splits (the deferred tax among the provisions; the part
@@ -139,7 +146,7 @@ export function smallCompanyLinesFromPublishedBalanceSheet(sheet, trialBalance, 
     "Fixedassets.xlsx!HPfinance": hirePurchase,
     "Fixedassets.xlsx!Leases": leases,
   }).frs102;
-  return withShareCapitalNotPaidInDebtors(factValues(facts, SUB_LINES));
+  return withDirectorsLoanInOtherCreditors(withShareCapitalNotPaidInDebtors(factValues(facts, SUB_LINES)));
 }
 
 /**
@@ -170,10 +177,9 @@ export function smallCompanyLinesFromOpeningBalance(opening = {}) {
   const tradeCreditors = at("trade_creditors");
   const corporationTax = at("corporation_tax");
   const taxationSocialSecurity = at("paye_due") + at("vat_due") + at("cis_due");
-  const otherCreditors = at("net_wages_due") + at("wage_deductions_due") + at("dividends_due");
+  const otherCreditors = at("net_wages_due") + at("wage_deductions_due") + at("dividends_due") + Math.max(0, at("directors_loan"));
   const accruals = at("accruals_deferred_income");
-  const amountsOwedToDirectors = Math.max(0, at("directors_loan"));
-  const creditorsAfterOneYear = amountsOwedToDirectors + at("long_term_creditors");
+  const creditorsAfterOneYear = at("long_term_creditors");
   const deferredTax = at("deferred_tax");
   const provisionsForLiabilities = at("provisions_for_liabilities") + deferredTax;
   const calledUpShareCapital = at("share_capital");
@@ -212,7 +218,7 @@ export function smallCompanyLinesFromOpeningBalance(opening = {}) {
     taxationSocialSecurity,
     otherCreditors,
     creditorsAfterOneYear,
-    amountsOwedToDirectors,
+    amountsOwedToDirectors: 0,
     calledUpShareCapital,
     profitAndLossAccount,
     capitalAndReserves,
@@ -409,9 +415,8 @@ export function smallCompanyFormat2ProfitAndLossFromResults(results) {
 
 /**
  * The Schedule 1 notes the book's registers answer: the debts secured by the charges register,
- * against the bank overdraft and the creditors due after more than one year less the directors'
- * loans, because a registered charge secures the company's bank borrowing and a director's loan
- * carries none; and the dividends the board declared in the period from the dividends register,
+ * against the bank overdraft and the creditors due after more than one year, because a registered
+ * charge secures the company's bank borrowing; and the dividends the board declared in the period from the dividends register,
  * with the part unpaid at the period end from the dividends creditor's closing balance.
  * @param {Object} book
  * @param {Object} currentYear - the rounded current balance sheet
@@ -429,13 +434,13 @@ export function scheduleOneNotesFromRegisters(book, currentYear, periodStart, pe
       )
       .join(" ");
     // A registered charge, often a debenture, secures the company's bank borrowing: the overdraft
-    // within one year, and the loans after one year, which are the creditors after one year less
-    // the directors' loans when the book shows no bank loan apart.
+    // within one year, and the loans after one year, which are the creditors after one year when
+    // the book shows no bank loan apart.
     const afterOneYear = currentYear.bankLoansAfterOneYear
       ? { line: "bankLoansAfterOneYear", amount: currentYear.bankLoansAfterOneYear }
       : {
           line: "creditorsAfterOneYear",
-          amount: Math.max(0, (currentYear.creditorsAfterOneYear ?? 0) - (currentYear.amountsOwedToDirectors ?? 0)),
+          amount: currentYear.creditorsAfterOneYear ?? 0,
         };
     const securedDebts = [{ line: "bankLoansOverdrafts", amount: currentYear.bankLoansOverdrafts ?? 0 }, afterOneYear]
       .filter((debt) => debt.amount > 0)
@@ -443,7 +448,7 @@ export function scheduleOneNotesFromRegisters(book, currentYear, periodStart, pe
     if (securedDebts.length > 0) {
       notes.securedDebts = securedDebts;
       pageNotes.push(
-        "The secured debts note takes its charges from the book's register of charges, and puts them against the bank overdraft and the creditors due after more than one year less the directors' loans; confirm each line and amount.",
+        "The secured debts note takes its charges from the book's register of charges, and puts them against the bank overdraft and the creditors due after more than one year; confirm each line and amount.",
       );
     } else {
       pageNotes.push(
@@ -526,6 +531,7 @@ export function smallCompanyAccountsFromResults(book, results, scenario, { prior
     notes.push(
       "The director's loan account is overdrawn, so it is a debtor. Add the interest rate and the main conditions of the advance to the advances to directors note; the book holds neither.",
     );
+  notes.push(...directorsLoanNotes(results.PubBalSht.E29 ?? 0, "other creditors, due within one year"));
   if (capitalReserve)
     notes.push(
       `A capital reserve of ${pence(capitalReserve)} is folded into the profit and loss account; the sub-line set has no other reserve line.`,

@@ -2,8 +2,7 @@
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
 // web/browser-tests/companyFormEntries.browser.test.js
-// Which entries of a DIYA-GL book count in the three company forms, and what each comes to. A test marked fixme waits for
-// the diya-gl library or for a later change, and holds the figure that it is to give.
+// Which entries of a DIYA-GL book count in the three company forms, and what each comes to.
 
 import { test, expect } from "@playwright/test";
 import {
@@ -73,13 +72,40 @@ for (const form of ["micro", "small", "tax"]) {
   });
 }
 
-for (const form of ["micro", "small"]) {
-  test.fixme(`a loan from the director, with no term, is due within one year in the ${form} accounts`, async ({ page }) => {
+for (const [form, line] of [
+  ["micro", "creditorsWithinOneYear"],
+  ["small", "otherCreditors"],
+]) {
+  test(`a loan from the director, with no term, is due within one year in the ${form} accounts, and the person can move it`, async ({
+    page,
+  }) => {
+    const years = async () => {
+      const sent = await accountsSent(page);
+      return (sent.smallCompany ?? sent).balanceSheet;
+    };
+    const field = (name) => page.locator(`#current${name[0].toUpperCase()}${name.slice(1)}`);
     await open(page, form);
-    await fill(page, bookFile([sale("2025-05-01", 10000), bank("2025-07-01", "DL", "D", 2000)]));
-    const sent = await accountsSent(page);
-    const { currentYear } = (sent.smallCompany ?? sent).balanceSheet;
-    expect(currentYear.creditorsAfterOneYear ?? 0).toBe(0);
+    await fill(
+      page,
+      bookFile([
+        ...opening("2025-04-01", { "current-account": 1300, "directors-loan-account": -1200, "share-capital": -100 }),
+        sale("2025-05-01", 10000),
+        bank("2025-07-01", "DL", "D", 2000),
+      ]),
+    );
+    const { currentYear, priorYear } = await years();
+    expect([currentYear.creditorsAfterOneYear ?? 0, priorYear.creditorsAfterOneYear ?? 0]).toEqual([0, 0]);
+    // The micro-entity's line holds the Corporation Tax of the year too.
+    expect([currentYear[line], priorYear[line]]).toEqual([3200 + (form === "micro" ? 1900 : 0), 1200]);
+
+    await field(line).fill(String(currentYear[line] - 3200));
+    await field("creditorsAfterOneYear").fill("3200");
+    const moved = (await years()).currentYear;
+    expect([moved[line], moved.creditorsAfterOneYear, moved.capitalAndReserves]).toEqual([
+      currentYear[line] - 3200,
+      3200,
+      currentYear.capitalAndReserves,
+    ]);
   });
 }
 

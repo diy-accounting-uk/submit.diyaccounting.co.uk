@@ -8121,7 +8121,7 @@
     }
   ],
   "bookFormat": {
-    "diyaGlVersion": "1.2.124",
+    "diyaGlVersion": "1.2.125",
     "files": [
       { "name": "book.toml", "holds": "the business, the period, the chart of accounts, the tax settings and the registers, in TOML" },
       { "name": "lines.jsonl", "holds": "the transaction lines, one JSON object a line" },
@@ -8131,6 +8131,11 @@
         "holds": "the book's saved versions on a computer: versions.json and a folder of the two files for each version"
       }
     ],
+    "example": {
+      "holds": "One whole valid DIYA-GL book to copy: a VAT registered sole trader's year with one sale and one purchase. Keep diya-gl:formatVersion as it is. A SelfEmployed book's sales and purchases go only to the accounts named here. Each amount includes the VAT in taxAmount.",
+      "bookToml": "[documentInfo]\nentriesType = \"journal\"\nperiodCoveredStart = 2026-04-06\nperiodCoveredEnd = 2027-04-05\ndefaultCurrency = \"GBP\"\n\"diya-gl:formatVersion\" = \"diya-gl/5\"\n\n[entityInformation]\norganizationIdentifier = \"Juniper Lane Pottery\"\n\"diya-gl:product\" = \"SelfEmployed\"\n\"diya-gl:vatRegistered\" = true\n\n[accounts.sales]\nsales-product-a = { accountMainDescription = \"Sales Product A\" }\nsales-product-b = { accountMainDescription = \"Sales Product B\" }\nsales-product-c = { accountMainDescription = \"Sales Product C\" }\nother-income = { accountMainDescription = \"Other Income\" }\ninvestment-grants-received = { accountMainDescription = \"Investment Grants received\" }\nbad-debts-written-off = { accountMainDescription = \"Bad Debts written off\" }\n\n[accounts.purchases]\nstock-and-materials = { accountMainDescription = \"Purchases after stock adjustment\" }\nsubcontractors = { accountMainDescription = \"Sub contractors\" }\nother-direct-costs = { accountMainDescription = \"Other Direct Cost of Sales\" }\nwages-and-salaries = { accountMainDescription = \"Wages and Salaries\" }\npremises-costs = { accountMainDescription = \"Premises Rent Rates Power\" }\nrepairs-and-maintenance = { accountMainDescription = \"Repairs & Maintenance\" }\ngeneral-admin = { accountMainDescription = \"General Administrative Expenses\" }\nmotor-expenses = { accountMainDescription = \"Motor Expenses\" }\ntravel-and-hotels = { accountMainDescription = \"Travel Hotel & Subsistence\" }\nadvertising = { accountMainDescription = \"Advertising & Promotion\" }\nlegal-and-professional = { accountMainDescription = \"Legal & Professional Fees\" }\nother-expenses = { accountMainDescription = \"Other Expenses\" }\nfixed-asset-purchases = { accountMainDescription = \"Fixed asset purchases\" }\n",
+      "linesJsonl": "{\"entryNumber\":\"S1\",\"sourceJournalID\":\"sales\",\"postingDate\":\"2026-07-10\",\"accountMainID\":\"sales-product-a\",\"amount\":600,\"detailComment\":\"Harbour Lane Cafe, mugs\",\"taxCode\":\"S\",\"taxRate\":0.2,\"taxAmount\":100}\n{\"entryNumber\":\"P1\",\"sourceJournalID\":\"purchases\",\"postingDate\":\"2026-07-20\",\"accountMainID\":\"stock-and-materials\",\"amount\":240,\"detailComment\":\"Kiln Yard Supplies, clay\",\"taxCode\":\"S\",\"taxRate\":0.2,\"taxAmount\":40}\n"
+    },
     "bookSections": [
       {
         "name": "documentInfo",

@@ -143,11 +143,28 @@ export function refundedText(answer) {
   return `${siteText("fee.refunded", "We refunded your payment.")} ${reason}`;
 }
 
+/** The reader's words for a filing whose fee is paid and not yet used. */
+export function feePaidText() {
+  return siteText("fee.paid", "The fee for this filing is paid. Nothing more is charged.");
+}
+
+/**
+ * The reader's words for a filing refused for want of a payment that the reader has made: Stripe
+ * tells Submit of a payment after it sends the reader back, so the record can be a moment behind.
+ */
+export function paymentNotRecordedText() {
+  return siteText(
+    "fee.payment-not-recorded",
+    "Submit has not recorded your payment for this filing yet. Nothing was filed, and nothing more was charged. Wait a minute, then try again. If you still see this message, write to support@diyaccounting.co.uk.",
+  );
+}
+
 /**
  * Asks the activity checkout whether this account may pay the fee now, without opening a checkout.
  * Allowed only on an answer that allows it: a 2xx with allowed true, or a 409 (this filing's fee is
- * already paid, so nothing more is charged). A fee refusal answers { allowed: false, code, until };
- * a 401 answers code "sign-in"; any other answer, or none, answers code "check-failed".
+ * already paid, so nothing more is charged), which also answers alreadyPaid. A fee refusal answers
+ * { allowed: false, code, until }; a 401 answers code "sign-in"; any other answer, or none, answers
+ * code "check-failed".
  * @param {{activityId: string, subjectKey: string, priceKey?: string}} fee
  */
 export async function checkFeeAllowed({ activityId, subjectKey, priceKey }) {
@@ -164,7 +181,7 @@ export async function checkFeeAllowed({ activityId, subjectKey, priceKey }) {
   }
   const body = await response.json().catch(() => ({}));
   if (response.ok && body.allowed === true) return { allowed: true };
-  if (response.status === 409) return { allowed: true };
+  if (response.status === 409) return { allowed: true, alreadyPaid: true };
   if (response.status === 401) return { allowed: false, code: "sign-in" };
   if (response.status === 403 && isFeeRefusal(body.code)) return { allowed: false, ...body };
   console.error("The filing fee check failed:", response.status, body.message);

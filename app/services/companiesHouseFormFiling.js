@@ -133,10 +133,13 @@ async function recordSubmissionFailure({ kind, failure, summary, userSub, detail
  * @param {object} event - the Lambda event
  * @param {string} kind - a kind of GATEWAY_FORM_BUILDERS and of COMPANIES_HOUSE_FORMS
  */
-// What makes one filing of a form its own: its fields, less the authentication code. Two presses
-// send the same fields; a second officer, PSC or allotment sends others, and files at once.
+// How a form is signed: these say nothing of what it files, and the page dates it on the day it is sent.
+const SIGNING_FIELDS = new Set(["companyAuthCode", "dateSigned"]);
+
+// What makes one filing of a form its own: the fields that it files. Two presses send the same
+// fields, on one day or on two; a second officer, PSC or allotment sends others, and files at once.
 function formFingerprint(form) {
-  const fields = Object.fromEntries(Object.entries(form).filter(([name]) => name !== "companyAuthCode"));
+  const fields = Object.fromEntries(Object.entries(form).filter(([name]) => !SIGNING_FIELDS.has(name)));
   return createHash("sha256").update(JSON.stringify(fields)).digest("hex").slice(0, 16);
 }
 

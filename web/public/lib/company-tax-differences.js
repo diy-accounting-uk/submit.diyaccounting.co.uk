@@ -130,6 +130,18 @@ const REASONS = [
       "The workbook charges a sale against that one asset, but the law charges it only when your sales come to more than the whole pool, and never on more than the asset cost.",
       values,
     ),
+  (siteText, values) =>
+    siteText(
+      "ch.tax-difference.reason-sold-above-cost",
+      "The workbook takes all that a sale brought off your pool, but the law takes off no more than the asset cost, and what a sale brings above that can be a chargeable gain.",
+      values,
+    ),
+  (siteText, values) =>
+    siteText(
+      "ch.tax-difference.reason-pool-before-sale",
+      "What is left in a pool to take a sale off is not the same here as in the workbook, for the reasons its allowance gives.",
+      values,
+    ),
   (siteText, values) => siteText("ch.tax-difference.reason-trading-profit", "The trading profit follows {causes}.", values),
   (siteText, values) =>
     siteText(
@@ -145,12 +157,25 @@ const REASONS = [
       "The workbook sets this year's trading loss against your interest, but that is a choice your company makes by a claim, and no claim is made here.",
       values,
     ),
+  (siteText, values) =>
+    siteText(
+      "ch.tax-difference.reason-part-loss-claim",
+      "You claim a part of your trading loss against your other profits, and the workbook sets as much of it as they can take.",
+      values,
+    ),
   (siteText, values) => siteText("ch.tax-difference.reason-taxed-profit", "The profit that is taxed follows {causes}.", values),
-  (siteText, values) => siteText("ch.tax-difference.reason-tax-period", "The workbook charges one full year, but {period}.", values),
+  (siteText, values) =>
+    siteText("ch.tax-difference.reason-tax-period", "The workbook charges one period with a full year's allowances, but {period}.", values),
   (siteText, values) =>
     siteText(
       "ch.tax-difference.reason-associated-companies",
       "The limits for the lower rate are shared with associated companies, and you give another number of them than your records do.",
+      values,
+    ),
+  (siteText, values) =>
+    siteText(
+      "ch.tax-difference.reason-limits-began",
+      "The limits for the lower rate began on 1 April 2023, inside your year. HMRC takes your days from then as a part of the 366 days to 31 March 2024, and the workbook takes them as a part of 365.",
       values,
     ),
   (siteText, values) => siteText("ch.tax-difference.reason-tax-follows", "The tax follows the profit that is taxed.", values),

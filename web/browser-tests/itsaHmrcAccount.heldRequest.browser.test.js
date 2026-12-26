@@ -44,8 +44,8 @@ test.describe("An Income Tax page holding a request uses the HMRC account the bu
         storedAccount: null,
         pending: { key: pendingKey, request: PENDING_REQUEST },
       });
+      await expect.poll(() => seen.hmrcCalls, { timeout: 10_000 }).toEqual(["synthetic"]);
       await expect.poll(() => page.evaluate((key) => sessionStorage.getItem(key), pendingKey), { timeout: 10_000 }).toBeNull();
-      expect(seen.hmrcCalls).toEqual(["synthetic"]);
       expect(await page.evaluate(() => sessionStorage.getItem("hmrcAccount"))).toBe("synthetic");
     });
 

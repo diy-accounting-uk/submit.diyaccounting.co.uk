@@ -213,6 +213,12 @@
   margin-top: var(--space-4);
 }
 
+/* The button that answers a fee message stands under its words. */
+.error-message > .secondary-button[data-fee] {
+  display: block;
+  margin: var(--space-3) 0 0;
+}
+
 /* A heading that follows a row of buttons starts a new block. */
 .button-group + h3,
 section:has(> .button-group:last-child) + section > h3:first-child {

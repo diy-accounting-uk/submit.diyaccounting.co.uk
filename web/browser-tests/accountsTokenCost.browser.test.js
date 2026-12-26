@@ -11,9 +11,9 @@ import path from "path";
 import { setTimeout as delay } from "timers/promises";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
 import { serveMoneyInput, servePageScripts, serveSiteStyles } from "./hmrcFieldTableAssets.js";
-import { registerCompany, REGISTER_COMPANY_NUMBERS } from "@app/http-simulator/fixtures/register.js";
+import { registerCompany } from "@app/http-simulator/fixtures/register.js";
 
-const JOINERY = registerCompany(REGISTER_COMPANY_NUMBERS[0]);
+const JOINERY = registerCompany("00000001");
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
 

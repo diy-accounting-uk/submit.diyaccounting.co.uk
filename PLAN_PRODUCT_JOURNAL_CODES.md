@@ -3,7 +3,7 @@
 
 # PLAN_PRODUCT_JOURNAL_CODES
 
-Status: JNL3 is on prod with `@diy-accounting-uk/diya-gl` 1.2.123 (spreadsheets PR #271, 2026-12-24), and JNL4 pins it on submit's `main` (PR #1016, 69b726af7, 2026-12-25). The other tasks are in wave set `venture` (`WAVE_SET_VENTURE.md`), which the operator started on 2026-12-25: JNL1, JNL2 and JNL5 to JNL11 are on spreadsheets `main` (PR #273, a6032f19a, 2026-12-25), JNL12 and JNL13 are on prod since 2026-12-26 (PR #1018, prod-2bf96dc), but for the recording of `manual-company`. JNL14 can start. JNL15 follows the set, in the next spreadsheets push. Submit on prod runs release A since 2026-12-25 07:07Z. They need one release of each repository ("The journal set"). The operator agreed the codes in "The codes". Refined on 2026-12-17 against submit 3cbb0b3974 and spreadsheets 76bf8a473 (diya-gl 1.2.120 in the repository, 1.2.119 pinned in Submit). The questions are answered ("Answers"). JNL1 and JNL2 are on prod since 2026-12-25 (spreadsheets PR #273): the packages on the site, the engine at diya-gl.co.uk and on npm as 1.2.124.
+Status: JNL3 is on prod with `@diy-accounting-uk/diya-gl` 1.2.123 (spreadsheets PR #271, 2026-12-24), and JNL4 pins it on submit's `main` (PR #1016, 69b726af7, 2026-12-25). The other tasks are in wave set `venture` (`WAVE_SET_VENTURE.md`), which the operator started on 2026-12-25: JNL1, JNL2 and JNL5 to JNL11 are on spreadsheets `main` (PR #273, a6032f19a, 2026-12-25), JNL12 and JNL13 are on prod since 2026-12-26 (PR #1018, prod-2bf96dc), but for the recording of `manual-company`. JNL14 is done (private 778307c, 2026-12-26). JNL15 follows the set, in the next spreadsheets push. Submit on prod runs release A since 2026-12-25 07:07Z. They need one release of each repository ("The journal set"). The operator agreed the codes in "The codes". Refined on 2026-12-17 against submit 3cbb0b3974 and spreadsheets 76bf8a473 (diya-gl 1.2.120 in the repository, 1.2.119 pinned in Submit). The questions are answered ("Answers"). JNL1 and JNL2 are on prod since 2026-12-25 (spreadsheets PR #273): the packages on the site, the engine at diya-gl.co.uk and on npm as 1.2.124.
 
 ## Operator assertions (verbatim)
 
@@ -310,6 +310,8 @@ The toolkit loads Submit's parsers from the pinned worktree, so nothing changes 
 **Proof**: `npm test` in `tools/books/`; the rebuilt book has the same lines, balances and VAT figures as the one before; `verify-snapshot` gives the same findings. **Size**: ~12 files.
 
 ## JNL15: remove the old template address (spreadsheets)
+
+In wave set `walrus` (`WAVE_SET_WALRUS.md`, defined 2026-12-26).
 
 When Submit's prod runs release C, take the old tree out of `scripts/build-diya-gl-bundle.mjs` and delete `app/templates-1/`. An engine from before release B then gets a 404 that names the address (`ResourceUnavailableError`, `app/lib/app-resources.js`), in place of a wrong workbook. An engine that has its templates in its cache still works.
 

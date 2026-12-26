@@ -1,0 +1,44 @@
+/* SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 */
+/* Copyright (C) 2006-2026 DIY Accounting Limited */
+
+/* Where a filing on the receipts page stands. The sign and the edge of the tag differ as well as the colour. */
+.filing-in-progress .filing-status {
+  --status-ink: var(--c-warn);
+  --status-tint: var(--c-warn-tint);
+  display: inline-block;
+  margin-right: var(--space-1);
+  color: var(--status-ink);
+  background: var(--status-tint);
+  border: 1px dashed var(--status-ink);
+  border-radius: var(--radius-control);
+  padding: 0 var(--space-2);
+  font-weight: var(--weight-strong);
+}
+
+.filing-in-progress[data-status="no-answer"] .filing-status {
+  border-style: dotted;
+}
+
+.filing-in-progress[data-status="rejected"] .filing-status {
+  --status-ink: var(--c-error);
+  --status-tint: var(--c-error-tint);
+  border-style: solid;
+  border-left-width: 4px;
+}
+
+/* The words of the tag say the same, so a screen reader passes over the sign. */
+.filing-in-progress .filing-status::before {
+  margin-right: var(--space-2);
+}
+
+.filing-in-progress[data-status="pending"] .filing-status::before {
+  content: "…" / "";
+}
+
+.filing-in-progress[data-status="no-answer"] .filing-status::before {
+  content: "?" / "";
+}
+
+.filing-in-progress[data-status="rejected"] .filing-status::before {
+  content: "✕" / "";
+}

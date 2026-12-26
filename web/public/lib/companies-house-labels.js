@@ -3,7 +3,7 @@
 
 // web/public/lib/companies-house-labels.js
 // Plain wording for the values the Companies House API returns, in the chrome's language: dates,
-// company status, company type and jurisdiction. The SIC code text stays as Companies House
+// company status, company type, jurisdiction, officer roles and natures of control. The SIC code text stays as Companies House
 // publishes it, in English.
 
 (function () {
@@ -226,7 +226,86 @@
     return [title, names].filter(Boolean).join(" ");
   }
 
+  function slugText(slug) {
+    const words = String(slug || "").replace(/-/g, " ");
+    return words.charAt(0).toUpperCase() + words.slice(1);
+  }
+
+  // The officer roles the register gives a company, in the reader's language. The English is the
+  // register's role as slugText writes it; a role this list does not hold (a partnership's, an
+  // overseas entity's) reads as the register's words.
+  const COMPANY_OFFICER_ROLES = {
+    "director": () => siteText("ch.drill.role-director", "Director"),
+    "corporate-director": () => siteText("ch.drill.role-corporate-director", "Corporate director"),
+    "nominee-director": () => siteText("ch.drill.role-nominee-director", "Nominee director"),
+    "corporate-nominee-director": () => siteText("ch.drill.role-corporate-nominee-director", "Corporate nominee director"),
+    "secretary": () => siteText("ch.drill.role-secretary", "Secretary"),
+    "corporate-secretary": () => siteText("ch.drill.role-corporate-secretary", "Corporate secretary"),
+    "nominee-secretary": () => siteText("ch.drill.role-nominee-secretary", "Nominee secretary"),
+    "corporate-nominee-secretary": () => siteText("ch.drill.role-corporate-nominee-secretary", "Corporate nominee secretary"),
+    "cic-manager": () => siteText("ch.drill.role-cic-manager", "CIC manager"),
+    "judicial-factor": () => siteText("ch.drill.role-judicial-factor", "Judicial factor"),
+    "receiver-and-manager": () => siteText("ch.drill.role-receiver-and-manager", "Receiver and manager"),
+    // A UK Societas's organs.
+    "member-of-a-management-organ": () => siteText("ch.drill.role-management-organ", "Member of a management organ"),
+    "corporate-member-of-a-management-organ": () =>
+      siteText("ch.drill.role-corporate-management-organ", "Corporate member of a management organ"),
+    "member-of-a-supervisory-organ": () => siteText("ch.drill.role-supervisory-organ", "Member of a supervisory organ"),
+    "corporate-member-of-a-supervisory-organ": () =>
+      siteText("ch.drill.role-corporate-supervisory-organ", "Corporate member of a supervisory organ"),
+    "member-of-an-administrative-organ": () => siteText("ch.drill.role-administrative-organ", "Member of an administrative organ"),
+    "corporate-member-of-an-administrative-organ": () =>
+      siteText("ch.drill.role-corporate-administrative-organ", "Corporate member of an administrative organ"),
+    // A limited liability partnership's members.
+    "llp-member": () => siteText("ch.drill.role-llp-member", "LLP member"),
+    "llp-designated-member": () => siteText("ch.drill.role-llp-designated-member", "LLP designated member"),
+    "corporate-llp-member": () => siteText("ch.drill.role-corporate-llp-member", "Corporate LLP member"),
+    "corporate-llp-designated-member": () => siteText("ch.drill.role-corporate-llp-designated-member", "Corporate LLP designated member"),
+    // The persons an overseas company names for its UK establishment.
+    "person-authorised-to-accept": () => siteText("ch.drill.role-authorised-to-accept", "Person authorised to accept"),
+    "person-authorised-to-represent": () => siteText("ch.drill.role-authorised-to-represent", "Person authorised to represent"),
+    "person-authorised-to-represent-and-accept": () =>
+      siteText("ch.drill.role-authorised-to-represent-and-accept", "Person authorised to represent and accept"),
+  };
+
+  // An officer's role in the reader's language.
+  function officerRoleLabel(role) {
+    return Object.hasOwn(COMPANY_OFFICER_ROLES, role) ? COMPANY_OFFICER_ROLES[role]() : slugText(role);
+  }
+
+  // A nature of control as the register's words give it, in the reader's language: the right, the
+  // band of shares or votes, and whether it is held through a trust or a firm. A nature the register
+  // has beyond these (an LLP's, an overseas entity's) reads as its words.
+  function natureOfControlLabel(slug) {
+    const words = String(slug || "");
+    const holding = /-as-(trust|firm)$/.exec(words)?.[1];
+    const base = holding ? words.slice(0, -`-as-${holding}`.length) : words;
+    const bands = {
+      "25-to-50-percent": siteText("ch.drill.band-25", "25 to 50 percent"),
+      "50-to-75-percent": siteText("ch.drill.band-50", "50 to 75 percent"),
+      "75-to-100-percent": siteText("ch.drill.band-75", "75 to 100 percent"),
+    };
+    const band = (right) => bands[base.slice(right.length + 1)];
+    let text;
+    if (base.startsWith("ownership-of-shares-") && band("ownership-of-shares")) {
+      text = siteText("ch.drill.nature-shares", "Ownership of shares {band}", { band: band("ownership-of-shares") });
+    } else if (base.startsWith("voting-rights-") && band("voting-rights")) {
+      text = siteText("ch.drill.nature-votes", "Voting rights {band}", { band: band("voting-rights") });
+    } else if (base === "right-to-appoint-and-remove-directors") {
+      text = siteText("ch.drill.nature-directors", "Right to appoint and remove directors");
+    } else if (base === "significant-influence-or-control") {
+      text = siteText("ch.drill.nature-influence", "Significant influence or control");
+    } else {
+      return slugText(words);
+    }
+    if (holding === "trust") return siteText("ch.drill.nature-as-trust", "{nature} as trust", { nature: text });
+    if (holding === "firm") return siteText("ch.drill.nature-as-firm", "{nature} as firm", { nature: text });
+    return text;
+  }
+
   window.companiesHouseLabels = {
+    officerRoleLabel,
+    natureOfControlLabel,
     personName,
     formatCompanyDate,
     todayInTheUnitedKingdom,

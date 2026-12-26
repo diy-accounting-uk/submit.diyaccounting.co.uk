@@ -17,7 +17,6 @@ import {
 import { consentToDataCollection, goToHomePageExpectNotLoggedIn } from "./steps/behaviour-steps.js";
 import { clickLogIn, loginWithCognitoOrMockAuth, verifyLoggedInStatus } from "./steps/behaviour-login-steps.js";
 import { ensureBundlePresent, goToBundlesPage } from "./steps/behaviour-bundle-steps.js";
-import { REGISTER_COMPANY_NUMBERS } from "@app/http-simulator/fixtures/register.js";
 
 dotenvConfigIfNotBlank({ path: ".env" }); // Not checked in, real credentials for the ci/prod lanes
 
@@ -44,7 +43,7 @@ const SPREADSHEETS_ORIGIN =
     : "https://ci-spreadsheets.diyaccounting.co.uk";
 
 // The first company of the simulator's register.
-const companyNumber = REGISTER_COMPANY_NUMBERS[0];
+const companyNumber = "00000001";
 
 async function signInWithResidentPro(page) {
   await goToHomePageExpectNotLoggedIn(page, baseUrl, screenshotPath);

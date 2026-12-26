@@ -5,11 +5,11 @@
 // The micro-entity and small company accounts pages' fields that are not ledger lines, with what the
 // CT600's fields show: the label led by the section of the Companies Act 2006 or the paragraph of
 // Schedule 1 to the Small Companies Regulations that asks for the answer, and the note with its link.
-// A field the CT600 also has takes its entry from ct600-fields.js. A note the page already writes
+// A field the CT600 also has takes its entry from company-accounts-fields.js. A note the page already writes
 // keeps its words, in the page's language, and gains the link.
 
 import { labelWithReference, noteOf, sourceDisclosure } from "./field-detail.js";
-import { ACCOUNTS_TEXT_FIELDS } from "./ct600-fields.js";
+import { ACCOUNTS_TEXT_FIELDS } from "./company-accounts-fields.js";
 
 function siteText(id, english, values) {
   if (globalThis.siteText) return globalThis.siteText(id, english, values);

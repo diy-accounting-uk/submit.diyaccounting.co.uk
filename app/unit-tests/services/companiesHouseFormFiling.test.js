@@ -526,6 +526,38 @@ describe("the filing route every Companies House form shares", () => {
       expect((await fileCompaniesHouseForm(retyped, "officer-change")).statusCode).toBe(409);
     });
 
+    test.each(SHARED_ROUTE_KINDS)("%s: the same filing signed the next day is refused while the first is pending", async (kind) => {
+      expect((await fileCompaniesHouseForm(buildEvent(kind), kind)).statusCode).toBe(201);
+      const nextDay = await fileCompaniesHouseForm(buildEvent(kind, { dateSigned: "2026-11-21" }), kind);
+      expect(nextDay.statusCode).toBe(409);
+      expect(JSON.parse(nextDay.body)).toMatchObject({ code: "COMPANIES_HOUSE_FILING_IN_PROGRESS", submissionNumber: "00001A" });
+      expect(mockPostToGateway).toHaveBeenCalledTimes(1);
+    });
+
+    test("the same filing signed the next day goes once the first has its answer and its lock is given back", async () => {
+      expect((await fileCompaniesHouseForm(buildEvent("officer-change"), "officer-change")).statusCode).toBe(201);
+      const pending = mockSend.mock.calls
+        .map(([command]) => command.input.ExpressionAttributeValues?.[":data"])
+        .find((data) => data?.filingLockId);
+      const { releaseSubmissionLock } = await import("@app/data/dynamoDbAsyncRequestRepository.js");
+      const [heldLock] = table.locks.values();
+      await releaseSubmissionLock("test-sub", pending.filingLockId, "00001A", "table");
+      expect(pending.filingLockId).toBe(heldLock.requestId);
+      const nextDay = buildEvent("officer-change", { dateSigned: "2026-11-21" });
+      expect((await fileCompaniesHouseForm(nextDay, "officer-change")).statusCode).toBe(201);
+    });
+
+    test.each([
+      ["psc-verification-statement", { surname: "TENNANT" }],
+      ["psc-cessation", { cessationDate: "2026-11-02" }],
+      ["officer-resignation", { resignationDate: "2026-11-02" }],
+      ["change-of-name", { proposedName: "Harbour Lane Trading Limited" }],
+      ["accounting-reference-date", { newPeriodEnd: "2026-02-28" }],
+    ])("%s: a filing that changes what is filed goes at once", async (kind, changed) => {
+      expect((await fileCompaniesHouseForm(buildEvent(kind), kind)).statusCode).toBe(201);
+      expect((await fileCompaniesHouseForm(buildEvent(kind, changed), kind)).statusCode).toBe(201);
+    });
+
     test("an envelope the gateway refuses gives the lock back", async () => {
       mockParseGatewayResponse.mockReturnValueOnce({ errors: [{ code: "9999", text: "Envelope refused" }], statuses: [] });
       await fileCompaniesHouseForm(buildEvent("officer-change"), "officer-change");

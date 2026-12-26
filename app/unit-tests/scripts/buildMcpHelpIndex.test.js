@@ -15,6 +15,7 @@ import {
   bookFormat,
   buildHelpIndex,
   courseEntries,
+  exampleBook,
   guideEntries,
   knowledgeBaseEntries,
   manualEntries,
@@ -24,6 +25,7 @@ import {
   specificationEntries,
   summaryOf,
   textOf,
+  validBookTexts,
   workedExampleEntries,
 } from "../../../scripts/build-mcp-help-index.mjs";
 
@@ -244,6 +246,29 @@ A source connector reads records from a service.
     expect(() => bookFormat({ properties: tableKeys }, { properties: linesKeys }, "9.9.9", "## 1. Other\n\nText.\n")).toThrow(
       /no section headed "The Import Log"/,
     );
+  });
+
+  test("the example is one valid DIYA-GL book with a sale and a purchase that have VAT", () => {
+    const { bookToml, linesJsonl } = exampleBook();
+    const lines = linesJsonl.trimEnd().split("\n").map(JSON.parse);
+    expect(lines.map(({ sourceJournalID, amount, taxAmount }) => ({ sourceJournalID, amount, taxAmount }))).toEqual([
+      { sourceJournalID: "sales", amount: 600, taxAmount: 100 },
+      { sourceJournalID: "purchases", amount: 240, taxAmount: 40 },
+    ]);
+    expect(validBookTexts(bookToml, linesJsonl)).toEqual({ bookToml, linesJsonl });
+  });
+
+  test("an example that the diya-gl package refuses stops the build, for the book and for a line", () => {
+    const { bookToml, linesJsonl } = exampleBook();
+    expect(() => validBookTexts(bookToml.replace("stock-and-materials", "clay"), linesJsonl)).toThrow(/not a valid DIYA-GL book: .*clay/);
+    expect(() => validBookTexts(bookToml, linesJsonl.replace('"sales-product-a"', '"mugs"'))).toThrow(/not a valid DIYA-GL book: .*mugs/);
+  });
+
+  test("the format gives the example before the fields", async () => {
+    const { bookFormat: format } = JSON.parse(await buildHelpIndex());
+    expect(format.example).toEqual(exampleBook());
+    const names = Object.keys(format);
+    expect(names.indexOf("example")).toBeLessThan(names.indexOf("bookSections"));
   });
 
   test("a manual section gives the manual's name, its anchor address, its sheets and cells, and its videos' addresses", () => {

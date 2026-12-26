@@ -113,21 +113,23 @@ describe("services/smallCompanyAccountsFromResults balance sheet lines", () => {
     expect(lines.bankLoansOverdrafts).toBe(900);
   });
 
-  test("the published sheet's E11 is the trade debtors and E29 is the directors' loan within the creditors after one year", () => {
+  test("the published sheet's E11 is the trade debtors and E29, the directors' loan, is in other creditors", () => {
     const withLoan = { ...sheet, E29: 1200.4, F31: 1500.2, F33: 450, F39: 450 };
     const lines = smallCompanyLinesFromPublishedBalanceSheet(withLoan, {});
-    expect(lines).toMatchObject({ debtors: 2000, tradeDebtors: 2000, otherDebtors: 0, amountsOwedToDirectors: 1200.4 });
+    expect(lines).toMatchObject({ debtors: 2000, tradeDebtors: 2000, otherDebtors: 0, otherCreditors: 1200.4 });
     const rounded = roundSmallCompanyBalanceSheet(lines);
     expect(rounded).toMatchObject({
       debtors: 2000,
       tradeDebtors: 2000,
       otherDebtors: 0,
-      amountsOwedToDirectors: 1200,
-      creditorsAfterOneYear: 1500,
+      otherCreditors: 1200,
+      amountsOwedToDirectors: 0,
+      creditorsAfterOneYear: 300,
+      capitalAndReserves: 450,
     });
   });
 
-  test("an opening balance splits the debtors, with the long-term debtors due after more than one year, and takes the directors' loan from its own line", () => {
+  test("an opening balance splits the debtors, with the long-term debtors due after more than one year, and puts the directors' loan in other creditors", () => {
     const lines = smallCompanyLinesFromOpeningBalance({
       trade_debtors: 700,
       long_term_debtors: 300,
@@ -140,14 +142,16 @@ describe("services/smallCompanyAccountsFromResults balance sheet lines", () => {
       tradeDebtors: 700,
       otherDebtors: 0,
       debtorsAfterOneYear: 300,
-      amountsOwedToDirectors: 400,
-      creditorsAfterOneYear: 500,
+      otherCreditors: 400,
+      amountsOwedToDirectors: 0,
+      creditorsAfterOneYear: 100,
     });
     expect(roundSmallCompanyBalanceSheet(lines)).toMatchObject({
       tradeDebtors: 700,
       otherDebtors: 0,
       debtorsAfterOneYear: 300,
-      amountsOwedToDirectors: 400,
+      otherCreditors: 400,
+      creditorsAfterOneYear: 100,
     });
   });
 
@@ -232,7 +236,7 @@ describe("an overdrawn directors' loan account in a Company book", () => {
       amountsOwedToDirectors: 0,
       creditorsAfterOneYear: 33650,
     });
-    expect(accounts.balanceSheet.priorYear).toMatchObject({ amountsOwedByDirectors: 0, amountsOwedToDirectors: 20000 });
+    expect(accounts.balanceSheet.priorYear).toMatchObject({ amountsOwedByDirectors: 0, otherCreditors: 20000, amountsOwedToDirectors: 0 });
     expect(accounts.directorsAdvances).toEqual([
       { name: "Carol Smith", balanceAtStart: 0, advanced: 12000, repaid: 0, balanceAtEnd: 12000 },
     ]);
@@ -307,6 +311,46 @@ describe("an overdrawn directors' loan account in a Company book", () => {
   });
 });
 
+describe("a directors' loan account in credit, whose book states no term", () => {
+  const LOAN = "fixtures/diya-gl/precision-code-ltd";
+  const session = () => {
+    const { book, lines } = loadDiyaGlData(LOAN);
+    return { book, lines };
+  };
+  const owed = async () => {
+    const { book, lines } = session();
+    return calculatedResultsFor(book, lines, await loadTaxDataForBook(book));
+  };
+
+  test("both accounts show it within one year in both years, and only the long-term creditors after it", async () => {
+    const { PubBalSht } = await owed();
+    const small = (await deriveSmallCompanyAccounts(session())).balanceSheet;
+    const micro = (await deriveMicroEntityAccounts(session())).balanceSheet;
+    expect(PubBalSht.E29).toBeGreaterThan(0);
+    for (const { currentYear, priorYear } of [small, micro]) {
+      expect(currentYear.creditorsAfterOneYear).toBe(Math.round(PubBalSht.F31 - PubBalSht.E29));
+      expect(priorYear.creditorsAfterOneYear).toBe(25000);
+    }
+    // £11,350 is the hire purchase and the leases due within one year.
+    expect(small.currentYear.otherCreditors).toBe(11350 + Math.round(PubBalSht.E29));
+    expect(small.priorYear.otherCreditors).toBe(20000);
+    expect(Math.abs(micro.currentYear.creditorsWithinOneYear - PubBalSht.E20 - PubBalSht.E29)).toBeLessThanOrEqual(1);
+    expect(small.currentYear.capitalAndReserves).toBe(micro.currentYear.capitalAndReserves);
+    expect(small.priorYear.capitalAndReserves).toBe(micro.priorYear.capitalAndReserves);
+  });
+
+  test("both accounts say where the loan is and when to move it, and say nothing of it when the directors are owed nothing", async () => {
+    const notesOf = async (derive, book) => (await derive(book)).notes.join(" ");
+    const overdrawn = () => loadDiyaGlData("fixtures/diya-gl/precision-code-ltd-loan");
+    for (const derive of [deriveSmallCompanyAccounts, deriveMicroEntityAccounts]) {
+      expect(await notesOf(derive, session())).toMatch(
+        /owes its directors .* move the amount to the creditors due after more than one year/,
+      );
+      expect(await notesOf(derive, overdrawn())).not.toContain("owes its directors");
+    }
+  });
+});
+
 describe("the registers of a Company book fill the Schedule 1 notes", () => {
   const withRegisters = async () => {
     const { book, lines } = loadDiyaGlData("fixtures/diya-gl/precision-code-ltd-loan");
@@ -340,7 +384,7 @@ describe("the registers of a Company book fill the Schedule 1 notes", () => {
     const book = { charges: [{ description: "all the company's assets", holder: "the bank" }] };
     const { notes } = scheduleOneNotesFromRegisters(
       book,
-      { bankLoansOverdrafts: 2500, creditorsAfterOneYear: 9000, amountsOwedToDirectors: 1000 },
+      { bankLoansOverdrafts: 2500, creditorsAfterOneYear: 8000, otherCreditors: 1000 },
       "2025-04-01",
       "2026-03-31",
     );

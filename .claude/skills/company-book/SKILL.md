@@ -88,11 +88,11 @@ Posting rules:
 
 - Take account codes from the prior year's workbooks. Never invent one.
 - Post gross income and fees as separate lines. Never net them.
-- The PayPal wallet (1220) moves like PayPal's balance: each receipt's gross in (`DR`), each fee and
+- The PayPal wallet (`cash-account`) moves like PayPal's balance: each receipt's gross in (`DR`), each fee and
   bill out (`CR`), a withdrawal to the current account a `BC` line there with a `BB` leg on the
   wallet, a top-up the reverse, a director's own payment `DL`, cashback `K`. A credit that returns a
   same-day hold moves nothing. A bill in another currency posts at the pound figure of its
-  conversion pair. 1220 equals each month's statement closing balance, opening included.
+  conversion pair. `cash-account` equals each month's statement closing balance, opening included.
 - Dividends paid carry bank code `DV`, a transfer between the current and savings accounts `BS` on the
   current side and `BB` on the savings side, savings interest `K`.
 - A payout or transfer that shows in two sources (a Stripe payout and its bank credit, a PayPal
@@ -127,8 +127,8 @@ Posting rules:
   book keeps: the NatWest current-account CSV already carries the same payout as a BAC receipt
   (same date, same amount), and posting both counts the payout twice.
 - A refund or supplier credit note posts as its own line with `documentType: "credit-note"`;
-  diya-gl 1.2.32 and later subtract it from sales or purchases (bad debts 4005 and asset disposals
-  4006 keep their own sign).
+  diya-gl 1.2.32 and later subtract it from sales or purchases (`bad-debts-written-off` and
+  `fixed-asset-sales` keep their own sign).
 
 Glue code for a run goes in the session's scratchpad, not the repository. A defect in a committed
 parser is fixed in the parser, with a test, on a branch.

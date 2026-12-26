@@ -79,8 +79,9 @@ describe("derive_small_company_accounts", () => {
         expect(year.tradeCreditors).toBe(Math.round(sheet.E16));
         expect(year.corporationTax).toBe(Math.round(sheet.E17));
         expect(year.taxationSocialSecurity).toBe(Math.round(sheet.E18));
-        expect(year.otherCreditors).toBe(leasesAndHirePurchaseWithinOneYear);
-        expect(year.creditorsAfterOneYear).toBe(Math.round(sheet.F31) || 0);
+        // The sheet shows the directors' loan (E29) as due after more than one year. It has no term, so it is due within one.
+        expect(year.otherCreditors).toBe(leasesAndHirePurchaseWithinOneYear + Math.round(sheet.E29));
+        expect(year.creditorsAfterOneYear).toBe(Math.round(sheet.F31 - sheet.E29) || 0);
         expect(year.calledUpShareCapital).toBe(Math.round(sheet.F36));
         const netAssets =
           year.fixedAssets +

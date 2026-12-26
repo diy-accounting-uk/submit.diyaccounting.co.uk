@@ -14,13 +14,11 @@
 //   figure  no book holds it: it stays, and is named on the card when it is above nil
 //   person  the person's own answer, choice or statement: a load leaves it alone
 
+import { CT600_FORM_FIELDS, DONATIONS_PAID_FIELD, SECOND_PERIOD_SUFFIX } from "./ct600-fields.js";
 import {
   ACCOUNTS_REGIMES,
-  CT600_FORM_FIELDS,
-  DONATIONS_PAID_FIELD,
   MICRO_BALANCE_SHEET_FIELDS,
   MICRO_PROFIT_AND_LOSS_FIELDS,
-  SECOND_PERIOD_SUFFIX,
   BALANCE_SHEET_FIELDS,
   FIXED_ASSET_CLASSES,
   FIXED_ASSET_FIELDS,
@@ -30,7 +28,7 @@ import {
   noteId,
   profitAndLossId,
   upperFirst,
-} from "./ct600-fields.js";
+} from "./company-accounts-fields.js";
 
 const idsOf = (names) => names.trim().split(/\s+/);
 const prefixed = (prefix, names) => names.map((name) => prefix + upperFirst(name));

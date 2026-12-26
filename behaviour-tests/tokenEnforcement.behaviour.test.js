@@ -361,10 +361,11 @@ test("Token consumption and exhaustion", async ({ page }, testInfo) => {
     expect(buttonText).toContain("Insufficient tokens");
     console.log("Submit VAT button correctly shows 'Insufficient tokens' reason on the button");
 
-    // Verify the annotation paragraph below the button (scoped to the same parent div)
-    const annotation = submitButton.locator("..").locator('p:has-text("Insufficient tokens")');
-    await expect(annotation).toBeVisible({ timeout: 5_000 });
-    console.log("Insufficient tokens annotation displayed correctly");
+    // Below the button, in the same parent div, a link leads to the page that gives more tokens
+    const moreTokens = submitButton.locator("..").getByRole("link", { name: "See your tokens and how to get more on the Bundles page" });
+    await expect(moreTokens).toBeVisible({ timeout: 5_000 });
+    await expect(moreTokens).toHaveAttribute("href", "bundles.html");
+    console.log("The link to more tokens is below the button");
 
     await takeScreenshot(page, { path: `${screenshotPath}/07-token-exhaustion-disabled.png`, readerView: true });
   });

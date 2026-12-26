@@ -84,6 +84,8 @@ export async function pollSubmission({ userSub, submissionNumber, govTestScenari
   // which the presenter poll never asks about.
   const stillAsking = isNeverReceived(persistedRequest.data) && withinStatusWindow(persistedRequest, now);
   if ((persistedRequest.status === "completed" || persistedRequest.status === "failed") && !stillAsking) {
+    // The poll that stored the outcome can have stopped before it gave the lock back.
+    await giveFilingLockBack({ userSub, submissionNumber, persistedRequest });
     await outcomeWasRead({ userSub, requestId: submissionNumber, request: persistedRequest, tableName: asyncRequestsTableName });
     return { data: withoutPendingRequest(persistedRequest.data) };
   }
@@ -217,12 +219,14 @@ export function hasStoredFinalStatus(request) {
   return request?.status === "failed" && request.data?.statusCode === "REJECT" && !isNeverReceived(request.data);
 }
 
-// The page answer of a stored outcome leaves out the fields the request was sent with, and the email it owes.
+// The page answer of a stored outcome leaves out the fields the request was sent with, the lock it held, and the
+// email it owes.
 function withoutPendingRequest(stored) {
   const data = withoutOutcomeEmail(stored);
-  if (!data?.pendingRequest) return data;
+  if (!data?.pendingRequest && !data?.filingLockId) return data;
   const answer = { ...data };
   delete answer.pendingRequest;
+  delete answer.filingLockId;
   return answer;
 }
 
@@ -234,6 +238,19 @@ function withoutPendingRequest(stored) {
  */
 function sentRequestData(persistedRequest) {
   return persistedRequest.data?.pendingRequest ?? persistedRequest.data ?? {};
+}
+
+// Gives back the lock that a decided filing held, so that the same filing may go again. A lock that another
+// submission holds since then stays.
+async function giveFilingLockBack({ userSub, submissionNumber, persistedRequest }) {
+  const { filingLockId } = sentRequestData(persistedRequest);
+  if (!filingLockId) return;
+  await releaseSubmissionLock(userSub, filingLockId, submissionNumber, process.env.COMPANIES_HOUSE_ACCOUNTS_ASYNC_REQUESTS_TABLE_NAME);
+}
+
+// The stored outcome names the lock, so that the next poll of the filing can give it back when this one cannot.
+function filingLockField({ filingLockId }) {
+  return filingLockId ? { filingLockId } : {};
 }
 
 /**
@@ -306,7 +323,7 @@ export async function recordSubmissionStatus({
     // Until it has stored the outcome, the filing is still pending for the reader.
     const stored = await getAsyncRequest(userSub, submissionNumber, process.env.COMPANIES_HOUSE_ACCOUNTS_ASYNC_REQUESTS_TABLE_NAME);
     return {
-      data: hasStoredFinalStatus(stored) ? withoutOutcomeEmail(stored.data) : { submissionNumber, statusCode: "PENDING", rejections: [] },
+      data: hasStoredFinalStatus(stored) ? withoutPendingRequest(stored.data) : { submissionNumber, statusCode: "PENDING", rejections: [] },
       recorded: false,
     };
   }
@@ -320,10 +337,7 @@ export async function recordSubmissionStatus({
   if (isNeverReceived(status)) await releaseFinalStatus(submissionNumber);
   // Companies House has decided the filing, or never received it: the next filing of its kind for
   // the company may go.
-  const { filingLockId } = sentRequestData(persistedRequest);
-  if (filingLockId) {
-    await releaseSubmissionLock(userSub, filingLockId, submissionNumber, process.env.COMPANIES_HOUSE_ACCOUNTS_ASYNC_REQUESTS_TABLE_NAME);
-  }
+  await giveFilingLockBack({ userSub, submissionNumber, persistedRequest });
   return { data, recorded: true };
 }
 
@@ -374,6 +388,7 @@ async function writeFinalStatus({ userSub, submissionNumber, persistedRequest, s
         ...(requestData.chargeActivityId ? { chargeActivityId: requestData.chargeActivityId } : {}),
         ...(requestData.clientId ? { clientId: requestData.clientId } : {}),
         ...pendingRequest,
+        ...filingLockField(requestData),
         ...outcomeEmail,
       },
       asyncRequestsTableName,
@@ -434,7 +449,14 @@ async function writeFinalStatus({ userSub, submissionNumber, persistedRequest, s
   // completed: a record that stops here is retried and drops them again. It never fails the record.
   await dropCompanyCacheAfterAcceptedFiling(status.companyNumber ?? requestData.companyNumber);
   const data = { ...status, ...jointFiling, receiptId };
-  await putAsyncRequest(userSub, submissionNumber, "completed", { ...data, kind }, asyncRequestsTableName, FILING_STATE_RETENTION);
+  await putAsyncRequest(
+    userSub,
+    submissionNumber,
+    "completed",
+    { ...data, kind, ...filingLockField(requestData) },
+    asyncRequestsTableName,
+    FILING_STATE_RETENTION,
+  );
   const { acceptedEvent, acceptedSummary } = COMPANIES_HOUSE_FORMS[kind];
   await publishActivityEvent({ event: acceptedEvent, summary: acceptedSummary, userSub });
   return data;

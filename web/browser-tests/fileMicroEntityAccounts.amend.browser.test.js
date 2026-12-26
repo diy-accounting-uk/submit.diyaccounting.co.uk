@@ -16,7 +16,7 @@ import { buildAccountsIxbrl, extractAndValidateAccountsParameters } from "@app/f
 import { inAccountsLanguage } from "@app/services/accountsLanguage.js";
 import { serveMoneyInput, servePageScripts, serveSiteStyles } from "./hmrcFieldTableAssets.js";
 import { screenshotAtBothWidths } from "./revisedAccountsScreenshots.js";
-import { addressLine1, PEOPLE, registerCompany, REGISTER_COMPANY_NUMBERS } from "@app/http-simulator/fixtures/register.js";
+import { addressLine1, PEOPLE, registerCompany } from "@app/http-simulator/fixtures/register.js";
 import { pathToFileURL } from "node:url";
 import { decodeBookFragment } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-link.js";
 import { parse as parseToml } from "smol-toml";
@@ -31,7 +31,7 @@ const WIDTHS = { desktop: 1280, phone: 390 };
 const DIYA_GL_BASE_URL = "https://ci.diya-gl.co.uk/";
 const BOOKS_BUNDLE_URL = pathToFileURL(path.join(PUBLIC_DIR, "lib/books-bundle.js")).href;
 
-const JOINERY = registerCompany(REGISTER_COMPANY_NUMBERS[0]);
+const JOINERY = registerCompany("00000001");
 const JOINERY_OFFICE = `${addressLine1(JOINERY.address)}, ${JOINERY.address.locality}, ${JOINERY.address.postalCode}`;
 
 const cases = accountsDocumentCases();
