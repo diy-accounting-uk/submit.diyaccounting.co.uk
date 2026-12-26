@@ -13,7 +13,7 @@
 
 ## Status
 
-approved 2026-12-26 (the operator's `/collab-loop walrus`, 02:55Z). Spreadsheets is on prod since 07:16Z (PR #274). Submit is landed on `claude/walrus-w01` (9aa5438bf) and runs its full tests since 08:17Z on the packed engine; TD82 (the Excel sweep) and TD81 (the size limit) are left before its push.
+approved 2026-12-26 (the operator's `/collab-loop walrus`, 02:55Z). Spreadsheets is on prod since 07:16Z (PR #274). All 60 workbooks of the Excel sweep opened clean at 08:29Z, and diya-gl 1.2.125 is on npm since 08:35Z. Submit is landed on `claude/walrus-w01` (7d2fbeb9f, with the pin) and runs its last full tests since 08:46Z; the push follows.
 
 ## The goal
 
@@ -118,7 +118,7 @@ State: landed on `claude/walrus-w01`; UKF7 is 245f46ee7.
 | accounts | the pin, UKF31 with UKF18's half, UKF1's half | Opus | `package.json`, `mcp/package.json`, `mcp/server.json`, `microEntityAccountsFromResults.js`, `companyBookResults.js`, `company-books-fill.js`, `companyFormEntries.browser.test.js` |
 | vat-link | UKF29's half, UKF3's half, UKF4, CAR1's half | Sonnet | `mcp/lib/hosted-filing-link.js`, `mcp/lib/hosted-write-tools.js`, `web/public/lib/vat-whole-return.js`, `mcpPrepareVatReturn.behaviour.test.js` |
 
-State: landed. The rehearsal of the pin on the packed engine passed every test (22,661 unit and system, 1,140 mcp, 276 browser files), and the pin changes 17 files, named in `target/walrus/pin-files.md`. The full test run goes split since 08:17Z on 9aa5438bf (`gate-9aa5438bf-*`: unit anvil, Java and lint epoch, browser garnet lantern kestrel bugle, suites flint cyclone indigo pebble). Open: TD81.
+State: landed. The rehearsal of the pin on the packed engine passed every test (22,661 unit and system, 1,140 mcp, 276 browser files), and the pin changes 17 files, named in `target/walrus/pin-files.md`. The full test run on 9aa5438bf passed, but for stale tests, ten lint errors and two files over the size limit; all are corrected. `ct600-fields.js` and `company-accounts-fields.js` now share the fields, and the pin is 7d2fbeb9f. The last full run goes split since 08:46Z (`gate-7d2fbeb9f-*`: browser garnet lantern kestrel bugle indigo cyclone, suites dusk harbour onyx pebble, unit and lint nimbus).
 
 **W3 (look wave)**: `visual-review` of the receipts, home, bundles and confirmation statement pages, English and Welsh, at 1440, 390 and 320, light and dark; the guide's pictures that show a changed page. State: landed (bd80e3fd1, 432f8bcca, 8f50a2bae). The guide's pictures follow the pin.
 
