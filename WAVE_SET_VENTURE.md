@@ -148,7 +148,7 @@ State: on prod since 2026-12-25 21:59Z (PR #273, a6032f19a, `deploy` run 5185324
 | new-videos | YT23's four scripts: a VAT return, a confirmation statement, micro-entity accounts, a Company Tax Return | Opus | the four new `videos/*.json`, their entries in `videos/publish.json`, the option list of `video-capture.yml` |
 | pictures | what MKS2 to MKS6 need: a phone width, a Welsh locale, obligations dated this year, a practice with three clients, an affiliate with referrals | Sonnet | `scripts/site-video-capture.js`, `videos/scene-script.schema.json`, `scripts/lib/video/browserLocale.js`, `app/http-simulator/routes/vat-obligations.js`, `vat-liabilities.js`, `agent-authorisation.js`, the VAT files of `app/http-simulator/scenarios/`, `app/bin/simulatorCommissionRoutes.js` |
 
-State: landed on `claude/venture-w01` at 500e9f7bb and gated on 2026-12-25.
+State: on prod since 2026-12-26 01:10Z (PR #1018, prod-2bf96dc).
 
 **W2** (after spreadsheets W3; the pin is a packed diya-gl of that wave until npm has the release)
 
@@ -164,7 +164,7 @@ State: on `main` (PR #1018, 2bf96dc20), with diya-gl 1.2.124 from npm. All gates
 |---|---|---|---|
 | look | MKS2 to MKS6: the five pictures and a post for each on the marketing site; `visual-review`, English and Welsh; `ui-ux-pro-max` | Sonnet | `web/marketing/`, the fixes that the review finds |
 
-State: landed on `claude/venture-w01`. MKS5's post is a draft until the catalogue lists the practice on prod.
+State: on prod since 2026-12-26 01:10Z (PR #1018, prod-2bf96dc). MKS5's post is a draft until the catalogue lists the practice on prod.
 
 ## Gates
 

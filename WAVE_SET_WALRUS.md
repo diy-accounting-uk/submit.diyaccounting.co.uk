@@ -109,7 +109,7 @@ State: on prod since 2026-12-26 07:16Z (PR 274, `838df0553`). The browser proofs
 | assistant | AFJ7 | Sonnet | `scripts/build-mcp-help-index.mjs`, `mcp/lib/help-tools.js`, `help-index.json` |
 | source | UKF41 | Sonnet | `web/public/lib/analytics.js` |
 
-State: landed on `claude/walrus-w01`; UKF7 is 245f46ee7.
+State: on prod since 2026-12-26 11:24Z (PR #1019, `prod-661bd1c`).
 
 **W2** (starts on `npm pack` of spreadsheets W1; the pin moves to npm before the push)
 
@@ -118,9 +118,9 @@ State: landed on `claude/walrus-w01`; UKF7 is 245f46ee7.
 | accounts | the pin, UKF31 with UKF18's half, UKF1's half | Opus | `package.json`, `mcp/package.json`, `mcp/server.json`, `microEntityAccountsFromResults.js`, `companyBookResults.js`, `company-books-fill.js`, `companyFormEntries.browser.test.js` |
 | vat-link | UKF29's half, UKF3's half, UKF4, CAR1's half | Sonnet | `mcp/lib/hosted-filing-link.js`, `mcp/lib/hosted-write-tools.js`, `web/public/lib/vat-whole-return.js`, `mcpPrepareVatReturn.behaviour.test.js` |
 
-State: landed. The rehearsal of the pin on the packed engine passed every test (22,661 unit and system, 1,140 mcp, 276 browser files), and the pin changes 17 files, named in `target/walrus/pin-files.md`. The full test run on 9aa5438bf passed, but for stale tests, ten lint errors and two files over the size limit; all are corrected. `ct600-fields.js` and `company-accounts-fields.js` now share the fields, and the pin is 7d2fbeb9f. The last full run passed: 22,673 unit and system, 1,140 mcp, 5,327 browser, 60 in ten simulator suites, 799 Java, the Docker build and two proxy suites. The ci proofs passed on `ci-set2`: `submitVat`, `mcpHosted` (5 of 5), `mcpPrepareVatReturn` (2 of 2), and accounts on the Companies House test service with a reload while they waited: submission 0000BO went once, and the second press got a 409 that names it. Merged as 661bd1cfd. The prod proofs passed at 11:25Z to 11:30Z: a director's loan with no term fills both company forms within one year, and an arrival with `googsrc=ai-uk` stores nothing before consent and `google` and `ai-answer` after it (the released pages, with stand-ins for the API); the assistant's connection on prod answers a first VAT period of 1 June to 30 September with £700 in box 1, £80 in box 4 and £620 to pay, its link opens the VAT form with that return, and the filing view on diya-gl.co.uk shows the nine boxes with their lines. Nothing was filed. Open: JNL15, AFJ7. The guide's pictures follow with the videos of `claude/venture-recordings`.
+State: on prod since 2026-12-26 11:24Z (PR #1019, `prod-661bd1c`), with diya-gl 1.2.125 from npm.
 
-**W3 (look wave)**: `visual-review` of the receipts, home, bundles and confirmation statement pages, English and Welsh, at 1440, 390 and 320, light and dark; the guide's pictures that show a changed page. State: landed (bd80e3fd1, 432f8bcca, 8f50a2bae). The guide's pictures follow the pin.
+**W3 (look wave)**: `visual-review` of the receipts, home, bundles and confirmation statement pages, English and Welsh, at 1440, 390 and 320, light and dark; the guide's pictures that show a changed page. State: on prod since 2026-12-26 11:24Z (PR #1019).
 
 `i18n/cy.toml`, `web/public/lib/books-bundle.js`, the help index, the Welsh pages and `web/public/submit.bundle.js` are registry or generated files: each batch adds its own entries, and the integrator joins and builds them.
 
