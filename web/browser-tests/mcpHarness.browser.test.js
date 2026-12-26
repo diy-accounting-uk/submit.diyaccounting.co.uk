@@ -159,12 +159,16 @@ test.describe("MCP chat harness", () => {
     await expect(page.locator("#configHosted")).toHaveCSS("overflow-x", "auto");
   });
 
-  test("shows the configuration panel with the connector URL", async ({ page }) => {
+  test("shows the configuration panel with the public address of the connector", async ({ page }) => {
     await setupRoutes(page, OBLIGATIONS);
     await page.goto("http://localhost:3000/mcp-harness.html", { waitUntil: "domcontentloaded" });
 
-    await expect(page.locator("#configHosted")).toHaveText("claude mcp add --transport http diya-submit http://localhost:3000/mcp");
-    await expect(page.locator("#configConnector")).toHaveText("http://localhost:3000/mcp");
+    await expect(page.locator("#configHosted")).toHaveText(
+      "claude mcp add --transport http diya-submit https://submit.diyaccounting.co.uk/mcp",
+    );
+    await expect(page.locator("#configConnector")).toHaveText("https://submit.diyaccounting.co.uk/mcp");
+    const cutOff = await page.locator("#configHosted").evaluate((command) => command.scrollWidth - command.clientWidth);
+    expect(cutOff).toBeLessThanOrEqual(0);
     await expect(page.locator("#toolList")).toContainText("list_vat_obligations");
   });
 
@@ -190,6 +194,38 @@ test.describe("MCP chat harness", () => {
     expect(calls[1].arguments.vrn).toBe("111222333");
     expect(calls[1].arguments.hmrcAccessToken).toBeUndefined();
     await expect(page.locator("#browserStep")).toBeHidden();
+  });
+
+  const playScript = async (page, answer, turn) => {
+    await setupRoutes(page, answer);
+    const script = { title: "One call", config: { serverName: "s", hostedUrl: "https://example.com/mcp", stdioCommand: "node s.js" } };
+    await page.route("**/mcp-harness/list-vat-obligations.json*", (route) =>
+      route.fulfill({ json: { ...script, turns: [{ id: "call", role: "tool", tool: "open_book", arguments: {}, ...turn }] } }),
+    );
+    await page.goto("http://localhost:3000/mcp-harness.html", { waitUntil: "domcontentloaded" });
+    await page.locator("#nextTurn").click();
+    const card = page.locator('.harness-turn[data-turn-id="call"]');
+    await expect(card).toHaveAttribute("data-outcome", /./);
+    return card;
+  };
+  const BOOK = { sourcePath: "/srv/checkout/books/one", entity: "One Ltd", totals: { net: 5, vat: 1 }, lineCount: 2 };
+
+  test("shows an answer without the path of a file on the server's machine", async ({ page }) => {
+    const card = await playScript(page, BOOK, {});
+    expect(JSON.parse(await card.locator("pre").textContent())).toEqual({ entity: "One Ltd", totals: { net: 5, vat: 1 }, lineCount: 2 });
+    await expect(card.locator(".harness-rest")).toHaveCount(0);
+  });
+
+  test("shows the fields that a turn names, and says that they are part of the answer", async ({ page }) => {
+    const card = await playScript(page, BOOK, { shows: ["entity", "totals.vat"] });
+    expect(JSON.parse(await card.locator("pre").textContent())).toEqual({ entity: "One Ltd", totals: { vat: 1 } });
+    await expect(card.locator(".harness-rest")).toHaveText("Part of the answer: the fields that this step is about.");
+  });
+
+  test("stops at a field that a turn names and the answer does not have", async ({ page }) => {
+    const card = await playScript(page, BOOK, { shows: ["period"] });
+    await expect(card).toHaveAttribute("data-outcome", "error");
+    await expect(card).toContainText("The answer has no period to show.");
   });
 
   test("follows a link a tool hands back in the iframe", async ({ page }) => {

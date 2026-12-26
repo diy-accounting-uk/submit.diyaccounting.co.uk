@@ -2,19 +2,19 @@
   "title": "A company's year through the submission MCP",
   "config": {
     "serverName": "diya-submit",
-    "hostedPath": "/mcp",
+    "hostedUrl": "https://submit.diyaccounting.co.uk/mcp",
     "stdioCommand": "node mcp/bin/diya-submit-mcp.js"
   },
   "turns": [
     {
       "id": "ask",
       "role": "user",
-      "text": "Precision Code Ltd: file this quarter's VAT return, then the year's accounts."
+      "text": "Precision Code Ltd: file the VAT return for October to December 2025, then the year's accounts."
     },
     {
       "id": "plan",
       "role": "assistant",
-      "text": "I will open the company's book, work out the VAT boxes from it, and ask HMRC for permission first."
+      "text": "I will open the company's DIYA-GL book (its sales, purchases and bank lines for the year), work out the VAT boxes from it, and ask HMRC for permission first."
     },
     {
       "id": "book",
@@ -22,7 +22,8 @@
       "tool": "open_book",
       "arguments": {
         "path": "mcp/test/fixtures/precision-code-ltd-full"
-      }
+      },
+      "shows": ["entity", "period", "lineCount"]
     },
     {
       "id": "derived",
@@ -30,7 +31,8 @@
       "tool": "derive_vat_return",
       "arguments": {
         "periodEnd": "2025-12-31"
-      }
+      },
+      "shows": ["periodStart", "periodEnd", "boxes"]
     },
     {
       "id": "authorise",
@@ -52,13 +54,19 @@
       "tool": "list_vat_obligations",
       "arguments": {
         "vrn": "${derived.vatRegistrationNumber}",
-        "status": "O"
+        "status": "O",
+        "govTestScenario": "QUARTERLY_2025_Q4_OPEN"
       }
     },
     {
       "id": "confirm",
       "role": "assistant",
-      "text": "These are the boxes from the book. Say yes and I will file them."
+      "text": "The period is open, and the nine boxes above are ready to file. Box 5, the VAT to pay, is £10,917.50. Shall I file the return?"
+    },
+    {
+      "id": "yes",
+      "role": "user",
+      "text": "Yes, file it."
     },
     {
       "id": "filed",
@@ -68,8 +76,9 @@
         "vatNumber": "${derived.vatRegistrationNumber}",
         "periodStart": "${derived.periodStart}",
         "periodEnd": "${derived.periodEnd}",
-        "allowSyntheticObligations": true
-      }
+        "govTestScenario": "QUARTERLY_2025_Q4_OPEN"
+      },
+      "shows": ["receipt", "periodKey", "receiptId"]
     },
     {
       "id": "receipt",
@@ -82,7 +91,7 @@
     {
       "id": "enquiry",
       "role": "assistant",
-      "text": "Filed. Now what HMRC holds for the business: what it owes, what it has been paid, and the return itself."
+      "text": "Filed. Now what HMRC holds for the business: what it owes, what it has paid, and the return itself."
     },
     {
       "id": "liabilities",
@@ -124,7 +133,8 @@
       "id": "accountsFigures",
       "role": "tool",
       "tool": "derive_micro_entity_accounts",
-      "arguments": {}
+      "arguments": {},
+      "shows": ["periodEnd", "balanceSheet"]
     },
     {
       "id": "codes",
