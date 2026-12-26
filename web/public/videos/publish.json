@@ -13003,6 +13003,32 @@
       ],
       "sections": {
         "vatBoxes": 112
+      },
+      "localizations": {
+        "no": {
+          "title": "VAT-melding i ChatGPT, levert av deg | DIY Accounting Submit",
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/assistant-vat-chatgpt\n\nEn byggmester gir ChatGPT seks salg og kjøp og ber om VAT-meldingen. ChatGPT, som er koblet til DIY Accounting, regner ut de ni VAT-rutene i chatten. Den leverer ingenting. En knapp åpner regnskapet på diya-gl.co.uk, der byggmesteren kontrollerer rutene og salgene bak dem. Deretter åpnes VAT-skjemaet med tallene. Byggmesteren kobler til HMRC, avgir erklæringen og leverer meldingen. Chatten og siden på diya-gl.co.uk er bilder av de virkelige sidene. Innleveringen er tatt opp på en simulator med en eksempelbedrift, og ingen melding sendes til HMRC. Les mer på https://submit.diyaccounting.co.uk/mcp.html?utm_source=youtube&utm_medium=video."
+        },
+        "nl": {
+          "title": "VAT-aangifte in ChatGPT, door u ingediend | DIY Accounting Submit",
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/assistant-vat-chatgpt\n\nEen aannemer geeft ChatGPT zes verkopen en inkopen en vraagt om de VAT-aangifte. ChatGPT, verbonden met DIY Accounting, berekent de negen VAT-vakken in de chat. Het dient niets in. Een knop opent de administratie op diya-gl.co.uk, waar de aannemer de vakken en de verkopen erachter controleert. Daarna opent het VAT-formulier met de cijfers. De aannemer maakt verbinding met HMRC, legt de verklaring af en dient de aangifte in. De chat en de pagina van diya-gl.co.uk zijn afbeeldingen van de echte pagina's. De indiening is opgenomen op een simulator met een voorbeeldbedrijf en er wordt geen aangifte naar HMRC gestuurd. Lees meer op https://submit.diyaccounting.co.uk/mcp.html?utm_source=youtube&utm_medium=video."
+        },
+        "es": {
+          "title": "Declaración de VAT en ChatGPT, presentada por usted | DIY Accounting Submit",
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/assistant-vat-chatgpt\n\nUn constructor da a ChatGPT seis ventas y compras y le pide la declaración de VAT. ChatGPT, conectado a DIY Accounting, calcula las nueve casillas en el chat. No presenta nada. Un botón abre los registros en diya-gl.co.uk, donde el constructor comprueba las casillas y las ventas que hay detrás. Después se abre el formulario de VAT con las cifras. El constructor conecta con HMRC, hace la declaración de veracidad y presenta la declaración de VAT. El chat y la página de diya-gl.co.uk son imágenes de los reales. La presentación se graba en un simulador con un negocio de ejemplo y no se envía ninguna declaración a HMRC. Más información en https://submit.diyaccounting.co.uk/mcp.html?utm_source=youtube&utm_medium=video."
+        },
+        "zh-CN": {
+          "title": "在 ChatGPT 中准备 VAT 申报表，由你自己提交 | DIY Accounting Submit",
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/assistant-vat-chatgpt\n\n一位建筑商把六笔销售和采购交给 ChatGPT，并请它准备 VAT 申报表。ChatGPT 已连接到 DIY Accounting，在聊天中计算九个 VAT 栏位。它不提交任何内容。一个按钮在 diya-gl.co.uk 上打开账目，建筑商在那里核对各栏位及其背后的销售。随后 VAT 表单打开，数字已填好。建筑商连接 HMRC，作出声明并提交申报表。聊天和 diya-gl.co.uk 页面是真实页面的图片。提交过程在模拟器上用示例企业录制，没有向 HMRC 发送任何申报表。了解更多：https://submit.diyaccounting.co.uk/mcp.html?utm_source=youtube&utm_medium=video."
+        },
+        "ur": {
+          "title": "ChatGPT میں VAT ریٹرن، جمع آپ خود کرائیں | DIY Accounting Submit",
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/assistant-vat-chatgpt\n\nایک بلڈر ChatGPT کو چھ فروخت اور خریداریاں دیتا ہے اور VAT ریٹرن مانگتا ہے۔ DIY Accounting سے جڑا ChatGPT چیٹ میں VAT کے نو خانے نکالتا ہے۔ یہ کچھ جمع نہیں کراتا۔ ایک بٹن diya-gl.co.uk پر ریکارڈ کھولتا ہے، جہاں بلڈر خانے اور ان کے پیچھے کی فروخت جانچتا ہے۔ پھر VAT فارم اعداد کے ساتھ کھلتا ہے۔ بلڈر HMRC سے جڑتا ہے، ڈیکلریشن دیتا ہے اور ریٹرن جمع کراتا ہے۔ چیٹ اور diya-gl.co.uk کا صفحہ اصل صفحات کی تصویریں ہیں۔ جمع کرانے کا عمل ایک نمونے کے کاروبار کے ساتھ سمیولیٹر پر ریکارڈ کیا گیا ہے، اور HMRC کو کوئی ریٹرن نہیں بھیجا جاتا۔ مزید پڑھیں: https://submit.diyaccounting.co.uk/mcp.html?utm_source=youtube&utm_medium=video ۔"
+        },
+        "sv": {
+          "title": "VAT-deklaration i ChatGPT, inlämnad av dig | DIY Accounting Submit",
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/assistant-vat-chatgpt\n\nEn byggare ger ChatGPT sex försäljningar och inköp och ber om VAT-deklarationen. ChatGPT, anslutet till DIY Accounting, räknar ut de nio VAT-rutorna i chatten. Det lämnar inte in något. En knapp öppnar bokföringen på diya-gl.co.uk, där byggaren kontrollerar rutorna och försäljningarna bakom dem. Sedan öppnas VAT-formuläret med siffrorna. Byggaren ansluter till HMRC, avger försäkran och lämnar in deklarationen. Chatten och sidan på diya-gl.co.uk är bilder av de riktiga. Inlämningen är inspelad på en simulator med ett exempelföretag, och ingen deklaration skickas till HMRC. Läs mer på https://submit.diyaccounting.co.uk/mcp.html?utm_source=youtube&utm_medium=video."
+        }
       }
     },
     {
