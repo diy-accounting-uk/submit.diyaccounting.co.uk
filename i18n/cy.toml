@@ -40764,3 +40764,7 @@ cy = '''Dyma’r ffigurau a anfonwyd gennych ac a dderbyniwyd gan CThEF. O flwyd
 [strings."itsa.records-annual-first"]
 hash = "7753d31aec39"
 cy = '''Nid oes gan CThEF gyflwyniad blynyddol eto ar gyfer y flwyddyn dreth hon. Mae eich cofnodion yn llenwi’r ffigurau busnes pan fyddwch yn eu llwytho.'''
+
+[strings."index.rt-tokens-link"]
+hash = "8eab111801a6"
+cy = '''Gweld eich credydau (tokens) a sut i gael rhagor ar y dudalen Bundles'''
