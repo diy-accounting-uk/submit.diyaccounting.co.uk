@@ -87,7 +87,7 @@ Beside each task's own entry. A file under `target/` is on the operator's Mac al
 - **UKF6.** `test.yml` line 178. Take one release of actionlint by its version, check its SHA-256, and keep it with `actions/cache`.
 - **UKF68.** `test-unit.yml` lines 169 to 176: the matrix, and "/3" in the job's name and in `SHARD`. `npm browser test` keeps its name, because the ruleset asks for it. `browserTestShard.test.js` and `videoChangeWorkflows.test.js` name the shards; write `browser-test-times.json` again with `--times`.
 - **UKF76.** `.env.proxy` gets the line that `.env.simulator` has at 73. Proof: `paymentBehaviour-proxy`, on the laptop.
-- **UKF23.** `environment-setup.sh` line 28. The release on 2026-12-26 is `jdk-25.0.5.1+2`; Adoptium's API gives its `link` and `checksum`. `/bin/bash -n` and `shellcheck` before the commit.
+- **UKF23.** `environment-setup.sh` line 28. Adoptium's API (`v3/assets/latest/25/hotspot`) gives the release's `link` and `checksum`: write both into the script. A version of four numbers reads as an internet address to `scripts/content-scan.mjs`, so the line needs its entry in `.github/content-scan-allow.txt`. `/bin/bash -n` and `shellcheck` before the commit.
 
 **journeys** (Sonnet)
 
