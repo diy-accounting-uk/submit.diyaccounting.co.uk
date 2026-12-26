@@ -13571,8 +13571,8 @@
       "catalogueActivity": "file-small-company-accounts",
       "group": "companies-house",
       "publish": true,
-      "pipelineVersion": 10,
-      "sourceRun": 50820458019,
+      "pipelineVersion": 13,
+      "sourceRun": 51927698320,
       "sourceArtifact": "video-short-file-small-company-accounts-simulator",
       "videoFile": "target/videos/video-short-file-small-company-accounts-simulator/short-file-small-company-accounts.mp4",
       "captionFile": "target/videos/video-short-file-small-company-accounts-simulator/short-file-small-company-accounts.vtt",
@@ -13613,7 +13613,7 @@
           "headline": "Which company?",
           "caption": "Type the company number and look it up. Companies House confirms the name.",
           "instruction": "Check that the company name Companies House shows is yours.",
-          "startSeconds": 0,
+          "startSeconds": 6,
           "thumb": "videos/short-file-small-company-accounts/company-lookup-thumb.webp",
           "full": "videos/short-file-small-company-accounts/company-lookup.webp",
           "thumbWidth": 480,
@@ -13626,7 +13626,7 @@
           "headline": "The accounts",
           "caption": "Enter the period and the profit and loss. Submit works out the profit.",
           "instruction": "Check the gross profit, operating profit and profit for the year that Submit works out.",
-          "startSeconds": 22,
+          "startSeconds": 28,
           "thumb": "videos/short-file-small-company-accounts/profit-and-loss-thumb.webp",
           "full": "videos/short-file-small-company-accounts/profit-and-loss.webp",
           "thumbWidth": 480,
@@ -13639,7 +13639,7 @@
           "headline": "The balance sheet",
           "caption": "The balance sheet must balance.",
           "instruction": "Enter this year's balance sheet, the directors and the statutory statements, then check that the net assets equal your capital and reserves.",
-          "startSeconds": 40,
+          "startSeconds": 46,
           "thumb": "videos/short-file-small-company-accounts/balance-sheet-thumb.webp",
           "full": "videos/short-file-small-company-accounts/balance-sheet.webp",
           "thumbWidth": 480,
@@ -13652,33 +13652,33 @@
           "headline": "Preview",
           "caption": "Preview the iXBRL. Nothing is filed yet.",
           "instruction": "Choose Preview accounts and read the accounts as they will be filed. Nothing is sent to Companies House yet.",
-          "startSeconds": 46,
+          "startSeconds": 52,
           "thumb": "videos/short-file-small-company-accounts/preview-thumb.webp",
           "full": "videos/short-file-small-company-accounts/preview.webp",
           "thumbWidth": 480,
-          "thumbHeight": 808,
+          "thumbHeight": 810,
           "fullWidth": 1600,
-          "fullHeight": 2696
+          "fullHeight": 2700
         },
         {
           "scene": "submit",
           "headline": "File it",
           "caption": "Enter the auth code. Filing costs one token.",
           "instruction": "Enter the company's authentication code, check the cost of one token, then choose Submit to Companies House.",
-          "startSeconds": 57,
+          "startSeconds": 62,
           "thumb": "videos/short-file-small-company-accounts/submit-thumb.webp",
           "full": "videos/short-file-small-company-accounts/submit.webp",
           "thumbWidth": 480,
-          "thumbHeight": 720,
+          "thumbHeight": 718,
           "fullWidth": 1600,
-          "fullHeight": 2400
+          "fullHeight": 2394
         },
         {
           "scene": "result",
           "headline": "The outcome",
           "caption": "The simulator answers as Companies House does. Your copy stays on your receipts page.",
           "instruction": "Choose See your copy of this filing; it stays on the Receipts page.",
-          "startSeconds": 65,
+          "startSeconds": 71,
           "thumb": "videos/short-file-small-company-accounts/result-thumb.webp",
           "full": "videos/short-file-small-company-accounts/result.webp",
           "thumbWidth": 480,
@@ -13688,9 +13688,9 @@
         }
       ],
       "sections": {
-        "goingConcernSection": 46
+        "goingConcernSection": 52
       },
-      "videoId": "vbiPit-JCAs"
+      "videoId": "bm7u1jpGbA0"
     },
     {
       "id": "short-diya-gl-books",
@@ -24365,8 +24365,8 @@
       "catalogueActivity": "file-micro-entity-accounts",
       "group": "companies-house",
       "publish": true,
-      "pipelineVersion": 10,
-      "sourceRun": 50863387337,
+      "pipelineVersion": 13,
+      "sourceRun": 51927670046,
       "sourceArtifact": "video-file-dormant-accounts-simulator",
       "videoFile": "target/videos/video-file-dormant-accounts-simulator/file-dormant-accounts.mp4",
       "captionFile": "target/videos/video-file-dormant-accounts-simulator/file-dormant-accounts.vtt",
@@ -24432,14 +24432,14 @@
           "label": "The filing"
         }
       ],
-      "videoId": "ZVkSobDLI5s",
+      "videoId": "2II0vcCqmQ4",
       "walkthrough": [
         {
           "scene": "company-lookup",
           "headline": "Which company?",
           "caption": "Type the company number and look it up. Companies House confirms the company name.",
           "instruction": "Check that the company name is yours.",
-          "startSeconds": 0,
+          "startSeconds": 10,
           "thumb": "videos/file-dormant-accounts/company-lookup-thumb.webp",
           "full": "videos/file-dormant-accounts/company-lookup.webp",
           "thumbWidth": 480,
@@ -24452,26 +24452,26 @@
           "headline": "Dormant",
           "caption": "Say whether it ever traded. Give the share class and the nominal value of a share.",
           "instruction": "Choose the share class and enter the nominal value of one share.",
-          "startSeconds": 29,
+          "startSeconds": 41,
           "thumb": "videos/file-dormant-accounts/dormant-thumb.webp",
           "full": "videos/file-dormant-accounts/dormant.webp",
           "thumbWidth": 480,
-          "thumbHeight": 202,
+          "thumbHeight": 518,
           "fullWidth": 1000,
-          "fullHeight": 420
+          "fullHeight": 1080
         },
         {
           "scene": "accounts-form",
           "headline": "The accounts",
           "caption": "Set the accounting period. Enter this year's balance sheet, then last year's.",
           "instruction": "Enter each balance sheet line for this year and then for last year.",
-          "startSeconds": 50,
+          "startSeconds": 62,
           "thumb": "videos/file-dormant-accounts/accounts-form-thumb.webp",
           "full": "videos/file-dormant-accounts/accounts-form.webp",
           "thumbWidth": 480,
-          "thumbHeight": 494,
+          "thumbHeight": 518,
           "fullWidth": 1000,
-          "fullHeight": 1032
+          "fullHeight": 1080
         },
         {
           "scene": "approval",
@@ -24479,7 +24479,7 @@
           "headline": "Name the director",
           "caption": "Name the director who approves the accounts.",
           "instruction": "Enter the approving director's name and the date of approval.",
-          "startSeconds": 91,
+          "startSeconds": 104,
           "thumb": "videos/file-dormant-accounts/approval-2-thumb.webp",
           "full": "videos/file-dormant-accounts/approval-2.webp",
           "thumbWidth": 480,
@@ -24493,7 +24493,7 @@
           "headline": "Accept the statements",
           "caption": "Accept the statutory statements.",
           "instruction": "Tick each statement under Statements.",
-          "startSeconds": 104,
+          "startSeconds": 116,
           "thumb": "videos/file-dormant-accounts/approval-6-thumb.webp",
           "full": "videos/file-dormant-accounts/approval-6.webp",
           "thumbWidth": 480,
@@ -24506,7 +24506,7 @@
           "headline": "Preview",
           "caption": "Preview the iXBRL accounts before anything is filed. The dormant accounts as they will be filed. Nothing has gone to Companies House yet.",
           "instruction": "Choose Preview accounts and read them as they will be filed. Nothing is sent to Companies House yet.",
-          "startSeconds": 112,
+          "startSeconds": 125,
           "thumb": "videos/file-dormant-accounts/preview-thumb.webp",
           "full": "videos/file-dormant-accounts/preview.webp",
           "thumbWidth": 480,
@@ -24519,7 +24519,7 @@
           "headline": "File it",
           "caption": "Type the company's authentication code. Filing costs one token.",
           "instruction": "Enter the company's authentication code, check the cost of one token, then choose Submit to Companies House.",
-          "startSeconds": 131,
+          "startSeconds": 143,
           "thumb": "videos/file-dormant-accounts/submit-thumb.webp",
           "full": "videos/file-dormant-accounts/submit.webp",
           "thumbWidth": 480,
@@ -24532,7 +24532,7 @@
           "headline": "The filing",
           "caption": "The simulator checks the filing and answers as Companies House does. The simulator accepts them as micro-entity accounts, which a dormant company files.",
           "instruction": "Read the outcome Companies House reports. Find your copy on the Receipts page.",
-          "startSeconds": 145,
+          "startSeconds": 157,
           "thumb": "videos/file-dormant-accounts/result-thumb.webp",
           "full": "videos/file-dormant-accounts/result.webp",
           "thumbWidth": 480,
@@ -24542,7 +24542,7 @@
         }
       ],
       "sections": {
-        "goingConcernSection": 109
+        "goingConcernSection": 122
       }
     },
     {
