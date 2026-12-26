@@ -39,13 +39,17 @@ The answers on the code names (operator, 2026-12-20): the themes "Keep as drawn"
 
 ## Status
 
-Held off the board by the operator (2026-12-18; said again 2026-12-25): every open task lives in this plan only, and none starts until the operator says which. Planning, started 2026-12-18; merged from `PLAN_OPS_BATTERIES_NOT_INCLUDED.md`, `PLAN_OPS_LICENCE_AND_REPOSITORIES.md` and `PLAN_GROWTH_IXBRL_LIBRARY.md` on 2026-12-18. The tasks are held in this plan under "Tasks (held off the board)" (operator, 2026-12-18); LIC3's list is done, and OLIC3, the operator's marks on it, is held here. None starts until the operator says which.
+Held off the board by the operator (2026-12-18; said again 2026-12-25): every open task lives in this plan only, and none starts until the operator says which. Refined on 2026-12-26 against submit 9a76d3c27 and spreadsheets 838df0553.
 
-LIC1's fixes are on prod in all four repositories (2026-12-22, wave set `raven`); what is left of LIC1 is the check of the files that BNI1b and IXL2 add, before LIC2 starts. No other task of this plan is in a set, because the sets lemur, mako, narwhal and olive are dropped, and this plan holds the order of its tasks ("Order", operator 2026-12-20). LIC1's report is done (2026-12-20); its fixes M3 and M4 are on main (submit PR #980, d1523731f). LIC2 in Submit runs over today's tree and checks again when BNI1b and IXL2 land (operator, 2026-12-19: "Now, again later"); in the other repositories it runs in full.
+- Done: LIC1's report and its fixes in every repository (2026-12-22), LIC3's list, IXL1's proposal and the operator's choices on it.
+- Ready on the operator's word, with no blocker: LIC5, LIC4a, BNI1a, and LIC1's check of the taxonomy terms.
+- The operator's: OLIC3 (which documents go), the go and OIXL2 for IXL2, OOSS1, and later OLIC4.
+
+LIC2 in Submit runs over today's tree and again when BNI1b and IXL2 land (operator, 2026-12-19: "Now, again later"); in the other repositories it runs in full.
 
 ## The rule that orders the work
 
-LIC4 starts the new repositories from one commit of each old repository's tree. So every change that the new histories must show is made in the old repositories first, and is on `main` and live, before LIC4 starts:
+LIC4b starts the new repositories from one commit of each old repository's tree. So every change that the new histories must show is made in the old repositories first, and is on `main` and live, before LIC4b starts:
 
 - the fraud prevention header strip is out of Submit, published from the private repository, and prod runs with it (BNI1a, BNI1b, BNI1c);
 - the iXBRL library is in its own repository, `diya-ixbrl`, published to npm from there, and Submit uses the published version (IXL1, IXL2);
@@ -55,14 +59,12 @@ LIC4 starts the new repositories from one commit of each old repository's tree. 
 
 | Wave | Tasks | Runs after | Why this order |
 |---|---|---|---|
-| 1 | LIC1 and its fixes, LIC3, IXL1, BNI1a | nothing; LIC1's fixes follow its report | Reviews, fixes, a proposal and the private package: none changes a file the others change |
-| 2 | BNI1b; IXL2; LIC3's removals | BNI1a for BNI1b; IXL1, the operator's go and the `diya-ixbrl` repository for IXL2; the operator's choice for the removals | BNI1b and IXL2 both change Submit: different modules and callers, one wave set or two PRs merged in turn. IXL2's first release from `diya-ixbrl` goes before its Submit pull request |
-| 3 | BNI1c; LIC2 | BNI1b on prod; BNI1b, IXL2 and LIC1's fixes merged | LIC2 checks the licensing files of the final trees, including `diya-ixbrl`'s licence files and BNI1b's licence sentence |
-| 4 | LIC4 | LIC1, LIC2, LIC3 removals, BNI1b and IXL2 merged and live; BNI1c's deploy proofs; the four LIC4 decisions | The first commit of each new repository holds the final trees |
+| 1 | LIC5; LIC4a; BNI1a; LIC1's taxonomy terms | nothing | The name lists, the runbook, the private package and a check of terms: none changes a file that another changes |
+| 2 | BNI1b; IXL2; LIC3's removals | BNI1a for BNI1b; the operator's go, OIXL2 and the taxonomy terms for IXL2; OLIC3 for the removals | BNI1b and IXL2 both change Submit's `package.json`: one wave set, or two pull requests merged in turn. The first release of `diya-ixbrl` goes before its Submit pull request |
+| 3 | BNI1c; LIC1's last check, then LIC2 | BNI1b on prod; BNI1b and IXL2 merged | LIC2 checks the licensing files of the final trees, with `diya-ixbrl`'s and BNI1b's licence sentence |
+| 4 | LIC4b | LIC2, LIC5, LIC3's removals, BNI1b and IXL2 merged and live; BNI1c's deploy proofs; OLIC4 | The first commit of each new repository holds the final trees |
 
-LIC1's fixes run as one pull request per repository: submit and spreadsheets first, then root, www, ledger, diy-accounting-archive and homebrew-diya-gl. `diya-submit-plugin` is written from submit's `plugins/diya-submit/`, so its fixes ride submit's. D1's anonymising of the other companies' filed accounts is part of the submit and spreadsheets fixes. Every fix is merged before LIC2 starts in that repository.
-
-BNI1c's Developer Hub reading ("Correct" for the month after the prod deploy) waits on its own and does not hold LIC4.
+BNI1c's Developer Hub reading ("Correct" for the month after the prod deploy) waits on its own and does not hold LIC4b.
 
 ## Shared files
 
@@ -70,31 +72,36 @@ BNI1c's Developer Hub reading ("Correct" for the month after the prod deploy) wa
 |---|---|---|
 | Submit `LICENSE`, `LICENSING.md`, `NOTICE` | BNI1b (the licence sentence), IXL2 (the iXBRL modules leave Submit; `NOTICE` names the dependency), LIC1 (attributions), LIC2 (the check) | LIC2 runs last and checks them all |
 | Submit `package.json` | BNI1b (`closed:install`, the `prepare` hook), IXL2 (the library dependency) | Merge one before the other is branched, or carry both in one wave set |
-| `IdentityStack.java` | BNI1a (the publish role for the private repository), LIC4 (every OIDC trust policy names a repository) | LIC4's cut-over renames the private repository's role subject with the rest |
-| The private repository | BNI1a (its first workflow and `packages/`), LIC3 (removals), LIC4 (its new name) | LIC4 moves the publish workflow with the repository |
+| `IdentityStack.java` | BNI1a (the publish and read roles), LIC4b (every OIDC trust policy names a repository) | LIC4b's cut-over renames the private repository's role subject with the rest |
+| `Dockerfile` | BNI1b (the build secret and the `COPY` lines), IXL2 (the `COPY` of `accounts-notes-check.js` goes), and the engine's cache setting of PR #1022 | The second to start lands on the first; `app/unit-tests/dockerfileWebImports.test.js` checks the `COPY` lines |
+| The private repository | BNI1a (its first workflow and `packages/`), LIC3 (removals), LIC4b (its new name) | LIC4b moves the publish workflow with the repository |
 
 ## Part A: the fraud prevention header strip (BNI1a, BNI1b, BNI1c)
 
 | Part | Files | Lines |
 |---|---|---|
-| CloudFront request to HMRC header set | `app/lib/buildFraudHeaders.js` (`buildFraudHeaders`, `detectVendorPublicIp`), `app/lib/hostedClientAddress.js` (the MCP client address, signed) | ~400 |
-| Our header rules and test header sets | `app/lib/fraudPreventionHeaderRules.js`, `app/lib/fraudPreventionHeaderShape.js` | ~510 |
-| The simulator's header validator | `app/http-simulator/routes/fraud-headers.js` | ~110 |
-| Their tests | 4 unit tests under `app/unit-tests/lib/` (`buildFraudHeaders`, `fraudPreventionHeaderRules`, `fraudPreventionHeaderShape`, `hostedClientAddress`; `fraudPreventionHeaderCheckQueue.test.js` stays with its module); 28 test files name the strip in all; the expected-header lists in `behaviour-tests/helpers/dynamodb-assertions.js`; the suite `postVatReturnFraudPreventionHeadersBehaviour` | to measure |
+| CloudFront request to HMRC header set | `app/lib/buildFraudHeaders.js` (`buildFraudHeaders`, `detectVendorPublicIp`), `app/lib/hostedClientAddress.js` (the MCP client address, signed) | 403 |
+| Our header rules and test header sets | `app/lib/fraudPreventionHeaderRules.js`, `app/lib/fraudPreventionHeaderShape.js` | 508 |
+| The simulator's header validator | `app/http-simulator/routes/fraud-headers.js` | 113 |
+| Their tests | 4 unit tests under `app/unit-tests/lib/` (`buildFraudHeaders`, `fraudPreventionHeaderRules`, `fraudPreventionHeaderShape`, `hostedClientAddress`; `fraudPreventionHeaderCheckQueue.test.js` stays with its module); 30 test files name the strip in all; the expected-header lists in `behaviour-tests/helpers/dynamodb-assertions.js`; the suite `postVatReturnFraudPreventionHeadersBehaviour` | to measure |
 
 **Stays public:** the browser code that collects the client's data (served to every visitor), the CloudFront origin request policy in `EdgeStack.java` (a list of header names), `fraudPreventionHeaderCheckQueue.js` (it imports `fraudPreventionHeaderShape` at line 18, so the contract exports that function) and `hmrcFraudPreventionFeedback.js` (HMRC's published feedback API), `mcp/lib/client-headers.js`, and every caller.
 
-**The interface the callers use:** `buildFraudHeaders(event, options)` returns `{ govClientHeaders, govClientErrorMessages }`. 67 source files import the strip (2026-12-19): 56 HMRC Lambdas, 3 practice, `app/functions/mcp/mcpHttp.js` and `mcpOauth.js`, `app/bin/server.js`, `app/lib/hmrcAssistHandler.js`, `app/services/hmrcApi.js`, `app/services/itsaAddOnRequest.js`, `app/lib/fraudPreventionHeaderCheckQueue.js` and `scripts/itsa-sandbox-year.js`; `customAuthorizer.js`, `mcp/lib/client-headers.js` and `web/public/lib/services/hmrc-service.js` name it only in comments. The exports: `detectVendorPublicIp()`; `forwardedIpsOf`, `firstPublicIp`, `signHostedClientAddress`, `readHostedClientAddress`; `checkFraudPreventionHeaderRules`, `FRAUD_PREVENTION_SPEC_VERSION`; `syntheticFraudPreventionHeaders`.
+**The interface the callers use:** `buildFraudHeaders(event, options)` returns `{ govClientHeaders, govClientErrorMessages }`. 67 source files import the strip (2026-12-26): 56 HMRC Lambdas, 3 practice, `app/functions/mcp/mcpHttp.js` and `mcpOauth.js`, `app/bin/server.js`, `app/lib/hmrcAssistHandler.js`, `app/services/hmrcApi.js`, `app/services/itsaAddOnRequest.js`, `app/lib/fraudPreventionHeaderCheckQueue.js` and `scripts/itsa-sandbox-year.js`; `customAuthorizer.js`, `mcp/lib/client-headers.js` and `web/public/lib/services/hmrc-service.js` name it only in comments. The exports that a caller uses: `buildFraudHeaders`, `detectVendorPublicIp`; `HOSTED_CLIENT_ADDRESS_HEADER`, `forwardedIpsOf`, `firstPublicIp`, `viewerPortOf`, `signHostedClientAddress` (`mcpHttp.js`, `mcpOauth.js`); `checkFraudPreventionHeaderRules` (`hmrcApi.js`); `FRAUD_PREVENTION_SPEC_VERSION`, `fraudPreventionHeaderShape`, `syntheticFraudPreventionHeaders` (`hmrcFphCheckWorker.js`). Tests alone use `_resetForTesting`, `SHAPE_HEADER_NAMES` and `validateFraudHeaders`; `readHostedClientAddress` has no caller outside the strip.
+
+**What the strip takes from Submit.** `buildFraudHeaders.js` imports `hashSub` and `isSaltInitialized` (`app/services/subHasher.js`, line 18), `fetchWithTimeout` (`app/lib/httpFetch.js`), `PACKAGE_NAME` and `PRODUCT_VERSION` (`app/lib/productVersion.js`) and the logger; `hostedClientAddress.js` imports `hashSub`. More than 180 files of Submit use `subHasher.js`, so these stay public. The package exports one factory that takes them as arguments, and `app/lib/fraudPrevention.js` passes them in. A package that imports back into Submit cannot run its own tests in the private repository.
 
 ### Design (operator, 2026-12-18)
 
 1. **The package.** The strip lives in the private repository as one npm package, `@diya-private/fraud-prevention`, with its unit tests, the simulator's header validator and the behaviour-test header lists.
-2. **Publishing.** A workflow in the private repository runs when a branch merges to `main`. It tests the package and publishes the version to AWS CodeArtifact in two accounts: submit-ci (367191799875) and submit-prod (972912397388). It reaches each account through a GitHub OIDC role that trusts only `repo:diy-accounting-uk/private.diyaccounting.co.uk:ref:refs/heads/main` and may only publish to that repository. The CodeArtifact domain and repository, and the role, are CDK in Submit: the role in `IdentityStack.java` beside the spreadsheets role (line 508 pattern), the domain and repository in an env stack. This is the private repository's first workflow.
+2. **Publishing.** A workflow in the private repository runs when a branch merges to `main`. It tests the package and publishes the version to AWS CodeArtifact in two accounts: submit-ci (367191799875) and submit-prod (972912397388). It reaches each account through a GitHub OIDC role that trusts only `repo:diy-accounting-uk/private.diyaccounting.co.uk:ref:refs/heads/main` and may only publish to that repository. The CodeArtifact domain and repository, and the role, are CDK in Submit: the publish role in `IdentityStack.java` by the pattern of `githubMainWorkflowRole`, which today fixes the subject to Submit's `main` (`CLOUD_WORKER_SUB`) and so gains a subject parameter, with the workflow pinned by `job_workflow_ref`; the domain and repository beside `EcrStack.java`, in both accounts. This is the private repository's first workflow.
 3. **The switch.** `DIYA_FRAUD_PREVENTION_HEADERS`, `true` or `false`, default `false` in the code. Our value is always `true`: in the operator's uncommitted `.env`, as an environment variable in the cloud sessions, and in the ci and prod workflows and deploys. The scenario with `false` is not tested.
-4. **Install.** The package is not in `package.json`, so `npm ci` from a public clone needs no access. With `true`, an install step (`npm run closed:install`, also run from the `prepare` hook) gets a CodeArtifact token with the caller's AWS credentials (the ci or prod account by the environment), installs the version pinned in a committed file, and fails with a message that names the missing credential when it cannot. Laptop builds and deploys use the SSO profiles or `scripts/aws-session.sh`; GitHub Actions use the deploy OIDC roles, which get read access to the CodeArtifact repository of their own account.
+4. **Install.** The package is not in `package.json`, so `npm ci` from a public clone needs no access. With `true`, an install step (`npm run closed:install`, also run from the `prepare` hook) gets a CodeArtifact token with the caller's AWS credentials (the ci or prod account by the environment), installs the version pinned in a committed file, and fails with a message that names the missing credential when it cannot. Laptop builds and deploys use the SSO profiles or `scripts/aws-session.sh`; GitHub Actions use the deploy OIDC roles, which get read access to the CodeArtifact repository of their own account. A read needs `sts:GetServiceBearerToken` beside the CodeArtifact reads.
+
+   **The jobs that install with no credentials.** The `prepare` hook covers the laptop alone, because half of the workflows' install lines, `setup-toolchain` by its flag, and both installs of the `Dockerfile` (lines 23 and 27) use `--ignore-scripts`. So each job that runs Submit's code calls `npm run closed:install` as its own step after `npm ci`; `setup-toolchain` takes it as an input. The simulator behaviour suites, the unit tiers and `publish-mcp.yml`'s check take no AWS role today. They get a role of their own in ci, `submit-ci-closed-package-read-role`, that can read this one CodeArtifact repository and nothing else, and that trusts every branch and pull request of Submit; `test.yml` and `test-unit.yml` already have `id-token: write`. BNI1a proves it with one Dependabot pull request, whose token GitHub restricts. A pull request from a fork gets no token, so its tests stop at the install.
 5. **The public contract.** `app/lib/fraudPrevention.js` exports the functions the callers use. With `true` it imports the package, and the process stops at start if the package is absent. With `false` it sends no Gov- headers. A ci or prod deploy with `false` fails at synth.
 6. **Tests.** The package's own tests run in the private workflow before each publish, and in Submit when the package is installed. Behaviour tests run the header assertions and the header suite with `true`.
-7. **The Docker image.** The build stage installs the package with a CodeArtifact token passed as a build secret (`RUN --mount=type=secret`), so the token is not stored in a layer.
+7. **The Docker image.** The build stage installs the package with a CodeArtifact token passed as a build secret (`RUN --mount=type=secret`), so the token is not stored in a layer. The image is built in `deploy-build.yml` (`docker buildx build`) and in the docker gate of `scripts/batch-check.sh`: both pass the secret.
 
 ### Licence text (operator, 2026-12-18)
 
@@ -104,8 +111,8 @@ Submit's `LICENSE` and `LICENSING.md` get the sentence: "The fraud prevention he
 
 | Task | Work | Size | Model |
 |---|---|---|---|
-| BNI1a | The package `@diya-private/fraud-prevention` in the private repository (the strip, its tests, the simulator's header validator, the behaviour-test header lists); the private repository's first workflow, which tests and publishes on merge to `main`; the CDK in Submit: the CodeArtifact domain and repository in ci and prod, the publish role in `IdentityStack.java`, read access for the deploy roles | ~25 files | Opus |
-| BNI1b | In Submit: the switch, `closed:install` and the `prepare` hook, `app/lib/fraudPrevention.js`, the 67 importers moved to it, the Docker build secret, the strip deleted, the licence sentence | ~75 files | Opus |
+| BNI1a | The package `@diya-private/fraud-prevention` in the private repository (the strip, its tests, the simulator's header validator, the behaviour-test header lists); the private repository's first workflow, which tests and publishes on merge to `main`; the CDK in Submit: the CodeArtifact domain and repository in ci and prod, the publish and read roles in `IdentityStack.java`, read access for the deploy roles | ~25 files | Opus |
+| BNI1b | In Submit: the switch, `closed:install` and the `prepare` hook, `app/lib/fraudPrevention.js`, the 67 importers moved to it, the install step in each CI job, the Docker build secret, the strip deleted, the licence sentence | ~100 files: a chain of two agents, the contract and the installs, then the importers and the deletion | Opus, then Sonnet |
 | BNI1c | The proofs: the private workflow publishes to both accounts; `npm ci` with the switch and no credentials fails with its message; the unit suite and `npm run test:postVatReturnFraudPreventionHeadersBehaviour-proxy` pass and HMRC's sandbox validator answers `VALID_HEADERS`; ci and prod deploy with the package; then the Developer Hub shows the prod headers "Correct" for the month after | 0 files | Sonnet |
 
 ## Part B: the iXBRL library (IXL1, IXL2)
@@ -115,11 +122,11 @@ Submit's `LICENSE` and `LICENSING.md` get the sentence: "The fraud prevention he
 | `app/services/accountsIxbrlCommon.js` | 1,872 | Shared iXBRL for accounts filed at Companies House (FRS 102 and FRS 105) |
 | `app/services/microEntityAccountsIxbrl.js` | 500 | Micro-entity accounts |
 | `app/services/smallCompanyAccountsIxbrl.js` | 1,502 | Small company accounts |
-| `app/services/ctComputationsIxbrl.js` | 377 | Corporation Tax computations for the CT600 |
+| `app/services/ctComputationsIxbrl.js` | 340 | Corporation Tax computations for the CT600 |
 | `app/lib/ixbrlStructure.js` | 146 | Structure checks |
-| Total | 4,397 | |
+| Total | 4,360 | |
 
-9 files outside the tests import them (2026-12-19); `app/services/ct600Xml.js` and `scripts/generate-frc-taxonomy-concepts.js` name them only in comments. 38 test files name them. The output passed Companies House's XML Gateway review and HMRC's Transaction Engine.
+10 files outside the tests import them (2026-12-26); `app/services/ct600Xml.js` and `scripts/generate-frc-taxonomy-concepts.js` name them only in comments. 40 test files name them. The output passed Companies House's XML Gateway review and HMRC's Transaction Engine.
 
 | Caller | Imports |
 |---|---|
@@ -128,6 +135,7 @@ Submit's `LICENSE` and `LICENSING.md` get the sentence: "The fraud prevention he
 | `app/services/hmrcCtReturnRequest.js` | CT computations, micro (the P&L lines) |
 | `app/http-simulator/scenarios/filing-history.js` | micro, small |
 | `app/test-helpers/accountsDocumentCases.js` | micro, small, CT computations |
+| `app/test-helpers/largestFormBodies.js` | small |
 | `scripts/validate-accounts-ixbrl.js` | micro, small |
 | `scripts/hmrc-tpvs-ct600.js` | micro, small, CT computations |
 | `scripts/companies-house-review.mjs` | structure |
@@ -135,20 +143,20 @@ Submit's `LICENSE` and `LICENSING.md` get the sentence: "The fraud prevention he
 
 ### IXL1: the proposal
 
-Proposal only (2026-12-19). Nothing is extracted or published until the operator chooses (OIXL1).
+Proposal only (2026-12-19). The operator chose on 2026-12-19 ("The operator's answers", in section 8). Nothing is extracted or published until the operator says go.
 
 #### 1. What the library is
 
 | Goes in | Lines | Note |
 |---|---|---|
-| The five modules above | 4,397 | |
+| The five modules above | 4,360 | |
 | `app/lib/xmlDom.js` | 135 | Its `logger.js` import becomes an optional `log` callback |
 | `app/services/accountsLanguage.js` | 387 | Welsh-language accounts |
 | `app/lib/submissionRecord.js`, `submissionRecordStyle.js` | 257 | The house style of the rendered document; `reviewLinks.js` stays in Submit |
 | The figure limits and findings of `web/public/lib/accounts-notes-check.js` | 277 | The browser forms use them too: Submit bundles them from the library, as `scripts/build-books-bundle.mjs` does for diya-gl |
 | `fixtures/frc-taxonomy/`, `fixtures/hmrc-ct-comp/` | 512 KB | Concept lists the builders check every tag against |
 | `scripts/generate-frc-taxonomy-concepts.js` | | Makes the FRC concept list again for a new suite |
-| `daysInclusive` from `ct600Figures.js` | 1 function | Copied in; the other 1,300 lines stay |
+| `daysInclusive` from `ct600Figures.js` | 1 function | Copied in; the other 1,400 lines stay |
 
 The input is the figures object the builders take now. A DIYA-GL book reaches the library through Submit's derive step or diya-gl, so the library has no diya-gl dependency. The one runtime dependency is `happy-dom`.
 
@@ -166,18 +174,28 @@ The input is the figures object the builders take now. A DIYA-GL book reaches th
 
 Each builder takes a new `software: { name, version }` option for the `NameProductionSoftware` and `VersionProductionSoftware` facts. Today `PRODUCTION_SOFTWARE_NAME` is "DIY Accounting Submit" and `packageVersion()` reads Submit's `package.json`. The other `accountsIxbrlCommon.js` exports become internal.
 
+**What Submit still needs from the modules that leave** (2026-12-26). Each needs an export, or a copy that stays:
+
+| Module | Who else uses it in Submit | What to do |
+|---|---|---|
+| `app/lib/xmlDom.js` | `app/lib/dmarcReport.js`, the simulator's Companies House routes and scenarios, and their tests | It stays in Submit, and the library has its own copy: 135 lines around `happy-dom` |
+| `app/lib/submissionRecord.js` | `app/lib/customerEmailTemplates.js`, `scripts/generate-submission-record.mjs` | Split: `customerCopyHtml` and `reviewLineHtml`, which hold our review links, stay; the record helpers go, and are exported |
+| `app/lib/submissionRecordStyle.js` | `scripts/generate-submission-record.mjs` | Exported |
+| `app/services/accountsLanguage.js` | `companiesHouseAccountsPost.js`, `scripts/validate-accounts-ixbrl.js` | Exported |
+| `web/public/lib/accounts-notes-check.js` | `companiesHouseAccountsPost.js`, `smallCompanyAccountsRequest.js`, `web/public/lib/accounts-revision.js`, the two accounts pages | A second entry point with no Node import, for the browser bundle |
+
 **Stays in Submit.** The XML Gateway client and the presenter credentials (`companiesHouseXmlGateway.js`), the GovTalk envelope and the CT600 XML (`ct600Xml.js`, `ct600Figures.js`), the Transaction Engine path, the request handlers and the forms, the revisions register, the simulators, the review and judge skills (`companies-house-review`, `companies-house-judge`), and the fraud prevention headers (Part A).
 
 #### 2. Name, home and licence
 
 | Item | Proposal | Other choices |
 |---|---|---|
-| npm name | `@diy-accounting-uk/diya-ixbrl`: the scope of `@diy-accounting-uk/diya-gl` and the `diya-` prefix of LIC4 | `@diy-accounting-uk/ixbrl`; unscoped `diya-ixbrl`. All three were free on npm on 2026-12-19 |
+| npm name | `@diy-accounting-uk/diya-ixbrl`: the scope of `@diy-accounting-uk/diya-gl` and the `diya-` prefix of LIC4b | `@diy-accounting-uk/ixbrl`; unscoped `diya-ixbrl`. All three are free on npm (2026-12-26) |
 | Repository | `diy-accounting-uk/diya-ixbrl`, public, made in IXL2 from one commit of the extracted tree | `packages/ixbrl/` in Submit first, and a repository in LIC4 |
 | Licence | Apache-2.0 | MIT; PolyForm Internal Use 1.0.0, the licence the modules have now |
 | CLI | `diya-ixbrl render <input.json>` and `diya-ixbrl check <file.xhtml>` | |
 
-Apache-2.0 matches the diya-gl engine (spreadsheets' `LICENSING.md`) and gives a patent grant. PolyForm Internal Use stops a bookkeeping vendor from putting the library in a product that it distributes, so the people the library is for cannot use it. The new repository holds only Apache-2.0 files from its first commit, so its declared licence matches every version of every file, as LIC4 requires; the PolyForm history stays in Submit. A copy of `TRADEMARKS.md` covers the name. LIC1 checks the licence terms of the FRC taxonomy and HMRC's CT computations taxonomy for the two concept lists before IXL2 ships them.
+Apache-2.0 matches the diya-gl engine (spreadsheets' `LICENSING.md`) and gives a patent grant. PolyForm Internal Use stops a bookkeeping vendor from putting the library in a product that it distributes, so the people the library is for cannot use it. The new repository holds only Apache-2.0 files from its first commit, so its declared licence matches every version of every file, as LIC4b requires; the PolyForm history stays in Submit. A copy of `TRADEMARKS.md` covers the name. LIC1 reads the licence terms of the FRC taxonomy and HMRC's CT computations taxonomy before IXL2b ships the two concept lists: `NOTICE` names the FRC's copyright and no licence, and it does not name `fixtures/hmrc-ct-comp/`.
 
 #### 3. Who it attracts and where they find it
 
@@ -217,9 +235,9 @@ From April 2028 every UK company files its accounts in iXBRL with commercial sof
 
 | Task | Work | Size | Model |
 |---|---|---|---|
-| IXL2a | Remove the Submit couplings in place: the `software` option, the optional logger, `daysInclusive` copied in, the browser bundle of the notes checks. No change to the output | ~15 files | Opus |
+| IXL2a | Remove the Submit couplings in place: the `software` option, the optional logger, `daysInclusive` copied in, the browser bundle of the notes checks, and `submissionRecord.js` split as the table above says. No change to the output | ~18 files | Opus |
 | IXL2b | Create `diya-ixbrl` (the operator approves the creation): its first commit holds the modules, fixtures, tests and cases; `package.json` with `files` and `exports`; README, `LICENSE`, `NOTICE`, `TRADEMARKS.md`, Apache-2.0 headers; its own CI (tests, Prettier, ESLint, the structure check), Dependabot and a ruleset like Submit's | ~50 files in the new repository | Opus |
-| IXL2e | Submit takes the published package at an exact version: the 9 callers import it, the moved files and their tests leave Submit, the browser bundle of the notes checks reads the package, and the Companies House review and the filing tests run against it | ~45 files, most of them removals | Opus |
+| IXL2e | Submit takes the published package at an exact version: the 10 callers import it, the moved files and their tests leave Submit, the browser bundle of the notes checks reads the package, and the Companies House review and the filing tests run against it | ~50 files, most of them removals | Opus |
 | IXL2c | The CLI and its examples | ~6 files | Sonnet |
 | IXL2d | The publish workflow in `diya-ixbrl`: test, then publish to npmjs.com with provenance on a version tag | ~2 files | Sonnet |
 | OIXL2 | The operator approves the creation of `diya-ixbrl` and sets up npm trusted publishing for it, or an npm token as its GitHub secret | operator | |
@@ -253,41 +271,51 @@ Upkeep: one release for each new FRC suite (each year) and each HMRC CT computat
 
 ### IXL2: extract into a new repository and publish
 
-Held by the operator (2026-12-19) until the operator says go. When it starts: OIXL2, then IXL2a in Submit (the couplings removed in place, output unchanged), IXL2b and IXL2c in the new repository `diya-ixbrl`, IXL2d its publish workflow and the first release, then IXL2e in Submit, which takes the published version and removes the moved files. The repository is named by the scheme of LIC4's decision 1, so LIC4 does not create it again.
+Held by the operator (2026-12-19) until the operator says go. When it starts: OIXL2, then IXL2a in Submit (the couplings removed in place, output unchanged), IXL2b and IXL2c in the new repository `diya-ixbrl`, IXL2d its publish workflow and the first release, then IXL2e in Submit, which takes the published version and removes the moved files. The repository is named by the scheme of decision 1 in Part C, so LIC4b does not create it again.
 
 ## Part C: licences, material and repositories (LIC1 to LIC4)
 
 | Repository | Visibility | Files | Top-level licence |
 |---|---|---|---|
-| submit.diyaccounting.co.uk | public | 6,654 | PolyForm Internal Use 1.0.0 |
-| spreadsheets.diyaccounting.co.uk | public | 3,510 | PolyForm Internal Use 1.0.0; diya-gl engine Apache-2.0; format text CC-BY-4.0 (`LICENSING.md`) |
-| www.diyaccounting.co.uk | public | 104 | PolyForm Internal Use 1.0.0 |
+| submit.diyaccounting.co.uk | public | 8,519 | PolyForm Internal Use 1.0.0 |
+| spreadsheets.diyaccounting.co.uk | public | 4,347 | PolyForm Internal Use 1.0.0; diya-gl engine Apache-2.0; format text CC-BY-4.0 (`LICENSING.md`) |
+| www.diyaccounting.co.uk | public | 107 | PolyForm Internal Use 1.0.0 |
 | root.diyaccounting.co.uk | public | 66 | PolyForm Internal Use 1.0.0 |
 | ledger.diyaccounting.co.uk | public | 35 | PolyForm Internal Use 1.0.0 |
-| diy-accounting-archive | public | 10,196 | PolyForm Internal Use 1.0.0 |
-| diya-submit-plugin | public | 6 | PolyForm Internal Use 1.0.0 |
-| homebrew-diya-gl | public | 5 | Apache-2.0 |
+| diy-accounting-archive | public | 10,197 | PolyForm Internal Use 1.0.0 |
+| diya-submit-plugin | public | 7 | PolyForm Internal Use 1.0.0 |
+| homebrew-diya-gl | public | 7 | Apache-2.0 |
 | macports-ports | public | fork of MacPorts | MacPorts' own |
-| private.diyaccounting.co.uk | private | — | none |
+| private.diyaccounting.co.uk | private | 4,785 | none |
 | submit-cloud-* (16), spreadsheets-cloud-* (16) | private | copies of submit and spreadsheets | as their source |
 
-Submit's history: GPL-3.0 from 2025-07-13, AGPL-3.0 from 2026-01-05, PolyForm Internal Use from 2026-09-09. Copies taken in the first two periods keep those licences. Production dependencies include `ffmpeg-static` (GPL-3.0-or-later) and `jszip` (MIT or GPL-3.0-or-later).
+Submit's history: GPL-3.0 from 2025-07-13, AGPL-3.0 from 2026-01-05, PolyForm Internal Use from 2026-09-09. Copies taken in the first two periods keep those licences. `ffmpeg-static` (GPL-3.0-or-later) is an optional dependency for the video scripts and is not in the service; `jszip` is taken under MIT. `NOTICE` says so for both.
+
+**The licensing files today**, for LIC2 (2026-12-26):
+
+| Repository | `LICENSING.md` | `NOTICE` | `TRADEMARKS.md` | Header test |
+|---|---|---|---|---|
+| submit | yes | yes | yes | `app/unit-tests/licenceHeaders.test.js` |
+| spreadsheets | yes | yes | yes | `app/test/licence-headers.test.js` |
+| www | no | yes | no | none; one source file of 43 has no SPDX line |
+| root | no | no | no | none; every source file has the line |
+| ledger | no | no | no | none; no source file yet |
+
+Spreadsheets' `LICENSING.md` agrees with `diya-gl/scripts/engine-closure.mjs`: 14 entry points, and 161 of the 198 `app/lib` modules under Apache-2.0.
 
 ### The four tasks
 
 | Task | What | Needs | Model | Output |
 |---|---|---|---|---|
-| LIC1 | Material and licence-use review of every file in every repository | machine-only, with operator flags | Opus | A report in the private repository; corrections by PR; flags for the operator |
+| LIC1 | What is left of the material review: the two taxonomies' terms, then the files that BNI1b and IXL2 add | machine-only | Opus | `NOTICE` lines, and a note in the private report |
 | LIC2 | Licensing artefacts match the files | machine-only | Sonnet | Corrections by PR in each repository |
-| LIC3 | Stale and historical documents | machine-only | Sonnet | A removal list for the operator; nothing removed without his word |
-| LIC4 | New repositories with consistent names and clean history | machine-ask | Opus | New repositories; the operator approves names and each creation |
+| LIC4a | The cut-over runbook and its inventory | machine-only | Opus | `RUNBOOK_REPOSITORY_CUTOVER.md` in the private repository |
+| LIC4b | New repositories with consistent names and clean history | machine-ask | Opus | New repositories; the operator approves each creation |
 | LIC5 | Code names by purpose and repository | machine-only | Sonnet | One list per purpose and repository, and the scripts and skills that read them |
-
-LIC1 and LIC3 run in wave 1 over the trees as they are, and LIC1 checks again the files that BNI1b and IXL2 add before LIC2 starts. LIC2 runs in wave 3, over the final trees.
 
 ### Code names (LIC5)
 
-Today one list, `CODENAMES.txt`, names the wave sets, the `/do-next` batches and the cloud workers of both pools (`next_codename` in `new-cloud-session.sh`). So one word can mean two things: `kestrel` was a wave set (`claude/kestrel-set`) and is a submit worker. LIC5 gives each purpose and each repository its own theme: a group of everyday words that a reader knows at once and that connects to what the repository does. No word is in two lists, and each list has 24 words.
+Today one list, `CODENAMES.txt`, names the wave sets, the `/do-next` batches and the cloud workers of both pools (`next_codename` in `new-cloud-session.sh`). So one word can mean two things: `kestrel` was a wave set (`claude/kestrel-set`) and is a submit worker. LIC5 gives each purpose and each repository its own theme: a group of everyday words that a reader knows at once and that connects to what the repository does. No word is in two lists, and each list has 24 words. None of them is among the 234 names of `CODENAMES.txt`, the 32 workers of today or the archived wave sets (checked 2026-12-26), so an old name never reads as a new one.
 
 | Purpose | Repository | Theme | Words |
 |---|---|---|---|
@@ -301,21 +329,21 @@ Today one list, `CODENAMES.txt`, names the wave sets, the `/do-next` batches and
 
 Words left out because a reader knows them here as something else: relay (the collab relay), dispatch (a workflow dispatch), node (Node.js), portal (HMRC's portal), safe ("safe to remove"), trunk, folder, signal, root, ledger.
 
-LIC5 is applied in the old repositories before LIC4's first commit to the new ones. A wave set, a task or a cloud session takes whatever code name exists when it needs one.
+`CODENAMES.txt` and the script that reads it are in submit alone, so the seven lists live there too, in `.claude/skills/new-cloud-session/names/`. A worker of today keeps its name. LIC5 is applied before LIC4b's first commit to the new repositories. A wave set, a task or a cloud session takes whatever code name exists when it needs one.
 
-### Decisions for the operator (LIC4)
+### Decisions for the operator (LIC4b)
 
 Answered by the operator, 2026-12-19: 1 `diya-<product>`; 2 one fresh commit, the old repository private and archived; 3 the cloud repositories re-created by `/new-cloud-session`; 4 all repositories in one window, in these words:
 
 > All in one window - all repos ci flows quiet and disabled, no tasks in flight, no branches, no local changes. Old repos set to private. All gh secrets either readable from where they are oublished into AWS or at their source (if not we'll publish to an aws secret). Empty repos created at origin and cloned locally origin actions disabled. Initial content grabed into local new clones and repo name changes and any other cleanup for the new origin and then this is committed and pushed. Secrets and variables are set (attended for the secret creation, using existing secrets in prod aws), AWS and and other repo based OIDC permissions updated. Main protections on. GH Actions enabled. Create test branch and deploy to ci, merge and deploy to prod bumping versions and chaining where necessary, e.g. spreadsheets updates website references to the gh repo and rolls the version, submit makes a public website update for the repo location and take the new spreadsheets version while updatung anyn of it's own versions for its branch and pr and so on to the plugins and the republiction to openai and claude.ai.
 
-OLIC4's remaining part is the approval of each repository that LIC4 creates. The recommendations as written before the answers:
+OLIC4's remaining part is the approval of each repository that LIC4b creates. The recommendations as written before the answers:
 
 1. **The naming scheme.** Recommendation: `diya-<product>` for the products (`diya-submit`, `diya-spreadsheets`, `diya-www`, `diya-root`, `diya-ledger`, `diya-archive`, `diya-private`), and `diya-<product>-cloud-<codename>` for the workers. The domain stays in each repository's description and its deploy settings. The other choice keeps the domain names and renames only the cloud repositories. `diya-submit-plugin` and `homebrew-diya-gl` keep their names, because users and Homebrew reach them by name.
 2. **History.** Recommendation: each new repository starts from one commit of the corrected tree; the old repository becomes private and archived, and keeps the history. The other choice rewrites history with `git filter-repo`, which keeps the commits but changes every hash.
 3. **The cloud repositories.** Recommendation: re-create them from the new repositories by `/new-cloud-session`, not by copy.
 4. **Cut-over.** The deploy workflows, OIDC trust policies (scoped to repository names), GitHub variables and secrets, branch rulesets, the CodeQL and Dependabot settings, the sync workflow to `diya-submit-plugin`, and every link to `github.com/diy-accounting-uk/<name>` move in one planned window per repository.
-5. **The iXBRL library's repository.** Decided (operator, 2026-12-19): `diya-ixbrl`, created in IXL2 before LIC4. LIC4 only checks that its name fits the scheme of decision 1.
+5. **The iXBRL library's repository.** Decided (operator, 2026-12-19): `diya-ixbrl`, created in IXL2 before LIC4b. LIC4b only checks that its name fits the scheme of decision 1.
 
 ## Part D: other code to open source (OSS1, OSS3, OSS5, OSS6, OSS9, OSS12)
 
@@ -325,10 +353,10 @@ The operator asked for this review on 2026-12-19. Two read-only reviews ran on 2
 
 | Task | Repository | From | Lines | Verdict |
 |---|---|---|---|---|
-| OSS1 | `diya-ixbrl`: add the reader | spreadsheets | 2,402 | strong |
-| OSS3 | `diya-gl` as a mirror repository | spreadsheets | 77,734 (engine closure) | strong |
-| OSS5 | `diya-uk-tax` | spreadsheets | 2,240 + 6,711 form maps | strong |
-| OSS6 | `diya-bank-statements` | spreadsheets, submit | 1,854 + 2,451 | strong |
+| OSS1 | `diya-ixbrl`: add the reader | spreadsheets | 2,190 (`ixbrl-accounts.js`, `ixbrl-reader.js`, `ixbrl-uk-gaap.js`) | strong |
+| OSS3 | `diya-gl` as a mirror repository | spreadsheets | the engine closure: 161 `app/lib` modules, the 32 of `app/products` and their data | strong |
+| OSS5 | `diya-uk-tax` | spreadsheets | 848 (`app/lib/tax/`) + 2,009 of yearly rates (`app/data/*.toml`) + 3,084 of form maps (`app/data/hmrc/`) | strong |
+| OSS6 | `diya-bank-statements` | spreadsheets, submit | 1,731 + 2,486 | strong |
 | OSS9 | `diya-estate-kit`: the Java CDK kit and the CI and site scripts | submit, spreadsheets, www, root | 3,532 in 14 files + ~3,260 in 25 files | strong (shared kit) |
 | OSS12 | `diya-agent-loop` | submit | ~9,800 (est.) | possible |
 
@@ -345,11 +373,11 @@ The operator asked for this review on 2026-12-19. Two read-only reviews ran on 2
 
 ### Shared kit: the value is less duplicated code and less upkeep (operator, 2026-12-19)
 
-For OSS9 (with OSS14 rolled in, operator 2026-12-19) the way back to the products does not count. It counts only if each source repository keeps less code and does less work after the move. Measured on 2026-12-19; "90 days" counts commits since 2026-09-19.
+For OSS9 (with OSS14 rolled in, operator 2026-12-19) the way back to the products does not count. It counts only if each source repository keeps less code and does less work after the move. Measured again on 2026-12-26; "90 days" counts commits since 2026-09-27.
 
 | Copied code | Copies (lines) | 90-day commits | State |
 |---|---|---|---|
-| `KindCdk.java` | submit 942, spreadsheets 300, www 303, root 302 | 4 in submit, 0 elsewhere | drifted: submit's fixes do not reach the other three |
+| `KindCdk.java` | submit 942, spreadsheets 300, www 303, root 302 | 3 in submit, 0 elsewhere | drifted: submit's fixes do not reach the other three |
 | `Kind.java` | 74, 60, 63, 62 | 1 in submit | drifted |
 | `HoldingStack.java` | submit 378, spreadsheets 312 | 2 in submit | drifted |
 | `ResourceNameUtils.java`, `Route53AliasUpsert.java` | submit 127 and 315, root 115 and 179 | 2 and 2 in submit | drifted |
@@ -357,9 +385,9 @@ For OSS9 (with OSS14 rolled in, operator 2026-12-19) the way back to the product
 | `scripts/check-action-pins.mjs` | 59, 59, 59, root 64 | 1 in each | identical in 3, root drifted: 4 commits for 1 change |
 | `scripts/validate-workflows.sh` | 132, 175, 121, 119 | 2, 2, 1, 1 | drifted |
 | `scripts/text-spacing-test.js` | 277, 210, 210 | 3 in submit | drifted |
-| `scripts/indexnow-submit.mjs` | 99, 95, 63 | 1 in each | drifted |
-| The llms.txt builders | spreadsheets 262 + 49, www 178, with tests 190 and 74 | 2, 1, 2 | different code for one job |
-| The `redirects.toml` to CloudFront Function builders | spreadsheets 233, www 250 | 1, 3 | different code for one job |
+| `scripts/indexnow-submit.mjs` | 96, 95, 63 | 2, 1, 1 | drifted |
+| The llms.txt builders | spreadsheets 285 + 49, www 178, with tests 190 and 74 | 1 or 2 in each | different code for one job |
+| The `redirects.toml` to CloudFront Function builders | spreadsheets 239, www 250 | 1, 3 | different code for one job |
 | `scripts/watch-ci.sh` | submit 142, spreadsheets 102 | 3, 0 | drifted |
 
 The CDK copies total 3,532 lines in 14 files, about 1,700 of them outside Submit. The scripts total about 3,260 lines in 25 files, about 2,300 of them second or later copies.
@@ -371,12 +399,12 @@ The CDK copies total 3,532 lines in 14 files, about 1,700 of them outside Submit
 | OSS9 `diya-estate-kit`, Java | A Java library of `KindCdk`, `Kind`, `ResourceNameUtils`, `Route53AliasUpsert`, the holding stack and the self-destruct stack with its Lambda | Maven from a public GitHub repository through JitPack (no read authentication), or Maven Central after the `co.uk.diyaccounting` namespace check; GitHub Packages needs authentication even to read | one Maven `<dependency>` and the deleted copies; `FphCheckAccess.java` stays in Submit |
 | OSS9 `diya-estate-kit`, npm | An npm package with bins (`diya-secret-scan`, `diya-check-action-pins`, `diya-validate-workflows`, `diya-text-spacing`, `diya-indexnow`, `diya-llms-txt`, `diya-redirects`, `diya-watch-ci`) and, where a workflow step is copied, a composite action | `devDependency` at a pinned version; the hooks and workflows call the bins | one `devDependency`, the deleted copies and their tests |
 
-**The test router is not a shared kit.** `scripts/test-scope.mjs` (1,324 lines, 12 commits in 90 days) is in spreadsheets only, and about 40% of it is spreadsheets' own route table. No second copy exists, so a move adds a repository and removes no duplicate. It stays in spreadsheets until a second repository takes it up.
+**The test router is not a shared kit.** `scripts/test-scope.mjs` (1,340 lines, 11 commits in 90 days) is in spreadsheets only, and about 40% of it is spreadsheets' own route table. No second copy exists, so a move adds a repository and removes no duplicate. It stays in spreadsheets until a second repository takes it up.
 
 ### Couplings and risks
 
-- OSS1: `ixbrl-summary-book.js` stays in spreadsheets and takes its two fixed-asset constants; the reader uses `@xmldom/xmldom` where IXL1 chose `happy-dom`, so one DOM library is chosen; Submit's 17 imports through `diya-gl/dist/app/lib/` move to `diya-ixbrl`. The `register/` and `adp-*` fixtures are real filings from the public register: LIC1 checks their terms.
-- OSS3: a source move is not worth it today. `generator.js`, the cell maps and layouts change with the templates, and Submit imports more than 30 `dist/app/lib/` paths, so the mirror keeps the source in spreadsheets.
+- OSS1: `ixbrl-summary-book.js` stays in spreadsheets and takes its two fixed-asset constants; the reader uses `@xmldom/xmldom` where IXL1 chose `happy-dom`, so one DOM library is chosen; the 14 files of Submit that import the reader through `diya-gl/dist/app/lib/` move to `diya-ixbrl`. The `register/` and `adp-*` fixtures were real filings from the public register; LIC1 gave them made-up companies and people (2026-12-22).
+- OSS3: a source move is not worth it today. `generator.js`, the cell maps and layouts change with the templates, and Submit imports 52 `dist/app/lib/` paths, so the mirror keeps the source in spreadsheets.
 - OSS5: the updater calls Bedrock through `SPREADSHEETS_ACTIONS_ROLE_ARN` and stays in spreadsheets, opening pull requests on the new repository. HMRC data needs the OGL v3 attribution. A wrong figure in another product brings issues; the README carries a disclaimer.
 - OSS9: one repository with two published packages, the Java library and the npm package. `FphCheckAccess.java` stays out. Account ids and role ARNs become props. The stacks themselves (`SpreadsheetsStack.java`, `DiyaGlSiteStack.java`, Submit's application stacks) stay in their repositories.
 - OSS12: the skills are rewritten in general terms; it leaves out `aws-access`, the credential handoff to workers and the pool files.
@@ -403,29 +431,38 @@ The CDK copies total 3,532 lines in 14 files, about 1,700 of them outside Submit
 
 1. `diya-ixbrl` (IXL2) with OSS1, in one series.
 2. OSS3, OSS5 and OSS6 depend on nothing new; OSS6 cuts its imports from `diya-gl` first.
-3. OSS9: the npm scripts first, because their copies are small and mostly identical; the Java kit in LIC4's cut-over window, because it changes four infra trees and LIC4 changes their OIDC trust and package names at the same time.
+3. OSS9: the npm scripts first, because their copies are small and mostly identical; the Java kit in LIC4b's cut-over window, because it changes four infra trees and LIC4b changes their OIDC trust and package names at the same time.
 4. OSS12 depends on nothing in the others.
 
-Fact for LIC2: spreadsheets' `LICENSING.md` gives 9 engine entry points, "79 of the 86 modules" and 7 PolyForm `app/lib` modules; `engine-closure.mjs` lists 14 entry points and a closure of 182 files, and 26 `app/lib` modules are outside it.
+## Dependency graph
+
+```
+LIC1 (taxonomy terms) ──┐
+operator's go, OIXL2 ───┴─► IXL2 ──► OSS1 (with OOSS1), IXL3
+BNI1a ──► BNI1b ──► BNI1c
+OLIC3 ──► LIC3's removals
+BNI1b, IXL2 ──► LIC1 (last check) ──► LIC2
+LIC4a ──► OLIC4
+LIC2, LIC3's removals, LIC5, BNI1c's deploy proofs, OLIC4 ──► LIC4b
+OOSS1 ──► OSS3, OSS5, OSS6, OSS9, OSS12
+```
 
 ## Tasks (held off the board)
 
-In wave order. Each entry is the full task text it had on `NEXT.md`.
+In wave order: the operator's steps, then the machine tasks. OSS1, OSS3, OSS5, OSS6, OSS9 and OSS12 have their briefs in Part D.
 
-The operator's steps, split from the machine tasks:
+- [ ] **OLIC3.** The operator marks which documents of `../private.diyaccounting.co.uk/engineering/licensing/REVIEW_DOCUMENTS_2026-12-19.md` go. On 2026-12-26, 17 of the 18 that it marks in submit are still there, all 3 in spreadsheets, the 1 in www and the 71 entries of the private repository. The list has a removal command for each repository. Unblocks LIC3's removals, which land before LIC4b.
+- [ ] **OIXL2.** With the go for IXL2, the operator approves the creation of `diya-ixbrl` and sets up npm trusted publishing for it, and says whether IXL2 has the CLI (recommended) and IXL3 follows (recommended). Unblocks IXL2.
+- [ ] **OOSS1.** The operator says go for each of Part D's OSS1, OSS3, OSS5, OSS6, OSS9 and OSS12. Unblocks that task; OSS1 also follows IXL2.
+- [ ] **OLIC4.** The operator approves LIC4a's runbook and each repository that LIC4b creates. The decisions of Part C are answered (2026-12-19). **Blocked on**: LIC4a.
 
-- [ ] **OIXL1.** The operator chooses from IXL1's proposal in Part B (the modules, the name, the licence). Unblocks IXL2.
-- [ ] **OLIC3.** The operator marks which documents of LIC3's list go. The removals land before LIC4.
-- [ ] **OLIC4.** The operator approves LIC4's runbook and each repository that LIC4 creates. The five decisions of Part C are answered (2026-12-19; decision 4 is one window for all repositories, in the operator's words under "Decisions for the operator (LIC4)").
-- [ ] **OOSS1.** The operator says go for each of Part D's OSS1, OSS3, OSS5, OSS6, OSS9 and OSS12. Unblocks that task.
-
-- [ ] **LIC1. A review of every file in every repository for copyright, disputed material and licence terms.** Cover submit, spreadsheets, www, root, ledger, diy-accounting-archive, diya-submit-plugin and homebrew-diya-gl, current files and dependencies. Find: text, images, fonts, icons, videos, spreadsheets and data copied from a third party (HMRC and Companies House samples, gov.uk text, other vendors' examples, stock media); code copied from a source with a licence we do not meet; dependencies whose licence the use breaks (`ffmpeg-static` is GPL-3.0-or-later; check where it ships); trade marks used outside fair reference. Write the findings to `../private.diyaccounting.co.uk/engineering/licensing/REVIEW_MATERIAL_<date>.md`, one row per finding with file, source, licence, risk and proposed fix. Apply the clear fixes (an attribution, a `NOTICE` line, a replaced asset) by PR per repository; flag to the operator each finding that needs his decision. Wave 1; before LIC2 starts, check again the files that BNI1b and IXL2 add. **Source**: `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`, operator, 2026-12-18. **Owner**: Claude Code (the review and fixes), Operator (the flags). **Model**: Opus. **Size**: ~1 report and ~20 files. **Repository**: all public repositories.
-- [x] **LIC3. A list of stale and historical documents to remove.** In every repository, read each Markdown and text document outside generated output: plans, reports, runbooks, READMEs, context and setup notes (spreadsheets' `CONTEXT_*.md`, `GITHUB_SETUP.md`, `AWS_RESOURCES.md` are examples to check). Mark each one current, stale (names gone files, settings or workflows), or historical (records past work that git and the PR record hold). Write the list to `../private.diyaccounting.co.uk/engineering/licensing/REVIEW_DOCUMENTS_<date>.md` with a one-line reason each and a removal command block. Remove nothing until the operator says which. Wave 1; the removals the operator chooses land before LIC4. **Source**: `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`, operator, 2026-12-18. **Owner**: Claude Code (the list), Operator (the choice). **Model**: Sonnet. **Size**: 1 report. **Repository**: all. Done 2026-12-19: the list is `../private.diyaccounting.co.uk/engineering/licensing/REVIEW_DOCUMENTS_2026-12-19.md` (private 981f1a4); OLIC3 is the operator's choice.
-- [ ] **LIC5. Code names by purpose and repository.** Write the seven lists of "Code names (LIC5)" in Part C as one file per purpose and repository, each with its theme in a header line, in place of `CODENAMES.txt`, and point the scripts and skills that pick a code name (`new-cloud-session.sh`, `/do-next`, `/wave-set`) at them. A unit test checks that no word is in two lists. Apply it in the old repositories before LIC4's first commit to the new ones. **Source**: `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`, operator, 2026-12-20. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~10 files. **Repository**: submit, spreadsheets, ledger.
-- [x] **IXL1. A proposal for a separate, public iXBRL library that attracts interest to Submit.** Write the proposal into Part B of `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`. It covers the modules (`accountsIxbrlCommon.js`, `microEntityAccountsIxbrl.js`, `smallCompanyAccountsIxbrl.js`, `ctComputationsIxbrl.js`, `ixbrlStructure.js`, ~4,400 lines, 10 callers), the name and licence, who it attracts and where they find it, what makes it worth using, the way back to Submit, the cost and the risks. Wave 1; unblocks IXL2. Proposal only: nothing is extracted or published until the operator chooses. **Source**: `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`, operator, 2026-12-18. **Owner**: Claude Code (the proposal), Operator (the choice). **Model**: Opus. **Size**: 1 file. **Repository**: submit. **Wave set**: kestrel beside. Done 2026-12-19: Part B (d27a0859d8).
-- [ ] **BNI1a. The private package `@diya-private/fraud-prevention` and its publishing to CodeArtifact in ci and prod.** In the private repository: the package with the fraud prevention header strip (`buildFraudHeaders.js`, `hostedClientAddress.js`, `fraudPreventionHeaderRules.js`, `fraudPreventionHeaderShape.js`), its unit tests, the simulator's header validator (`app/http-simulator/routes/fraud-headers.js`) and the behaviour-test header lists; the private repository's first workflow, which tests and publishes the package on each merge to `main`. In Submit's CDK: the CodeArtifact domain and repository in submit-ci and submit-prod, a publish role in `IdentityStack.java` that trusts only the private repository's `main` (as the spreadsheets role at line 508 does), and read access for the deploy roles. Wave 1; unblocks BNI1b. **Source**: `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`, operator, 2026-12-18. **Owner**: Claude Code. **Model**: Opus. **Size**: ~25 files. **Repository**: private, submit.
-- [ ] **BNI1b. Submit builds with the private header package and the strip leaves the public repository.** The switch `DIYA_FRAUD_PREVENTION_HEADERS` (default `false` in code; `true` in the operator's uncommitted `.env`, the cloud session variable, the ci and prod workflows and deploys); `npm run closed:install` from the `prepare` hook, which gets a CodeArtifact token with the caller's AWS credentials, installs the pinned version, and fails with a message without them; `app/lib/fraudPrevention.js` as the contract; the 67 importers moved to it (listed in Part A); AMT3 of `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_GROWTH_ASSISTANT_JOURNEYS.md` changes `mcpHttp.js` too, so the second to start lands on the first; the Docker build secret; the strip deleted; the sentence "The fraud prevention header modules of the deployed service are not in this repository." in `LICENSE` and `LICENSING.md`. Shares `package.json` with IXL2. Blocked on BNI1a. **Source**: `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`, operator, 2026-12-18. **Owner**: Claude Code. **Model**: Opus. **Size**: ~75 files. **Repository**: submit.
-- [ ] **IXL2. Extract the iXBRL library into the new repository `diya-ixbrl` and publish it from there.** Held by the operator (2026-12-19). IXL2a to IXL2e of Part B's cost table: the couplings removed in Submit; `diya-ixbrl` created (OIXL2) with one Apache-2.0 first commit of the modules, tests and cases, its own CI and publish workflow; the first release on npmjs.com; Submit's 9 callers import the published version at an exact pin and the moved files leave Submit. Shares `package.json` with BNI1b. Blocked on the operator's go and OIXL2. **Source**: `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`, operator, 2026-12-18. **Owner**: Claude Code. **Model**: Opus. **Size**: ~50 files in `diya-ixbrl`, ~45 in Submit, from IXL1. **Repository**: submit, diya-ixbrl (new).
-- [ ] **BNI1c. The proofs of the private header package.** The private workflow publishes to both accounts; `npm ci` with the switch and no credentials fails with its message; the unit suite and `npm run test:postVatReturnFraudPreventionHeadersBehaviour-proxy` pass and HMRC's sandbox validator answers `VALID_HEADERS`; ci and prod deploy with the package. Then, waiting on its own, the Developer Hub shows the prod headers "Correct" for the month after the prod deploy. Blocked on BNI1b. **Source**: `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`, operator, 2026-12-18. **Owner**: Claude Code. **Model**: Sonnet. **Size**: 0 files. **Repository**: submit, private.
-- [ ] **LIC2. Every licensing artefact matches the top-level licence of its repository.** In each public repository, check `LICENSE`, `LICENSING.md`, `NOTICE`, `TRADEMARKS.md`, the `package.json` and `pom.xml` licence fields, the SPDX header of each source file, the licence lines on web pages, the npm and Docker package metadata, and any leftover GPL or AGPL text from before 2026-09-09. Spreadsheets has three layers (`LICENSING.md`: PolyForm, Apache-2.0 for diya-gl, CC-BY-4.0 for the format text); check each file against its layer. `licenceHeaders.test.js` in submit is the existing header check; extend the same check to the other repositories where they have none. Correct by PR per repository. Runs over the final trees: blocked on BNI1b, IXL2 and LIC1's fixes. **Source**: `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`, operator, 2026-12-18. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~30 files. **Repository**: all public repositories.
-- [ ] **LIC4. New repositories with consistent names, whose declared licences match every file and every version of it.** Names: `diya-<product>` (`diya-submit`, `diya-spreadsheets`, `diya-www`, `diya-root`, `diya-ledger`, `diya-archive`, `diya-private`); `diya-ixbrl` already exists from IXL2 and only gets its links checked. Each new repository starts from one commit of the corrected tree, so no earlier version under GPL or AGPL, or with a file LIC1 removes, is in its history; the old repository becomes private and archived, and keeps its history. The cloud worker repositories are not copied: `/new-cloud-session` makes `diya-<product>-cloud-<codename>` from the new repository when a worker is next needed. **One window for all repositories** (operator, 2026-12-19), in this order: (1) every CI flow quiet and disabled, no task in flight, no branch other than `main`, no local change, in every repository; (2) every GitHub secret is readable where it is published in AWS or at its source; one that is neither is first published to an AWS secret; (3) the old repositories set to private; (4) the empty new repositories created at origin with Actions disabled, and cloned locally; (5) each new clone takes the old tree, with the repository names, links and any other clean-up for the new origin changed, then one commit and a push; (6) the variables set, and the secrets set from the existing values in prod AWS, with the operator present for each secret; (7) the AWS OIDC trust policies and every other repository-scoped permission changed to the new names; (8) the `main` protections on, then Actions enabled; (9) in each repository a test branch deploys to ci, then merges and deploys to prod, the versions bumped and chained where one depends on another: spreadsheets changes its site's links to its repository and rolls its version; submit changes its public pages for the new repository locations, takes the new spreadsheets version and bumps its own; then the plugins, and the plugin's republication to OpenAI and claude.ai. Write the runbook first, with the exact command for each step and each repository, to `../private.diyaccounting.co.uk/engineering/licensing/RUNBOOK_REPOSITORY_CUTOVER.md`, and get the operator's approval of it (OLIC4) before step 1. **Blocked on**: LIC1, LIC2, LIC3's removals, BNI1b and IXL2 merged and live, BNI1c's deploy proofs, and OLIC4's approval of the repositories and the runbook. **Source**: `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`; operator, 2026-12-18 and 2026-12-19. **Owner**: Claude Code (the runbook and the work), Operator (the approval, the go and each secret). **Model**: Opus. **Size**: 7 new repositories and ~60 files. **Repository**: all.
+- [ ] **LIC5. Code names by purpose and repository.** Write the seven lists of "Code names (LIC5)" in Part C as `.claude/skills/new-cloud-session/names/<purpose>-<repository>.txt`, each with its theme in a header line, in place of `CODENAMES.txt`. Point at them: `next_codename` (line 199), `CODENAMES=` (line 37) and the check at line 122 of `new-cloud-session.sh`; `/do-next` (`SKILL.md` lines 110 to 132, which reads a line of the file for each letter) and `/wave-set` (lines 40 and 114). The two pools keep their 32 names, so the check accepts a name that is in the pool or in a list. The script runs on macOS's `/bin/bash` 3.2: `/bin/bash -n` and `shellcheck` before the commit. A unit test checks that no word is in two lists and that each list has 24. **Source**: `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`, operator, 2026-12-20. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~12 files. **Repository**: submit.
+- [ ] **LIC4a. The runbook of the cut-over, with its inventory.** Write `../private.diyaccounting.co.uk/engineering/licensing/RUNBOOK_REPOSITORY_CUTOVER.md`: the nine steps of LIC4b, with the exact command for each step and each repository, and how to go back from each. The inventory is what the window depends on: each GitHub secret and variable, and where its value can be read (`scripts/secrets-and-variables.toml`; ci and prod have 40 environment secrets in Submit alone); each OIDC trust policy and each `job_workflow_ref` that names a repository, in the CDK and in `scripts/aws-accounts/bootstrap-account.sh`; the rulesets and settings (`infra/github/github.toml`); each link to `github.com/diy-accounting-uk/<name>` in the sites, the packages, npm, Homebrew, the MCP registry and the two assistant directories; and the paths `../<repository>.diyaccounting.co.uk` in the skills, the scripts and the corpus index. A secret that cannot be read is a row for the operator. No value of a secret is written down. **Source**: LIC4, split on 2026-12-26 so that the inventory runs now; operator, 2026-12-18 and 2026-12-19. **Owner**: Claude Code. **Model**: Opus. **Size**: 1 private file. **Repository**: private; every repository is read.
+- [ ] **BNI1a. The private package `@diya-private/fraud-prevention` and its publishing to CodeArtifact in ci and prod.** In the private repository: the package with the strip (`buildFraudHeaders.js`, `hostedClientAddress.js`, `fraudPreventionHeaderRules.js`, `fraudPreventionHeaderShape.js`) behind a factory that takes Submit's `hashSub`, `isSaltInitialized`, `fetchWithTimeout`, product name and version, and logger ("What the strip takes from Submit"); its four unit tests; the simulator's header validator (`app/http-simulator/routes/fraud-headers.js`); the header lists of `behaviour-tests/helpers/dynamodb-assertions.js`; and the repository's first workflow, which tests and publishes on each merge to `main`. In Submit's CDK: the CodeArtifact domain and repository in submit-ci and submit-prod; the publish role by `githubMainWorkflowRole`, with the private repository's `main` as its subject; `submit-ci-closed-package-read-role` (design point 4); and read access for the deploy roles. A new stack raises the counts in `infra/test/java`: name each "from -> to". Submit's code does not change yet, so the package and the strip are both there until BNI1b. **Proof**: the workflow publishes to both accounts; a Dependabot pull request reads the package with the read role; `./mvnw clean verify`. Unblocks BNI1b. **Source**: `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`, operator, 2026-12-18. **Owner**: Claude Code. **Model**: Opus. **Size**: ~25 files. **Repository**: private, submit.
+- [ ] **LIC1. The material review: what is left.** The report is `../private.diyaccounting.co.uk/engineering/licensing/REVIEW_MATERIAL_2026-12-20.md`, and its fixes are on prod. (1) Now: read the terms of the FRC taxonomy (`fixtures/frc-taxonomy/`) and of HMRC's CT computations taxonomy (`fixtures/hmrc-ct-comp/`), say whether a list of concept names may ship in an Apache-2.0 package, and correct `NOTICE`, which gives no licence for the first and does not name the second. It holds IXL2b. (2) When BNI1b and IXL2 are merged, and before LIC2: check the files that they add. **Source**: `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`, operator, 2026-12-18. **Owner**: Claude Code. **Model**: Opus. **Size**: ~2 files. **Repository**: submit, then diya-ixbrl.
+- [ ] **BNI1b. Submit builds with the private header package and the strip leaves the public repository.** Agent 1 (Opus): the switch `DIYA_FRAUD_PREVENTION_HEADERS` (default `false` in code; `true` in the operator's uncommitted `.env`, the cloud session variable, the ci and prod workflows and deploys); `npm run closed:install`, which gets a CodeArtifact token with the caller's AWS credentials, installs the pinned version and fails with a message that names what is missing; the call from `prepare`, after `node .githooks/install.mjs`; the install step in each CI job that runs Submit's code, and the Docker build secret (design points 4 and 7); `app/lib/fraudPrevention.js` as the contract; a synth that fails with `false` on ci and prod. Agent 2 (Sonnet), on agent 1's branch: the 67 importers of Part A moved to the contract, the strip and its tests deleted, and the sentence "The fraud prevention header modules of the deployed service are not in this repository." in `LICENSE` and `LICENSING.md`. A public clone with `false` still runs `npm ci`, the unit tests and the simulator. The strip stays readable in the public history until LIC4b. Shares `package.json` and the `Dockerfile` with IXL2. **Blocked on**: BNI1a. **Source**: `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`, operator, 2026-12-18. **Owner**: Claude Code. **Model**: Opus, then Sonnet. **Size**: ~100 files. **Repository**: submit.
+- [ ] **IXL2. Extract the iXBRL library into the new repository `diya-ixbrl` and publish it from there.** IXL2a to IXL2e of Part B's cost table: the couplings removed in Submit; `diya-ixbrl` with one Apache-2.0 first commit of the modules, tests and cases, its own CI and publish workflow; the first release on npmjs.com; Submit's 10 callers import the published version at an exact pin, and the moved files leave Submit. "What Submit still needs from the modules that leave" names the five modules that other code uses. Shares `package.json` and the `Dockerfile` with BNI1b. **Blocked on**: the operator's go and OIXL2 (held, operator, 2026-12-19); LIC1's taxonomy terms, for IXL2b. **Source**: `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`, operator, 2026-12-18. **Owner**: Claude Code. **Model**: Opus. **Size**: ~50 files in `diya-ixbrl`, ~50 in Submit. **Repository**: submit, diya-ixbrl (new).
+- [ ] **IXL3. The assistant's tool `render_accounts_ixbrl` and the sample page.** Part B's cost table and its section 3. A new hosted tool changes `mcp/test/hosted-tools.test.js`, and it reaches ChatGPT only after OpenAI's daily scan passes it. **Blocked on**: IXL2, and the operator's yes under OIXL2. **Source**: `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`, operator, 2026-12-18. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~8 files. **Repository**: submit.
+- [ ] **BNI1c. The proofs of the private header package.** The private workflow publishes to both accounts; `npm ci` with the switch and no credentials fails with its message; the unit suite and `npm run test:postVatReturnFraudPreventionHeadersBehaviour-proxy` pass and HMRC's sandbox validator answers `VALID_HEADERS`; ci and prod deploy with the package. Then, waiting on its own, the Developer Hub shows the prod headers "Correct" for the month after the prod deploy. **Blocked on**: BNI1b. **Source**: `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`, operator, 2026-12-18. **Owner**: Claude Code. **Model**: Sonnet. **Size**: 0 files. **Repository**: submit, private.
+- [ ] **LIC2. Every licensing artefact matches the top-level licence of its repository.** In each public repository, check `LICENSE`, `LICENSING.md`, `NOTICE`, `TRADEMARKS.md`, the `package.json` and `pom.xml` licence fields (no `pom.xml` has one today), the SPDX header of each source file, the licence lines on web pages, the npm and Docker package metadata, and any leftover GPL or AGPL text from before 2026-09-09. "The licensing files today" in Part C says what each repository has. Spreadsheets has three layers (PolyForm, Apache-2.0 for diya-gl, CC-BY-4.0 for the format text): check each file against its layer. Carry the header test to www and root. Correct by PR per repository. **Blocked on**: BNI1b, IXL2 and LIC1's last check, for its last run; a first run over today's trees can go before them. **Source**: `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`, operator, 2026-12-18. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~30 files. **Repository**: all public repositories.
+- [ ] **LIC4b. New repositories with consistent names, whose declared licences match every file and every version of it.** Names: `diya-<product>` (`diya-submit`, `diya-spreadsheets`, `diya-www`, `diya-root`, `diya-ledger`, `diya-archive`, `diya-private`); `diya-ixbrl` already exists from IXL2 and only gets its links checked. Each new repository starts from one commit of the corrected tree, so no earlier version under GPL or AGPL, no header strip and no file that LIC1 removed is in its history; the old repository becomes private and archived, and keeps its history. The first commit and every later one use a GitHub noreply author address (S1 of LIC1's report). The cloud worker repositories are not copied: `/new-cloud-session` makes `diya-<product>-cloud-<codename>` from the new repository when a worker is next needed. **One window for all repositories** (operator, 2026-12-19), by LIC4a's runbook, in this order: (1) every CI flow quiet and disabled, no task in flight, no branch other than `main`, no local change, in every repository; (2) every GitHub secret is readable where it is published in AWS or at its source; one that is neither is first published to an AWS secret; (3) the old repositories set to private; (4) the empty new repositories created at origin with Actions disabled, and cloned locally; (5) each new clone takes the old tree, with the repository names, links and any other clean-up for the new origin changed, then one commit and a push; (6) the variables set, and the secrets set from the existing values in prod AWS, with the operator present for each secret; (7) the AWS OIDC trust policies and every other repository-scoped permission changed to the new names; (8) the `main` protections on, then Actions enabled; (9) in each repository a test branch deploys to ci, then merges and deploys to prod, the versions bumped and chained where one depends on another: spreadsheets changes its site's links to its repository and rolls its version; submit changes its public pages for the new repository locations, takes the new spreadsheets version and bumps its own; then the plugins, and the plugin's republication to OpenAI and claude.ai. **Blocked on**: LIC2, LIC5, LIC3's removals, BNI1b and IXL2 merged and live, BNI1c's deploy proofs, and OLIC4. **Source**: `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`; operator, 2026-12-18 and 2026-12-19. **Owner**: Claude Code (the work), Operator (the approval, the go and each secret). **Model**: Opus. **Size**: 7 new repositories and ~60 files. **Repository**: all.
