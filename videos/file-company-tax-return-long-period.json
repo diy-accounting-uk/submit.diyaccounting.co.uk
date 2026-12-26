@@ -55,7 +55,7 @@
           "action": "goto",
           "url": "/",
           "waitFor": "#mainContent",
-          "caption": "This is recorded on a local simulator of HMRC. It is not a live filing.",
+          "caption": "This is recorded on a local simulator of HMRC and Companies House. It is not a live filing.",
           "headline": "A simulator, not a live filing",
           "keyWord": "simulator"
         },

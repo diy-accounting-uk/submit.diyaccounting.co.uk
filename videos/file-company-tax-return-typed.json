@@ -54,7 +54,7 @@
           "action": "goto",
           "url": "/",
           "waitFor": "#mainContent",
-          "caption": "This is recorded on a local simulator of HMRC. It is not a live filing.",
+          "caption": "This is recorded on a local simulator of HMRC and Companies House. It is not a live filing.",
           "headline": "A simulator, not a live filing",
           "keyWord": "simulator"
         },
@@ -707,7 +707,7 @@
         {
           "action": "point",
           "target": "#filingContent tr:has-text('Status (declaration)')",
-          "caption": "Your copy shows the return as filed, with its figures and declaration.",
+          "caption": "Your copy shows the return as filed, box by box.",
           "headline": "The return as filed",
           "keyWord": "filed",
           "instruction": "Read your copy of the return with its figures and declaration."
@@ -719,8 +719,8 @@
         {
           "action": "scroll",
           "to": "bottom",
-          "caption": "It ends with HMRC's receipt: the IRmark and the date filed.",
-          "headline": "HMRC's receipt",
+          "caption": "It ends with the simulator's receipt: the IRmark and the date filed.",
+          "headline": "The receipt",
           "keyWord": "receipt",
           "instruction": "Scroll to the end of the filing to read HMRC's receipt, the IRmark and the date filed."
         },

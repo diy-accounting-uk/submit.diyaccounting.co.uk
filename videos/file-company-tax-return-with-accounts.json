@@ -716,8 +716,8 @@
         {
           "action": "scroll",
           "to": "bottom",
-          "caption": "It ends with HMRC's receipt: the IRmark and the date filed.",
-          "headline": "HMRC's receipt",
+          "caption": "It ends with the simulator's receipt: the IRmark and the date filed.",
+          "headline": "The receipt",
           "keyWord": "receipt",
           "instruction": "Scroll to the end of the filing to read HMRC's receipt, the IRmark and the date filed."
         },
