@@ -230,8 +230,8 @@ test.describe("books import on the micro-entity accounts page", () => {
     await expect(page.locator("#periodEnd")).toHaveValue("2026-03-31");
     await expect(page.locator("#currentFixedAssets")).toHaveValue("208990");
     await expect(page.locator("#currentCurrentAssets")).toHaveValue("206175");
-    await expect(page.locator("#currentCreditorsWithinOneYear")).toHaveValue("64432");
-    await expect(page.locator("#currentCreditorsAfterOneYear")).toHaveValue("46650");
+    await expect(page.locator("#currentCreditorsWithinOneYear")).toHaveValue("77432");
+    await expect(page.locator("#currentCreditorsAfterOneYear")).toHaveValue("33650");
     await expect(page.locator("#currentCalledUpShareCapital")).toHaveValue("100");
     await expect(page.locator("#currentProfitAndLossAccount")).toHaveValue("303983");
     await expect(page.locator("#currentCapitalAndReserves")).toHaveValue("304083");

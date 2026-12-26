@@ -1744,7 +1744,7 @@ export const MICRO_BALANCE_SHEET_FIELDS = [
       workbookLabel: "Current Liabilities",
       differenceNote: siteText(
         "ch.ct600.micro-bs-creditors-within-one-year-source",
-        "The spreadsheet calls this “Current Liabilities”. The format calls it “Creditors: amounts falling due within one year”.",
+        "The spreadsheet calls this “Current Liabilities”. The format calls it “Creditors: amounts falling due within one year”. Submit adds what the company owes a director (E29 above 0), because a loan with no term is repayable on demand. If its terms give the company more than 12 months to pay, move the amount to the creditors due after more than one year.",
       ),
     },
   },
@@ -1764,7 +1764,7 @@ export const MICRO_BALANCE_SHEET_FIELDS = [
       workbookLabel: "Creditors (falling due after more than one year)",
       differenceNote: siteText(
         "ch.ct600.micro-bs-creditors-after-one-year-source",
-        "The spreadsheet's F31 adds the director's loan account (E29) to the creditors due after more than one year (E30). When the director owes the company, Submit moves that amount to debtors.",
+        "The spreadsheet's F31 adds the director's loan account (E29) to the creditors due after more than one year (E30). Submit moves what the company owes the director to the creditors due within one year, and what the director owes the company to current assets.",
       ),
     },
   },
@@ -2020,7 +2020,7 @@ export const BALANCE_SHEET_FIELDS = [
       workbookLabel: "Trade Creditors",
       differenceNote: siteText(
         "ch.ct600.bs-trade-creditors-source",
-        "The spreadsheet's “Trade Creditors” also holds net wages, wage deductions and dividends due. The fill from your records puts 0 in Submit's other creditors this year; move those amounts to other creditors if the company shows them apart.",
+        "The spreadsheet's “Trade Creditors” also holds net wages, wage deductions and dividends due. The fill from your records leaves them here this year; move those amounts to other creditors if the company shows them apart.",
       ),
     },
   },
@@ -2052,6 +2052,15 @@ export const BALANCE_SHEET_FIELDS = [
     ),
     reference: "BS1 E.4",
     termSource: REGULATIONS_URL,
+    source: {
+      thisYear: sheetCell("PubBalSht!E29"),
+      lastYear: sheetCell("PubBalSht!A29"),
+      workbookLabel: "Directors Loan Account",
+      differenceNote: siteText(
+        "ch.ct600.bs-other-creditors-source",
+        "The spreadsheet shows the director's loan account among the creditors due after more than one year. Submit puts what the company owes a director (E29 above 0) here, because a loan with no term is repayable on demand. If its terms give the company more than 12 months to pay, move the amount to the creditors due after more than one year.",
+      ),
+    },
   },
   {
     id: "creditorsAfterOneYear",
@@ -2069,7 +2078,7 @@ export const BALANCE_SHEET_FIELDS = [
       workbookLabel: "Creditors (falling due after more than one year)",
       differenceNote: siteText(
         "ch.ct600.bs-creditors-after-one-year-source",
-        "The spreadsheet's F31 adds the director's loan account (E29) to the creditors due after more than one year (E30). When the director owes the company, Submit moves that amount to debtors.",
+        "The spreadsheet's F31 adds the director's loan account (E29) to the creditors due after more than one year (E30). Submit moves what the company owes the director to other creditors, due within one year, and what the director owes the company to debtors.",
       ),
     },
   },

@@ -262,7 +262,7 @@ window.WELSH_TEXT = {
   "accounts-line.amounts-owed-to-directors": "O hynny, symiau sy’n ddyledus i gyfarwyddwyr",
   "accounts-line.amounts-owed-to-directors-hint": "Y rhan o’r symiau hynny sydd gan y cwmni’n ddyledus i’w gyfarwyddwyr.",
   "accounts-line.amounts-owed-to-directors-source":
-    "Mae ffigur uwch na 0 yn ddyledus i gyfarwyddwr. Mae ffigur is na 0 yn ddyledus gan gyfarwyddwr, ac yn mynd i’r dyledwyr.",
+    "Mae ffigur uwch na 0 yn ddyledus i gyfarwyddwr. Mae llenwi o’ch cofnodion yn ei roi yn y credydwyr eraill, sy’n ddyledus o fewn blwyddyn, am fod benthyciad heb gyfnod penodol yn ad-daladwy ar gais. Rhowch ef yma dim ond pan fydd ei delerau’n rhoi mwy na 12 mis i’r cwmni dalu. Mae ffigur is na 0 yn ddyledus gan gyfarwyddwr, ac yn mynd i’r dyledwyr.",
   "accounts-line.amounts-owed-to-group-undertakings": "O hynny, symiau sy’n ddyledus i ymgymeriadau grŵp",
   "accounts-line.amounts-owed-to-group-undertakings-hint": "Y rhan o’r symiau hynny sydd gan y cwmni’n ddyledus i gwmnïau yn ei grŵp.",
   "accounts-line.called-up-share-capital-not-paid": "Cyfalaf cyfranddaliadau a alwyd heb ei dalu",
@@ -1779,7 +1779,7 @@ window.WELSH_TEXT = {
   "ch.ct600.bs-creditors-after-one-year": "Credydwyr: symiau sy’n ddyledus ar ôl mwy na blwyddyn",
   "ch.ct600.bs-creditors-after-one-year-hint": "Symiau sydd gan y cwmni’n ddyledus ac sy’n daladwy fwy na 12 mis ar ôl diwedd y cyfnod.",
   "ch.ct600.bs-creditors-after-one-year-source":
-    "Mae F31 y daenlen yn ychwanegu cyfrif benthyciad y cyfarwyddwr (E29) at y credydwyr sy’n ddyledus ar ôl mwy na blwyddyn (E30). Pan fydd y cyfarwyddwr mewn dyled i’r cwmni, mae Submit yn symud y swm hwnnw i’r dyledwyr.",
+    "Mae F31 y daenlen yn ychwanegu cyfrif benthyciad y cyfarwyddwr (E29) at y credydwyr sy’n ddyledus ar ôl mwy na blwyddyn (E30). Mae Submit yn symud yr hyn sydd ar y cwmni i’r cyfarwyddwr i’r credydwyr eraill, sy’n ddyledus o fewn blwyddyn, a’r hyn sydd ar y cyfarwyddwr i’r cwmni i’r dyledwyr.",
   "ch.ct600.bs-debtors": "Dyledwyr",
   "ch.ct600.bs-debtors-hint": "Arian sy’n ddyledus i’r cwmni, gan gynnwys unrhyw swm sydd gan gyfarwyddwr yn ddyledus.",
   "ch.ct600.bs-debtors-source":
@@ -1790,6 +1790,8 @@ window.WELSH_TEXT = {
   "ch.ct600.bs-other-creditors": "Credydwyr eraill (dyledus o fewn blwyddyn)",
   "ch.ct600.bs-other-creditors-hint":
     "Unrhyw swm arall sydd gan y cwmni’n ddyledus o fewn 12 mis, fel cyflogau a difidendau sy’n ddyledus.",
+  "ch.ct600.bs-other-creditors-source":
+    "Mae’r daenlen yn dangos cyfrif benthyciad y cyfarwyddwr ymhlith y credydwyr sy’n ddyledus ar ôl mwy na blwyddyn. Mae Submit yn rhoi’r hyn sydd ar y cwmni i gyfarwyddwr (E29 yn uwch na 0) yma, am fod benthyciad heb gyfnod penodol yn ad-daladwy ar gais. Os yw ei delerau’n rhoi mwy na 12 mis i’r cwmni dalu, symudwch y swm i’r credydwyr sy’n ddyledus ar ôl mwy na blwyddyn.",
   "ch.ct600.bs-profit-and-loss-account": "Cyfrif elw a cholled",
   "ch.ct600.bs-profit-and-loss-account-hint": "Yr elw a gadwyd yn y cwmni dros y blynyddoedd, llai colledion a difidendau a dalwyd.",
   "ch.ct600.bs-profit-and-loss-account-source":
@@ -1803,7 +1805,7 @@ window.WELSH_TEXT = {
   "ch.ct600.bs-trade-creditors": "Credydwyr masnach (dyledus o fewn blwyddyn)",
   "ch.ct600.bs-trade-creditors-hint": "Arian sydd gan y cwmni’n ddyledus i’w gyflenwyr, yn daladwy o fewn 12 mis.",
   "ch.ct600.bs-trade-creditors-source":
-    "Mae “Trade Creditors” y daenlen hefyd yn cynnwys cyflogau net, didyniadau o gyflogau a difidendau dyledus. Mae llenwi o’ch cofnodion yn rhoi 0 yng nghredydwyr eraill Submit eleni; symudwch y symiau hynny i’r credydwyr eraill os yw’r cwmni’n eu dangos ar wahân.",
+    "Mae “Trade Creditors” y daenlen hefyd yn cynnwys cyflogau net, didyniadau o gyflogau a difidendau dyledus. Mae llenwi o’ch cofnodion yn eu gadael yma eleni; symudwch y symiau hynny i’r credydwyr eraill os yw’r cwmni’n eu dangos ar wahân.",
   "ch.ct600.company-type": "A yw’r cwmni yn un o’r mathau a restrir ar gyfer blwch 4?",
   "ch.ct600.company-type-hint":
     "Mae blwch 4 yn rhestru cymdeithasau cydweithredol, clybiau chwaraeon amatur cymunedol, cymdeithasau tai a mathau tebyg. Mae’r rhan fwyaf o gwmnïau’n ateb Na.",
@@ -1908,11 +1910,11 @@ window.WELSH_TEXT = {
   "ch.ct600.micro-bs-creditors-after-one-year-hint":
     "Symiau sydd gan y cwmni’n ddyledus ac sy’n daladwy fwy na 12 mis ar ôl diwedd y cyfnod.",
   "ch.ct600.micro-bs-creditors-after-one-year-source":
-    "Mae F31 y daenlen yn ychwanegu cyfrif benthyciad y cyfarwyddwr (E29) at y credydwyr sy’n ddyledus ar ôl mwy na blwyddyn (E30). Pan fydd y cyfarwyddwr mewn dyled i’r cwmni, mae Submit yn symud y swm hwnnw i’r dyledwyr.",
+    "Mae F31 y daenlen yn ychwanegu cyfrif benthyciad y cyfarwyddwr (E29) at y credydwyr sy’n ddyledus ar ôl mwy na blwyddyn (E30). Mae Submit yn symud yr hyn sydd ar y cwmni i’r cyfarwyddwr i’r credydwyr sy’n ddyledus o fewn blwyddyn, a’r hyn sydd ar y cyfarwyddwr i’r cwmni i’r asedau cyfredol.",
   "ch.ct600.micro-bs-creditors-within-one-year": "Credydwyr: symiau sy’n ddyledus o fewn blwyddyn",
   "ch.ct600.micro-bs-creditors-within-one-year-hint": "Popeth sydd gan y cwmni’n ddyledus ac sy’n daladwy o fewn 12 mis.",
   "ch.ct600.micro-bs-creditors-within-one-year-source":
-    "Mae’r daenlen yn galw hwn yn “Current Liabilities”. Mae’r fformat yn ei alw’n “Credydwyr: symiau sy’n ddyledus o fewn blwyddyn”.",
+    "Mae’r daenlen yn galw hwn yn “Current Liabilities”. Mae’r fformat yn ei alw’n “Credydwyr: symiau sy’n ddyledus o fewn blwyddyn”. Mae Submit yn ychwanegu’r hyn sydd ar y cwmni i gyfarwyddwr (E29 yn uwch na 0), am fod benthyciad heb gyfnod penodol yn ad-daladwy ar gais. Os yw ei delerau’n rhoi mwy na 12 mis i’r cwmni dalu, symudwch y swm i’r credydwyr sy’n ddyledus ar ôl mwy na blwyddyn.",
   "ch.ct600.micro-bs-current-assets": "Asedau cyfredol",
   "ch.ct600.micro-bs-current-assets-hint": "Stoc, arian sy’n ddyledus i’r cwmni ac arian yn y banc, ar ddiwedd y cyfnod.",
   "ch.ct600.micro-bs-current-assets-source":

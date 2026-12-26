@@ -40926,12 +40926,12 @@ hash = "a9d729a07be5"
 cy = '''Mae Submit yn ychwanegu cyfrif benthyciad y cyfarwyddwr at ffigur y daenlen pan fydd y cyfarwyddwr mewn dyled i’r cwmni (E29 yn is na 0).'''
 
 [strings."ch.ct600.micro-bs-creditors-within-one-year-source"]
-hash = "2f29082e937a"
-cy = '''Mae’r daenlen yn galw hwn yn “Current Liabilities”. Mae’r fformat yn ei alw’n “Credydwyr: symiau sy’n ddyledus o fewn blwyddyn”.'''
+hash = "7303600c227b"
+cy = '''Mae’r daenlen yn galw hwn yn “Current Liabilities”. Mae’r fformat yn ei alw’n “Credydwyr: symiau sy’n ddyledus o fewn blwyddyn”. Mae Submit yn ychwanegu’r hyn sydd ar y cwmni i gyfarwyddwr (E29 yn uwch na 0), am fod benthyciad heb gyfnod penodol yn ad-daladwy ar gais. Os yw ei delerau’n rhoi mwy na 12 mis i’r cwmni dalu, symudwch y swm i’r credydwyr sy’n ddyledus ar ôl mwy na blwyddyn.'''
 
 [strings."ch.ct600.micro-bs-creditors-after-one-year-source"]
-hash = "61a9e2c48226"
-cy = '''Mae F31 y daenlen yn ychwanegu cyfrif benthyciad y cyfarwyddwr (E29) at y credydwyr sy’n ddyledus ar ôl mwy na blwyddyn (E30). Pan fydd y cyfarwyddwr mewn dyled i’r cwmni, mae Submit yn symud y swm hwnnw i’r dyledwyr.'''
+hash = "0d1a61fcdc48"
+cy = '''Mae F31 y daenlen yn ychwanegu cyfrif benthyciad y cyfarwyddwr (E29) at y credydwyr sy’n ddyledus ar ôl mwy na blwyddyn (E30). Mae Submit yn symud yr hyn sydd ar y cwmni i’r cyfarwyddwr i’r credydwyr sy’n ddyledus o fewn blwyddyn, a’r hyn sydd ar y cyfarwyddwr i’r cwmni i’r asedau cyfredol.'''
 
 [strings."ch.ct600.micro-bs-profit-and-loss-account-source"]
 hash = "069b54f5afbf"
@@ -40966,12 +40966,12 @@ hash = "c91459d1f49c"
 cy = '''Mae’r daenlen yn galw hwn yn “Bank Overdraft”. Mae’r fformat yn ei alw’n “Benthyciadau banc a gorddrafftiau”.'''
 
 [strings."ch.ct600.bs-trade-creditors-source"]
-hash = "c7cd096c2c7d"
-cy = '''Mae “Trade Creditors” y daenlen hefyd yn cynnwys cyflogau net, didyniadau o gyflogau a difidendau dyledus. Mae llenwi o’ch cofnodion yn rhoi 0 yng nghredydwyr eraill Submit eleni; symudwch y symiau hynny i’r credydwyr eraill os yw’r cwmni’n eu dangos ar wahân.'''
+hash = "b348ae6886f4"
+cy = '''Mae “Trade Creditors” y daenlen hefyd yn cynnwys cyflogau net, didyniadau o gyflogau a difidendau dyledus. Mae llenwi o’ch cofnodion yn eu gadael yma eleni; symudwch y symiau hynny i’r credydwyr eraill os yw’r cwmni’n eu dangos ar wahân.'''
 
 [strings."ch.ct600.bs-creditors-after-one-year-source"]
-hash = "61a9e2c48226"
-cy = '''Mae F31 y daenlen yn ychwanegu cyfrif benthyciad y cyfarwyddwr (E29) at y credydwyr sy’n ddyledus ar ôl mwy na blwyddyn (E30). Pan fydd y cyfarwyddwr mewn dyled i’r cwmni, mae Submit yn symud y swm hwnnw i’r dyledwyr.'''
+hash = "b8bad85a688a"
+cy = '''Mae F31 y daenlen yn ychwanegu cyfrif benthyciad y cyfarwyddwr (E29) at y credydwyr sy’n ddyledus ar ôl mwy na blwyddyn (E30). Mae Submit yn symud yr hyn sydd ar y cwmni i’r cyfarwyddwr i’r credydwyr eraill, sy’n ddyledus o fewn blwyddyn, a’r hyn sydd ar y cyfarwyddwr i’r cwmni i’r dyledwyr.'''
 
 [strings."ch.ct600.bs-profit-and-loss-account-source"]
 hash = "069b54f5afbf"
@@ -41038,8 +41038,8 @@ hash = "fe63eaf64010"
 cy = '''Mae’r daenlen yn galw’r nodyn yn “1. Tangible Assets”. Mae nodyn y Rheoliadau ar asedau sefydlog; mae nodyn Submit yn cwmpasu’r rhai diriaethol.'''
 
 [strings."accounts-line.amounts-owed-to-directors-source"]
-hash = "59fa3108ddd7"
-cy = '''Mae ffigur uwch na 0 yn ddyledus i gyfarwyddwr. Mae ffigur is na 0 yn ddyledus gan gyfarwyddwr, ac yn mynd i’r dyledwyr.'''
+hash = "80d8e81a5884"
+cy = '''Mae ffigur uwch na 0 yn ddyledus i gyfarwyddwr. Mae llenwi o’ch cofnodion yn ei roi yn y credydwyr eraill, sy’n ddyledus o fewn blwyddyn, am fod benthyciad heb gyfnod penodol yn ad-daladwy ar gais. Rhowch ef yma dim ond pan fydd ei delerau’n rhoi mwy na 12 mis i’r cwmni dalu. Mae ffigur is na 0 yn ddyledus gan gyfarwyddwr, ac yn mynd i’r dyledwyr.'''
 
 [strings."fee.paid"]
 hash = "6b2e3bce2476"
@@ -41076,3 +41076,6 @@ cy = '''Mae’r llyfr yn dweud bod y busnes ar Gynllun Cyfradd Unffurf TAW ac ni
 [strings."vat.books-named-no-flat-rate"]
 hash = "224c6a3193ab"
 cy = '''Mae’r llyfr yn dweud bod {business} ar Gynllun Cyfradd Unffurf TAW ac nid yw’n rhoi canran cyfradd unffurf, felly ni ellir cyfrifo ei Ffurflen TAW'''
+[strings."ch.ct600.bs-other-creditors-source"]
+hash = "d4d8a6573de9"
+cy = '''Mae’r daenlen yn dangos cyfrif benthyciad y cyfarwyddwr ymhlith y credydwyr sy’n ddyledus ar ôl mwy na blwyddyn. Mae Submit yn rhoi’r hyn sydd ar y cwmni i gyfarwyddwr (E29 yn uwch na 0) yma, am fod benthyciad heb gyfnod penodol yn ad-daladwy ar gais. Os yw ei delerau’n rhoi mwy na 12 mis i’r cwmni dalu, symudwch y swm i’r credydwyr sy’n ddyledus ar ôl mwy na blwyddyn.'''

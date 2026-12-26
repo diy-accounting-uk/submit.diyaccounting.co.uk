@@ -167,6 +167,20 @@ export function priorYearOfBook(book) {
 }
 
 /**
+ * What the company owes its directors on their loan account. A book states no term for the loan, so it is repayable on
+ * demand and falls due within one year (FRS 102 4.7, FRS 105 4.4).
+ * @param {number} owed - pounds, to the penny
+ * @param {string} line - where the accounts show it
+ * @returns {string[]} the note for the person who files, or nothing when the company owes the directors nothing
+ */
+export function directorsLoanNotes(owed, line) {
+  if (!(owed > 0)) return [];
+  return [
+    `The company owes its directors ${pence(owed)} on their loan account. The book states no term for it, so it is repayable on demand and is in ${line}. If its terms give the company more than 12 months to pay, move the amount to the creditors due after more than one year.`,
+  ];
+}
+
+/**
  * The seven lines and the optional headings, unrounded, from the book's
  * opening balance (the figures the engine's OpenAccounts sheet shows), with
  * the intangible assets in fixed assets and the deferred tax in provisions.
@@ -199,8 +213,9 @@ export function linesFromOpeningBalance(opening = {}) {
     at("corporation_tax") +
     at("cis_due") +
     at("vat_due") +
-    at("paye_due");
-  const creditorsAfterOneYear = Math.max(0, at("directors_loan")) + at("long_term_creditors");
+    at("paye_due") +
+    Math.max(0, at("directors_loan"));
+  const creditorsAfterOneYear = at("long_term_creditors");
   const calledUpShareCapitalNotPaid = at("share_capital_not_paid");
   const prepaymentsAccruedIncome = at("prepayments_accrued_income");
   const provisionsForLiabilities = at("provisions_for_liabilities") + at("deferred_tax");
@@ -414,6 +429,7 @@ export function microEntityAccountsFromResults(book, results, scenario, { requir
     notes.push(
       "The director's loan account is overdrawn, so it is a current asset. Add the interest rate and the main conditions of the advance to the advances to directors note; the book holds neither.",
     );
+  notes.push(...directorsLoanNotes(results.PubBalSht.E29 ?? 0, "the creditors due within one year"));
   if (capitalReserve)
     notes.push(
       `A capital reserve of ${pence(capitalReserve)} is folded into the profit and loss account; the seven-line set has no other reserve line.`,

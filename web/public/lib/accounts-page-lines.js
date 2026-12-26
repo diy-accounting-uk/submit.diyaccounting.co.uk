@@ -196,7 +196,7 @@ export const SMALL_PAGE_LINES = {
       workbookLabel: "Directors Loan Account",
       differenceNote: siteText(
         "accounts-line.amounts-owed-to-directors-source",
-        "A figure above 0 is owed to a director. A figure below 0 is owed by a director, and goes in debtors.",
+        "A figure above 0 is owed to a director. The fill from your records puts it in other creditors, due within one year, because a loan with no term is repayable on demand. Enter it here only when its terms give the company more than 12 months to pay. A figure below 0 is owed by a director, and goes in debtors.",
       ),
     },
   ),
