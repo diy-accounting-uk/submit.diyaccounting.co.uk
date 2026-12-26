@@ -700,8 +700,6 @@
     buildDom();
   }
 
-  ready(ensureDom);
-
   // The capture's own configuration (overlay.js writes window.__svcConfig before this script runs):
   // the selectors to hide and the text to swap on every document from its first paint, so a
   // navigation the capture does not notice (a click whose URL changes after the check) still
@@ -746,7 +744,13 @@
     }
   }
 
+  // The script runs in each frame of the page. The top frame draws the one overlay, over any frame inside
+  // it: every box that a step points at is in the top frame's coordinates.
+  const isTopFrame = window.top === window;
+  // Before applyConfig, which moves the chapter label that this draws.
+  if (isTopFrame) ready(ensureDom);
   ready(applyConfig);
+  if (!isTopFrame) return;
   ready(() => {
     window.addEventListener("scroll", placeChapterSoon, { passive: true });
     window.addEventListener("resize", placeChapterSoon);

@@ -33,7 +33,7 @@ const HEADLINE_TEXT_SELECTOR = "label, legend, h1, h2, h3, h4, th, td, p, li";
 const HEADLINE_GROUP_SELECTOR = ".form-group, fieldset";
 
 /**
- * Installs the overlay on every document of the page.
+ * Installs the overlay on every document of the page. A frame inside the page takes the config alone.
  * @param {object} page - The Playwright page
  * @param {{suppress?: string[], replaceText?: {from: string, to: string}}} [config] - What each document hides and rewrites from its first paint
  */
