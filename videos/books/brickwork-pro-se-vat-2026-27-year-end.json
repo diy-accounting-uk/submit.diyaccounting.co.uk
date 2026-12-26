@@ -2720,11 +2720,11 @@
       "sourceJournalID": "journal",
       "postingDate": "2027-04-05",
       "accountMainID": "sales-product-a",
-      "debitCreditCode": "D",
+      "debitCreditCode": "C",
       "amount": 600,
       "documentType": "journal",
       "documentReference": "YEAR-END-1",
-      "detailComment": "An invoice counted twice"
+      "detailComment": "An invoice left out"
     }
   ]
 }

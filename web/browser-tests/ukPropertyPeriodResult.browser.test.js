@@ -52,7 +52,7 @@ test.describe("ITSA UK property period - result", () => {
     fromDate: "2024-04-06",
     toDate: "2024-07-05",
     ukNonFhlProperty: {
-      income: { periodAmount: 3600, otherIncome: 0, rentARoom: { rentsReceived: 100 } },
+      income: { periodAmount: 3600, otherIncome: 0, premiumsOfLeaseGrant: 500, rentARoom: { rentsReceived: 100 } },
       expenses: { repairsAndMaintenance: 400, other: 125.5, residentialFinancialCostsCarriedForward: 900 },
     },
   };
@@ -84,6 +84,8 @@ test.describe("ITSA UK property period - result", () => {
     await expect(panel).toContainText("HMRC referencec75b2a3e-5d1f-4b8e-9e0c-2f3a9d7b1e42");
     await expect(panel).toContainText("Rental income£3,600.00");
     await expect(panel).toContainText("Other property income£0.00");
+    await expect(panel).toContainText("Premiums for the grant of a lease£500.00");
+    await expect(panel).toContainText("Rent a room: rents received£100.00");
     await expect(panel).toContainText("Expenses£525.50");
     await expect(panel.locator("a.filing-result-receipt")).toHaveAttribute(
       "href",

@@ -34,7 +34,7 @@ function hmrcListedBusinessBook(load) {
 }
 
 // The builder's book as the year goes on: a bill for bricks that the first update left out, then the journal at the year
-// end that takes out an invoice counted twice.
+// end that adds an invoice left out of the sales.
 const LEFT_OUT_BRICKS = {
   entryNumber: "TXN-9001",
   sourceJournalID: "purchases",
@@ -49,23 +49,23 @@ const LEFT_OUT_BRICKS = {
   taxRate: 0.2,
   paymentMethod: "bank-transfer",
 };
-const INVOICE_COUNTED_TWICE = {
+const INVOICE_LEFT_OUT = {
   entryNumber: "J-1",
   sourceJournalID: "journal",
   postingDate: "2027-04-05",
   accountMainID: accountOfLongCode("se", "sales-product-a"),
   amount: 600,
-  debitCreditCode: "D",
+  debitCreditCode: "C",
   documentType: "journal",
   documentReference: "YEAR-END-1",
-  detailComment: "An invoice counted twice",
+  detailComment: "An invoice left out",
 };
 
 function builderBooks(load) {
   const { book, lines } = shiftBookYears(load("brickwork-pro-se-vat"), 1);
   return [
     { bookName: "brickwork-pro-se-vat-2026-27-corrected", data: { book, lines: [...lines, LEFT_OUT_BRICKS] } },
-    { bookName: "brickwork-pro-se-vat-2026-27-year-end", data: { book, lines: [...lines, LEFT_OUT_BRICKS, INVOICE_COUNTED_TWICE] } },
+    { bookName: "brickwork-pro-se-vat-2026-27-year-end", data: { book, lines: [...lines, LEFT_OUT_BRICKS, INVOICE_LEFT_OUT] } },
   ];
 }
 

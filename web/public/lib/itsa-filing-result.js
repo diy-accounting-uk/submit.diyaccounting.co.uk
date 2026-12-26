@@ -26,9 +26,37 @@ export function sumOf(figures) {
 // expenses total leaves them out.
 const OTHER_YEAR_EXPENSES = ["residentialFinancialCostsCarriedForward", "broughtFwdResidentialFinancialCost"];
 
+// Each figure of a property's income, with the form's words for it. HMRC names the rent and the other income one way
+// for UK property and another for foreign property, and nests some figures in an object.
+const PROPERTY_INCOME = [
+  {
+    label: siteText("itsa.result-rental-income", "Rental income"),
+    read: (income) => income.periodAmount ?? income.rentAmount ?? income.rentIncome?.rentAmount,
+  },
+  {
+    label: siteText("itsa.result-other-property-income", "Other property income"),
+    read: (income) => income.otherIncome ?? income.otherPropertyIncome,
+  },
+  {
+    label: siteText("itsa.field-premiums-for-the-grant-of-a", "Premiums for the grant of a lease"),
+    read: (income) => income.premiumsOfLeaseGrant,
+  },
+  { label: siteText("itsa.field-reverse-premiums", "Reverse premiums"), read: (income) => income.reversePremiums },
+  {
+    label: siteText("itsa.field-rent-a-room-rents", "Rent a room: rents received"),
+    read: (income) => income.rentARoom?.rentsReceived,
+  },
+  { label: siteText("itsa.field-tax-deducted", "Tax deducted from your income"), read: (income) => income.taxDeducted },
+  {
+    label: siteText("itsa.field-foreign-tax-taken-off-or-paid", "Foreign tax taken off or paid"),
+    read: (income) => income.foreignTaxPaidOrDeducted,
+  },
+  { label: siteText("itsa.field-uk-tax-taken-off", "UK tax taken off"), read: (income) => income.specialWithholdingTaxOrUkTaxPaid },
+];
+
 /**
- * The rental income, other property income and expenses of a property filing, each summed over its
- * properties or countries. The keys are HMRC's UK property and foreign property names.
+ * The figures of a property filing: each kind of income and of tax taken off it, then the expenses in one total, each
+ * summed over its properties or countries. The keys are HMRC's UK property and foreign property names.
  * @param {{income?: object, expenses?: object}[]} sections
  * @returns {{label: string, amount: number}[]}
  */
@@ -44,14 +72,7 @@ export function propertyFigures(sections) {
     return entries.length ? sumOf(Object.fromEntries(entries)) : undefined;
   };
   return [
-    {
-      label: siteText("itsa.result-rental-income", "Rental income"),
-      amount: total(({ income = {} }) => income.periodAmount ?? income.rentAmount ?? income.rentIncome?.rentAmount),
-    },
-    {
-      label: siteText("itsa.result-other-property-income", "Other property income"),
-      amount: total(({ income = {} }) => income.otherIncome ?? income.otherPropertyIncome),
-    },
+    ...PROPERTY_INCOME.map(({ label, read }) => ({ label, amount: total(({ income = {} }) => read(income)) })),
     { label: siteText("itsa.result-expenses", "Expenses"), amount: total(periodExpenses) },
   ].filter((figure) => figure.amount !== undefined);
 }
