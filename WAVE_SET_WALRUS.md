@@ -9,6 +9,8 @@
 
 > a wave set called walrus: 17 tasks, one pull request in each repository, live in about 8 hours. It fixes every bug customers can meet now that needs no workbook change, plus AFJ8, the fault I hit tonight. (operator, 2026-12-26, with the two tables of its batches: spreadsheets AFJ8; UKF29, then UKF3; UKF18; UKF2, then UKF1; JNL15 and half of UKF41; submit UKF7; UKF15; UKF12, UKF13, UKF14 and UKF10; AFJ7 and half of UKF41; UKF31 and UKF4)
 
+> Add this to walrus: "one wrong figure from venture's notes. On diya-gl.co.uk, the Self Employed page can't record that an asset is a car. A £10,000 car then claims the full £10,000 instead of £1,800, or £600 for a higher-emission car." (operator, 2026-12-26)
+
 ## Status
 
 defined 2026-12-26. Held until the operator starts it with `/collab-loop walrus`.
@@ -29,16 +31,16 @@ The basis is `venture` on 2026-12-25: about an hour for each task of a chain; in
 | about 10:30Z, the operator back | the Excel sweep (5 minutes), the npm publish, the pin on npm's version |
 | the next 2½ hours | submit's push, ci proofs, merge, prod, prod proofs |
 
-When submit is not gated at the sweep, UKF1 and then UKF10 leave the set and go back to their plan.
+When submit is not gated at the sweep, UKF1 and then UKF10 leave the set and go back to their plan. CAR1 does not leave it.
 
 ## The set
 
-17 tasks. The entries of the UKF tasks are in `PLAN_PRODUCT_UKULELE_FOLLOW_UPS.md`, of AFJ7 and AFJ8 in `PLAN_GROWTH_ASSISTANT_JOURNEYS.md`, and of JNL15 in `PLAN_PRODUCT_JOURNAL_CODES.md`. "Briefs" below adds what the code says today.
+18 tasks. CAR1's brief is below. The entries of the UKF tasks are in `PLAN_PRODUCT_UKULELE_FOLLOW_UPS.md`, of AFJ7 and AFJ8 in `PLAN_GROWTH_ASSISTANT_JOURNEYS.md`, and of JNL15 in `PLAN_PRODUCT_JOURNAL_CODES.md`. "Briefs" below adds what the code says today.
 
 | Where | Tasks |
 |---|---|
-| spreadsheets, one pull request | AFJ8, JNL15, UKF29, UKF18, UKF2, UKF1, UKF41, UKF3 |
-| submit, one pull request | UKF14, UKF7, UKF15, UKF12, UKF13, UKF10, AFJ7, UKF41, UKF31, UKF4, and the submit halves of UKF18, UKF1, UKF29 and UKF3 |
+| spreadsheets, one pull request | CAR1, AFJ8, JNL15, UKF29, UKF18, UKF2, UKF1, UKF41, UKF3 |
+| submit, one pull request | UKF14, UKF7, UKF15, UKF12, UKF13, UKF10, AFJ7, UKF41, UKF31, UKF4, and the submit halves of CAR1, UKF18, UKF1, UKF29 and UKF3 |
 
 Submit's pull request also carries the two commits of `claude/venture-recordings` (the recorder's correction and the Excel picture), and the publish of `venture`'s recordings when it is ready at the push. When it is not, the publish has its own pull request.
 
@@ -52,6 +54,7 @@ Not in the set:
 
 ## Briefs
 
+- **CAR1. A bought asset can be a car on diya-gl.co.uk** (spreadsheets, then submit; Opus). The book's format has the answers: `car`, `van`, `purposeBuiltTaxi` and `capitalAllowancePool` (`main` or `special`) on a `fixedAssets` entry, and the calculators read them (SEC1 of `venture`). No form asks, so a car bought with a purchase line is on a Plant row and claims the annual investment allowance: £10,000 for a £10,000 car. In `entry-forms.js`, `edits.js` and `products/`, a purchase of a fixed asset asks whether it is a car, a van or other equipment, and for a car whether its CO2 emissions are over 50g/km or not (`https://www.gov.uk/capital-allowances/business-cars`; read the zero-emission rule there too). A saved asset with no answer can be given one. Look at the Self Employed, Company, Basic Sole Trader and Taxi Driver pages: each that records a bought asset asks. A book that already holds a bought asset on a vehicle account with no answer gets a warning in the checks. In submit, `add_purchase_line` of `mcp/lib/server.js` asks the same. Proof, year to 31 March 2026, one £10,000 asset with no private use: a car claims £1,800, a car over 50g/km £600, a van £10,000, on the page and in the saved workbook, whose templates do not change.
 - **AFJ8** (spreadsheets, Opus). `web/diya-gl.co.uk/public/sw.js` takes a navigation from the network and everything else from its saved copy (`cacheFirst`), so the first load after a release runs the new page with the old scripts and engine. Browsers in use hold today's worker, so a change of `sw.js` alone does not help their next visit: the new page must ask for its files at addresses that the old worker has not saved. Try the build stamp in the address of each script and of the engine (`mode.js?v=<stamp>`), written by the build that writes `build-stamp.js`, with the same addresses in the precache. `shell.js` keeps the book of a `#book=` link through a reload (it takes it out of the address at line 613). The same files serve Submit's `/accounting/`. Proof: a browser with the worker of `main` today opens a `#book=` link of a `diya-gl/5` book on the new build, first time; `diya-gl-pwa.browser.test.js` still passes offline.
 - **JNL15** (spreadsheets, Haiku). `app/templates-1/` (2 files), `PUBLISHED_ENGINE_TEMPLATES_DIR` and `writePublishedEngineTemplates` in `scripts/build-diya-gl-bundle.mjs` (line 334), `app/test/template-trees.test.js`, and the path in `.github/workflows/deploy.yml` (line 42). Submit on prod runs release C since 2026-12-26 01:10Z, which is its condition.
 - **UKF29** (spreadsheets, then submit; Opus). `vatReturnFromResults` in `app/lib/derivations/vat-return.js` refuses a start before `expectedStart`. A first VAT period can be longer than three months: take it, with its lines and the reconciliation over its own months, and refuse one that starts before the book's year. `pounds` and `pence` use `Math.round`, which takes a negative half up: round half away from zero. Boxes 6 to 9 of two files are the sum of rounded figures: the return gives the exact ones beside the rounded, and submit rounds the sum. `tax.vat.flatRateScheme` is a field of every published book schema (v2 to v5), and no code reads it: a book that sets it alone opens, and its return is worked out as a standard one with no word about the scheme. An assistant that writes a book from `book_format` can set it. Read it with its `flatRatePercentage`, which is a part of one and not a percentage, in `flatRateSchemeOf`, and refuse it as `flatRateSchemeToFile` does when the percentage is absent. This is the first part of the task, because it is a wrong VAT return.
@@ -76,6 +79,7 @@ Not in the set:
 | Batch | Tasks in order | Model | Files the batch owns |
 |---|---|---|---|
 | links | AFJ8, JNL15 | Opus | `web/diya-gl.co.uk/public/sw.js`, `pwa.js`, `shell.js` and the five pages, `scripts/build-diya-gl-bundle.mjs`, `app/templates-1/`, `template-trees.test.js`, `deploy.yml` |
+| car | CAR1 | Opus | `web/diya-gl.co.uk/public/entry-forms.js`, `edits.js`, `products/`, the library's purchase edit, the asset checks of `app/products/` |
 | vat | UKF29 | Opus | `app/lib/derivations/vat-return.js`, `app/lib/flat-rate-scheme.js` |
 | loan | UKF18 | Opus | `app/lib/accounts-facts.js`, `account-classes.js`, `book-checks/ltd.js` |
 | tax | UKF2, UKF1 | Opus | `app/lib/derivations/company-tax.js` |
@@ -87,7 +91,7 @@ State: pending
 
 | Batch | Tasks in order | Model | Files the batch owns |
 |---|---|---|---|
-| view | UKF3, then `visual-review` of the filing view with a first period, at 1440, 390 and 320, light and dark | Sonnet | `web/diya-gl.co.uk/public/shell.js`, `filing-view.js` |
+| view | UKF3, then `visual-review` of the filing view with a first period and of the forms that CAR1 changes, at 1440, 390 and 320, light and dark | Sonnet | `web/diya-gl.co.uk/public/shell.js`, `filing-view.js` |
 
 State: pending
 
@@ -110,7 +114,7 @@ State: pending
 | Batch | Tasks in order | Model | Files the batch owns |
 |---|---|---|---|
 | accounts | the pin, UKF31 with UKF18's half, UKF1's half | Opus | `package.json`, `mcp/package.json`, `mcp/server.json`, `microEntityAccountsFromResults.js`, `companyBookResults.js`, `company-books-fill.js`, `companyFormEntries.browser.test.js` |
-| vat-link | UKF29's half, UKF3's half, UKF4 | Sonnet | `mcp/lib/hosted-filing-link.js`, the VAT form's fill of two files, `mcpPrepareVatReturn.behaviour.test.js` |
+| vat-link | UKF29's half, UKF3's half, UKF4, CAR1's half | Sonnet | `mcp/lib/hosted-filing-link.js`, `mcp/lib/server.js`, the VAT form's fill of two files, `mcpPrepareVatReturn.behaviour.test.js` |
 
 State: pending
 
@@ -127,8 +131,8 @@ State: pending
 
 ## The push
 
-1. **spreadsheets.** One pull request. ci proofs: a browser that visited ci.diya-gl.co.uk before the push opens a `#book=` link first time after it; a first VAT period of four months opens in the filing view with its lines; `/assets/templates/ltd/Financialaccounts.xlsx` gives 404 and `/assets/2/` gives 200. `/auto-merge`. Prod proofs: the same.
-2. **The Excel sweep** opens the 37 workbooks that the engine writes, because no package changed. It needs the operator's Mac unlocked for about five minutes and closes every open workbook, so it runs when the operator says that the Mac is free, at about 10:30Z. The 37 workbooks are written and ready before that. Its `excel-sweep` mark publishes diya-gl 1.2.125. Wait until npm serves the version.
+1. **spreadsheets.** One pull request. ci proofs: a browser that visited ci.diya-gl.co.uk before the push opens a `#book=` link first time after it; a first VAT period of four months opens in the filing view with its lines; a £10,000 car typed on the Self Employed page claims £1,800, and £600 over 50g/km; `/assets/templates/ltd/Financialaccounts.xlsx` gives 404 and `/assets/2/` gives 200. `/auto-merge`. Prod proofs: the same.
+2. **The Excel sweep** opens the 37 workbooks that the engine writes, and one with a car, because no package changed. It needs the operator's Mac unlocked for about five minutes and closes every open workbook, so it runs when the operator says that the Mac is free, at about 10:30Z. The workbooks are written and ready before that. Its `excel-sweep` mark publishes diya-gl 1.2.125. Wait until npm serves the version.
 3. **submit**, gated before the sweep on the packed build of the same commit, then with the pin on npm's 1.2.125: the package's files are compared with the packed build, and `npm test` runs once more before the push. ci proofs: `mcpHostedBehaviour-ci`, `submitVatBehaviour-ci`, `mcpPrepareVatReturnBehaviour-ci`, and one company filing on the test service with a reload while it waits.
 4. `/auto-merge`. Prod proofs: a director's loan in a book fills the micro-entity form within one year, with nothing filed; the filing view opens from an assistant's link; a page opened with `googsrc=ai-uk` and consent stores `google` and `ai-answer`; Submit's prod download of a Company book as a package works (JNL15).
 
