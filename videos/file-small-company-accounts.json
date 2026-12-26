@@ -48,59 +48,32 @@
       "id": "home",
       "chapter": "Home",
       "still": true,
-      "fastForward": true,
+      "walkthrough": false,
       "steps": [
         {
           "action": "goto",
           "url": "/",
           "waitFor": "#mainContent",
-          "caption": "Filed straight to Companies House through its XML Gateway.",
-          "headline": "Filed to Companies House",
-          "keyWord": "Filed"
-        },
-        {
-          "action": "caption",
-          "text": "See the full sign-in walkthrough in our sign-in video.",
-          "holdMs": 1200,
-          "headline": "Sign in, faster",
-          "keyWord": "faster"
-        },
-        {
-          "action": "point",
-          "target": "#dynamicActivities",
-          "dwellMs": 300
-        },
-        {
-          "action": "hold",
-          "ms": 600
+          "caption": "This is recorded on a local simulator of Companies House. It is not a live filing.",
+          "headline": "A simulator, not a live filing",
+          "keyWord": "simulator"
         }
       ]
     },
     {
       "id": "sign-in",
       "chapter": "Sign in",
-      "still": true,
-      "fastForward": true,
+      "offCamera": true,
       "steps": [
         {
           "action": "click",
-          "target": "a.login-link",
-          "caption": "Sign in with the account you already use.",
-          "headline": "Sign in first",
-          "keyWord": "Sign"
+          "target": "a.login-link"
         },
         {
-          "action": "login",
-          "caption": "Your account keeps your filings in one place.",
-          "headline": "Confirm your identity",
-          "keyWord": "identity"
+          "action": "login"
         },
         {
           "action": "consent"
-        },
-        {
-          "action": "hold",
-          "ms": 600
         }
       ]
     },
@@ -116,7 +89,7 @@
             "role": "link",
             "name": "Bundles"
           },
-          "caption": "Bundles decide which activities you can run.",
+          "caption": "Bundles unlock activities.",
           "headline": "Open your bundles",
           "keyWord": "bundles"
         },
@@ -138,7 +111,7 @@
             "role": "link",
             "name": "Activities"
           },
-          "caption": "Every activity starts from the home page.",
+          "caption": "Back to the activities.",
           "headline": "Go to activities",
           "keyWord": "activities"
         },
@@ -260,7 +233,7 @@
         {
           "action": "fill",
           "target": "#currentTax",
-          "value": "600"
+          "value": "570"
         },
         {
           "action": "point",
@@ -303,7 +276,7 @@
         {
           "action": "fill",
           "target": "#currentCorporationTax",
-          "value": "700"
+          "value": "570"
         },
         {
           "action": "fill",
@@ -323,7 +296,7 @@
         {
           "action": "fill",
           "target": "#currentProfitAndLossAccount",
-          "value": "3900"
+          "value": "4030"
         },
         {
           "action": "point",
@@ -366,7 +339,7 @@
         {
           "action": "fill",
           "target": "#priorTax",
-          "value": "400"
+          "value": "475"
         },
         {
           "action": "fill",
@@ -396,12 +369,12 @@
         {
           "action": "fill",
           "target": "#priorCorporationTax",
-          "value": "500"
+          "value": "475"
         },
         {
           "action": "fill",
           "target": "#priorOtherCreditors",
-          "value": "200"
+          "value": "225"
         },
         {
           "action": "fill",
@@ -571,19 +544,19 @@
           "button": "#checkAgainBtn",
           "label": "Waiting for Companies House",
           "timeoutMs": 180000,
-          "caption": "The filing goes to Companies House.",
+          "caption": "The simulator checks the filing and answers as Companies House does.",
           "instruction": "Wait while Companies House checks the filing.",
-          "headline": "Companies House checks it",
+          "headline": "The simulator checks it",
           "keyWord": "checks"
         },
         { "action": "nextVideo" },
         {
           "action": "point",
           "target": "#filingResult",
-          "caption": "Companies House has the filing and reports the outcome here.",
+          "caption": "The outcome shows here, with the submission number.",
           "instruction": "Read the status that Companies House reports for the filing.",
-          "headline": "Companies House has the filing",
-          "keyWord": "filing",
+          "headline": "Read the outcome",
+          "keyWord": "outcome",
           "dwellMs": 600
         },
         {

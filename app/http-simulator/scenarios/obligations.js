@@ -216,6 +216,13 @@ const scenarioObligations = {
     { periodKey: "18A3", start: "2018-07-01", end: "2018-09-30", due: "2018-11-07", status: "O" },
   ],
 
+  // A quarter of the 2025-26 year open and the quarter before it filed: the recording of a company's year files this
+  // quarter from a DIYA-GL book that covers 2025-26.
+  QUARTERLY_2025_Q4_OPEN: [
+    { periodKey: "25A2", start: "2025-07-01", end: "2025-09-30", due: "2025-11-07", status: "F", received: "2025-11-01" },
+    { periodKey: "25A3", start: "2025-10-01", end: "2025-12-31", due: "2026-02-07", status: "O" },
+  ],
+
   // A quarter of the 2026-27 year open and the quarter before it filed. The videos' DIYA-GL book
   // covers 2026-27, so a recording that files from the book and checks it with HMRC Assist can
   // choose this open quarter; every default and other scenario is a year no book covers.

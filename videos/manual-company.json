@@ -2,7 +2,7 @@
   "$schema": "./scene-script.schema.json",
   "name": "manual-company",
   "title": "The Company workbooks: opening balances to the Company Tax Return",
-  "description": "A limited company keeps its year in the Company Excel package: the opening balance sheet, the opening debtors and fixed assets, a sale, a purchase and a bank receipt with their code letters, the VAT return, wages and directors' pay, the board meeting for a dividend, the year-end journals and trial balance, the published accounts and the CT600 figures. The workbooks are shown in Collabora Online, which runs the real .xlsx files.",
+  "description": "A limited company keeps its year in the Company Excel package: the opening balance sheet, the opening debtors and fixed assets, a sale and a bank receipt with their code letters, the VAT return, wages and directors' pay, the board meeting for a dividend, the year-end journals and trial balance, the published accounts and the CT600 figures. The workbooks are shown in Collabora Online, which runs the real .xlsx files.",
   "auth": "none",
   "environments": ["simulator"],
   "pages": ["scripts/collabora-sheet-host.js", "scripts/lib/video/collabora.js"],
@@ -63,7 +63,7 @@
         },
         {
           "action": "sheetCell",
-          "cell": "OpenAccounts!A1"
+          "cell": "PubP&L!A1"
         }
       ]
     },
@@ -74,13 +74,13 @@
       "steps": [
         {
           "action": "sheetCell",
-          "cell": "OpenAccounts!E2",
+          "cell": "PubP&L!D3",
           "caption": "Choose the Company package for your year end. This one ends on 31 March 2027.",
           "headline": "The package for your year end",
           "keyWord": "package",
           "instruction": "Download the Company package whose year end matches your company's.",
           "crop": {
-            "cells": "OpenAccounts!B1:E8"
+            "cells": "PubP&L!A1:F4"
           }
         }
       ]
@@ -115,7 +115,7 @@
     },
     {
       "id": "debtors-setup",
-      "chapter": "Opening balances",
+      "chapter": "Opening debtors",
       "offCamera": true,
       "steps": [
         {
@@ -137,12 +137,12 @@
     },
     {
       "id": "debtors",
-      "chapter": "Opening balances",
+      "chapter": "Opening debtors",
       "still": true,
       "steps": [
         {
           "action": "sheetCell",
-          "cell": "OpeningDebtors!C1",
+          "cell": "OpeningDebtors!A5",
           "caption": "List the invoices unpaid at the start of the year. Their total must match.",
           "headline": "Opening debtors",
           "keyWord": "debtors",
@@ -165,7 +165,7 @@
     },
     {
       "id": "sale",
-      "chapter": "Sales, purchases and bank",
+      "chapter": "Sales",
       "still": true,
       "steps": [
         {
@@ -232,16 +232,16 @@
     },
     {
       "id": "vat-sales",
-      "chapter": "VAT",
+      "chapter": "VAT on sales",
       "still": true,
       "steps": [
         {
           "action": "sheetPoint",
-          "cell": "Apr!G2",
+          "cell": "Apr!G3",
           "caption": "The VAT rate at the top of the sheet works out the VAT in each sale.",
           "headline": "The VAT rate",
           "keyWord": "rate",
-          "instruction": "Enter your VAT rate in cell G2 of each month's sheet.",
+          "instruction": "Check the VAT rate above Vat Output. To change it, enter it at Standard Vat Rate on the Admin sheet of Financialaccounts.xlsx.",
           "crop": {
             "cells": "Apr!A1:H8"
           }
@@ -274,7 +274,7 @@
     },
     {
       "id": "bank-setup",
-      "chapter": "Sales, purchases and bank",
+      "chapter": "The bank",
       "offCamera": true,
       "steps": [
         {
@@ -296,7 +296,7 @@
     },
     {
       "id": "bank",
-      "chapter": "Sales, purchases and bank",
+      "chapter": "The bank",
       "still": true,
       "steps": [
         {
@@ -325,7 +325,7 @@
     },
     {
       "id": "vat-setup",
-      "chapter": "VAT",
+      "chapter": "The VAT return",
       "offCamera": true,
       "steps": [
         {
@@ -347,7 +347,7 @@
     },
     {
       "id": "vat-return",
-      "chapter": "VAT",
+      "chapter": "The VAT return",
       "still": true,
       "steps": [
         {
@@ -607,7 +607,31 @@
           "crop": {
             "cells": "PubP&L!A1:F20"
           }
+        }
+      ]
+    },
+    {
+      "id": "tax-setup",
+      "chapter": "Corporation Tax",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "sheetWidenColumns",
+          "sheet": "CorporationTax",
+          "columns": ["A"],
+          "widthMm": 20
         },
+        {
+          "action": "sheetCell",
+          "cell": "CorporationTax!A84"
+        }
+      ]
+    },
+    {
+      "id": "tax",
+      "chapter": "Corporation Tax",
+      "still": true,
+      "steps": [
         {
           "action": "sheetCell",
           "cell": "CorporationTax!C35",
@@ -616,8 +640,19 @@
           "keyWord": "Corporation",
           "instruction": "Check the Corporation Tax calculation.",
           "crop": {
-            "cells": "CorporationTax!A30:K36"
+            "cells": "CorporationTax!A35:K43"
           }
+        }
+      ]
+    },
+    {
+      "id": "ct600-setup",
+      "chapter": "The Company Tax Return",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "CT600!C160"
         }
       ]
     },
@@ -628,14 +663,25 @@
       "steps": [
         {
           "action": "sheetCell",
-          "cell": "CT600!C4",
+          "cell": "CT600!C66",
           "caption": "CT600 sets out the figures for the Company Tax Return.",
           "headline": "The CT600",
           "keyWord": "CT600",
           "instruction": "Copy the CT600 figures, or file the return from DIY Accounting Submit.",
           "crop": {
-            "cells": "CT600!A1:H20"
+            "cells": "CT600!A66:AR92"
           }
+        }
+      ]
+    },
+    {
+      "id": "december-setup",
+      "chapter": "A December year end",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "PubP&L!A1"
         }
       ]
     },
@@ -647,12 +693,12 @@
         { "action": "nextVideo" },
         {
           "action": "sheetPoint",
-          "cell": "OpenAccounts!E2",
-          "caption": "A company with a December year end downloads the Dec package and works the same way.",
+          "cell": "PubP&L!D3",
+          "caption": "This one ends in March. With a December year end, use the Dec package the same way.",
           "headline": "Other year ends",
           "keyWord": "Other",
           "crop": {
-            "cells": "OpenAccounts!B1:E8"
+            "cells": "PubP&L!A1:F4"
           }
         },
         {

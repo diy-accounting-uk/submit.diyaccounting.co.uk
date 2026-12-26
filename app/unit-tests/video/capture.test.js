@@ -40,10 +40,25 @@ describe("CdpScreencastCapture", () => {
 
   afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
 
-  const frame = (text, width, height, sessionId) => ({
+  const frame = (text, width, height, sessionId, paintedAtMs) => ({
     data: Buffer.from(text).toString("base64"),
-    metadata: { deviceWidth: width, deviceHeight: height },
+    metadata: { deviceWidth: width, deviceHeight: height, ...(paintedAtMs ? { timestamp: paintedAtMs / 1000 } : {}) },
     sessionId,
+  });
+
+  test("writes no frame of a held page, nor one painted before the release that arrives after it", async () => {
+    const capture = new CdpScreencastCapture({ page, framesDir: dir });
+    await capture.start();
+    await sendFrame(frame("page before", 1920, 1080, 1, 1000));
+    capture.hold();
+    await sendFrame(frame("unsettled", 1920, 1080, 2, 2000));
+    capture.release(3000);
+    await sendFrame(frame("late", 1920, 1080, 3, 2900));
+    await sendFrame(frame("settled", 1920, 1080, 4, 3100));
+
+    await capture.stop();
+    expect(fs.readdirSync(dir).map((name) => fs.readFileSync(path.join(dir, name), "utf8"))).toEqual(["page before", "settled"]);
+    expect(session.send).toHaveBeenCalledWith("Page.screencastFrameAck", { sessionId: 3 });
   });
 
   test("leaves out a frame of the page at another size, and still acknowledges it", async () => {

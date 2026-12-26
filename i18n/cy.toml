@@ -6939,10 +6939,6 @@ cy = '''Diweddariadau chwarterol ar gyfer pobl hunangyflogedig a landlordiaid'''
 hash = "efa44dee9611"
 cy = '''Modd synthetig: mae’r galwadau’n mynd i API amgylchedd prawf (sandbox) CThEF'''
 
-[strings."itsa-dashboard.making-tax-digital-for-income-tax-532d79"]
-hash = "532d795f424c"
-cy = '''Mae Troi Treth yn Ddigidol ar gyfer Treth Incwm yn rhoi cofnod parhaus yn lle’r Ffurflen Dreth Hunanasesiad flynyddol: mae pobl hunangyflogedig a landlordiaid yn anfon crynodeb o’u hincwm a’u treuliau i CThEF bob chwarter yn lle unwaith y flwyddyn. Mae’r rhagolwg hwn yn rhedeg yn erbyn amgylchedd prawf (sandbox) CThEF ym mhob amgylchedd ac eithrio’r gwasanaeth byw (production).'''
-
 [strings."itsa-dashboard.pick-a-business-976147"]
 hash = "97614752f70f"
 cy = '''Dewiswch fusnes'''
@@ -41101,3 +41097,7 @@ cy = '''Nid yw’r hyn sydd ar ôl mewn cronfa i dynnu gwerthiant oddi arno yr u
 [strings."ch.tax-difference.reason-limits-began"]
 hash = "8beb26296839"
 cy = '''Dechreuodd y terfynau ar gyfer y gyfradd is ar 1 Ebrill 2023, o fewn eich blwyddyn. Mae CThEF yn cymryd eich diwrnodau o hynny ymlaen fel rhan o’r 366 diwrnod hyd at 31 Mawrth 2024, ac mae’r daenlen yn eu cymryd fel rhan o 365.'''
+
+[strings."itsa-dashboard.making-tax-digital-for-income-tax-0f6412"]
+hash = "0f64121746c8"
+cy = '''Mae Troi Treth yn Ddigidol ar gyfer Treth Incwm yn rhoi cofnod parhaus yn lle’r Ffurflen Dreth Hunanasesiad flynyddol: mae pobl hunangyflogedig a landlordiaid yn anfon crynodeb o’u hincwm a’u treuliau i CThEF bob chwarter yn lle unwaith y flwyddyn. Rhagolwg (preview) yw hwn sy’n rhedeg yn erbyn amgylchedd prawf (sandbox) CThEF. Nid oes dim a anfonwch ohono yn cyrraedd CThEF fel ffeilio go iawn.'''

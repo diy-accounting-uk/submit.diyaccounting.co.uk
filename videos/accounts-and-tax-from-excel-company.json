@@ -81,7 +81,7 @@
         {
           "action": "sheetCell",
           "cell": "Mar!A5",
-          "caption": "This is the Sales workbook of the Company package, one sheet a month.",
+          "caption": "This video files to a simulator. First comes the Sales workbook, one sheet a month.",
           "headline": "Your Sales workbook",
           "keyWord": "Sales",
           "instruction": "Download the Company package for your year end from the spreadsheets site and open Sales.xlsx.",
@@ -451,28 +451,17 @@
     {
       "id": "sign-in",
       "chapter": "Sign in",
-      "still": true,
-      "fastForward": true,
+      "offCamera": true,
       "steps": [
         {
           "action": "click",
-          "target": "a.login-link",
-          "caption": "Sign in with the account you already use.",
-          "headline": "Sign in first",
-          "keyWord": "Sign"
+          "target": "a.login-link"
         },
         {
-          "action": "login",
-          "caption": "Your account keeps your filings in one place.",
-          "headline": "Confirm your identity",
-          "keyWord": "identity"
+          "action": "login"
         },
         {
           "action": "consent"
-        },
-        {
-          "action": "hold",
-          "ms": 600
         }
       ]
     },
@@ -488,7 +477,7 @@
             "role": "link",
             "name": "Bundles"
           },
-          "caption": "Bundles decide which activities you can run.",
+          "caption": "Signed in, as our sign-in video shows. Bundles decide which activities you can run.",
           "headline": "Open your bundles",
           "keyWord": "bundles"
         },
@@ -658,12 +647,11 @@
           "action": "type",
           "target": "#tradeName",
           "text": "Software development",
-          "clear": true,
           "scrollTo": "#tradeName",
-          "caption": "Name the trade. The spreadsheet's principal activity starts it.",
+          "caption": "The spreadsheet gives no trade name, so the form asks for it.",
           "headline": "The trade name",
           "keyWord": "trade",
-          "instruction": "Check the trade name, and change it when the trade has another name."
+          "instruction": "Enter the trade name when the form asks for it."
         },
         {
           "action": "type",
@@ -720,7 +708,7 @@
           "caption": "The accounts can go to HMRC alone, or to Companies House and HMRC together.",
           "headline": "Choose where they go",
           "keyWord": "where",
-          "instruction": "Read the Send to choice: HMRC alone, or Companies House and HMRC together."
+          "instruction": "Read the two choices under Where are you sending these accounts: HMRC alone, or Companies House and HMRC together."
         },
         {
           "action": "click",
@@ -732,7 +720,7 @@
           "caption": "Choose to send to Companies House and to HMRC.",
           "headline": "Send to both",
           "keyWord": "both",
-          "instruction": "Choose Send to Companies House and to HMRC."
+          "instruction": "Choose To Companies House and to HMRC with the Company Tax Return."
         },
         {
           "action": "hold",
@@ -749,7 +737,7 @@
           "caption": "Companies House gets the accounts first. HMRC follows when it accepts them.",
           "headline": "Companies House first",
           "keyWord": "first",
-          "instruction": "Read the hint under the send choice: Companies House gets the accounts first."
+          "instruction": "Read the hint above the two choices: Companies House gets the accounts first."
         },
         {
           "action": "point",
@@ -825,7 +813,7 @@
             "role": "heading",
             "name": "Statements"
           },
-          "instruction": "Tick each of the four statements under Statements to accept."
+          "instruction": "Tick each of the four statements under Statements."
         },
         {
           "action": "click",
@@ -986,7 +974,7 @@
           "caption": "Send the accounts to Companies House, then the return to HMRC.",
           "headline": "Send to both",
           "keyWord": "both",
-          "instruction": "Choose Submit to HMRC to send the accounts and then the return."
+          "instruction": "Choose Send to Companies House, then HMRC to send the accounts and then the return."
         },
         {
           "action": "click",
@@ -1019,9 +1007,9 @@
           "label": "Waiting for Companies House",
           "timeoutMs": 120000,
           "scrollTo": "#companiesHouseHeading",
-          "caption": "Companies House checks the accounts first, then accepts them.",
-          "headline": "Companies House accepts",
-          "keyWord": "accepts",
+          "caption": "The Companies House simulator checks the accounts first, then accepts them.",
+          "headline": "The simulator accepts the accounts",
+          "keyWord": "accounts",
           "instruction": "If the page says Companies House has not settled the accounts yet, choose Wait for Companies House until it accepts them."
         },
         {
@@ -1029,9 +1017,9 @@
           "until": "#returnOutcome.outcome--ok #returnResult",
           "label": "Waiting for HMRC",
           "timeoutMs": 120000,
-          "caption": "Then HMRC accepts the Company Tax Return.",
-          "headline": "HMRC accepts the return",
-          "keyWord": "HMRC",
+          "caption": "Then the HMRC simulator accepts the Company Tax Return.",
+          "headline": "The simulator accepts the return",
+          "keyWord": "return",
           "instruction": "Read the result to check that HMRC accepted the Company Tax Return."
         },
         {
@@ -1100,10 +1088,10 @@
         {
           "action": "scroll",
           "to": "bottom",
-          "caption": "It ends with the status and the date filed.",
-          "headline": "Status and date filed",
-          "keyWord": "filed",
-          "instruction": "Scroll to the end of the filing to read the status and the date filed."
+          "caption": "It ends with HMRC's receipt: the IRmark and the date filed.",
+          "headline": "HMRC's receipt",
+          "keyWord": "receipt",
+          "instruction": "Scroll to the end of the filing to read HMRC's receipt, the IRmark and the date filed."
         },
         {
           "action": "hold",

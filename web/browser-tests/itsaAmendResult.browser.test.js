@@ -104,7 +104,7 @@ test.describe("ITSA amend results", () => {
           businessId: "XPIS12345678901",
           taxYear: "2024-25",
           submissionId: "4557ecb5-fd32-48cc-81f5-e6acd1099f3c",
-          ukNonFhlProperty: { income: { periodAmount: 3900 }, expenses: {} },
+          ukNonFhlProperty: { income: { periodAmount: 3900, premiumsOfLeaseGrant: 500 }, expenses: {} },
         },
       ),
     );
@@ -115,6 +115,7 @@ test.describe("ITSA amend results", () => {
     await expect(panel).toContainText("HMRC submission ID4557ecb5-fd32-48cc-81f5-e6acd1099f3c");
     await expect(panel).toContainText("HMRC referencea1b2c3d4-0000-4000-8000-000000000001");
     await expect(panel).toContainText("Rental income£3,900.00");
+    await expect(panel).toContainText("Premiums for the grant of a lease£500.00");
     await expect(panel).not.toContainText("Expenses");
     await expect(panel).not.toContainText("Other property income");
     await expect(panel.locator("a.filing-result-receipt")).toHaveAttribute(

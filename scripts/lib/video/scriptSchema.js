@@ -55,6 +55,7 @@ const STEP_REQUIRED_FIELDS = {
   notePeriod: [],
   scroll: [],
   highlight: ["target"],
+  picture: ["file"],
   sheetPrepare: [],
   sheetZoom: ["percent"],
   sheetHideColumns: ["sheet", "columns"],
@@ -85,7 +86,8 @@ const STEP_REQUIRED_FIELDS = {
 };
 
 // Steps the recorder runs itself, without the page: scrollTo has nothing to scroll for them.
-const NO_SCROLL_TO_ACTIONS = new Set(["caption", "callToAction", "nextVideo", "subscribeAsk", "endCard", "hold", "still"]);
+const STEPS_WITHOUT_A_PAGE = ["caption", "callToAction", "nextVideo", "subscribeAsk", "endCard", "hold", "still"];
+const NO_SCROLL_TO_ACTIONS = new Set([...STEPS_WITHOUT_A_PAGE, "picture"]);
 
 // Actions that run one of the behaviour tests' journey step functions. They drive credentials
 // and a real identity provider, so a script may only use them once it has declared auth "user".
@@ -208,6 +210,16 @@ function validateKeyWord(step, path) {
   }
 }
 
+function validatePicture(step, path) {
+  if (typeof step.file !== "string" || !/\.(png|webp)$/.test(step.file))
+    fail(`${path}.file`, "must be the repo-relative path of a PNG or WebP file");
+  if (!("zoom" in step)) return;
+  const { x, y, width, height } = step.zoom ?? {};
+  if (![x, y].every((edge) => Number.isFinite(edge) && edge >= 0) || ![width, height].every((side) => Number.isFinite(side) && side > 0)) {
+    fail(`${path}.zoom`, "must be a rectangle {x, y, width, height} in the picture's own pixels");
+  }
+}
+
 function validateStep(step, scenePath, sceneId, stepIndex, auth, stepCount) {
   const path = `${scenePath}.steps[${stepIndex}]`;
   if (!step || typeof step !== "object") fail(path, "step must be an object");
@@ -221,6 +233,9 @@ function validateStep(step, scenePath, sceneId, stepIndex, auth, stepCount) {
   if ("option" in step && (typeof step.option !== "string" || step.option.trim() === ""))
     fail(`${path}.option`, "must be a non-empty name");
   if ("headlineBeside" in step && typeof step.headlineBeside !== "boolean") fail(`${path}.headlineBeside`, "must be true or false");
+  if ("waitFor" in step && (typeof step.waitFor !== "string" || step.waitFor.trim() === "")) {
+    fail(`${path}.waitFor`, "must be a CSS selector");
+  }
   validateKeyWord(step, path);
   if ("scrollTo" in step) {
     if (NO_SCROLL_TO_ACTIONS.has(step.action)) fail(`${path}.scrollTo`, `a "${step.action}" step has no page to scroll`);
@@ -250,6 +265,7 @@ function validateStep(step, scenePath, sceneId, stepIndex, auth, stepCount) {
     if (typeof step.file !== "string" || step.file.length === 0) fail(`${path}.file`, "must be a non-empty repo-relative path");
     if ("name" in step && (typeof step.name !== "string" || step.name.length === 0)) fail(`${path}.name`, "must be a non-empty string");
   }
+  if (step.action === "picture") validatePicture(step, path);
   if ("fastForward" in step && typeof step.fastForward !== "boolean") fail(`${path}.fastForward`, "must be a boolean");
   if ("opensTab" in step) {
     if (step.action !== "click") fail(`${path}.opensTab`, `only a click opens a tab, not a "${step.action}" step`);
@@ -299,6 +315,24 @@ function checkClicksBeforeAuthorise(scenes) {
       fail(`${path}.expectsNavigation`, `must be true: the ${next.action} step after this click needs the redirect it starts`);
     }
   });
+}
+
+// A picture is drawn over the page that a goto loaded, and it covers that page until a goto loads another. A step that
+// acts on the page would act on what the viewer cannot see.
+function checkPictures(scenes) {
+  let cover = "no page";
+  scenes.forEach((scene, sceneIndex) =>
+    scene.steps.forEach((step, stepIndex) => {
+      const path = `scenes[${sceneIndex}].steps[${stepIndex}]`;
+      if (step.action === "goto") cover = null;
+      else if (step.action === "picture") {
+        if (cover === "no page") fail(path, "a picture step needs a goto step before it");
+        cover = "a picture";
+      } else if (cover === "a picture" && !STEPS_WITHOUT_A_PAGE.includes(step.action)) {
+        fail(path, `a "${step.action}" step after a picture step needs a goto step between them`);
+      }
+    }),
+  );
 }
 
 // The call to action, the "Next:" line, the subscribe ask and the end card are drawn for a viewer
@@ -446,6 +480,7 @@ export function validateScript(script) {
   if (!Array.isArray(script.scenes) || script.scenes.length === 0) fail("scenes", "must be a non-empty array");
   script.scenes.forEach((scene, index) => validateScene(scene, index, script.auth));
   checkClicksBeforeAuthorise(script.scenes);
+  checkPictures(script.scenes);
   checkEngagementSteps(script.scenes);
 
   return script;

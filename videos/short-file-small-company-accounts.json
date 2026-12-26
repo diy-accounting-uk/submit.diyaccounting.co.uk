@@ -105,16 +105,29 @@
       "offCamera": true
     },
     {
+      "id": "notice",
+      "chapter": "Home",
+      "still": true,
+      "walkthrough": false,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "/",
+          "waitFor": "button:has-text('File Small Company Accounts (Companies House)')",
+          "caption": "Filed to a local simulator of Companies House, not live.",
+          "headline": "A simulator, not a live filing",
+          "keyWord": "simulator"
+        }
+      ]
+    },
+    {
       "id": "company-lookup",
       "chapter": "Which company?",
       "still": true,
       "steps": [
         {
           "action": "click",
-          "target": {
-            "role": "button",
-            "name": "File Small Company Accounts (Companies House)"
-          },
+          "target": "#dynamicActivities button:has-text('File Small Company Accounts (Companies House)')",
           "expectsNavigation": true,
           "caption": "Open File Small Company Accounts.",
           "instruction": "Choose File Small Company Accounts (Companies House) on the activities page.",
@@ -201,7 +214,7 @@
         {
           "action": "fill",
           "target": "#currentTax",
-          "value": "600"
+          "value": "570"
         },
         {
           "action": "point",
@@ -238,7 +251,7 @@
         {
           "action": "fill",
           "target": "#currentCashAtBank",
-          "value": "2000"
+          "value": "2600"
         },
         {
           "action": "fill",
@@ -248,7 +261,7 @@
         {
           "action": "fill",
           "target": "#currentCorporationTax",
-          "value": "700"
+          "value": "570"
         },
         {
           "action": "fill",
@@ -268,7 +281,82 @@
         {
           "action": "fill",
           "target": "#currentProfitAndLossAccount",
-          "value": "3900"
+          "value": "4630"
+        },
+        {
+          "action": "fill",
+          "target": "#priorTurnover",
+          "value": "18000"
+        },
+        {
+          "action": "fill",
+          "target": "#priorCostOfSales",
+          "value": "4500"
+        },
+        {
+          "action": "fill",
+          "target": "#priorAdministrativeExpenses",
+          "value": "11000"
+        },
+        {
+          "action": "fill",
+          "target": "#priorInterestReceivable",
+          "value": "0"
+        },
+        {
+          "action": "fill",
+          "target": "#priorTax",
+          "value": "475"
+        },
+        {
+          "action": "fill",
+          "target": "#priorFixedAssets",
+          "value": "1200"
+        },
+        {
+          "action": "fill",
+          "target": "#priorStocks",
+          "value": "400"
+        },
+        {
+          "action": "fill",
+          "target": "#priorDebtors",
+          "value": "1800"
+        },
+        {
+          "action": "fill",
+          "target": "#priorCashAtBank",
+          "value": "500"
+        },
+        {
+          "action": "fill",
+          "target": "#priorTradeCreditors",
+          "value": "900"
+        },
+        {
+          "action": "fill",
+          "target": "#priorCorporationTax",
+          "value": "475"
+        },
+        {
+          "action": "fill",
+          "target": "#priorOtherCreditors",
+          "value": "225"
+        },
+        {
+          "action": "fill",
+          "target": "#priorCreditorsAfterOneYear",
+          "value": "0"
+        },
+        {
+          "action": "fill",
+          "target": "#priorCalledUpShareCapital",
+          "value": "100"
+        },
+        {
+          "action": "fill",
+          "target": "#priorProfitAndLossAccount",
+          "value": "2200"
         },
         {
           "action": "type",
@@ -414,10 +502,10 @@
           "action": "point",
           "target": "#filingResult",
           "dwellMs": 400,
-          "caption": "Companies House accepts the filing.",
+          "caption": "The simulator answers as Companies House does.",
           "instruction": "Read the status that Companies House reports for the filing.",
-          "headline": "Companies House has the filing",
-          "keyWord": "filing"
+          "headline": "Accepted by the simulator",
+          "keyWord": "accepted"
         },
         {
           "action": "click",
@@ -430,8 +518,9 @@
           "label": "Loading your copy"
         },
         {
-          "action": "scroll",
-          "to": "bottom",
+          "action": "point",
+          "target": "#filingContent iframe.filed-document",
+          "scrollTo": "#filingContent",
           "caption": "Your copy stays on your receipts page.",
           "instruction": "Choose See your copy of this filing; it stays on the Receipts page.",
           "headline": "Kept on your receipts",
@@ -440,7 +529,7 @@
         },
         {
           "action": "hold",
-          "ms": 2500
+          "ms": 1000
         },
         {
           "action": "still",

@@ -12,6 +12,7 @@ export const TARGET_RECT_ACTIONS = new Set([
   "select",
   "dropFile",
   "highlight",
+  "picture",
   "sheetCell",
   "sheetType",
   "sheetPoint",
