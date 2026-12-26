@@ -399,6 +399,7 @@ async function amendPeriod(amendData, testScenario, runFraudPreventionHeaderVali
 // The stage the amendment shows while it sends, and the failure panel's first two lines.
 function amendFilingWords() {
   return {
+    isSentOnce: true,
     sending: siteText("itsa.uk-narrate-sending-amend", "Sending the amended UK property update to HMRC..."),
     notSent: siteText("itsa.uk-failure-not-sent-amend", "HMRC has not got the amended UK property update."),
     answers: siteText("itsa.uk-failure-answers-form", "Your figures are still in the form."),
@@ -425,6 +426,8 @@ async function continuePeriodAmend() {
     hideStatus();
 
     await refuseDatesOfAnotherSubmission(pendingRequest.amendData, hmrcGrantId);
+    // Sent once: a reload from here on says that HMRC may have it, and does not send it again.
+    sessionStorage.removeItem("pendingUkPropertyPeriodAmendRequest");
     const result = await window.fileWithHmrc(amendFilingWords(), () =>
       amendPeriod(pendingRequest.amendData, pendingRequest.testScenario, pendingRequest.runFraudPreventionHeaderValidation, hmrcGrantId),
     );
@@ -434,7 +437,6 @@ async function continuePeriodAmend() {
     window.dispatchEvent(new CustomEvent("bundle-changed"));
 
     sessionStorage.removeItem("currentActivity");
-    sessionStorage.removeItem("pendingUkPropertyPeriodAmendRequest");
     sessionStorage.removeItem("oauth_state");
   } catch (error) {
     const refusedForNoPass = window.EntitlementStatus?.isBundleRefusal(error);

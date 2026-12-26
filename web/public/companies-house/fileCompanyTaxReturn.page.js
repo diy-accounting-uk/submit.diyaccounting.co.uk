@@ -4306,6 +4306,14 @@ async function handleSubmitReturn() {
               window.pollMicroEntityAccounts(submissionNumber, headers),
             );
             heldFiling.showHeldFiling(element("heldFiling"), held, error, () => element("submitReturnBtn").click());
+            if (heldFiling.isHeldFilingAccepted(held)) {
+              // Companies House has the accounts, so the return to HMRC is what is left to send.
+              sending.companiesHouse = { ...held.outcome, submissionNumber: held.submissionNumber };
+              sending.taxReturnSent = false;
+              lockAccounts();
+              configureSendStep();
+              persistJoint();
+            }
             return;
           }
           window.showStatus(companiesHouseErrorText(error), "error");

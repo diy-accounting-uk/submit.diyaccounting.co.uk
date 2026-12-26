@@ -829,6 +829,8 @@ async function handleAccountsFormSubmit(event) {
     const preview = await window.renderMicroEntityAccounts(buildAccountsPayload());
     document.getElementById("previewIxbrl").textContent = preview.ixbrl;
     window.accountsFormSections.showInFrame(document.getElementById("previewRendered"), preview.ixbrl);
+    document.getElementById("heldFiling").hidden = true;
+    document.getElementById("submitFilingBtn").style.display = "";
     showView("previewView");
     document.getElementById("previewView").scrollIntoView();
     const priorYearWarning = emptyPriorYearWarning();
@@ -1049,6 +1051,7 @@ async function handleSubmitFiling() {
       heldFiling.showHeldFiling(document.getElementById("heldFiling"), held, error, () =>
         document.getElementById("submitFilingBtn").click(),
       );
+      if (heldFiling.isHeldFilingAccepted(held)) document.getElementById("submitFilingBtn").style.display = "none";
       return;
     }
     const tokensExhausted = error.status === 403 && error.reason === "tokens_exhausted";

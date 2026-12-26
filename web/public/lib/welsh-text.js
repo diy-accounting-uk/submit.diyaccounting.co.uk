@@ -2459,6 +2459,8 @@ window.WELSH_TEXT = {
   "ch.gateway.status-reject": "wedi’i wrthod",
   "ch.gateway.status-unknown": "Atebodd Tŷ’r Cwmnïau {code} ar gyfer cyflwyniad {number}.",
   "ch.held.accepted": "Derbyniodd Tŷ’r Cwmnïau eich ffeilio cynharach (cyflwyniad {number}). Nid oes dim mwy wedi’i anfon.",
+  "ch.held.no-number-yet":
+    "Mae ffeilio cynharach o hyn ar ei ffordd i Dŷ’r Cwmnïau. Arhoswch ychydig funudau, yna ffeiliwch eto i weld y canlyniad. Nid oes dim byd arall wedi’i anfon.",
   "ch.held.not-received": "Ni chafodd Tŷ’r Cwmnïau eich ffeilio cynharach (cyflwyniad {number}). Gallwch ffeilio eto nawr.",
   "ch.held.pending":
     "Mae eich ffeilio cynharach (cyflwyniad {number}) yn dal gyda Thŷ’r Cwmnïau. Arhoswch am ei ganlyniad, yna rhowch gynnig arall arni. Nid oes dim mwy wedi’i anfon.",

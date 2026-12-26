@@ -45,6 +45,14 @@ export async function askAboutHeldFiling(error, poll) {
   return { submissionNumber, outcome, decided };
 }
 
+/**
+ * Whether Companies House accepted the earlier filing, so that another send would file it twice.
+ * @param {{outcome: object|null}} held
+ */
+export function isHeldFilingAccepted(held) {
+  return held.outcome?.statusCode === "ACCEPT";
+}
+
 function paragraph(text, className) {
   const element = document.createElement("p");
   if (className) element.className = className;
@@ -55,8 +63,8 @@ function paragraph(text, className) {
 /**
  * Write what the page learnt about the earlier filing into a container. A rejected filing, or one
  * Companies House never received, gets its reasons and a File again button; an accepted one says
- * nothing more was sent; a pending one, or one whose status could not be read, keeps the wait
- * message.
+ * nothing more was sent; a pending one, one whose status could not be read, or one that has no
+ * submission number yet, keeps the wait message.
  * @param {HTMLElement} container
  * @param {{submissionNumber: string|null, outcome: object|null, decided: boolean}} held
  * @param {Error & {body?: object}} error - the refusal
@@ -76,13 +84,16 @@ export function showHeldFiling(container, held, error, onRefile) {
               "Your earlier filing (submission {number}) is still with Companies House. Wait for its result, then try again. Nothing more has been sent.",
               { number: submissionNumber },
             )
-          : error.body?.message || error.message,
+          : siteText(
+              "ch.held.no-number-yet",
+              "An earlier filing of this is on its way to Companies House. Wait a few minutes, then file again to see its result. Nothing more has been sent.",
+            ),
         "outcome__title",
       ),
     );
     return false;
   }
-  if (outcome.statusCode === "ACCEPT") {
+  if (isHeldFilingAccepted(held)) {
     container.className = "outcome outcome--ok";
     container.replaceChildren(
       paragraph(

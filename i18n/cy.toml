@@ -41083,3 +41083,6 @@ cy = '''Mae’r daenlen yn dangos cyfrif benthyciad y cyfarwyddwr ymhlith y cred
 [strings."vat.books-flat-rate-unsaid"]
 hash = "6e54d2e3ffdc"
 cy = '''Mae’r llyfr yn rhoi canran cyfradd unffurf ac nid yw’n dweud a yw’r busnes ar Gynllun Cyfradd Unffurf TAW, felly ni ellir cyfrifo ei Ffurflen TAW'''
+[strings."ch.held.no-number-yet"]
+hash = "79a34f8b977d"
+cy = '''Mae ffeilio cynharach o hyn ar ei ffordd i Dŷ’r Cwmnïau. Arhoswch ychydig funudau, yna ffeiliwch eto i weld y canlyniad. Nid oes dim byd arall wedi’i anfon.'''

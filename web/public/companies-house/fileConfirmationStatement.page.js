@@ -950,6 +950,7 @@ async function handleReviewFormSubmit(event) {
     delete previewFeeMessage.dataset.fee;
     if (submitFee) await offerFeeIfAllowed(payload, fee);
 
+    document.getElementById("heldFiling").hidden = true;
     showView("previewView");
   } catch (error) {
     console.error("Failed to render the confirmation statement preview:", error);
@@ -1540,6 +1541,9 @@ async function handleSubmitFiling() {
       heldFiling.showHeldFiling(document.getElementById("heldFiling"), held, error, () =>
         document.getElementById("submitFilingBtn").click(),
       );
+      if (heldFiling.isHeldFilingAccepted(held)) {
+        for (const id of ["submitFilingBtn", "previewFeeMessage"]) document.getElementById(id).style.display = "none";
+      }
       return;
     }
     console.error("Companies House confirmation statement filing failed:", error);
