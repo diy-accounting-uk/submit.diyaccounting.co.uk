@@ -1186,7 +1186,7 @@
           "action": "sheetType",
           "text": "{{text:L7/Financialaccounts.xlsx!Journals!B19}}",
           "then": "Tab",
-          "caption": "The first is a prepayment: van insurance paid now for part of next year.",
+          "caption": "The first is a prepayment: van insurance paid in October, partly for next year.",
           "headline": "A prepayment",
           "keyWord": "prepayment"
         },
@@ -1444,7 +1444,7 @@
         },
         {
           "action": "sheetCell",
-          "cell": "TrialBalance!EH36"
+          "cell": "TrialBalance!EH35"
         },
         {
           "action": "sheetCell",
