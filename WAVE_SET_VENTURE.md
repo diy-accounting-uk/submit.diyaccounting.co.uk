@@ -19,7 +19,7 @@ The operator then ran `/wave-set` with the session's answer as its text (2026-12
 
 ## Status
 
-approved 2026-12-25 (the operator's `/collab-loop venture`). Spreadsheets: every wave is on prod (PR #273), on npm (1.2.124) and in the packages. Submit: every wave is on PR #1018, with its ci deploy and its checks running.
+approved 2026-12-25 (the operator's `/collab-loop venture`). Spreadsheets: every wave is on prod (PR #273), on npm (1.2.124) and in the packages. Submit: every wave is on `main` (PR #1018, 2bf96dc20, 2026-12-26 00:18Z); the prod deploy runs.
 
 ## The goal
 
@@ -156,7 +156,7 @@ State: landed on `claude/venture-w01` at 500e9f7bb and gated on 2026-12-25.
 |---|---|---|---|
 | pin | JNL12 with RYT1's test (two agents: the code, then the tests), then JNL13 | Opus for JNL12's code, then Sonnet | both `package.json` files and lock files, the bundles, `mcp/`, `app/services/selfEmploymentAdjustments.js`, `web/public/lib/test-data-generator.js`, `scripts/write-video-books.js`, `videos/fixtures/ladder/`, `videos/books/`, `videos/manual-company.json`, `rolledBookPriorYear.test.js` and the tests of JNL12's brief |
 
-State: on PR #1018 at 0ff7091dc, with diya-gl 1.2.124 from npm. All gates passed on 42ab1c54a: browser 5,187, the 38 simulator suites, unit, mcp, Java, coverage and docker.
+State: on `main` (PR #1018, 2bf96dc20), with diya-gl 1.2.124 from npm. All gates passed on 42ab1c54a: browser 5,187, the 38 simulator suites, unit, mcp, Java, coverage and docker.
 
 **W3 (look wave)**
 
