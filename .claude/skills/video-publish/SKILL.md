@@ -119,6 +119,16 @@ never prompts.
 
 ## Step 5 — upload unlisted, review, then public
 
+Store the chapters first, for a new video and for one that is recorded again:
+
+```bash
+node scripts/youtube-chapters.mjs
+```
+
+It reads the caption file of each entry that has one on this computer, and writes `chapters` into
+`videos/publish.json`; the upload puts them in the description. It names each video that it leaves
+as it is: one with "fewer than three chapters of ten seconds or more" has none on YouTube.
+
 ```bash
 AWS_PROFILE=diya-submit-prod npm run video:publish
 ```

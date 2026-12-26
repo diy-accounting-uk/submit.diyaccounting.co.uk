@@ -315,14 +315,17 @@ there is no line to speak for it.
 
 ## Step 5a — YouTube chapters
 
+Give each on-camera scene a `chapter` label. YouTube shows chapters only when a video has three or
+more of ten seconds or longer, so a script of a longer video has at least three such scenes.
+
 ```bash
 node scripts/video-chapters.mjs target/videos/<name>/<name>.timeline.json videos/<name>.json
 ```
 
-Prints one `HH:MM:SS Chapter name` line per on-camera scene, from the run's own
-`timeline.json` — never hand-typed, so it cannot drift from what the video actually shows after
-a re-recording changes a scene's order or timing. Paste the lines under the video's description
-in `videos/publish.json` (see `videos/PUBLISH.md`).
+Prints one `HH:MM:SS Chapter name` line for each on-camera scene, to check the labels against the
+recording. Never type or paste chapter lines into a description: the `video-publish` skill, Step 5,
+stores them in `videos/publish.json` from the recording's own caption file, for a new video and for
+one that is recorded again.
 
 ## Step 6 — publish accessibly
 
