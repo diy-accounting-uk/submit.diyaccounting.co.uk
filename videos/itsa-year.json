@@ -900,7 +900,7 @@
           "action": "point",
           "target": "#adjustmentFields",
           "dwellMs": 900,
-          "caption": "The change comes from the book: £600 more turnover, for an invoice left out.",
+          "caption": "The change comes from the book: £600 more turnover, added to HMRC's sample figure.",
           "headline": "The change to HMRC's figure",
           "keyWord": "change",
           "instruction": "Read what HMRC has, the change and the corrected figure."
