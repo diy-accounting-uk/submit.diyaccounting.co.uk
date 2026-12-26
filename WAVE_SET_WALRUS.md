@@ -1,0 +1,141 @@
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
+<!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
+
+# WAVE SET: walrus
+
+## Operator assertions (verbatim)
+
+> I'd like a proposal for an 8 hour wave set (operator, 2026-12-26)
+
+> a wave set called walrus: 17 tasks, one pull request in each repository, live in about 8 hours. It fixes every bug customers can meet now that needs no workbook change, plus AFJ8, the fault I hit tonight. (operator, 2026-12-26, with the two tables of its batches: spreadsheets AFJ8; UKF29, then UKF3; UKF18; UKF2, then UKF1; JNL15 and half of UKF41; submit UKF7; UKF15; UKF12, UKF13, UKF14 and UKF10; AFJ7 and half of UKF41; UKF31 and UKF4)
+
+## Status
+
+defined 2026-12-26. Held until the operator starts it with `/collab-loop walrus`.
+
+## The goal
+
+Build and test in the cloud workers and on the laptop, then pay for one ci deployment and one prod deployment in each repository. Only a set branch is pushed. Spreadsheets goes first, because Submit pins the diya-gl release that it makes. **No workbook template and no package changes.**
+
+Live in about 8 hours from the start. The basis is `venture` on 2026-12-25: about an hour for each task of a chain; in spreadsheets 27 minutes for the pull request's tests, 14 for the prod deploy and 5 for the npm publish; in submit 56 minutes for the ci deploy with its suites and 54 for prod.
+
+| Hours from the start | Work |
+|---|---|
+| 0 to 3 | W1 of both repositories, then spreadsheets W2. Submit's W2 starts on a packed build of the engine |
+| 3 to 4½ | review, gate, spreadsheets' pull request, prod, npm |
+| 4½ to 5½ | the npm version in submit, the gate of the set branch, split across the workers |
+| 5½ to 7½ | submit's pull request, ci proofs, merge, prod |
+| 7½ to 8 | prod proofs |
+
+One failed round of tests uses the 30 minutes of slack. When the build is late at hour 3, UKF1 and then UKF10 leave the set and go back to their plan.
+
+## The set
+
+17 tasks. The entries of the UKF tasks are in `PLAN_PRODUCT_UKULELE_FOLLOW_UPS.md`, of AFJ7 and AFJ8 in `PLAN_GROWTH_ASSISTANT_JOURNEYS.md`, and of JNL15 in `PLAN_PRODUCT_JOURNAL_CODES.md`. "Briefs" below adds what the code says today.
+
+| Where | Tasks |
+|---|---|
+| spreadsheets, one pull request | AFJ8, JNL15, UKF29, UKF18, UKF2, UKF1, UKF41, UKF3 |
+| submit, one pull request | UKF14, UKF7, UKF15, UKF12, UKF13, UKF10, AFJ7, UKF41, UKF31, UKF4, and the submit halves of UKF18, UKF1, UKF29 and UKF3 |
+
+Submit's pull request also carries the two commits of `claude/venture-recordings` (the recorder's correction and the Excel picture), and the publish of `venture`'s recordings when it is ready at the push. When it is not, the publish has its own pull request.
+
+Not in the set:
+
+- **UKF39, UKF40**: each changes a workbook and needs the operator's yes to the exact cells (test 4).
+- **UKF8, UKF9, UKF19, UKF27, UKF28, UKF30, UKF35**: Income Tax and practice pages, which prod does not list.
+- **UKF11, UKF20, UKF21, UKF22, UKF24, UKF25**: new abilities, not corrections. The part of UKF29 on VAT that has no value is UKF20's.
+- **UKF5, UKF6, UKF16, UKF17, UKF23, UKF26**: tests, workflows and logs that no customer meets.
+- **UKF32, UKF33, UKF34, UKF36, UKF37, UKF38**: `venture`'s CAP1 carries them.
+
+## Briefs
+
+- **AFJ8** (spreadsheets, Opus). `web/diya-gl.co.uk/public/sw.js` takes a navigation from the network and everything else from its saved copy (`cacheFirst`), so the first load after a release runs the new page with the old scripts and engine. Browsers in use hold today's worker, so a change of `sw.js` alone does not help their next visit: the new page must ask for its files at addresses that the old worker has not saved. Try the build stamp in the address of each script and of the engine (`mode.js?v=<stamp>`), written by the build that writes `build-stamp.js`, with the same addresses in the precache. `shell.js` keeps the book of a `#book=` link through a reload (it takes it out of the address at line 613). The same files serve Submit's `/accounting/`. Proof: a browser with the worker of `main` today opens a `#book=` link of a `diya-gl/5` book on the new build, first time; `diya-gl-pwa.browser.test.js` still passes offline.
+- **JNL15** (spreadsheets, Haiku). `app/templates-1/` (2 files), `PUBLISHED_ENGINE_TEMPLATES_DIR` and `writePublishedEngineTemplates` in `scripts/build-diya-gl-bundle.mjs` (line 334), `app/test/template-trees.test.js`, and the path in `.github/workflows/deploy.yml` (line 42). Submit on prod runs release C since 2026-12-26 01:10Z, which is its condition.
+- **UKF29** (spreadsheets, then submit; Opus). `vatReturnFromResults` in `app/lib/derivations/vat-return.js` refuses a start before `expectedStart`. A first VAT period can be longer than three months: take it, with its lines and the reconciliation over its own months, and refuse one that starts before the book's year. `pounds` and `pence` use `Math.round`, which takes a negative half up: round half away from zero. Boxes 6 to 9 of two files are the sum of rounded figures: the return gives the exact ones beside the rounded, and submit rounds the sum. "An old `tax.vat.flatRateScheme`": no code and no schema of today names it. Look for it in the published schemas first; when none has it, drop the point.
+- **UKF18, with UKF31** (spreadsheets, then submit; Opus). Read the paragraph first, in the FRC's own text: FRS 102 section 4 and FRS 105 section 4 on a creditor that the company has no right to defer for twelve months. The workbook has the loan in `PubBalSht!E29`, after one year, and it stays there. Change what is filed: in `app/lib/accounts-facts.js` a loan from the director joins `creditorsWithinOneYear`, and `amountsOwedToDirectors` takes the within-one-year member; `account-classes.js` line 210; the words of `book-ltd-directors-loan-always-long-term` in `book-checks/ltd.js` line 1211, which then say that the filed accounts and the workbook place it differently. In submit, `app/services/microEntityAccountsFromResults.js` line 203 does the same for the opening year, and the two `fixme` tests of `web/browser-tests/companyFormEntries.browser.test.js` run. The person can still move the figure on the form. The previous year's column keeps what was filed.
+- **UKF2** (spreadsheets, Opus). `chargeOf` in `app/lib/derivations/company-tax.js` (line 180) multiplies the limits by `period.ofYear`, which is 1 for twelve months. Submit's return divides by the days of the financial year (`limitsScaledToPeriod` in `app/services/ct600Figures.js`), so a year of 365 days that touches FY2023, of 366 days, differs. Give `chargeOf` the days of each financial year. `resultsWithCompanyTax` in submit then moves the accounts. `apportionCorporationTax` and `calculators/ltd.js` do not change, because the workbook's own cells follow them.
+- **UKF1** (spreadsheets, then submit; Opus). `companyTaxFromResults` takes one number of associated companies and an all or nothing loss claim. A long period can have two numbers and a part claim: take a number for each accounting period and an amount of the claim. In submit, `companyBookResults.js` and `web/public/lib/company-books-fill.js` send what the return's form holds.
+- **UKF3** (spreadsheets, then submit; Sonnet, after UKF29 and AFJ8). `shell.js` reads `?to=` at line 559. Add `?from=`, and `filing-view.js` shows the period's lines. In submit, `startsInsideQuarter` of `mcp/lib/hosted-filing-link.js` (lines 81, 108 and 142) then gives the view with `from`, in place of the VAT form.
+- **UKF41** (both repositories, Sonnet). The two `lib/analytics.js` files keep no `googsrc`. Read `googsrc=ai-uk` as `utm_source=google`, `utm_medium=ai-answer` where no `utm_*` is present, so no field and no view changes. The company lookup's links to Submit carry `utm_*` (`lib/company-lookup.js` and `lib/company-register.js` of the spreadsheets site). The first Resident Pro customer refused consent at 18:46Z, and `captureLandingAttribution` stores nothing without consent: that stays.
+- **UKF7** (submit, Opus). The accounts, Company Tax Return and confirmation statement pages, and the forms of `companies-house-form-page.js`, already refuse a second filing while one is in progress (`isFilingInProgress` of `companies-house-held-filing.js`). Test each with a reload at the two moments, before the first answer and during the wait: the page that comes back must show the filing that is on its way, no fee is taken twice, and nothing invites a second one. `waitWhilePageIsLeft` in `submitVat.detail.js` (line 139) is the VAT form's correction. Then the Income Tax pages that send. A form that passes gets the test and no change.
+- **UKF14** (submit, Sonnet; rides in UKF7's batch, because both change `fileConfirmationStatement.page.js`). The preview says when no fee is due (`feeMessageText`, lines 112, 633 and 935).
+- **UKF15** (submit, Sonnet). `web/public/hmrc/receipt/receipts.page.js`: `ctReturnStatusText` and the filing's status at line 183 read alike for refused and pending rows. A refused row looks refused, a rejected accounts filing has its period and sorts by its day, and the Welsh page marks HMRC's English reasons with `lang="en"`.
+- **UKF12, UKF13, UKF10** (submit, Sonnet). Home: `index.html` line 235, `index.page.js` line 329 and `catalog-service.js` line 228. Bundles: `bundles.page.js` and the catalogue's text. Welsh: the `differenceNote` texts of `ct600-fields.js` and `accounts-page-lines.js`.
+- **AFJ7** (submit, Sonnet). `bookFormat` in `scripts/build-mcp-help-index.mjs` (line 339) and `mcp/lib/help-tools.js`: one valid `book.toml` and `lines.jsonl`, a sole trader with one sale and one purchase with VAT, checked by the package's own validator in the build. The operator's ChatGPT proves it at "Instant" after the deploy.
+- **UKF4** (submit, Sonnet, after UKF3). `behaviour-tests/mcpPrepareVatReturn.behaviour.test.js` line 79: the filing view is the way that the test goes, and the variable goes away.
+
+## Waves
+
+### spreadsheets
+
+**W1**
+
+| Batch | Tasks in order | Model | Files the batch owns |
+|---|---|---|---|
+| links | AFJ8, JNL15 | Opus | `web/diya-gl.co.uk/public/sw.js`, `pwa.js`, `shell.js` and the five pages, `scripts/build-diya-gl-bundle.mjs`, `app/templates-1/`, `template-trees.test.js`, `deploy.yml` |
+| vat | UKF29 | Opus | `app/lib/derivations/vat-return.js` |
+| loan | UKF18 | Opus | `app/lib/accounts-facts.js`, `account-classes.js`, `book-checks/ltd.js` |
+| tax | UKF2, UKF1 | Opus | `app/lib/derivations/company-tax.js` |
+| source | UKF41 | Sonnet | the spreadsheets site's `lib/analytics.js`, `company-lookup.js`, `company-register.js` |
+
+State: pending
+
+**W2**
+
+| Batch | Tasks in order | Model | Files the batch owns |
+|---|---|---|---|
+| view | UKF3, then `visual-review` of the filing view with a first period, at 1440, 390 and 320, light and dark | Sonnet | `web/diya-gl.co.uk/public/shell.js`, `filing-view.js` |
+
+State: pending
+
+### submit
+
+**W1** (starts with spreadsheets W1, from `main` with the two commits of `claude/venture-recordings`)
+
+| Batch | Tasks in order | Model | Files the batch owns |
+|---|---|---|---|
+| filing | UKF14, UKF7 | Opus | `web/public/companies-house/file*.page.js`, `companies-house-form-page.js`, `companies-house-held-filing.js`, `companies-house-gateway-poll.js`, the Income Tax pages that send |
+| receipts | UKF15 | Sonnet | `receipts.page.js`, `receipts.html`, `filed-receipts.js` |
+| wording | UKF12, UKF13, UKF10 | Sonnet | `index.html`, `index.page.js`, `catalog-service.js`, `bundles.page.js`, `ct600-fields.js`, `accounts-page-lines.js` |
+| assistant | AFJ7 | Sonnet | `scripts/build-mcp-help-index.mjs`, `mcp/lib/help-tools.js`, `help-index.json` |
+| source | UKF41 | Sonnet | `web/public/lib/analytics.js` |
+
+State: pending
+
+**W2** (starts on `npm pack` of spreadsheets W1; the pin moves to npm before the push)
+
+| Batch | Tasks in order | Model | Files the batch owns |
+|---|---|---|---|
+| accounts | the pin, UKF31 with UKF18's half, UKF1's half | Opus | `package.json`, `mcp/package.json`, `mcp/server.json`, `microEntityAccountsFromResults.js`, `companyBookResults.js`, `company-books-fill.js`, `companyFormEntries.browser.test.js` |
+| vat-link | UKF29's half, UKF3's half, UKF4 | Sonnet | `mcp/lib/hosted-filing-link.js`, the VAT form's fill of two files, `mcpPrepareVatReturn.behaviour.test.js` |
+
+State: pending
+
+**W3 (look wave)**: `visual-review` of the receipts, home, bundles and confirmation statement pages, English and Welsh, at 1440, 390 and 320, light and dark; the guide's pictures that show a changed page. State: pending
+
+`i18n/cy.toml`, `web/public/lib/books-bundle.js`, the help index, the Welsh pages and `web/public/submit.bundle.js` are registry or generated files: each batch adds its own entries, and the integrator joins and builds them.
+
+## Gates
+
+- The gates run split across the idle workers, one part to a worker, on the integrator's newest head: 8 hours has no room for a serial gate.
+- spreadsheets: `npm test` with a `PASS` verdict, split by tier, and the browser tier by `--shard`; `diya-gl/parity.sh`. **No file of `app/templates/` and no package differs from `main`.** A task that would change one stops and leaves the set.
+- submit, each wave branch: `scripts/batch-check.sh` without the docker build, the Welsh proof, and the simulator suites that the wave reaches: VAT, the company suites, `diyaGlBehaviour`, `mcpPrepareVatReturnBehaviour`, and the Income Tax suites of the pages that UKF7 changes.
+- The submit set branch, on the laptop: the docker build, then the proxy suites `submitVatBehaviour` and `fileMicroEntityAccountsBehaviour`, one at a time.
+
+## The push
+
+1. **spreadsheets.** One pull request. ci proofs: a browser that visited ci.diya-gl.co.uk before the push opens a `#book=` link first time after it; a first VAT period of four months opens in the filing view with its lines; `/assets/templates/ltd/Financialaccounts.xlsx` gives 404 and `/assets/2/` gives 200. `/auto-merge`. Prod proofs: the same.
+2. **The Excel sweep** opens the 37 workbooks that the engine writes, because no package changed. It needs the operator's Mac unlocked for about five minutes and closes every open workbook, so the operator hears of it at the start of the push. Its `excel-sweep` mark publishes diya-gl 1.2.125. Wait until npm serves the version.
+3. **submit**, with the pin on npm's 1.2.125. ci proofs: `mcpHostedBehaviour-ci`, `submitVatBehaviour-ci`, `mcpPrepareVatReturnBehaviour-ci`, and one company filing on the test service with a reload while it waits.
+4. `/auto-merge`. Prod proofs: a director's loan in a book fills the micro-entity form within one year, with nothing filed; the filing view opens from an assistant's link; a page opened with `googsrc=ai-uk` and consent stores `google` and `ai-answer`; Submit's prod download of a Company book as a package works (JNL15).
+
+## After the deploy
+
+- AFJ7's proof: the VAT question of `target/venture/afj/NOTES.md` in ChatGPT at "Instant" (operator's yes of 2026-12-26 for chatgpt.com).
+- TD79's read: `month` and `fbclid` are gone from diya-gl.co.uk's page addresses, which AFJ8 explains.
+
+## When the set branch fails
+
+- spreadsheets: a batch of W1 needs no other, so the one that fails leaves the set. W2 needs `vat` and `links`.
+- submit: W1 needs nothing of the spreadsheets release, and goes alone.
