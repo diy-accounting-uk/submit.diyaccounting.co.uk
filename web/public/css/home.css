@@ -109,6 +109,11 @@
   margin-bottom: 0;
 }
 
+/* The Welsh services follow the cards, set apart as a new part of the page. */
+.welsh-offer {
+  margin-top: var(--space-5);
+}
+
 .proof-stars {
   color: var(--c-warn);
   letter-spacing: 0.05em;

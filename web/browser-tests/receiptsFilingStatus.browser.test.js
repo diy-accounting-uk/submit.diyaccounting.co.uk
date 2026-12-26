@@ -99,7 +99,19 @@ const WORDS = {
   },
 };
 
-async function openReceipts(page, language) {
+const FILED_ACCOUNTS = {
+  name: "2026-09-14T14:20:05.000Z-9C1D4CC7E194088B99857931C185A21F.json",
+  timestamp: "2026-09-14T14:20:05.000Z",
+  formBundleNumber: null,
+  kind: "company-tax-return",
+  receiptKind: "company-tax-return",
+  periodStart: "2025-04-01",
+  periodEnd: "2026-03-31",
+  companyName: "EXAMPLE TRADING LIMITED",
+  companyNumber: "00000003",
+};
+
+async function openReceipts(page, language, receipts = [NAME_CHANGE, VAT_RECEIPT]) {
   await serveRealSite(page);
   await page.addInitScript((choice) => localStorage.setItem("siteLanguage", choice), language);
   await page.route("**/api/v1/hmrc/receipt**", (route) =>
@@ -107,14 +119,14 @@ async function openReceipts(page, language) {
       status: 200,
       contentType: "application/json",
       body: JSON.stringify({
-        receipts: [NAME_CHANGE, VAT_RECEIPT],
+        receipts,
         filingsInProgress: [NOT_RECEIVED, REJECTED, PENDING],
         companyTaxReturnsInProgress: [UNANSWERED_RETURN, REFUSED_RETURN],
       }),
     }),
   );
   await page.goto(`http://localhost:3000/${language === "cy" ? "cy/" : ""}hmrc/receipt/receipts.html`, { waitUntil: "domcontentloaded" });
-  await expect(page.locator("#receiptsTable tbody tr")).toHaveCount(7);
+  await expect(page.locator("#receiptsTable tbody tr")).toHaveCount(receipts.length + 5);
 }
 
 const tagLook = (row) =>
@@ -149,6 +161,39 @@ for (const language of ["en", "cy"]) {
     if (words.notReceived) await expect(ownWords).toHaveText(words.notReceived);
     else await expect(ownWords).not.toContainText("did not receive");
     await expect(ownWords).not.toHaveAttribute("lang", /.*/);
+  });
+
+  test(`a receipt with a long file name leaves its date whole and its company clear of the download arrow, ${language}`, async ({
+    page,
+  }) => {
+    await openReceipts(page, language, [FILED_ACCOUNTS]);
+    const row = page.locator("#receiptsTable tbody tr", { hasText: FILED_ACCOUNTS.companyNumber });
+    await expect(row.locator(".date-column")).toHaveText(language === "cy" ? "14 Medi 2026 am 15:20" : "14 September 2026 at 15:20");
+    for (const width of [1440, 880, 860, 700, 390, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      const cut = await page
+        .locator(".table-scroll", { has: page.locator("#receiptsTable") })
+        .evaluate((box) => box.scrollWidth - box.clientWidth);
+      expect(cut, `at ${width}`).toBe(0);
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const correlationId = page.locator("#receiptsTable .filing-in-progress a", { hasText: UNANSWERED_RETURN.correlationId });
+    const lines = await correlationId.evaluate((link, id) => {
+      const range = document.createRange();
+      const start = link.firstChild.data.indexOf(id);
+      range.setStart(link.firstChild, start);
+      range.setEnd(link.firstChild, start + id.length);
+      return range.getClientRects().length;
+    }, UNANSWERED_RETURN.correlationId);
+    expect(lines, "the correlation ID stands on one line").toBe(1);
+    expect(await row.locator(".receipt-entry").innerText()).toMatch(/⬇ EXAMPLE TRADING LIMITED/);
+    for (const colorScheme of ["light", "dark"]) {
+      await page.emulateMedia({ colorScheme });
+      for (const width of [1440, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.screenshot({ path: recordScreenshotPath(`receipts-long-name-${language}-${colorScheme}`, width), fullPage: true });
+      }
+    }
   });
 
   for (const colorScheme of ["light", "dark"])

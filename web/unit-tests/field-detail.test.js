@@ -77,6 +77,7 @@ describe("the reference, the note and the spreadsheet disclosure of a field", ()
     expect(referenceText(line(LOAN_ROW_FIELDS, "Amount"))).toBe("CT600A A10");
     expect(referenceText(line(ACCOUNTS_TEXT_FIELDS, "averageEmployees"))).toBe("Companies Act section 411");
     expect(referenceText(line(CT600_FORM_FIELDS, "lossCarriedBack"))).toBe("Boxes 275 and 280");
+    expect(referenceText({ id: "tradeOutsideUk", reference: "Box 780 or 790" })).toBe("Box 780 or 790");
     expect(labelWithReference(line(CT600_FORM_FIELDS, "tradeName"))).toBe("Trade name");
     expect(referenceText({ id: "turnover", box: 145 })).toBe("Box 145");
     expect(() => referenceText({ id: "unknown", reference: "Somewhere else" })).toThrow("unknown");

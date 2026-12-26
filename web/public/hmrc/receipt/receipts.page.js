@@ -340,7 +340,7 @@ function receiptEntry(it, inJointFiling) {
     const detail = document.createElement("span");
     detail.className = "receipt-detail";
     detail.textContent = detailText;
-    entry.appendChild(detail);
+    entry.append(" ", detail);
   }
   return entry;
 }

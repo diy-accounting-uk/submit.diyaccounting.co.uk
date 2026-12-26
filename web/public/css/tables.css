@@ -120,6 +120,18 @@ caption {
   overflow-wrap: anywhere;
 }
 
+/* A receipt named by its file breaks where it must, so the date beside it stays whole. */
+.results-table td.receipt-cell .receipt-label {
+  overflow-wrap: anywhere;
+}
+
+/* Narrower than the full page width, a long reference breaks too. */
+@media (max-width: 54rem) {
+  .results-table td.receipt-cell {
+    overflow-wrap: anywhere;
+  }
+}
+
 .results-table td.receipt-cell .download-icon {
   margin-left: var(--space-3);
 }

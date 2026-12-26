@@ -28954,10 +28954,6 @@ cy = '''Nodiadau i’r cyfrifon'''
 hash = "7609342dc466"
 cy = '''Datganiad'''
 
-[strings."field.reference-boxes"]
-hash = "11588c3c8c29"
-cy = '''Blychau {boxes}'''
-
 [strings."field.reference-box"]
 hash = "3d3500c2c85e"
 cy = '''Blwch {box}'''
@@ -29116,7 +29112,7 @@ cy = '''Cost y gwaith a wnaeth y cwmni ar ei asedau sefydlog ei hun, wedi’i hy
 
 [strings."accounts-line.other-operating-income"]
 hash = "66b1c9867144"
-cy = '''Incwm gweithredu arall'''
+cy = '''Incwm gweithredol arall'''
 
 [strings."accounts-line.other-operating-income-hint"]
 hash = "7ab9c4acd521"
@@ -29156,7 +29152,7 @@ cy = '''Y dibrisiant a’r amorteiddiad a godwyd ar asedau sefydlog y cwmni yn y
 
 [strings."accounts-line.other-operating-expenses"]
 hash = "71c31090776d"
-cy = '''Treuliau gweithredu eraill'''
+cy = '''Treuliau gweithredol eraill'''
 
 [strings."accounts-line.other-operating-expenses-hint"]
 hash = "50edd714b685"
@@ -35319,7 +35315,7 @@ cy = '''Dibrisiant (fformat 2)'''
 
 [strings."ch-small-company.other-operating-expenses-format-2-184f7a"]
 hash = "184f7a62fb66"
-cy = '''Treuliau gweithredu eraill (fformat 2)'''
+cy = '''Treuliau gweithredol eraill (fformat 2)'''
 
 [strings."ch-small-company.amount-of-the-exceptional-item-bfddb2"]
 hash = "bfddb22231ae"
@@ -41113,3 +41109,10 @@ cy = '''Dechreuodd y terfynau ar gyfer y gyfradd is ar 1 Ebrill 2023, o fewn eic
 [strings."itsa-dashboard.making-tax-digital-for-income-tax-0f6412"]
 hash = "0f64121746c8"
 cy = '''Mae Troi Treth yn Ddigidol ar gyfer Treth Incwm yn rhoi cofnod parhaus yn lle’r Ffurflen Dreth Hunanasesiad flynyddol: mae pobl hunangyflogedig a landlordiaid yn anfon crynodeb o’u hincwm a’u treuliau i CThEF bob chwarter yn lle unwaith y flwyddyn. Rhagolwg (preview) yw hwn sy’n rhedeg yn erbyn amgylchedd prawf (sandbox) CThEF. Nid oes dim a anfonwch ohono yn cyrraedd CThEF fel ffeilio go iawn.'''
+[strings."field.reference-boxes-and"]
+hash = "c44d818a815c"
+cy = '''Blychau {first} a {second}'''
+
+[strings."field.reference-box-or"]
+hash = "f650d35ebc26"
+cy = '''Blwch {first} neu {second}'''
