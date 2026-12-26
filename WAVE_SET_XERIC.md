@@ -159,7 +159,7 @@ State: building since 2026-12-26 13:50Z: figures iota, accounts linden, books pi
 | pipeline | UKF6, UKF68, UKF76, UKF23 | Sonnet | `test.yml`, `test-unit.yml`, `.env.proxy`, `environment-setup.sh`, `scripts/browser-test-times.json` |
 | journeys | UKF5, UKF61 | Sonnet | a new behaviour test of `diyaGlBehaviour`, `playwright.config.js`, `scripts/lib/video/overlay-runtime.js` |
 
-State: building since 2026-12-26 13:50Z: tax-return flint, income-tax kestrel (UKF56 epoch), bundles garnet (UKF55, UKF57) and lantern (UKF58, UKF59), filing-pages pebble, vat indigo, logs jasper, licences cyclone, pipeline bugle (UKF68 nimbus), journeys dusk (UKF5) and harbour (UKF61). Integrator: anvil. Landed: UKF68 (2b1b3b3d8), UKF6 (8114769e1).
+State: building since 2026-12-26 13:50Z: tax-return flint, income-tax kestrel (UKF56 epoch), bundles garnet (UKF55, UKF57) and lantern (UKF58, UKF59), filing-pages pebble, vat indigo, logs jasper, licences cyclone, pipeline bugle (UKF68 nimbus), journeys dusk (UKF5) and harbour (UKF61). Integrator: anvil. Landed: UKF68 (2b1b3b3d8), UKF6 (8114769e1), UKF58 (0d76f095b), UKF63 (348810b8e).
 
 **W2**
 
@@ -172,7 +172,7 @@ It follows `tax-return` and `income-tax`, whose pages `rejections` changes. The 
 
 **W3**: UKF60, with the Welsh of every text that W1 and W2 changed (Sonnet; `i18n/cy.toml`, `npm run build:welsh`). A batch of W1 or W2 adds its own Welsh entries, and the integrator joins them. State: UKF60 is in indigo's queue behind UKF47.
 
-**W4 (look wave)**: `visual-review` of the changed pages in English and Welsh, at 1440, 390 and 320 wide, light and dark; the guide's pictures that show one; then `videos`: UKF53, UKF52 and UKF67 (Sonnet; `videos/*.json`). `videos` starts after VID2's pull request is on `main`, because both change the scripts and `videos/publish.json`. State: pending.
+**W4 (look wave)**: `visual-review` of the changed pages in English and Welsh, at 1440, 390 and 320 wide, light and dark; the guide's pictures that show one; then `videos`: UKF53, UKF52 and UKF67 (Sonnet; `videos/*.json`). `videos` starts after VID2's pull request is on `main`, because both change the scripts and `videos/publish.json`. State: the scripts of `videos` build since 13:57Z: pebble (UKF53, UKF67) and nimbus (UKF52), on `claude/venture-recordings`; the look wave is pending.
 
 ## Gates
 
