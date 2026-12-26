@@ -225,11 +225,18 @@ export function bundlePassSummary(bundle, language) {
   return (language === "cy" && bundle.passSummaryCy) || bundle.passSummary;
 }
 
-/** The token cost shown beside an activity's button, e.g. " (2 tokens)", or " (1 or 2 tokens)" when what the person sends decides. */
-export function tokenCostLabel({ tokenCost, maxTokenCost = tokenCost }, language) {
-  const costs = maxTokenCost > tokenCost ? [tokenCost, maxTokenCost] : [tokenCost];
-  if (language === "cy") return ` (credyd: ${costs.join(" neu ")})`;
-  return ` (${costs.join(" or ")} token${maxTokenCost !== 1 ? "s" : ""})`;
+/**
+ * The token cost shown beside an activity's button, e.g. " (2 tokens)". When what the person sends decides the
+ * cost, the label names what takes the higher one: " (1 token, or 2 with the accounts to Companies House)".
+ */
+export function tokenCostLabel({ tokenCost, maxTokenCost = tokenCost, maxTokenCostWhen, maxTokenCostWhenCy }, language) {
+  const costsMore = maxTokenCost > tokenCost;
+  if (language === "cy") {
+    const higherCost = costsMore ? `, neu ${maxTokenCost} ${maxTokenCostWhenCy}` : "";
+    return ` (credyd: ${tokenCost}${higherCost})`;
+  }
+  const higherCost = costsMore ? `, or ${maxTokenCost} ${maxTokenCostWhen}` : "";
+  return ` (${tokenCost} token${tokenCost !== 1 ? "s" : ""}${higherCost})`;
 }
 
 /** The most an activity's `[[activities.prices]]` rows charge for one filing, e.g. "£61.35"; "" when it charges no fee. */

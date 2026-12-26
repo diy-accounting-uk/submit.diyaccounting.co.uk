@@ -30,14 +30,19 @@ import { executeAction } from "../../../scripts/lib/video/actions.js";
 import { headline } from "../../../scripts/lib/video/overlay.js";
 
 const page = { waitForURL: async () => {}, url: () => "https://hmrc.example/" };
-const context = (readBeforeLeaving) => ({
+const context = (readBeforeLeaving, authProvider = "mock") => ({
   baseUrl: "http://localhost:3000",
   sceneId: "authorise",
   stepIndex: 0,
   timeoutMs: 1000,
   values: {},
-  journey: { hmrcUser: { username: "user", password: "pass" }, authProvider: "mock" },
+  journey: { hmrcUser: { username: "user", password: "pass" }, authProvider },
   waitPhase: (fn) => fn(),
+  cutFromRecording: async (fn) => {
+    order.push("recording stops");
+    await fn();
+    order.push("recording runs");
+  },
   readBeforeLeaving,
 });
 
@@ -52,7 +57,18 @@ describe("readBeforeLeaving", () => {
   test("runs before Companies House's pages are walked and before a sign-in", async () => {
     await executeAction(page, { action: "companiesHouseAuthorise" }, context(step("read")));
     await executeAction(page, { action: "login" }, context(step("read")));
-    expect(order).toEqual(["read", "companies house", "read", "login", "logged in"]);
+    expect(order).toEqual(["read", "companies house", "read", "recording stops", "login", "logged in", "recording runs"]);
+  });
+
+  test("leaves the simulator's identity provider out of the recording, with no wait to show", async () => {
+    const result = await executeAction(page, { action: "login" }, context(null, "simulator"));
+    expect(order).toEqual(["recording stops", "login", "logged in", "recording runs"]);
+    expect(result.waitMs).toBe(0);
+  });
+
+  test("records the sign-in of a real identity provider", async () => {
+    await executeAction(page, { action: "login" }, context(null, "cognito-native"));
+    expect(order).toEqual(["login", "logged in"]);
   });
 
   test("an off-camera step has nothing to read", async () => {

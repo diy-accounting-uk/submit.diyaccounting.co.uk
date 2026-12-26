@@ -50,18 +50,21 @@
           "action": "goto",
           "url": "/mcp-harness.html?script=business-year",
           "waitFor": "#configHosted",
-          "caption": "A chat app reaches the submission server with one command or one web address.",
-          "headline": "One command to connect",
-          "keyWord": "connect"
+          "caption": "This runs on local simulators of HMRC and Companies House. Nothing is filed live.",
+          "headline": "A practice run, not live",
+          "keyWord": "practice",
+          "instruction": "Copy the command or web address that connects a chat app to the submission server."
         },
-        { "action": "callToAction" },
+        {
+          "action": "callToAction"
+        },
         {
           "action": "point",
           "target": "#configHosted",
           "dwellMs": 600,
-          "caption": "This is the command for Claude Code.",
-          "headline": "The Claude Code command",
-          "keyWord": "command",
+          "caption": "One command connects Claude Code to the server. claude.ai takes the web address.",
+          "headline": "One command to connect",
+          "keyWord": "connect",
           "instruction": "Copy the command or web address that connects a chat app to the submission server."
         }
       ]
@@ -77,10 +80,11 @@
             "role": "button",
             "name": "Next turn"
           },
-          "caption": "The person asks for this quarter's VAT return and the year's accounts.",
+          "caption": "The person asks for a VAT return and the year's accounts.",
           "headline": "The request",
           "keyWord": "request",
-          "instruction": "Choose Next turn to show the person's request."
+          "instruction": "Choose Next turn to show the person's request.",
+          "headlineBeside": true
         },
         {
           "action": "click",
@@ -89,9 +93,10 @@
             "name": "Next turn"
           },
           "caption": "Claude says what it will do.",
-          "headline": "Claude plans the calls",
-          "keyWord": "plans",
-          "instruction": "Choose Next turn to show what Claude plans to do."
+          "headline": "Claude's plan",
+          "keyWord": "plan",
+          "instruction": "Choose Next turn to show what Claude plans to do.",
+          "headlineBeside": true
         },
         {
           "action": "click",
@@ -99,10 +104,11 @@
             "role": "button",
             "name": "Next turn"
           },
-          "caption": "Claude opens the company's book on disk.",
+          "caption": "Claude opens the company's DIYA-GL book: its sales, purchases and bank lines.",
           "headline": "Open the book",
           "keyWord": "book",
-          "instruction": "Choose Next turn to let Claude open the company's book."
+          "instruction": "Choose Next turn to let Claude open the company's DIYA-GL book.",
+          "headlineBeside": true
         },
         {
           "action": "await",
@@ -129,9 +135,10 @@
             "name": "Next turn"
           },
           "caption": "Claude works out the VAT boxes from the book.",
-          "headline": "Work out the boxes",
+          "headline": "The VAT boxes",
           "keyWord": "boxes",
-          "instruction": "Choose Next turn to let Claude work out the VAT boxes."
+          "instruction": "Choose Next turn to let Claude work out the VAT boxes.",
+          "headlineBeside": true
         },
         {
           "action": "await",
@@ -146,10 +153,10 @@
           "action": "point",
           "target": ".harness-turn[data-turn-id='derived'] pre",
           "dwellMs": 600,
-          "caption": "Box 5 is the net VAT due, worked out by the accounting engine.",
-          "headline": "Net VAT due",
-          "keyWord": "due",
-          "instruction": "Read box 5, the net VAT due, in the answer."
+          "caption": "Box 5 is the VAT to pay: £10,917.50, worked out by the accounting engine.",
+          "headline": "Box 5, the VAT to pay",
+          "keyWord": "pay",
+          "instruction": "Read box 5, the VAT to pay, in the answer."
         }
       ]
     },
@@ -167,7 +174,8 @@
           "caption": "Claude asks for HMRC's permission link.",
           "headline": "Ask for permission",
           "keyWord": "permission",
-          "instruction": "Choose Next turn to let Claude ask for HMRC's permission link."
+          "instruction": "Choose Next turn to let Claude ask for HMRC's permission link.",
+          "headlineBeside": true
         },
         {
           "action": "await",
@@ -187,7 +195,8 @@
           "caption": "Claude tells the person what to do.",
           "headline": "Claude explains",
           "keyWord": "explains",
-          "instruction": "Choose Next turn to show what Claude tells the person."
+          "instruction": "Choose Next turn to show what Claude tells the person.",
+          "headlineBeside": true
         },
         {
           "action": "click",
@@ -284,19 +293,20 @@
             "role": "button",
             "name": "Next turn"
           },
-          "caption": "Claude lists the obligations HMRC holds.",
-          "headline": "List the obligations",
-          "keyWord": "obligations",
-          "instruction": "Choose Next turn to let Claude list the obligations."
+          "caption": "Claude lists the VAT periods that HMRC holds open.",
+          "headline": "The open periods",
+          "keyWord": "open",
+          "instruction": "Choose Next turn to let Claude list the open VAT periods.",
+          "headlineBeside": true
         },
         {
           "action": "await",
           "until": ".harness-turn[data-turn-id='obligations'][data-outcome]",
           "label": "obligations",
-          "caption": "HMRC lists the open obligations.",
-          "headline": "Open obligations",
-          "keyWord": "open",
-          "instruction": "Wait for HMRC's open obligations in the answer."
+          "caption": "October to December 2025 is open: the period of the nine boxes.",
+          "headline": "The same period",
+          "keyWord": "period",
+          "instruction": "Check that the open period is the one that the nine boxes cover."
         },
         {
           "action": "click",
@@ -304,10 +314,11 @@
             "role": "button",
             "name": "Next turn"
           },
-          "caption": "Claude shows the boxes and asks for a yes.",
-          "headline": "Claude asks first",
-          "keyWord": "asks",
-          "instruction": "Choose Next turn to show the boxes that Claude asks you to confirm."
+          "caption": "Claude names the VAT to pay and asks for a yes.",
+          "headline": "Shall I file?",
+          "keyWord": "file",
+          "instruction": "Choose Next turn to show the amount that Claude asks you to confirm.",
+          "headlineBeside": true
         },
         {
           "action": "click",
@@ -315,10 +326,23 @@
             "role": "button",
             "name": "Next turn"
           },
-          "caption": "Once the person says yes, Claude files the return.",
+          "caption": "The person says yes.",
+          "headline": "Yes, file it",
+          "keyWord": "Yes",
+          "instruction": "Choose Next turn to show the person's yes.",
+          "headlineBeside": true
+        },
+        {
+          "action": "click",
+          "target": {
+            "role": "button",
+            "name": "Next turn"
+          },
+          "caption": "Claude files the return.",
           "headline": "File the return",
           "keyWord": "file",
-          "instruction": "Choose Next turn to let Claude file the return after your yes."
+          "instruction": "Choose Next turn to let Claude file the return after your yes.",
+          "headlineBeside": true
         },
         {
           "action": "await",
@@ -347,7 +371,8 @@
           "caption": "Claude fetches the stored receipt.",
           "headline": "Fetch the receipt",
           "keyWord": "receipt",
-          "instruction": "Choose Next turn to let Claude fetch the stored receipt."
+          "instruction": "Choose Next turn to let Claude fetch the stored receipt.",
+          "headlineBeside": true
         },
         {
           "action": "await",
@@ -374,7 +399,8 @@
           "caption": "Next the person wants to know where the account stands.",
           "headline": "The account",
           "keyWord": "account",
-          "instruction": "Choose Next turn to ask where the account stands."
+          "instruction": "Choose Next turn to ask where the account stands.",
+          "headlineBeside": true
         },
         {
           "action": "click",
@@ -385,13 +411,14 @@
           "caption": "What does HMRC say the business owes?",
           "headline": "What is owed",
           "keyWord": "owed",
-          "instruction": "Choose Next turn to ask what HMRC says the business owes."
+          "instruction": "Choose Next turn to ask what HMRC says the business owes.",
+          "headlineBeside": true
         },
         {
           "action": "await",
           "until": ".harness-turn[data-turn-id='liabilities'][data-outcome]",
           "label": "liabilities",
-          "caption": "HMRC lists the liabilities.",
+          "caption": "HMRC lists the liabilities. These are HMRC's test examples, from 2018.",
           "headline": "The liabilities",
           "keyWord": "liabilities",
           "instruction": "Read the liabilities that HMRC lists."
@@ -405,13 +432,14 @@
           "caption": "What has been paid?",
           "headline": "What is paid",
           "keyWord": "paid",
-          "instruction": "Choose Next turn to ask what has been paid."
+          "instruction": "Choose Next turn to ask what has been paid.",
+          "headlineBeside": true
         },
         {
           "action": "await",
           "until": ".harness-turn[data-turn-id='payments'][data-outcome]",
           "label": "payments",
-          "caption": "HMRC lists the payments it has received.",
+          "caption": "HMRC lists the payments it has received: test examples again, from 2018.",
           "headline": "The payments",
           "keyWord": "payments",
           "instruction": "Read the payments that HMRC lists."
@@ -422,16 +450,17 @@
             "role": "button",
             "name": "Next turn"
           },
-          "caption": "What did an earlier return say?",
-          "headline": "A past return",
-          "keyWord": "return",
-          "instruction": "Choose Next turn to ask what an earlier return said."
+          "caption": "And the return that was filed a moment ago?",
+          "headline": "The filed return",
+          "keyWord": "filed",
+          "instruction": "Choose Next turn to ask for the return that you have just filed.",
+          "headlineBeside": true
         },
         {
           "action": "await",
           "until": ".harness-turn[data-turn-id='pastReturn'][data-outcome]",
           "label": "pastReturn",
-          "caption": "HMRC gives back the filed return.",
+          "caption": "HMRC gives back the return that was just filed.",
           "headline": "The return, as filed",
           "keyWord": "filed",
           "instruction": "Wait for HMRC to give back the filed return."
@@ -452,7 +481,9 @@
       "chapter": "File the accounts",
       "still": true,
       "steps": [
-        { "action": "nextVideo" },
+        {
+          "action": "nextVideo"
+        },
         {
           "action": "click",
           "target": {
@@ -462,7 +493,8 @@
           "caption": "Then the year's accounts, from the same book.",
           "headline": "The accounts",
           "keyWord": "accounts",
-          "instruction": "Choose Next turn to move to the year's accounts."
+          "instruction": "Choose Next turn to move to the year's accounts.",
+          "headlineBeside": true
         },
         {
           "action": "click",
@@ -471,9 +503,10 @@
             "name": "Next turn"
           },
           "caption": "Claude works out the balance sheet lines.",
-          "headline": "The balance sheet",
+          "headline": "A balance sheet",
           "keyWord": "balance",
-          "instruction": "Choose Next turn to let Claude work out the balance sheet lines."
+          "instruction": "Choose Next turn to let Claude work out the balance sheet lines.",
+          "headlineBeside": true
         },
         {
           "action": "await",
@@ -491,9 +524,10 @@
             "name": "Next turn"
           },
           "caption": "Claude asks for a link to type the Companies House code.",
-          "headline": "Ask for the code link",
+          "headline": "Ask for a code link",
           "keyWord": "code",
-          "instruction": "Choose Next turn to let Claude ask for a link to enter the Companies House code."
+          "instruction": "Choose Next turn to let Claude ask for a link to enter the Companies House code.",
+          "headlineBeside": true
         },
         {
           "action": "await",
@@ -513,7 +547,8 @@
           "caption": "Claude tells the person what to do.",
           "headline": "Claude explains",
           "keyWord": "explains",
-          "instruction": "Choose Next turn to show what Claude tells the person."
+          "instruction": "Choose Next turn to show what Claude tells the person.",
+          "headlineBeside": true
         },
         {
           "action": "fill",
@@ -546,9 +581,10 @@
             "name": "Next turn"
           },
           "caption": "Claude files the accounts. This is not a live filing.",
-          "headline": "File the accounts",
-          "keyWord": "accounts",
-          "instruction": "Choose Next turn to let Claude file the accounts."
+          "headline": "Now the filing",
+          "keyWord": "filing",
+          "instruction": "Choose Next turn to let Claude file the accounts.",
+          "headlineBeside": true
         },
         {
           "action": "await",
@@ -566,9 +602,10 @@
             "name": "Next turn"
           },
           "caption": "Claude asks whether Companies House accepted them.",
-          "headline": "Were they accepted",
-          "keyWord": "accepted",
-          "instruction": "Choose Next turn to ask whether Companies House accepted the accounts."
+          "headline": "Accepted or not",
+          "keyWord": "Accepted",
+          "instruction": "Choose Next turn to ask whether Companies House accepted the accounts.",
+          "headlineBeside": true
         },
         {
           "action": "await",
@@ -596,16 +633,21 @@
             "name": "Next turn"
           },
           "caption": "Claude sums up.",
-          "headline": "The summary",
-          "keyWord": "summary",
-          "instruction": "Choose Next turn to read Claude's summary."
+          "headline": "Claude sums up",
+          "keyWord": "sums",
+          "instruction": "Choose Next turn to read Claude's summary.",
+          "headlineBeside": true
         },
         {
           "action": "hold",
           "ms": 1500
         },
-        { "action": "subscribeAsk" },
-        { "action": "endCard" }
+        {
+          "action": "subscribeAsk"
+        },
+        {
+          "action": "endCard"
+        }
       ]
     }
   ]

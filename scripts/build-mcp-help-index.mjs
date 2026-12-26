@@ -5,7 +5,7 @@
 // the Submit guide's journeys and the sections of the MCP, rates and MTD calendar pages, the diya-gl
 // knowledge base's articles, the sections of the DIYA-GL book format's specification an assistant reaches
 // for, the sections of the spreadsheet manuals, of their worked examples and of the bookkeeping course, the
-// book format from the diya-gl package's v5 schemas, and the CT600 box map from the same package.
+// book format from the diya-gl package's v5 schemas with one small example book, and the CT600 box map from the same package.
 // Usage: node scripts/build-mcp-help-index.mjs [--fetch]   (npm run build:mcp-help-index)
 // The diya-gl package ships the knowledge base's keywords but not its index, and the manuals and the course
 // are published on the spreadsheets site only, so --fetch reads knowledge-base.toml, each manual's and the
@@ -16,6 +16,10 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import toml from "@iarna/toml";
+import { writeBookJson } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
+import { readDiyaGlFiles } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-loader.js";
+import { newBookChart } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-new-book.js";
+import { validateBook, validateLines } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-schema.js";
 import prettier from "prettier";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -335,8 +339,84 @@ const TABLES = [
   { name: "partners register", file: "book.toml", key: "partners", heading: "Partnerships and LLPs" },
 ];
 
-/** The DIYA-GL book format: its files, the fields of each, and the tables inside them, from the package's v5 schemas. */
-export function bookFormat(bookSchema, linesSchema, version, specificationMarkdown) {
+/**
+ * The texts of a book.toml and a lines.jsonl, when the diya-gl package opens them as a DIYA-GL book and can write it again.
+ * @param {string} bookToml
+ * @param {string} linesJsonl
+ * @returns {{bookToml: string, linesJsonl: string}}
+ */
+export function validBookTexts(bookToml, linesJsonl) {
+  const { book, lines } = readDiyaGlFiles(bookToml, linesJsonl);
+  const faults = [...validateBook(book).errors, ...validateLines(lines, book).errors];
+  if (faults.length > 0) throw new Error(`the example is not a valid DIYA-GL book: ${faults.join("; ")}`);
+  writeBookJson(book, lines);
+  return { bookToml, linesJsonl };
+}
+
+const EXAMPLE_LINES = [
+  {
+    entryNumber: "S1",
+    sourceJournalID: "sales",
+    postingDate: "2026-07-10",
+    accountMainID: "sales-product-a",
+    amount: 600,
+    detailComment: "Harbour Lane Cafe, mugs",
+    taxCode: "S",
+    taxRate: 0.2,
+    taxAmount: 100,
+  },
+  {
+    entryNumber: "P1",
+    sourceJournalID: "purchases",
+    postingDate: "2026-07-20",
+    accountMainID: "stock-and-materials",
+    amount: 240,
+    detailComment: "Kiln Yard Supplies, clay",
+    taxCode: "S",
+    taxRate: 0.2,
+    taxAmount: 40,
+  },
+];
+
+/** One whole small DIYA-GL book to copy: a VAT registered sole trader's, with each account that its sales and purchases can go to. */
+export function exampleBook() {
+  const chart = newBookChart("se");
+  const accountsOf = (journal) =>
+    Object.entries(chart[journal]).map(
+      ([account, { accountMainDescription }]) => `${account} = { accountMainDescription = ${JSON.stringify(accountMainDescription)} }`,
+    );
+  const bookToml = [
+    "[documentInfo]",
+    'entriesType = "journal"',
+    "periodCoveredStart = 2026-04-06",
+    "periodCoveredEnd = 2027-04-05",
+    'defaultCurrency = "GBP"',
+    '"diya-gl:formatVersion" = "diya-gl/5"',
+    "",
+    "[entityInformation]",
+    'organizationIdentifier = "Juniper Lane Pottery"',
+    '"diya-gl:product" = "SelfEmployed"',
+    '"diya-gl:vatRegistered" = true',
+    "",
+    "[accounts.sales]",
+    ...accountsOf("sales"),
+    "",
+    "[accounts.purchases]",
+    ...accountsOf("purchases"),
+    "",
+  ].join("\n");
+  const linesJsonl = EXAMPLE_LINES.map((line) => `${JSON.stringify(line)}\n`).join("");
+  return {
+    holds:
+      "One whole valid DIYA-GL book to copy: a VAT registered sole trader's year with one sale and one purchase. Keep " +
+      "diya-gl:formatVersion as it is. A SelfEmployed book's sales and purchases go only to the accounts named here. Each " +
+      "amount includes the VAT in taxAmount.",
+    ...validBookTexts(bookToml, linesJsonl),
+  };
+}
+
+/** The DIYA-GL book format: its files, an example, the fields of each file, and the tables inside them, from the package's v5 schemas. */
+export function bookFormat(bookSchema, linesSchema, version, specificationMarkdown, example) {
   const sections = specificationSections(specificationMarkdown);
   const schemaOf = { "book.toml": bookSchema, "lines.jsonl": linesSchema };
   return {
@@ -350,6 +430,8 @@ export function bookFormat(bookSchema, linesSchema, version, specificationMarkdo
         holds: "the book's saved versions on a computer: versions.json and a folder of the two files for each version",
       },
     ],
+    // Before the fields, so that an assistant that reads the start of the answer alone has the example.
+    example,
     bookSections: fieldsOf(bookSchema),
     lineFields: fieldsOf(linesSchema),
     tables: TABLES.map(({ name, file, key, heading }) => {
@@ -428,6 +510,7 @@ export async function buildHelpIndex({ fetchPublished = false } = {}) {
       JSON.parse(readFileSync(join(SCHEMA_DIR, "diya-gl-lines-v5.schema.json"), "utf8")),
       version,
       specification,
+      exampleBook(),
     ),
     ct600: ct600BoxMap(readFileSync(CT600_PATH, "utf8")),
   };

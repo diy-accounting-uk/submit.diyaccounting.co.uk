@@ -75,28 +75,17 @@
     {
       "id": "sign-in",
       "chapter": "Sign in",
-      "still": true,
-      "fastForward": true,
+      "offCamera": true,
       "steps": [
         {
           "action": "click",
-          "target": "a.login-link",
-          "caption": "Sign in with the account you already use.",
-          "headline": "Sign in first",
-          "keyWord": "Sign"
+          "target": "a.login-link"
         },
         {
-          "action": "login",
-          "caption": "Your account keeps a whole year's filings in one place.",
-          "headline": "Confirm your identity",
-          "keyWord": "identity"
+          "action": "login"
         },
         {
           "action": "consent"
-        },
-        {
-          "action": "hold",
-          "ms": 400
         }
       ]
     },
@@ -333,8 +322,8 @@
           "until": "#selfEmploymentPeriodResults",
           "label": "Filing the quarter",
           "timeoutMs": 60000,
-          "caption": "HMRC accepts the quarterly update.",
-          "headline": "HMRC accepts it",
+          "caption": "The simulator accepts the quarterly update.",
+          "headline": "The simulator accepts it",
           "keyWord": "accepts",
           "instruction": "Read the result to check that HMRC accepted the quarterly update."
         },
@@ -442,8 +431,8 @@
           "action": "point",
           "scrollTo": "#periodDetails .customer-copy-section",
           "target": "#periodDetails .customer-copy-section",
-          "caption": "Below it, the income and expenses from your book, as HMRC holds them.",
-          "headline": "The totals HMRC holds",
+          "caption": "Below it, the income and expenses from your book, as the simulator holds them.",
+          "headline": "The totals on record",
           "keyWord": "totals",
           "dwellMs": 600,
           "instruction": "Check the income and expenses in the record against your book."

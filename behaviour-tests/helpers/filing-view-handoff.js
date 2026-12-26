@@ -19,7 +19,7 @@ const SAMPLE_FIELD = "diya-gl:sample";
 /**
  * What the fragment and the query of a filing link say.
  * @param {string} filingLink - the link in the _meta of prepare_vat_return's result, or its sealed link
- * @returns {{periodEnd: string, boxes: number[], bookId?: string, carried?: {bookId: string, product: string, book: object}}}
+ * @returns {{periodStart?: string, periodEnd: string, boxes: number[], bookId?: string, carried?: {bookId: string, product: string, book: object}}}
  */
 export function readFilingLink(filingLink) {
   const { searchParams, hash } = new URL(filingLink);
@@ -28,6 +28,7 @@ export function readFilingLink(filingLink) {
   const encoded = fragment.get("book");
   const carried = encoded ? JSON.parse(inflateRawSync(Buffer.from(encoded, "base64url")).toString("utf8")) : undefined;
   return {
+    periodStart: searchParams.get("from") ?? undefined,
     periodEnd: searchParams.get("to"),
     boxes: fragment.get("boxes").split(",").map(Number),
     bookId: fragment.get("bookId") ?? undefined,
@@ -44,10 +45,10 @@ export function readFilingLink(filingLink) {
  * @returns {Promise<{link: string, derived: object}>} derived: the return as the view works it out
  */
 export async function filingViewHandoff(submitOrigin, filingLink, opened) {
-  const { periodEnd, boxes, carried } = readFilingLink(filingLink);
+  const { periodStart, periodEnd, boxes, carried } = readFilingLink(filingLink);
   const { bookId, product, book: document } = opened ?? carried;
   const { book, lines } = await readBookSource(Buffer.from(JSON.stringify(document)), "book.diya-gl.json", { products: PRODUCTS });
-  const derived = await deriveVatReturn(book, lines, { periodEnd });
+  const derived = await deriveVatReturn(book, lines, { periodStart, periodEnd });
   const fromBook = boxes.map((_, index) => derived.boxes[`box${index + 1}`]);
   if (boxes.length !== 9 || String(boxes) !== String(fromBook))
     throw new Error(`The chat showed ${boxes} and the DIYA-GL book gives ${fromBook}`);

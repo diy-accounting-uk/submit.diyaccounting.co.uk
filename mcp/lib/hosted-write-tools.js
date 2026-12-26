@@ -23,8 +23,8 @@ import { PRODUCTS, productModule } from "@diy-accounting-uk/diya-gl/dist/app/lib
 import { BANK_STATEMENT_PRESETS, importStatement, xlsxStatementRows } from "@diy-accounting-uk/diya-gl/dist/app/lib/statement-import.js";
 
 import { reportOfBook } from "../../app/services/bookReport.js";
-import { declaresFlatRateScheme, withFlatRateScheme } from "../../app/services/vatFlatRate.js";
 import { requireDeclaredAccounts } from "./book-read-tools.js";
+import { assetAnswersOf, BOUGHT_ASSET_INPUTS, boughtAssetOf, withAsset, withRegisterInStep } from "./hosted-bought-asset.js";
 import { listBookMetadata, loadedBookSummary, newCloudBookId, putCloudZip, readCloudVersion, saveBook } from "./book-tools.js";
 import { publicBaseUrl } from "./handoff-tools.js";
 import { ADDS_OUTSIDE, CHANGES_OUTSIDE, CHANGES_OUTSIDE_UNDOABLE, READS, REMOVES_OUTSIDE } from "./tool-annotations.js";
@@ -130,11 +130,16 @@ function accountsNamedIn(value) {
   return Object.entries(value).flatMap(([key, inner]) => (ACCOUNT_FIELDS.has(key) ? [inner] : accountsNamedIn(inner)));
 }
 
-// Runs named edits in order on a book and its lines, each recorded in the book's history under the tool's name.
-function editsRun(start, edits, tool) {
+// Runs named edits in order on a book and its lines, each recorded in the book's history under the tool's name. An asset is
+// an entry for the fixed asset register, which goes on before the line that names it.
+function editsRun(start, edits, tool, asset) {
+  const by = { by: CONNECTOR_AUTHOR, via: CONNECTOR_VIA, tool };
+  const registered = asset
+    ? recordChange({ before: start, after: { book: withAsset(start.book, asset), lines: start.lines }, op: "registerFixedAsset", ...by })
+    : start;
   const { book, lines } = edits.reduce(
-    (held, { edit, params }) => runEdit(edit, held.book, held.lines, params, { by: CONNECTOR_AUTHOR, via: CONNECTOR_VIA, tool }),
-    start,
+    (held, { edit, params }) => withRegisterInStep(held, runEdit(edit, held.book, held.lines, params, by)),
+    registered,
   );
   return { book, lines, movedFigures: movedFigures(reportOfBook(start.book, start.lines), reportOfBook(book, lines)) };
 }
@@ -142,12 +147,12 @@ function editsRun(start, edits, tool) {
 // Applies named edits through the published library's runEdit, saves the result as the book's next
 // version under the tool's name, and answers the summary, the version and the figures that moved. further, when
 // given, takes the edited book and lines before the save, and refuses them or answers a further change of them, with the
-// figures that moved when the change moves any.
-export async function applyEdits(session, tool, edits, further) {
+// figures that moved when the change moves any. asset is editsRun's own.
+export async function applyEdits(session, tool, edits, further, asset) {
   const { bookId, clientId } = requireCloudBook(session);
   requireDeclaredAccounts(session.book, accountsNamedIn(edits));
   const start = { book: session.book, lines: session.lines };
-  const edited = edits.length > 0 ? editsRun(start, edits, tool) : { ...start, movedFigures: [] };
+  const edited = edits.length > 0 ? editsRun(start, edits, tool, asset) : { ...start, movedFigures: [] };
   const changed = further ? further(edited) : edited;
   const { book, lines } = changed;
   const candidate = candidateSession(session, book, lines);
@@ -256,22 +261,30 @@ function withPlainSide(line) {
   );
 }
 
-/** Adds one line, in the format's own field names, to a journal of the open book; further is applyEdits' own. */
-export async function addLine(session, { journal, edit, tool }, fields, further) {
-  const line = withPlainSide({ ...fields, sourceJournalID: journal });
+/**
+ * Adds one line, in the format's own field names, to a journal of the open book. A bought asset goes on the fixed asset
+ * register in the same change, and while the person's answers about it are missing the answer is the questions.
+ */
+export async function addLine(session, { journal, edit, tool }, fields) {
+  requireCloudBook(session);
+  const { line: given, answers } = assetAnswersOf(fields);
+  const line = withPlainSide({ ...given, sourceJournalID: journal });
+  const bought = boughtAssetOf(session.book, line, answers);
+  if (bought?.instruction) return bought;
   line.entryNumber ||= nextEntryNumber(session.lines);
-  const answer = await applyEdits(session, tool, [{ edit, params: { line } }], further);
-  return { entryNumber: line.entryNumber, ...answer };
+  if (bought) line[`${FORMAT_PREFIX}assetID`] = bought.asset.assetID;
+  const answer = await applyEdits(session, tool, [{ edit, params: { line } }], undefined, bought?.asset);
+  return { entryNumber: line.entryNumber, ...answer, ...bought };
 }
 
 // A tool that adds one line to a journal of the open book. A line the caller gives no entry number takes the
 // next free one, so change_line, remove_line and reverse_entry can find it; the answer names the number.
-function addLineTool({ journal, edit, tool, title, description, required = LINE_REQUIRED, leaveOut }) {
+function addLineTool({ journal, edit, tool, title, description, required = LINE_REQUIRED, leaveOut, further = {} }) {
   return {
     title,
     annotations: CHANGES_OUTSIDE_UNDOABLE,
     description: `${description} A line given no entryNumber takes the next free one, which the answer names.`,
-    inputSchema: lineInputSchema({ required, leaveOut }),
+    inputSchema: { ...lineInputSchema({ required, leaveOut }), ...further },
     handler: (session, fields = {}) => addLine(session, { journal, edit, tool }, lineOfInput(fields)),
   };
 }
@@ -425,8 +438,12 @@ const LINE_EDIT_TOOLS = {
     description:
       "Adds one purchases line (a bill, a receipt or an expense) to the open DIYA-GL book: the date, the amount, the " +
       "expense account from the book's chart and any VAT, supplier and reference. Use this when the person records a " +
-      `purchase or an expense. ${SAVED_AS_NEXT_VERSION}`,
+      `purchase or an expense. ${SAVED_AS_NEXT_VERSION} An asset that the business keeps, such as a car or a machine, goes on ` +
+      "the account fixed-asset-purchases: ask what it is and give assetBought, carOver50gPerKm for a car and " +
+      "privateUsePercent, because a car claims only a part of its cost a year. Without them the tool saves nothing and " +
+      "answers with the questions for the person.",
     leaveOut: PAYROLL_FIELDS,
+    further: BOUGHT_ASSET_INPUTS,
   }),
   add_bank_line: addLineTool({
     journal: "bank",
@@ -721,10 +738,8 @@ export async function newBook(session, { product, businessName, yearEnd, vatRegi
 async function rollForward(session) {
   const { bookId: priorBookId, clientId } = requireCloudBook(session);
   const rolled = await DIYA_GL_TOOLS.roll_forward.handler({ book: null, lines: null }, { book: session.book, lines: session.lines });
-  // The library's next year has the tax tables of its own year and drops what the book says of the VAT scheme.
-  const book = declaresFlatRateScheme(session.book) ? withFlatRateScheme(rolled.book) : rolled.book;
   return {
-    ...(await saveNewBook(session, book, rolled.lines, { clientId, change: { tool: "roll_forward" } })),
+    ...(await saveNewBook(session, rolled.book, rolled.lines, { clientId, change: { tool: "roll_forward" } })),
     priorBookId,
     failedRollChecks: rolled.rollChecks.filter((check) => check.result !== "pass"),
   };

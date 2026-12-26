@@ -153,6 +153,7 @@ describe("overlay-runtime.js", () => {
       }
     };
     globalThis.window = { innerWidth: 1920, innerHeight: 1080, devicePixelRatio: 1, addEventListener() {} };
+    globalThis.window.top = globalThis.window;
     globalThis.performance = { now: () => 0 };
     globalThis.requestAnimationFrame = () => 0;
     globalThis.cancelAnimationFrame = () => {};
@@ -383,6 +384,25 @@ describe("overlay-runtime.js", () => {
     const sheet = globalThis.document.head.children.find((node) => node.id === "__svc-suppress");
     expect(sheet.textContent).toContain("#syntheticIndicator{display:none !important}");
     expect(sheet.textContent).toContain('.main-nav a[data-activity="practice"]{display:none !important}');
+  });
+
+  test("a frame inside the page draws no pointer of its own, and still hides the configured selectors", () => {
+    globalThis.window.top = { innerWidth: 1920 };
+    globalThis.window.__svcConfig = { suppress: ["#syntheticIndicator"] };
+    expect(loadRuntime()).toBeUndefined();
+    scheduledCallbacks.forEach((fn) => fn());
+    expect(globalThis.document.documentElement.children.some((node) => node.id === "svc-overlay")).toBe(false);
+    expect(globalThis.document.head.children.some((node) => node.id === "__svc-suppress")).toBe(true);
+  });
+
+  test("the page itself draws the overlay once it is parsed, with the configured place of the chapter label", () => {
+    globalThis.window.__svcConfig = { chapterPosition: "top-center" };
+    loadRuntime();
+    scheduledCallbacks.forEach((fn) => fn());
+    const overlays = globalThis.document.documentElement.children.filter((node) => node.id === "svc-overlay");
+    expect(overlays).toHaveLength(1);
+    const label = overlays[0].children.find((node) => "data-svc-chapter" in node.attributes);
+    expect(label.style.left).toBe("50%");
   });
 
   test("a document with no configuration gets no suppress sheet", () => {

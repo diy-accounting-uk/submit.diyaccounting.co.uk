@@ -151,13 +151,12 @@ function textOrDash(value) {
   return value === undefined || value === null || value === "" ? "-" : String(value);
 }
 
-function slugLabel(slug) {
-  const words = String(slug).replace(/-/g, " ");
-  return words.charAt(0).toUpperCase() + words.slice(1);
+function officerRoleText(role) {
+  return role ? window.companiesHouseLabels.officerRoleLabel(role) : "-";
 }
 
-function slugOrDash(slug) {
-  return slug === undefined || slug === null || slug === "" ? "-" : slugLabel(slug);
+function naturesOfControlText(psc) {
+  return textOrDash((psc.naturesOfControl || []).map(window.companiesHouseLabels.natureOfControlLabel).join(", "));
 }
 
 function officerDisplayName(officer) {
@@ -179,7 +178,7 @@ function renderPublicOfficers(officers) {
       .map((officer) =>
         tableRow(
           officerDisplayName(officer),
-          slugOrDash(officer.officerRole),
+          officerRoleText(officer.officerRole),
           textOrDash(window.companiesHouseLabels.formatCompanyDate(officer.appointedOn)),
           officer.identityVerificationDetails
             ? window.siteText("ch.cs.verified", "Verified")
@@ -197,7 +196,7 @@ function renderPublicPscs(pscs) {
       .map((psc) =>
         tableRow(
           textOrDash(psc.name),
-          textOrDash((psc.naturesOfControl || []).map(slugLabel).join(", ")),
+          naturesOfControlText(psc),
           textOrDash(window.companiesHouseLabels.formatCompanyDate(psc.notifiedOn)),
         ),
       ),
@@ -208,6 +207,10 @@ function renderPublicPscs(pscs) {
 // the day it is filed, and the fee is keyed by that date, so a filing finished on a later day keeps
 // the date that was paid for.
 let paidStatement = null;
+
+function isFeePaidFor({ companyNumber, reviewDate }) {
+  return paidStatement?.companyNumber === companyNumber && paidStatement.reviewDate === reviewDate;
+}
 
 // The date this company's statement is made up to: the date its fee was paid for, while that is not
 // after today, or else the register's next date, or today when that is still to come.
@@ -221,7 +224,6 @@ function statementDateToFile(profile) {
 
 async function handleCompanySubmit(event) {
   event.preventDefault();
-  paidStatement = null;
   if (!window.formErrors.requireFields(["companyNumber"])) return;
   const companyNumber = window.normaliseCompanyNumber(document.getElementById("companyNumber").value);
   await lookUpCompany(companyNumber);
@@ -630,7 +632,9 @@ async function handleAuthSubmit(event) {
     renderDirectorRows(currentDirectorOfficers);
 
     const feePaid = filingData.paymentPeriodPaid === true;
-    document.getElementById("feeMessage").textContent = feeMessageText(feePaid);
+    const submitFeePaid = !feePaid && !ownPresenter && isFeePaidFor({ companyNumber: company.companyNumber, reviewDate: madeUpDate });
+    const { feePaidText } = await feeGate;
+    document.getElementById("feeMessage").textContent = submitFeePaid ? feePaidText() : feeMessageText(feePaid);
 
     showView("reviewView");
   } catch (error) {
@@ -926,20 +930,26 @@ async function handleReviewFormSubmit(event) {
     // answer at the time the register data was read - the 402 handled in handleSubmitFiling
     // is the actual gate, re-checked fresh at submit time.
     const feeDue = filingData?.paymentPeriodPaid !== true;
-    const submitFee = feeDue && !ownPresenter;
+    const submitFeePaid = feeDue && !ownPresenter && isFeePaidFor(payload);
+    const submitFee = feeDue && !ownPresenter && !submitFeePaid;
     const fee = submitFee ? await confirmationStatementFee() : "";
     const previewFeeMessage = document.getElementById("previewFeeMessage");
-    previewFeeMessage.style.display = feeDue ? "block" : "none";
-    previewFeeMessage.textContent = submitFee
-      ? window.siteText("ch.cs.fee-charged", "{fee} will be charged before this is submitted to Companies House.", { fee })
-      : feeMessageText(!feeDue);
+    previewFeeMessage.style.display = "block";
+    const { feePaidText } = await feeGate;
+    if (submitFeePaid) previewFeeMessage.textContent = feePaidText();
+    else {
+      previewFeeMessage.textContent = submitFee
+        ? window.siteText("ch.cs.fee-charged", "{fee} will be charged before this is submitted to Companies House.", { fee })
+        : feeMessageText(!feeDue);
+    }
     document.getElementById("submitFilingBtn").textContent = submitFee
       ? window.siteText("ch.cs.pay-and-submit", "Pay and submit")
       : window.siteText("ch.cs.submit", "Submit to Companies House");
-    document.getElementById("submitFilingBtn").style.display = "";
+    for (const id of ["previewIntro", "submitFilingBtn"]) document.getElementById(id).style.display = "";
     delete previewFeeMessage.dataset.fee;
     if (submitFee) await offerFeeIfAllowed(payload, fee);
 
+    document.getElementById("heldFiling").hidden = true;
     showView("previewView");
   } catch (error) {
     console.error("Failed to render the confirmation statement preview:", error);
@@ -959,11 +969,19 @@ async function offerFeeIfAllowed(payload, fee) {
   const previewFeeMessage = document.getElementById("previewFeeMessage");
   const submitButton = document.getElementById("submitFilingBtn");
   submitButton.style.display = "none";
-  const { checkFeeAllowed, feeNotOfferedNodes } = await feeGate;
+  const { checkFeeAllowed, feeNotOfferedNodes, feePaidText } = await feeGate;
   const allowed = await checkFeeAllowed({
     activityId: CONFIRMATION_STATEMENT_ACTIVITY_ID,
     subjectKey: `${payload.companyNumber}:${payload.reviewDate}`,
   });
+  if (allowed.alreadyPaid) {
+    paidStatement = { companyNumber: payload.companyNumber, reviewDate: payload.reviewDate };
+    previewFeeMessage.textContent = feePaidText();
+    delete previewFeeMessage.dataset.fee;
+    submitButton.textContent = window.siteText("ch.cs.submit", "Submit to Companies House");
+    submitButton.style.display = "";
+    return;
+  }
   if (allowed.allowed) {
     previewFeeMessage.textContent = window.siteText(
       "ch.cs.fee-charged",
@@ -1299,6 +1317,20 @@ async function handlePscVerificationSubmit(index, matches) {
       );
       return;
     }
+    const heldFiling = await import("../lib/companies-house-held-filing.js");
+    if (heldFiling.isFilingInProgress(error)) {
+      const held = await heldFiling.askAboutHeldFiling(error, (submissionNumber) =>
+        window.pollPscVerificationStatement(submissionNumber, ownPresenterHeaders()),
+      );
+      window.endStage();
+      // The box is its own element: the row keeps its class and its space, and the next answer has no colour of this one.
+      const box = document.createElement("div");
+      resultContainer.replaceChildren(box);
+      heldFiling.showHeldFiling(box, held, error, () => handlePscVerificationSubmit(index, matches));
+      // A press while the earlier statement is pending asks for its result again; once it is accepted there is nothing to send.
+      submitButton.disabled = heldFiling.isHeldFilingAccepted(held);
+      return;
+    }
     submitButton.disabled = false;
     console.error("PSC verification statement filing failed:", error);
     resultContainer.replaceChildren(
@@ -1423,7 +1455,7 @@ async function checkOutcome(submission, headers, payload) {
 function confirmedOfficers() {
   return currentOfficers.map((officer) => ({
     name: textOrDash(officerDisplayName(officer)),
-    role: slugOrDash(officer.officerRole),
+    role: officerRoleText(officer.officerRole),
     verification: officer.identityVerificationDetails
       ? window.siteText("ch.cs.identity-verified", "Identity verified")
       : window.siteText("ch.cs.identity-not-verified", "Identity not verified"),
@@ -1433,7 +1465,7 @@ function confirmedOfficers() {
 function confirmedPscs() {
   return currentPscs.map((psc) => ({
     name: textOrDash(psc.name),
-    control: textOrDash((psc.naturesOfControl || []).map(slugLabel).join(", ")),
+    control: naturesOfControlText(psc),
     notifiedOn: textOrDash(window.companiesHouseLabels.formatCompanyDate(psc.notifiedOn)),
   }));
 }
@@ -1482,6 +1514,8 @@ async function handleSubmitFiling() {
       ...govTestScenarioHeaders,
       ...languageHeaders(),
     });
+    // The paid fee is used once Companies House takes the statement.
+    paidStatement = null;
     showSubmissionProgress(...window.companiesHouseGatewayPoll.acknowledgedSentence(submission));
     showView("resultView");
 
@@ -1492,10 +1526,16 @@ async function handleSubmitFiling() {
     // Checkout instead of showing an error - this is the live gate, independent of
     // filingData.paymentPeriodPaid, which can be stale by the time the customer submits.
     // A payment that came back (a 402 naming why it was refunded, or the 403 of a held account)
-    // says so, and offers no new checkout.
-    const { isFeeRefusal, refundedText } = await feeGate;
+    // says so, and offers no new checkout. Nor does a payment that the page knows of and Submit has
+    // not recorded: a new checkout would take the fee twice.
+    const { isFeeRefusal, refundedText, paymentNotRecordedText } = await feeGate;
     if ((error.status === 402 || error.status === 403) && isFeeRefusal(error.body?.code)) {
+      paidStatement = null;
       showStatus(refundedText(error.body), "error");
+      return;
+    }
+    if (error.status === 402 && payload && isFeePaidFor(payload)) {
+      showStatus(paymentNotRecordedText(), "error");
       return;
     }
     if (error.status === 402 && payload) {
@@ -1511,9 +1551,10 @@ async function handleSubmitFiling() {
         window.pollConfirmationStatement(submissionNumber, { ...govTestScenarioHeaders, ...ownPresenterHeaders() }),
       );
       hideStatus();
-      heldFiling.showHeldFiling(document.getElementById("heldFiling"), held, error, () =>
-        document.getElementById("submitFilingBtn").click(),
-      );
+      heldFiling.showHeldFilingByButton(document.getElementById("heldFiling"), held, error, document.getElementById("submitFilingBtn"));
+      if (heldFiling.isHeldFilingAccepted(held)) {
+        for (const id of ["previewIntro", "previewFeeMessage"]) document.getElementById(id).style.display = "none";
+      }
       return;
     }
     console.error("Companies House confirmation statement filing failed:", error);

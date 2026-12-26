@@ -3,7 +3,7 @@
 
 // app/http-simulator/fixtures/register.js
 // The simulator's register: fictitious companies that read as real businesses, on company numbers
-// Companies House does not issue (00000001 to 00000010, SC000001, NI000001; 00000011 is the number
+// Companies House does not issue (00000001 to 00000010, 00000013, SC000001, NI000001; 00000011 is the number
 // the register does not hold). Each has its officers, its persons with significant control, an
 // address in a real town on a plain street, an email at test.diyaccounting.co.uk and a statement of
 // capital. A company with a lastAccountsType has filed the accounts of the year before the next;
@@ -305,6 +305,27 @@ const COMPANIES = [
     email: email("marcus", "tennant"),
     officers: [director(PEOPLE.eleanorBramwell, "2017-11-08"), director(PEOPLE.marcusTennant, "2017-11-08")],
     pscs: [individualPsc(PEOPLE.eleanorBramwell, MINORITY, "2017-11-08"), individualPsc(PEOPLE.marcusTennant, MINORITY, "2017-11-08")],
+    capital: ordinary(2),
+  },
+  {
+    number: "00000013",
+    name: "WHARF LANE HAMPERS LIMITED",
+    status: "active",
+    jurisdiction: "england-wales",
+    incorporatedOn: "2023-06-12",
+    address: {
+      premises: "8",
+      street: "Wharf Lane",
+      locality: "Gloucester",
+      postalCode: "GL1 2EH",
+      country: "England",
+      countryCode: "GB-ENG",
+    },
+    sicCodes: ["47290"],
+    lastAccountsType: null,
+    email: email("priya", "haldane"),
+    officers: [director(PEOPLE.priyaHaldane, "2023-06-12"), director(PEOPLE.owenPrys, "2023-06-12")],
+    pscs: [individualPsc(PEOPLE.priyaHaldane, MINORITY, "2023-06-12"), individualPsc(PEOPLE.owenPrys, MINORITY, "2023-06-12")],
     capital: ordinary(2),
   },
   {

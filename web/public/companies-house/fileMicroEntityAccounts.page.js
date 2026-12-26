@@ -453,6 +453,8 @@ async function handleAccountsFormSubmit(event) {
     const preview = await window.renderMicroEntityAccounts(accounts);
     document.getElementById("previewIxbrl").textContent = preview.ixbrl;
     window.accountsFormSections.showInFrame(document.getElementById("previewRendered"), preview.ixbrl);
+    document.getElementById("heldFiling").hidden = true;
+    for (const id of ["previewIntro", "submissionCost", "submitFilingBtn"]) document.getElementById(id).style.display = "";
     showView("previewView");
     document.getElementById("previewView").scrollIntoView();
   } catch (error) {
@@ -696,9 +698,10 @@ async function handleSubmitFiling() {
         window.pollMicroEntityAccounts(submissionNumber, { ...govTestScenarioHeaders, ...presenterHeaders }),
       );
       hideStatus();
-      heldFiling.showHeldFiling(document.getElementById("heldFiling"), held, error, () =>
-        document.getElementById("submitFilingBtn").click(),
-      );
+      heldFiling.showHeldFilingByButton(document.getElementById("heldFiling"), held, error, document.getElementById("submitFilingBtn"));
+      if (heldFiling.isHeldFilingAccepted(held)) {
+        for (const id of ["previewIntro", "submissionCost"]) document.getElementById(id).style.display = "none";
+      }
       hideLoading();
       return;
     }

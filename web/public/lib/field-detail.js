@@ -5,7 +5,7 @@
 // What a form field says about itself: its label led by its reference ("Box 155", "Balance sheet
 // item C"), its note with a link to the source of its term, and the "In DIY Accounting's
 // spreadsheets" disclosure, which names the workbook cells that hold the figure and shows a picture
-// of each. The fields come from ct600-fields.js, where each carries its register entry.
+// of each. The fields come from ct600-fields.js and company-accounts-fields.js, where each carries its register entry.
 
 import { boxRow, guideUrl } from "./ct600-fields.js";
 import { namedCells, sourceImageUrl } from "./ct600-source-cells.js";
@@ -44,8 +44,12 @@ const REFERENCE_PATTERNS = [
   [/^Declaration$/, () => siteText("field.reference-declaration", "Declaration")],
   [/^SA106 box (\d+(?:\.\d)?)$/, ([, box]) => siteText("field.reference-sa106-box", "SA106 box {box}", { box })],
   [/^SA106 column ([A-F])$/, ([, column]) => siteText("field.reference-sa106-column", "SA106 column {column}", { column })],
-  [/\b[Bb]oxes (\d+ (?:and|or) \d+)/, ([, boxes]) => siteText("field.reference-boxes", "Boxes {boxes}", { boxes })],
-  [/\b[Bb]ox (\d+ or \d+|\d+\.\d+|\d+)/, ([, box]) => siteText("field.reference-box", "Box {box}", { box })],
+  [
+    /\b[Bb]oxes (\d+) and (\d+)/,
+    ([, first, second]) => siteText("field.reference-boxes-and", "Boxes {first} and {second}", { first, second }),
+  ],
+  [/\b[Bb]ox (\d+) or (\d+)/, ([, first, second]) => siteText("field.reference-box-or", "Box {first} or {second}", { first, second })],
+  [/\b[Bb]ox (\d+\.\d+|\d+)/, ([, box]) => siteText("field.reference-box", "Box {box}", { box })],
 ];
 
 /** The reference that leads a field's label: its box, or the item, section or page the register names. */
@@ -215,6 +219,17 @@ function sourceRowsOf(source) {
   ].filter(Boolean);
 }
 
+// A note as text, with each phrase that its English original quotes in the same words marked as English: a Welsh note
+// quotes the spreadsheet's labels as the spreadsheet gives them, and its own terms in Welsh.
+function noteText(note) {
+  const english = globalThis.siteTextEnglish?.(note);
+  if (!english) return [note];
+  return note
+    .split(/(“[^“”]*”)/)
+    .map((part) => (part.startsWith("“") && english.includes(part) ? create("span", { lang: "en" }, part.slice(1, -1)) : part))
+    .flatMap((part) => (typeof part === "string" ? [part] : ["“", part, "”"]));
+}
+
 /**
  * The closed "In DIY Accounting's spreadsheets" disclosure: the file, the sheet and the cells for
  * each year, the sum when there is one, the workbook's label, the difference note and a picture of
@@ -258,7 +273,7 @@ export function sourceDisclosure(field, { id = field.id, rows } = {}) {
     );
   }
   details.append(list);
-  if (source.differenceNote) details.append(create("p", { class: "field-source__note" }, source.differenceNote));
+  if (source.differenceNote) details.append(create("p", { class: "field-source__note" }, ...noteText(source.differenceNote)));
   const pictured = new Set();
   for (const cell of all) {
     const path = sourceImagePath(cell);

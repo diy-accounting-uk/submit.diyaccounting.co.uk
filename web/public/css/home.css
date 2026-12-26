@@ -54,8 +54,9 @@
   margin: var(--space-1) 0 0;
 }
 
-.activity-note--warn {
-  color: var(--c-warn);
+.activity-note a {
+  display: inline-block;
+  min-height: 24px;
 }
 
 .activity-message--error {
@@ -106,6 +107,11 @@
 .proof-note > :last-child,
 .proof-note blockquote > :last-child {
   margin-bottom: 0;
+}
+
+/* The Welsh services follow the cards, set apart as a new part of the page. */
+.welsh-offer {
+  margin-top: var(--space-5);
 }
 
 .proof-stars {

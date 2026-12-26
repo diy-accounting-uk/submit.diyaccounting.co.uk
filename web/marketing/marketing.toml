@@ -1231,6 +1231,11 @@ The month's total changes as you type. Free to download: {link}"""
     alt = "Step 6 of 6, read your profit: Net Profit/Loss of 300 in C24 of the Profit & Loss Acc tab"
     source = "the slide set POST_HOWTO_SPREADSHEETS of 2026-12-21 (private strategy/marketing), frames of the recording short-spreadsheets"
 
+    [[sections.sets.screenshots]]
+    file = "screens/spreadsheets-how-to-sale/7-the-workbook-in-excel.png"
+    alt = "The same workbook open in Microsoft Excel: sales of 500, cost of sales of 200 and Net Profit/Loss of 300 on the Profit & Loss Acc tab"
+    source = "Microsoft Excel for Mac, the Basic Sole Trader workbook for the year to 5 April 2027 with the figures of the six steps, 2026-12-26"
+
   [[sections.sets]]
   id = "spreadsheets-all"
   product = ""

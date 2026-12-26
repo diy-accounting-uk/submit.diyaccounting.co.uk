@@ -62,6 +62,7 @@ async function fetchReceipts() {
   const { accountingPeriodDates, longDateText } = await import("../../lib/long-period.js");
   ({ savedBookAddress } = await import("../../lib/diya-gl-site.js"));
   ({ receiptKindTitle, receiptDetail, receiptPeriodText, compareReceiptRows } = await import("../../lib/receipt-kind.js"));
+  ({ companyTaxErrorLine } = await import("../../lib/company-tax-error-line.js"));
   receiptDateText = longDateText;
   describeLongPeriodReturn = (longPeriod) => {
     const periods = accountingPeriodDates(longPeriod.periodOfAccountStart, longPeriod.periodOfAccountEnd)?.periods;
@@ -99,6 +100,7 @@ async function fetchReceipts() {
     }),
     ...filingsInProgress.map((filing) => ({
       timestamp: filing.submittedAt,
+      periodEnd: filing.periodEnd,
       kindTitle: FILING_IN_PROGRESS_TITLES[filing.kind],
       entries: [filingInProgressEntry(filing)],
       inProgress: filing,
@@ -171,6 +173,14 @@ function filingStatusHref(filing) {
   return `../../companies-house/filings.html?${query}`;
 }
 
+// The tag of a status parts it from the reference on screen; the comma parts them for a screen reader.
+function unseenComma() {
+  const comma = document.createElement("span");
+  comma.className = "visually-hidden";
+  comma.textContent = ",";
+  return comma;
+}
+
 function filingInProgressEntry(filing) {
   const entry = document.createElement("div");
   entry.className = "receipt-entry filing-in-progress";
@@ -190,12 +200,14 @@ function filingInProgressEntry(filing) {
   link.className = "submission-number";
   link.href = filingStatusHref(filing);
   link.textContent = siteText("receipts.submission-number", "submission number {number}", { number: filing.submissionNumber });
-  entry.append(title, status, ", ", link);
+  entry.append(title, status, unseenComma(), " ", link);
   if (filing.status === "rejected" && filing.rejections?.length) {
     const reasons = document.createElement("ul");
     for (const rejection of filing.rejections) {
       const reason = document.createElement("li");
       reason.textContent = window.companiesHouseRejections.rejectionDescription(rejection);
+      // Our own sentence for a filing that never arrived follows the reader's language.
+      if (!window.companiesHouseRejections.notReceived([rejection])) reason.lang = "en";
       reasons.appendChild(reason);
     }
     entry.appendChild(reasons);
@@ -231,15 +243,11 @@ function ctReturnInProgressEntry(ctReturn) {
   link.className = "submission-number";
   link.href = ctReturnStatusHref(ctReturn);
   link.textContent = siteText("receipts.correlation-id", "correlation ID {id}", { id: ctReturn.correlationId });
-  entry.append(title, status, ", ", link);
+  entry.append(title, status, unseenComma(), " ", link);
   const errors = [...(ctReturn.errors ?? []), ...(ctReturn.businessErrors ?? [])];
   if (ctReturn.status === "rejected" && errors.length) {
     const reasons = document.createElement("ul");
-    for (const { number, text } of errors) {
-      const reason = document.createElement("li");
-      reason.textContent = siteText("ch.ct.error-line", "Error {number}: {text}", { number, text });
-      reasons.appendChild(reason);
-    }
+    reasons.append(...errors.map(companyTaxErrorLine));
     entry.appendChild(reasons);
   }
   return entry;
@@ -277,13 +285,14 @@ function groupByJointFiling(items) {
   return groups;
 }
 
-// Loaded with the list, from lib/receipt-kind.js and lib/long-period.js.
+// Loaded with the list, from lib/receipt-kind.js, lib/long-period.js and lib/company-tax-error-line.js.
 let receiptKindTitle;
 let receiptDetail;
 let receiptPeriodText;
 let compareReceiptRows;
 let receiptDateText;
 let savedBookAddress;
+let companyTaxErrorLine;
 
 function receiptEntry(it, inJointFiling) {
   const entry = document.createElement("div");
@@ -331,7 +340,7 @@ function receiptEntry(it, inJointFiling) {
     const detail = document.createElement("span");
     detail.className = "receipt-detail";
     detail.textContent = detailText;
-    entry.appendChild(detail);
+    entry.append(" ", detail);
   }
   return entry;
 }

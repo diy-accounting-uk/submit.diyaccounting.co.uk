@@ -182,3 +182,113 @@ test("a form page settles a rejected earlier filing through its status call, the
   await expect(result).toContainText(/Companies House submission number\s*00001B/);
   expect(await page.evaluate(() => window.filingsSent)).toBe(2);
 });
+
+const INTRO = {
+  "": "Nothing has been submitted to Companies House yet.",
+  "cy/": "Nid oes dim wedi’i gyflwyno i Dŷ’r Cwmnïau eto.",
+};
+
+// Opens an accounts page on its preview, with a payload, a renderer and a refused filing that name an earlier one.
+async function openAccountsPreview(page, pagePath) {
+  await openPage(page, pagePath);
+  await page.evaluate((refusal) => {
+    for (const check of ["formProblem", "notesProblem", "capitalAndReservesProblem", "emptyPriorYearWarning"]) window[check] = () => null;
+    window.readYear = () => ({ capitalAndReserves: 0 });
+    window.netAssetsOf = () => 0;
+    window.formErrors = {
+      ...window.formErrors,
+      requireFormFields: () => true,
+      reportMoneyProblems: () => false,
+      requireChecked: () => true,
+    };
+    window.accountsFormSections = { ...window.accountsFormSections, requireCommitments: () => true, requireGoingConcern: () => true };
+    window.buildAccountsPayload = () => ({ companyNumber: "00000001", companyName: "HARBOUR LANE JOINERY LIMITED" });
+    window.renderMicroEntityAccounts = () => Promise.resolve({ ixbrl: "<html><body>The accounts</body></html>" });
+    document.getElementById("periodEnd").value = "2026-03-31";
+    document.getElementById("directorDateApproved").value = "2026-06-30";
+    window.previewAgain = () => {
+      // eslint-disable-next-line no-undef -- the page's own preview, which the form's submit calls
+      return handleAccountsFormSubmit({ preventDefault() {}, currentTarget: document.getElementById("accountsForm") });
+    };
+    window.submitMicroEntityAccounts = () => Promise.reject(Object.assign(new Error(refusal.body.message), refusal));
+    window.earlierStatus = "PENDING";
+    window.pollMicroEntityAccounts = (submissionNumber) =>
+      Promise.resolve({ submissionNumber, statusCode: window.earlierStatus, rejections: [] });
+  }, HELD_REFUSAL);
+  await page.evaluate(() => window.previewAgain());
+  await expect(page.locator("#previewView")).toBeVisible();
+  await page.locator("#companyAuthCode").fill("ABC123");
+}
+
+for (const pageName of ["fileMicroEntityAccounts", "fileSmallCompanyAccounts"]) {
+  for (const [prefix, intro] of Object.entries(INTRO)) {
+    test(`${prefix}${pageName}: once the earlier accounts are accepted, the preview does not say that nothing was submitted`, async ({
+      page,
+    }) => {
+      await openAccountsPreview(page, `${prefix}companies-house/${pageName}.html`);
+      const preview = page.locator("#previewView");
+      const held = page.locator("#heldFiling");
+      await expect(preview).toContainText(intro);
+
+      await page.locator("#submitFilingBtn").click();
+      await expect(held).toContainText("00001A");
+      await expect(preview).toContainText(intro);
+
+      await page.evaluate(() => (window.earlierStatus = "ACCEPT"));
+      await page.locator("#submitFilingBtn").click();
+      await expect(held).toHaveClass(/outcome--ok/);
+      expect(await preview.innerText()).not.toContain(intro);
+      await expect(page.locator("#submissionCost")).toBeHidden();
+      await expect(page.locator("#submitFilingBtn")).toBeHidden();
+
+      await page.locator("#backToFormBtn").click();
+      await page.evaluate(() => window.previewAgain());
+      await expect(preview).toContainText(intro);
+      await expect(page.locator("#previewIntro")).toBeVisible();
+      expect(await page.locator("#submissionCost").evaluate((cost) => cost.style.display)).toBe("");
+      await expect(held).toBeHidden();
+    });
+  }
+}
+
+for (const pageName of ["fileMicroEntityAccounts", "fileSmallCompanyAccounts", "fileCompanyTaxReturn"]) {
+  test(`${pageName}: the result of an earlier filing stands clear of what is above and below it`, async ({ page }) => {
+    await openPage(page, `companies-house/${pageName}.html`);
+    const [above, below] = await page.evaluate(() => {
+      const held = document.getElementById("heldFiling");
+      for (let element = held.parentElement; element.tagName !== "MAIN"; element = element.parentElement) {
+        element.hidden = false;
+        element.style.display = "block";
+      }
+      held.hidden = false;
+      held.className = "outcome";
+      held.textContent = "Your earlier filing is still with Companies House.";
+      const isShown = (element) => element.getBoundingClientRect().height > 0;
+      let before = held.previousElementSibling;
+      while (!isShown(before)) before = before.previousElementSibling;
+      let after = held.nextElementSibling;
+      while (!isShown(after)) after = after.nextElementSibling;
+      const box = held.getBoundingClientRect();
+      return [box.top - before.getBoundingClientRect().bottom, after.getBoundingClientRect().top - box.bottom];
+    });
+    expect(above).toBeGreaterThanOrEqual(12);
+    expect(below).toBeGreaterThanOrEqual(12);
+  });
+}
+
+for (const pageName of ["fileMicroEntityAccounts", "fileSmallCompanyAccounts"]) {
+  test(`${pageName}: after a rejected earlier filing the preview has one button that files`, async ({ page }) => {
+    await openAccountsPreview(page, `companies-house/${pageName}.html`);
+    const own = page.locator("#submitFilingBtn");
+    await page.evaluate(() => (window.earlierStatus = "REJECT"));
+    await own.click();
+    await expect(page.locator("#refileBtn")).toBeVisible();
+    await expect(own).toBeHidden();
+
+    await page.evaluate(() => (window.earlierStatus = "PENDING"));
+    await page.locator("#refileBtn").click();
+    await expect(page.locator("#heldFiling")).toContainText("is still with Companies House");
+    await expect(page.locator("#refileBtn")).toHaveCount(0);
+    await expect(own).toBeVisible();
+  });
+}

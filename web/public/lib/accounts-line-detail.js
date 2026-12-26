@@ -5,7 +5,7 @@
 // The micro-entity and small company accounts pages' lines with what the CT600's accounts section
 // shows for the same lines: the statutory label led by its format item, the note with its link to
 // the Regulations, and the "In DIY Accounting's spreadsheets" disclosure. A line the CT600 also has
-// takes its register entry from ct600-fields.js; the lines and their entries are in
+// takes its register entry from company-accounts-fields.js; the lines and their entries are in
 // accounts-page-lines.js. A row shows the note and the disclosure once, on this year's figure.
 
 import { labelWithReference, noteOf, sourceDisclosure } from "./field-detail.js";

@@ -167,11 +167,68 @@ describe("the boxes that the package's computation answers", () => {
 describe("the answers that a book does not hold", () => {
   test("associated companies and losses of earlier years change the charge of the return and of the accounts alike", async () => {
     const { book, lines } = loadDiyaGlData(EXAMPLES[1][0]);
-    const { results, companyTax } = await companyBookResults(book, lines, { associatedCompanies: 1, lossesBroughtForward: 4000 });
+    const { results, companyTax } = await companyBookResults(book, lines, { associatedCompanies: [1], lossesBroughtForward: 4000 });
     const figures = { ...ct600FiguresFromResults(results, { profitAndLoss: {} }, companyTax), ...COMPANY, associatedCompanies: 1 };
     expect(figures.lossesBroughtForward).toBe(4000);
     expect(validateCt600Figures(figures, { taxDataByYear: ltdTaxDataForPeriodEnd(figures.periodEnd) })).toEqual([]);
     expect(figures.profitAndLoss.current.tax).toBe(Math.round(companyTax.tax));
     expect(companyTax.tax).toBe(32049.17);
+  });
+
+  const line = (entryNumber, sourceJournalID, accountMainID, amount, more = {}) => ({
+    ...{
+      entryNumber,
+      sourceJournalID,
+      postingDate: "2025-05-01",
+      accountMainID,
+      amount,
+      documentType: "invoice",
+      detailComment: "Example",
+    },
+    ...more,
+  });
+  const interest = (amount) =>
+    line("B-1", "bank", "current-account", amount, {
+      ...{ "debitCreditCode": "D", "documentType": "bank-statement", "diya-gl:bankCode": "K", "diya-gl:bankAccountID": "current-account" },
+    });
+  const eighteenMonths = () => {
+    const book = buildNewBook({ product: "ltd", businessName: COMPANY.companyName, yearEnd: "2026-06-30" });
+    book.documentInfo.periodCoveredStart = "2025-01-01";
+    return book;
+  };
+  const returnsOf = (figures, ofEachPeriod) => {
+    const accountingPeriods = figures.accountingPeriods.map((period, index) => ({ ...period, ...ofEachPeriod[index] }));
+    const taxData = { ...ltdTaxDataForPeriodEnd("2025-12-31"), ...ltdTaxDataForPeriodEnd("2026-06-30") };
+    return deriveLongPeriodReturns({ ...figures, ...COMPANY, accountingPeriods }, taxData, { today: "2026-12-24" });
+  };
+
+  test("another number of associated companies in each of two periods gives the tax of the two returns", async () => {
+    const { results, companyTax } = await companyBookResults(eighteenMonths(), [line("S-1", "sales", "sales-product-a", 109200)], {
+      associatedCompanies: [2, 1],
+    });
+    const figures = ct600FiguresFromResults(results, { profitAndLoss: {} }, companyTax);
+    const returns = returnsOf(figures, [{ associatedCompanies: 2 }, { associatedCompanies: 1 }]);
+    expect(returns.map(({ boxes }) => boxes[440])).toEqual([18095, 8663.21]);
+    expect(companyTax.tax).toBe(26758.21);
+    expect(figures.profitAndLoss.current.tax).toBe(26758);
+  });
+
+  test("a claim for a part of the loss of the first of two periods gives the tax of the two returns", async () => {
+    // £9,000 of loss and £3,600 of interest in 546 days.
+    const lines = [line("S-1", "sales", "sales-product-a", 1000), line("P-1", "purchases", "advertising", 10000), interest(3600)];
+    const taxWith = async (claims) => {
+      const { results, companyTax } = await companyBookResults(eighteenMonths(), lines, { claimLossAgainstTotalProfits: claims });
+      const figures = ct600FiguresFromResults(results, { profitAndLoss: {} }, companyTax);
+      const returns = returnsOf(
+        figures,
+        claims.map((lossAgainstTotalProfits) => ({ lossAgainstTotalProfits })),
+      );
+      expect(Math.abs(returns.reduce((total, { boxes }) => total + boxes[440], 0) - companyTax.tax)).toBeLessThan(1);
+      return companyTax.tax;
+    };
+    const none = await taxWith([0, 0]);
+    expect(none).toBe(684);
+    expect(await taxWith([1000, 0])).toBeCloseTo(none - 190, 2);
+    expect(await taxWith([1000, 500])).toBeCloseTo(none - 285, 2);
   });
 });

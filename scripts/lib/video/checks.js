@@ -10,6 +10,7 @@
 import { residualAfterWait } from "./pacing.js";
 import { effectiveScaleFactor } from "./scriptSchema.js";
 import { largestViewport } from "./sceneFrame.js";
+import { drawsTimer } from "./waitPhase.js";
 
 // --- resolution: the frame the recorder writes ---
 
@@ -141,9 +142,22 @@ function assertHasField(step, field) {
   }
 }
 
+// The recorder reads a step's wait from one clock and arms the pill on another that starts a moment
+// later, so a wait this close to the threshold can end on either side of it.
+const TIMER_EDGE_MS = 20;
+
+function stepOfRecord(record, script) {
+  const step = script.scenes.find((scene) => scene.id === record.sceneId)?.steps[record.stepIndex];
+  if (!step) {
+    throw new Error(`the script has no step ${record.sceneId}#${record.stepIndex}, which the timeline names: record the script again`);
+  }
+  return step;
+}
+
 // A step can only draw the timer overlay while its own document is still on screen, so the
 // expected count is steps with a long wait that did NOT navigate; navigated is the ground truth
-// for that, not the action name. A timer that did appear must line up with its own long wait.
+// for that, not the action name. A step with no words for the pill draws none, however long it
+// waits. A timer that did appear must line up with its own long wait.
 export function checkTimerMarkers(timelineSteps, overlayEvents, script) {
   for (const step of timelineSteps) {
     assertHasField(step, "navigated");
@@ -152,20 +166,22 @@ export function checkTimerMarkers(timelineSteps, overlayEvents, script) {
   const failures = [];
   // An off-camera step never arms the timer overlay (it has no captured frame to arm it on), so
   // a long wait there is not a marker this check should expect.
-  const expectedCount = timelineSteps.filter(
-    (s) => s.waitMs > script.pacing.timerThresholdMs && s.navigated === false && !s.offCamera,
-  ).length;
+  const { timerThresholdMs } = script.pacing;
+  const expectedCount = timelineSteps.filter((s) => {
+    if (s.offCamera || s.navigated !== false) return false;
+    return s.timerShown || (s.waitMs > timerThresholdMs + TIMER_EDGE_MS && drawsTimer(stepOfRecord(s, script)));
+  }).length;
   const actualCount = overlayEvents.filter((e) => e.type === "timerStart").length;
   if (actualCount < expectedCount) {
     failures.push({ check: "timerMarkers", expected: `>= ${expectedCount}`, actual: actualCount });
   }
   for (const step of timelineSteps) {
     if (step.offCamera) continue;
-    if (step.timerShown && !(step.waitMs > script.pacing.timerThresholdMs)) {
+    if (step.timerShown && step.waitMs < timerThresholdMs - TIMER_EDGE_MS) {
       failures.push({
         check: "timerShownWithoutLongWait",
         step: `${step.sceneId}#${step.stepIndex}`,
-        expected: `waitMs > ${script.pacing.timerThresholdMs}`,
+        expected: `waitMs > ${timerThresholdMs}`,
         actual: step.waitMs,
       });
     }

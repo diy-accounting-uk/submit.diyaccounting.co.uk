@@ -17,7 +17,7 @@ vi.mock("../../../scripts/lib/video/overlay.js", () => ({
 }));
 
 const overlay = await import("../../../scripts/lib/video/overlay.js");
-const { createWaitPhase } = await import("../../../scripts/lib/video/waitPhase.js");
+const { createWaitPhase, drawsTimer } = await import("../../../scripts/lib/video/waitPhase.js");
 
 // A real Playwright page is an event emitter with a "load" event fired on every navigation;
 // this fake stands in for it wherever a test needs to simulate one happening mid-wait.
@@ -27,6 +27,18 @@ const pacing = { timerThresholdMs: 20, timerFullScaleMs: 5000, waitCompressionAf
 function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
+
+describe("drawsTimer", () => {
+  test.each([
+    [{ action: "click", caption: "Look up the company." }, true],
+    [{ action: "await", label: "Loading activities" }, true],
+    [{ action: "sheetSave" }, true],
+    [{ action: "click" }, false],
+    [{ action: "type", caption: "Type the company number." }, false],
+  ])("%o: %s", (step, drawn) => {
+    expect(drawsTimer(step)).toBe(drawn);
+  });
+});
 
 describe("createWaitPhase", () => {
   test("an action outside WAIT_CAPABLE_ACTIONS never arms, however long its wrapped call runs", async () => {

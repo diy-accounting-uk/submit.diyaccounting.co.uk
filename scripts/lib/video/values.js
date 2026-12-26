@@ -20,6 +20,9 @@
 // date field by that many months, and `{{register:<n>:<field>:-3:words}}` types it as a person does,
 // 31 May 2025. An unknown company or field fails the run.
 //
+// `{{quarterEnd}}` is the last day of the calendar quarter in progress, the open VAT period of the simulator's
+// CURRENT_YEAR scenario, so its due date is always ahead of the run.
+//
 // Pure: the clock is a parameter.
 
 import { registerCompany, addMonths } from "../../../app/http-simulator/fixtures/register.js";
@@ -48,6 +51,7 @@ const CLOCK_PLACEHOLDERS = {
   daysAgo: (count, now) => isoDate(shiftDays(now, -count)),
   monthsAgo: (count, now) => isoDate(shiftMonths(now, -count)),
   yearsAgo: (count, now) => isoDate(shiftMonths(now, -12 * count)),
+  quarterEnd: (_count, now) => isoDate(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - (now.getUTCMonth() % 3) + 3, 0))),
 };
 
 const PLACEHOLDER = /\{\{([A-Za-z][A-Za-z0-9]*)(?::(\d+))?\}\}/g;

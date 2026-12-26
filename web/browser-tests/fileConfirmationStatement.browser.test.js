@@ -7,307 +7,23 @@ import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
 import { setTimeout as delay } from "timers/promises";
-import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
-import { serveMoneyInput, servePageScripts, serveSiteStyles } from "./hmrcFieldTableAssets.js";
-import { pageScrollsSideways, recordScreenshotPath, serveFilingResultAssets } from "./submissionRecordAssets.js";
-import { registerCompany } from "@app/http-simulator/fixtures/register.js";
-
-dotenvConfigIfNotBlank({ path: ".env.test" });
-
-const COMPANY = registerCompany("00000001");
-
-const COMPANY_PROFILE = {
-  companyNumber: COMPANY.number,
-  companyName: COMPANY.name,
-  companyStatus: "active",
-  companyType: "ltd",
-  confirmationStatementNextDue: "2026-10-05",
-  confirmationStatementNextMadeUpTo: "2026-09-21",
-};
-
-const OFFICERS_RESULT = {
-  officers: [{ name: "Jane Doe", officerRole: "director", appointedOn: "2020-01-01", identityVerificationDetails: { verified: true } }],
-};
-
-const PSCS_RESULT = {
-  pscs: [
-    {
-      name: "Jane Doe",
-      kind: "individual-person-with-significant-control",
-      naturesOfControl: ["ownership-of-shares-25-to-50-percent"],
-      notifiedOn: "2020-01-01",
-      dateOfBirth: { month: 1, year: 1980 },
-    },
-  ],
-};
-
-// The field register, the failure panel and the held-filing panel the page imports, with the modules they read.
-async function serveFieldDetailAndFailurePanel(page) {
-  for (const library of [
-    "confirmation-statement-fields.js",
-    "field-detail.js",
-    "ct600-source-cells.js",
-    "accounts-page-lines.js",
-    "filing-failure.js",
-    "bundles-href.js",
-    "filing-fee-gate.js",
-    "companies-house-held-filing.js",
-    "services/catalog-service.js",
-    "services/catalogue-aggregates.js",
-    "toml-parser.js",
-  ]) {
-    await page.route(`**/lib/${library}`, async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/javascript",
-        body: fs.readFileSync(path.join(process.cwd(), "web/public/lib", library), "utf-8"),
-      });
-    });
-  }
-}
-
-// The fee on the preview comes from the activity's price row.
-async function serveCatalogue(page, text = fs.readFileSync(path.join(process.cwd(), "web/public/submit.catalogue.toml"), "utf-8")) {
-  await page.route("**/submit.catalogue.toml", (route) => route.fulfill({ status: 200, contentType: "text/x-toml", body: text }));
-}
-
-const FILING_DATA = {
-  sicCodes: ["62012"],
-  registeredEmailAddress: COMPANY.email,
-  paymentPeriodPaid: false,
-  statementOfCapital: null,
-  shareholdings: [],
-  officers: [{ role: "director", type: "person", forename: "Jane", surname: "Doe", dob: "1980-01-01" }],
-};
+import { pageScrollsSideways, recordScreenshotPath } from "./submissionRecordAssets.js";
+import {
+  COMPANY,
+  COMPANY_PROFILE,
+  FILING_DATA,
+  acceptLawfulPurposeStatement,
+  enterAuthCode,
+  loadPage,
+  loadWelshPage,
+  lookUpCompany,
+  reachPreview,
+  serveCatalogue,
+  setupPage,
+  setupRoutes,
+} from "./confirmationStatementPage.js";
 
 test.describe("File Confirmation Statement page", () => {
-  let pageHtmlContent;
-
-  test.beforeAll(async () => {
-    pageHtmlContent = fs.readFileSync(path.join(process.cwd(), "web/public/companies-house/fileConfirmationStatement.html"), "utf-8");
-  });
-
-  function setupPage(page) {
-    page.on("pageerror", (err) => {
-      // eslint-disable-next-line no-console
-      console.log("[PAGE_ERROR]", err?.message || String(err));
-    });
-  }
-
-  async function setupRoutes(
-    page,
-    {
-      profile = COMPANY_PROFILE,
-      lookupError = null,
-      filingData = FILING_DATA,
-      feeDueOnSubmit = false,
-      filingDataError = null,
-      paidReviewDate = null,
-      submitError = null,
-      pscSubmitError = null,
-      checkoutAnswer = null,
-      checkAnswer = null,
-      checkAnswers = [],
-      submitFeeAnswer = null,
-    } = {},
-  ) {
-    await page.addInitScript(
-      ({
-        profileArg,
-        lookupErrorArg,
-        officersArg,
-        pscsArg,
-        filingDataArg,
-        feeDueOnSubmitArg,
-        filingDataErrorArg,
-        paidReviewDateArg,
-        submitErrorArg,
-        pscSubmitErrorArg,
-        checkoutAnswerArg,
-        checkAnswerArg,
-        checkAnswersArg,
-        submitFeeAnswerArg,
-      }) => {
-        const answerError = ({ message, status, body, requestId }) =>
-          Object.assign(new Error(message), { status, body, ...(requestId ? { requestId } : {}) });
-        window.showStatus = window.showStatus || (() => {});
-        window.hideStatus = window.hideStatus || (() => {});
-        window.showLoading = window.showLoading || (() => {});
-        window.hideLoading = window.hideLoading || (() => {});
-        // Each stage goes into session storage too, so the record outlives the trip to the checkout page.
-        window.narrateStage = (message) => {
-          window.showStatus(message, "info");
-          const stages = JSON.parse(sessionStorage.getItem("test.stages") || "[]");
-          sessionStorage.setItem("test.stages", JSON.stringify([...stages, message]));
-        };
-        window.endStage = () => window.__statusMessages.push({ message: "(stage ended)", type: "info" });
-        window.__statusMessages = [];
-        window.showStatus = (message, type) => {
-          window.__statusMessages.push({ message, type });
-        };
-        window.__submitReady__ = true;
-        window.describeGovTalkErrors = (errors) => errors.map((entry) => entry.text);
-
-        window.normaliseCompanyNumber = (value) => {
-          let normalised = String(value || "")
-            .trim()
-            .toUpperCase();
-          if (/^\d+$/.test(normalised)) normalised = normalised.padStart(8, "0");
-          return normalised;
-        };
-
-        window.__filingDataCalls = [];
-        window.__previewCalls = [];
-        window.__submitCalls = [];
-        window.__feeChecks = [];
-
-        window.fetchWithIdToken = (url, options = {}) => {
-          if (String(url).includes("/api/v1/billing/activity-checkout") && JSON.parse(options.body || "{}").check) {
-            window.__feeChecks.push(JSON.parse(options.body));
-            const answer = checkAnswersArg.shift() ?? checkAnswerArg ?? { status: 200, body: { allowed: true } };
-            return Promise.resolve(
-              new Response(JSON.stringify(answer.body), { status: answer.status, headers: { "content-type": "application/json" } }),
-            );
-          }
-          if (String(url).includes("/api/v1/billing/activity-checkout")) {
-            const body = JSON.parse(options.body || "{}");
-            const checkoutUrl = `http://localhost:3000/simulator/activity-checkout?activityId=${encodeURIComponent(
-              body.activityId,
-            )}&subjectKey=${encodeURIComponent(body.subjectKey)}`;
-            const answer = checkoutAnswerArg ?? { status: 200, body: { checkoutUrl } };
-            return Promise.resolve(
-              new Response(JSON.stringify(answer.body), {
-                status: answer.status,
-                headers: { "content-type": "application/json", ...answer.headers },
-              }),
-            );
-          }
-          return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({}) });
-        };
-
-        window.getCompanyProfile = () => {
-          if (lookupErrorArg) {
-            const error = new Error(lookupErrorArg.message);
-            error.status = lookupErrorArg.status;
-            return Promise.reject(error);
-          }
-          return Promise.resolve(profileArg);
-        };
-        window.getOfficers = () => Promise.resolve(officersArg);
-        window.getPscs = () => Promise.resolve(pscsArg);
-        window.getConfirmationStatementFilingData = (companyNumber, input) => {
-          window.__filingDataCalls.push({ companyNumber, ...input });
-          if (filingDataErrorArg) {
-            const error = new Error(filingDataErrorArg.message);
-            error.status = filingDataErrorArg.status;
-            error.body = filingDataErrorArg.body;
-            return Promise.reject(error);
-          }
-          return Promise.resolve(filingDataArg);
-        };
-        window.renderConfirmationStatement = (statement) => {
-          window.__previewCalls.push(statement);
-          return Promise.resolve({
-            confirmationStatementXml: "<ConfirmationAndVerificationStatement>preview</ConfirmationAndVerificationStatement>",
-          });
-        };
-        window.submitConfirmationStatement = (statement) => {
-          window.__submitCalls.push(statement);
-          // With a paid date, the fee is paid only for a statement made up to that date, as the
-          // submit route keys the fee by company number and statement date.
-          if (submitFeeAnswerArg) return Promise.reject(answerError(submitFeeAnswerArg));
-          if (feeDueOnSubmitArg || (paidReviewDateArg && statement.reviewDate !== paidReviewDateArg)) {
-            const error = new Error("Payment required");
-            error.status = 402;
-            return Promise.reject(error);
-          }
-          if (submitErrorArg) return Promise.reject(answerError(submitErrorArg));
-          return Promise.resolve({ submissionNumber: "ABC123", gatewayTimestamp: "2026-09-24T00:00:00Z" });
-        };
-        window.pollConfirmationStatement = (submissionNumber) =>
-          Promise.resolve({ submissionNumber, statusCode: "ACCEPT", rejections: [] });
-
-        window.__pscVerificationSubmitCalls = [];
-        window.submitPscVerificationStatement = (statement) => {
-          window.__pscVerificationSubmitCalls.push(statement);
-          if (pscSubmitErrorArg) return Promise.reject(answerError(pscSubmitErrorArg));
-          return Promise.resolve({ submissionNumber: "VS0001", gatewayTimestamp: "2026-09-24T00:00:00Z" });
-        };
-        // A test sets window.__pscPollStatuses to answer each poll in turn; ACCEPT once they run out.
-        window.__pscPollCalls = 0;
-        window.pollPscVerificationStatement = (submissionNumber) => {
-          window.__pscPollCalls += 1;
-          const statusCode = window.__pscPollStatuses?.shift() ?? "ACCEPT";
-          return Promise.resolve({ submissionNumber, statusCode, rejections: [] });
-        };
-      },
-      {
-        profileArg: profile,
-        lookupErrorArg: lookupError,
-        officersArg: OFFICERS_RESULT,
-        pscsArg: PSCS_RESULT,
-        filingDataArg: filingData,
-        feeDueOnSubmitArg: feeDueOnSubmit,
-        filingDataErrorArg: filingDataError,
-        paidReviewDateArg: paidReviewDate,
-        submitErrorArg: submitError,
-        pscSubmitErrorArg: pscSubmitError,
-        checkoutAnswerArg: checkoutAnswer,
-        checkAnswerArg: checkAnswer,
-        checkAnswersArg: checkAnswers,
-        submitFeeAnswerArg: submitFeeAnswer,
-      },
-    );
-
-    const modifiedHtml = pageHtmlContent.replace("<head>", '<head><base href="http://localhost:3000/companies-house/">');
-
-    await page.route("**/fileConfirmationStatement.html*", async (route) => {
-      await route.fulfill({ status: 200, contentType: "text/html", body: modifiedHtml });
-    });
-
-    await page.route("**/*.js", async (route) => {
-      await route.fulfill({ status: 200, contentType: "application/javascript", body: "" });
-    });
-    await servePageScripts(page);
-    await serveMoneyInput(page);
-    await serveSiteStyles(page);
-    await serveFilingResultAssets(page);
-    await serveFieldDetailAndFailurePanel(page);
-    await serveCatalogue(page);
-
-    // Stands in for the real Stripe/simulator checkout page: records the redirect's query params
-    // on the Node side (the browser context that recorded __submitCalls etc. is gone once the
-    // page navigates here) and serves a trivial page so the navigation resolves.
-    page.activityCheckoutRequests = [];
-    await page.route("**/simulator/activity-checkout*", async (route) => {
-      const url = new URL(route.request().url());
-      page.activityCheckoutRequests.push(Object.fromEntries(url.searchParams));
-      await route.fulfill({ status: 200, contentType: "text/html", body: "<html><body>mock checkout</body></html>" });
-    });
-  }
-
-  async function loadPage(page) {
-    await page.goto("http://localhost:3000/companies-house/fileConfirmationStatement.html", { waitUntil: "domcontentloaded" });
-    await delay(200);
-  }
-
-  async function lookUpCompany(page, companyNumber = "00000001") {
-    await page.fill("#companyNumber", companyNumber);
-    await page.click("#companyLookupBtn");
-    await delay(200);
-  }
-
-  async function enterAuthCode(page, code = "AB123456") {
-    await page.fill("#companyAuthCode", code);
-    await page.click("#authSubmitBtn");
-    await delay(200);
-  }
-
-  async function acceptLawfulPurposeStatement(page) {
-    await page.check("#lawfulPurposeStatement");
-    await page.check("#stateConfirmation");
-  }
-
   test("starts on the company number entry view", async ({ page }) => {
     setupPage(page);
     await setupRoutes(page);
@@ -705,7 +421,9 @@ test.describe("File Confirmation Statement page", () => {
       .toBeGreaterThan(0);
   });
 
-  test("shows no fee message and the normal submit label on the preview when the payment period is already paid", async ({ page }) => {
+  test("says on the preview that no fee is due, with the normal submit label, when the payment period is already paid", async ({
+    page,
+  }) => {
     setupPage(page);
     await setupRoutes(page, { filingData: { ...FILING_DATA, paymentPeriodPaid: true } });
     await loadPage(page);
@@ -718,7 +436,8 @@ test.describe("File Confirmation Statement page", () => {
     await page.click("#previewBtn");
     await delay(200);
 
-    await expect(page.locator("#previewFeeMessage")).toBeHidden();
+    await expect(page.locator("#previewFeeMessage")).toBeVisible();
+    await expect(page.locator("#previewFeeMessage")).toHaveText("No fee: this payment period is already paid.");
     await expect(page.locator("#submitFilingBtn")).toHaveText("Submit to Companies House");
   });
 
@@ -957,6 +676,149 @@ test.describe("File Confirmation Statement page", () => {
     expect(page.url()).not.toContain("checkout=success");
     const resume = await page.evaluate(() => sessionStorage.getItem("companiesHouseConfirmationStatementResume"));
     expect(resume).toBeNull();
+  });
+
+  for (const [language, prefix, load, words] of [
+    [
+      "English",
+      "",
+      loadPage,
+      {
+        due: "£61.35 will be charged before this is submitted to Companies House.",
+        pay: "Pay and submit",
+        paid: "The fee for this filing is paid. Nothing more is charged.",
+        submit: "Submit to Companies House",
+        notRecorded: "Submit has not recorded your payment for this filing yet. Nothing was filed, and nothing more was charged.",
+      },
+    ],
+    [
+      "Welsh",
+      "/cy",
+      loadWelshPage,
+      {
+        due: "Bydd £61.35 yn cael ei godi cyn i hyn gael ei gyflwyno i Dŷ’r Cwmnïau.",
+        pay: "Talu a chyflwyno",
+        paid: "Mae’r ffi am y ffeilio hwn wedi’i thalu. Ni chodir dim byd arall.",
+        submit: "Cyflwyno i Dŷ’r Cwmnïau",
+        notRecorded: "Nid yw Submit wedi cofnodi eich taliad am y ffeilio hwn eto. Ni ffeiliwyd dim byd, ac ni chodwyd dim byd arall.",
+      },
+    ],
+  ]) {
+    const paidStatement = { companyNumber: "00000001", reviewDate: "2026-09-21" };
+    const returnFromCheckout = async (page) => {
+      await load(page);
+      await page.evaluate(
+        (paid) => sessionStorage.setItem("companiesHouseConfirmationStatementResume", JSON.stringify(paid)),
+        paidStatement,
+      );
+      await page.goto(`http://localhost:3000${prefix}/companies-house/fileConfirmationStatement.html?checkout=success&session_id=sim_1`, {
+        waitUntil: "domcontentloaded",
+      });
+      await delay(300);
+    };
+    const preview = async (page) => {
+      await enterAuthCode(page);
+      await acceptLawfulPurposeStatement(page);
+      await page.fill("#directorOtherForenames-0", "ELIZABETH");
+      await page.fill("#directorPersonalCode-0", "CWMPS832223");
+      await page.click("#previewBtn");
+      await expect(page.locator("#previewView")).toBeVisible();
+    };
+    const fee = (page) => page.locator("#previewFeeMessage");
+    const button = (page) => page.locator("#submitFilingBtn");
+    const feeRefusal = { status: 403, body: { message: "fee-subscriber-cap", code: "fee-subscriber-cap" } };
+
+    test(`the fee is due before the payment and paid after it, for that statement alone, in ${language}`, async ({ page }) => {
+      setupPage(page);
+      await setupRoutes(page);
+      await load(page);
+      await lookUpCompany(page);
+      await preview(page);
+      await expect(fee(page)).toHaveText(words.due);
+      await expect(button(page)).toHaveText(words.pay);
+
+      await returnFromCheckout(page);
+      await preview(page);
+      await expect(fee(page)).toHaveText(words.paid);
+      await expect(button(page)).toBeVisible();
+      await expect(button(page)).toHaveText(words.submit);
+      expect(await page.evaluate(() => window.__feeChecks)).toEqual([]);
+
+      await page.click("#backToReviewBtn");
+      await expect(page.locator("#feeMessage")).toHaveText(words.paid);
+      await page.fill("#reviewDate", "2026-09-20");
+      await page.click("#previewBtn");
+      await expect(fee(page)).toHaveText(words.due);
+      await expect(button(page)).toHaveText(words.pay);
+    });
+
+    test(`another company after a payment still has its fee to pay, in ${language}`, async ({ page }) => {
+      setupPage(page);
+      await setupRoutes(page, { lookupError: { message: "Companies House did not answer", status: 502 } });
+      await returnFromCheckout(page);
+      await expect(page.locator("#companyView")).toBeVisible();
+      await page.evaluate((profile) => {
+        window.getCompanyProfile = (companyNumber) => Promise.resolve({ ...profile, companyNumber });
+      }, COMPANY_PROFILE);
+
+      await lookUpCompany(page, "00000002");
+      await preview(page);
+      await expect(fee(page)).toHaveText(words.due);
+      await expect(button(page)).toHaveText(words.pay);
+    });
+
+    test(`a payment made before the page was opened again is found by the check, in ${language}`, async ({ page }) => {
+      setupPage(page);
+      await setupRoutes(page, { checkAnswer: { status: 409, body: { message: "already-paid", code: "already-paid" } } });
+      await load(page);
+      await lookUpCompany(page);
+      await preview(page);
+      await expect(fee(page)).toHaveText(words.paid);
+      await expect(button(page)).toBeVisible();
+      await expect(button(page)).toHaveText(words.submit);
+    });
+
+    test(`a paid filing refused for want of the payment says so and opens no second checkout, in ${language}`, async ({ page }) => {
+      setupPage(page);
+      await setupRoutes(page, { feeDueOnSubmit: true, checkAnswer: feeRefusal });
+      await returnFromCheckout(page);
+      await preview(page);
+      await expect(button(page)).toBeVisible();
+      await button(page).click();
+      await expect
+        .poll(() => page.evaluate(() => window.__statusMessages.filter((entry) => entry.type === "error").map((entry) => entry.message)))
+        .toEqual([expect.stringContaining(words.notRecorded)]);
+      expect(page.activityCheckoutRequests).toEqual([]);
+      await expect(page.locator("#previewView")).toBeVisible();
+
+      await page.evaluate(() => {
+        window.submitConfirmationStatement = () =>
+          Promise.resolve({ submissionNumber: "ABC123", gatewayTimestamp: "2026-09-24T00:00:00Z" });
+      });
+      await button(page).click();
+      await expect(page.locator("#resultView")).toBeVisible();
+    });
+  }
+
+  test("a paid statement filed under the reader's own presenter names the presenter's fee", async ({ page }) => {
+    setupPage(page);
+    await setupRoutes(page);
+    await loadPage(page);
+    await page.evaluate(() =>
+      sessionStorage.setItem(
+        "companiesHouseConfirmationStatementResume",
+        JSON.stringify({ companyNumber: "00000001", reviewDate: "2026-09-21" }),
+      ),
+    );
+    await page.goto("http://localhost:3000/companies-house/fileConfirmationStatement.html?checkout=success&session_id=sim_1", {
+      waitUntil: "domcontentloaded",
+    });
+    await delay(300);
+    await page.check("#useOwnPresenter");
+    await page.fill("#ownPresenterId", "OWN-PRES-7731");
+    await page.fill("#ownPresenterCode", "OwnSecretCode42");
+    await enterAuthCode(page);
+    await expect(page.locator("#feeMessage")).toContainText("credit account behind your presenter");
   });
 
   test("an early filing paid for on one day and finished on the next keeps the date its fee was paid for", async ({ page }) => {
@@ -1357,16 +1219,6 @@ test.describe("File Confirmation Statement page", () => {
     expect(await page.evaluate(() => window.__pollCalls)).toHaveLength(0);
   });
 
-  async function reachPreview(page) {
-    await lookUpCompany(page);
-    await enterAuthCode(page);
-    await acceptLawfulPurposeStatement(page);
-    await page.fill("#directorOtherForenames-0", "ELIZABETH");
-    await page.fill("#directorPersonalCode-0", "CWMPS832223");
-    await page.click("#previewBtn");
-    await delay(200);
-  }
-
   test("each field of the review form puts the section of the Companies Act that asks for it after the label, with a note that links to it", async ({
     page,
   }) => {
@@ -1432,22 +1284,7 @@ test.describe("File Confirmation Statement page", () => {
     await setupRoutes(page, {
       submitError: { message: "Token limit reached", status: 403, body: { message: "Token limit reached", reason: "tokens_exhausted" } },
     });
-    const welshText = fs.readFileSync(path.join(process.cwd(), "web/public/lib/welsh-text.js"), "utf-8");
-    await page.addInitScript((source) => {
-      new Function(source)();
-      window.siteText = (id, english, values) =>
-        (window.WELSH_TEXT[id] ?? english).replace(/\{([a-z]+)\}/g, (whole, name) =>
-          values && name in values ? String(values[name]) : whole,
-        );
-    }, welshText);
-    const welshHtml = fs
-      .readFileSync(path.join(process.cwd(), "web/public/cy/companies-house/fileConfirmationStatement.html"), "utf-8")
-      .replace("<head>", '<head><base href="http://localhost:3000/cy/companies-house/">');
-    await page.route("**/fileConfirmationStatement.html*", (route) =>
-      route.fulfill({ status: 200, contentType: "text/html", body: welshHtml }),
-    );
-    await page.goto("http://localhost:3000/cy/companies-house/fileConfirmationStatement.html", { waitUntil: "domcontentloaded" });
-    await delay(200);
+    await loadWelshPage(page);
     await reachPreview(page);
     await page.click("#submitFilingBtn");
 
@@ -1478,58 +1315,46 @@ test.describe("File Confirmation Statement page", () => {
     await expect(page.locator("#failureDetail")).toHaveCount(0);
   });
 
-  test("a PSC verification statement Companies House refused names the person and keeps the PSC row's own error", async ({ page }) => {
-    setupPage(page);
-    await setupRoutes(page, {
-      pscSubmitError: {
-        message: "Companies House rejected the PSC verification statement",
-        status: 400,
-        body: { message: "Companies House rejected the PSC verification statement", reason: "invalid-company-authentication-code" },
-      },
+  for (const [language, load, intro] of [
+    ["English", loadPage, "Nothing has been submitted to Companies House yet."],
+    ["Welsh", loadWelshPage, "Nid oes dim wedi’i gyflwyno i Dŷ’r Cwmnïau eto."],
+  ]) {
+    test(`the preview of a statement whose earlier filing was accepted does not say that nothing was submitted, in ${language}`, async ({
+      page,
+    }) => {
+      setupPage(page);
+      const body = { code: "COMPANIES_HOUSE_FILING_IN_PROGRESS", submissionNumber: "CS0001" };
+      await setupRoutes(page, { submitError: { message: "held", status: 409, body } });
+      await load(page);
+      await reachPreview(page);
+      const preview = page.locator("#previewView");
+      await expect(preview).toContainText(intro);
+
+      await page.evaluate(() => {
+        window.pollConfirmationStatement = (submissionNumber) =>
+          Promise.resolve({ submissionNumber, statusCode: "PENDING", rejections: [] });
+      });
+      await page.click("#submitFilingBtn");
+      const held = page.locator("#heldFiling");
+      await expect(held).toContainText("CS0001");
+      await expect(preview).toContainText(intro);
+      const [fee, box] = [await page.locator("#previewFeeMessage").boundingBox(), await held.boundingBox()];
+      expect(box.y - (fee.y + fee.height)).toBeGreaterThanOrEqual(12);
+
+      await page.evaluate(() => {
+        window.pollConfirmationStatement = (submissionNumber) =>
+          Promise.resolve({ submissionNumber, statusCode: "ACCEPT", rejections: [] });
+      });
+      await page.click("#submitFilingBtn");
+      await expect(held).toHaveClass(/outcome--ok/);
+      await expect(page.locator("#previewIntro")).toBeHidden();
+
+      await page.click("#backToReviewBtn");
+      await page.click("#previewBtn");
+      await expect(page.locator("#previewIntro")).toBeVisible();
+      await expect(held).toBeHidden();
     });
-    await loadPage(page);
-    await reachPreview(page);
-    await page.click("#submitFilingBtn");
-    await expect(page.locator("#pscFollowUp")).toBeVisible();
-    await expect(page.locator('label[for="pscPersonalCode-0"]')).toHaveText("PSC personal code (Companies Act section 790LM)");
-
-    await page.fill("#pscPersonalCode-0", "CWMPS832223");
-    await page.click('[data-psc-verify-index="0"]');
-
-    const panel = page.locator("#failureDetail");
-    await expect(panel.locator("[data-part=sent]")).toHaveText(
-      "Companies House did not take the verification statement for Jane Doe. Nothing was filed.",
-    );
-    await expect(panel.locator("[data-part=kind]")).toContainText("Companies House did not accept the company authentication code.");
-    await expect(page.locator("#pscVerifyResult-0 .error")).toBeVisible();
-    await expect(page.locator("#pscVerifyResult-0")).not.toHaveAttribute("data-status-code");
-    await expect(page.locator('[data-psc-verify-index="0"]'), "a send the gateway refused can be corrected and sent again").toBeEnabled();
-  });
-
-  test("a PSC verification statement Companies House rejected leaves its Submit enabled, so a corrected code files again", async ({
-    page,
-  }) => {
-    setupPage(page);
-    await setupRoutes(page);
-    await loadPage(page);
-    await reachPreview(page);
-    await page.click("#submitFilingBtn");
-    await expect(page.locator("#pscFollowUp")).toBeVisible();
-
-    await page.evaluate(() => {
-      window.__pscPollStatuses = ["REJECT"];
-    });
-    await page.fill("#pscPersonalCode-0", "CWMPS832223");
-    const submit = page.locator('[data-psc-verify-index="0"]');
-    await submit.click();
-    await expect(page.locator("#pscVerifyResult-0")).toHaveAttribute("data-status-code", "REJECT");
-    await expect(submit).toBeEnabled();
-
-    await submit.click();
-    await expect(page.locator("#pscVerifyResult-0")).toHaveAttribute("data-status-code", "ACCEPT");
-    expect(await page.evaluate(() => window.__pscVerificationSubmitCalls.length)).toBe(2);
-    await expect(submit).toBeDisabled();
-  });
+  }
 
   test("shows the filed statement as a record in a customer copy with the submission number, status and date", async ({ page }) => {
     setupPage(page);
@@ -1675,5 +1500,73 @@ test.describe("File Confirmation Statement page", () => {
       expect(await pageScrollsSideways(page)).toBe(false);
       await page.screenshot({ path: recordScreenshotPath("confirmation-statement-transfers-preview", width), fullPage: true });
     }
+  });
+
+  test("the Welsh page and the filed copy give officers' roles and natures of control in Welsh, and the statement sent has neither", async ({
+    page,
+  }) => {
+    setupPage(page);
+    await setupRoutes(page);
+    await loadWelshPage(page);
+    await reachPreview(page);
+    const nature = "Perchnogaeth ar gyfrannau: mwy na 25% ond dim mwy na 50%";
+    await expect(page.locator("#publicPscsBody")).toContainText(nature);
+    await expect(page.locator("#publicOfficersBody")).toContainText("Cyfarwyddwr");
+    await page.click("#submitFilingBtn");
+    const copy = page.locator("#filingRecord");
+    await expect(copy).toContainText(nature);
+    await expect(copy).toContainText("Cyfarwyddwr.");
+    await expect(copy).not.toContainText(/Ownership of shares|Director/);
+    expect(JSON.stringify(await page.evaluate(() => window.__submitCalls))).not.toMatch(/gyfrannau|Cyfarwyddwr/);
+  });
+
+  for (const width of [1280, 320]) {
+    test(`each button of the share classes, holdings, holders and transfers stands clear of what is beside it at ${width} px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      setupPage(page);
+      await setupRoutes(page);
+      await loadPage(page);
+      await lookUpCompany(page);
+      await enterAuthCode(page);
+      await page.click("#addShareClassBtn");
+      await page.click("#addShareholdingBtn");
+      await page.click('.add-transfer-row[data-holding-index="0"]');
+      const gaps = await page.evaluate(() =>
+        [...document.querySelectorAll("[data-share-class-row] .btn-small, [data-shareholding-row] .btn-small")].map((button) => {
+          const box = button.getBoundingClientRect();
+          let before = button.previousElementSibling;
+          while (before && before.getBoundingClientRect().height === 0) before = before.previousElementSibling;
+          const beside = before.getBoundingClientRect();
+          return { button: button.className, gap: Math.max(box.top - beside.bottom, box.left - beside.right) };
+        }),
+      );
+      expect(gaps.length).toBeGreaterThanOrEqual(6);
+      for (const { button, gap } of gaps) expect(gap, button).toBeGreaterThanOrEqual(8);
+    });
+  }
+
+  test("after a rejected earlier filing the preview has one button that files, and it gives the page's own back", async ({ page }) => {
+    setupPage(page);
+    const body = { code: "COMPANIES_HOUSE_FILING_IN_PROGRESS", submissionNumber: "CS0001" };
+    await setupRoutes(page, { submitError: { message: "held", status: 409, body } });
+    await loadPage(page);
+    await reachPreview(page);
+    const poll = (statusCode) =>
+      page.evaluate((status) => {
+        window.pollConfirmationStatement = (submissionNumber) => Promise.resolve({ submissionNumber, statusCode: status, rejections: [] });
+      }, statusCode);
+    await poll("REJECT");
+    await page.click("#submitFilingBtn");
+    await expect(page.locator("#refileBtn")).toBeVisible();
+    await expect(page.locator("#submitFilingBtn")).toBeHidden();
+
+    await poll("PENDING");
+    await page.click("#refileBtn");
+    await expect(page.locator("#heldFiling")).toContainText("is still with Companies House");
+    await expect(page.locator("#refileBtn")).toHaveCount(0);
+    await expect(page.locator("#submitFilingBtn")).toBeVisible();
+    expect(await page.evaluate(() => window.__submitCalls.length)).toBe(2);
   });
 });

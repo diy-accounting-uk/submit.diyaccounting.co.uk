@@ -2,7 +2,7 @@
   "title": "Ask Claude for open VAT obligations",
   "config": {
     "serverName": "diya-submit",
-    "hostedPath": "/mcp",
+    "hostedUrl": "https://submit.diyaccounting.co.uk/mcp",
     "stdioCommand": "node mcp/bin/diya-submit-mcp.js"
   },
   "turns": [

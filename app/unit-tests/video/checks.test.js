@@ -59,6 +59,9 @@ describe("checkTimings", () => {
 });
 
 describe("checkTimerMarkers", () => {
+  const scriptWith = (...steps) => ({ ...script, scenes: [{ id: "scene", steps }] });
+  const captioned = { action: "click", caption: "Look up the company." };
+
   test("expects one timerStart per long wait that did not navigate", () => {
     const steps = [
       step({ stepIndex: 0, waitMs: 400, navigated: false, timerShown: true }),
@@ -77,6 +80,29 @@ describe("checkTimerMarkers", () => {
     const steps = [step({ waitMs: 400, navigated: false, timerShown: true })];
     const failures = checkTimerMarkers(steps, [], script);
     expect(failures).toEqual([{ check: "timerMarkers", expected: ">= 1", actual: 0 }]);
+  });
+
+  test.each([
+    ["a caption", captioned],
+    ["a label", { action: "await", label: "Loading activities" }],
+    ["words of its action", { action: "sheetSave" }],
+  ])("fails when a step with %s waited past the threshold and drew no timer", (_words, scriptStep) => {
+    const steps = [step({ action: scriptStep.action, waitMs: 400 })];
+    expect(checkTimerMarkers(steps, [], scriptWith(scriptStep))).toEqual([{ check: "timerMarkers", expected: ">= 1", actual: 0 }]);
+  });
+
+  test("a long wait of a step with no words for the timer is not expected to have shown one", () => {
+    const steps = [step({ waitMs: 984 }), step({ stepIndex: 1, waitMs: 400, timerShown: true })];
+    expect(checkTimerMarkers(steps, [{ type: "timerStart" }], scriptWith({ action: "click" }, captioned))).toEqual([]);
+  });
+
+  test("a wait that ends at the threshold passes with a timer and with none", () => {
+    expect(checkTimerMarkers([step({ waitMs: 251 })], [], scriptWith(captioned))).toEqual([]);
+    expect(checkTimerMarkers([step({ waitMs: 250, timerShown: true })], [{ type: "timerStart" }], scriptWith(captioned))).toEqual([]);
+  });
+
+  test("throws naming a step that the script does not have", () => {
+    expect(() => checkTimerMarkers([step({ stepIndex: 7, waitMs: 400 })], [], scriptWith(captioned))).toThrow(/scene#7/);
   });
 
   test("fails when a timer was shown for a step whose wait never crossed the threshold", () => {

@@ -18,7 +18,7 @@ import {
   balanceSheetId,
   microId,
   profitAndLossId,
-} from "./ct600-fields.js";
+} from "./company-accounts-fields.js";
 import { foldBalanceSheetHeadings } from "./balance-sheet-headings.js";
 
 const figureText = (value) => (Number.isInteger(value) ? String(value) : value.toFixed(2));

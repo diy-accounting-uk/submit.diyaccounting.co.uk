@@ -24,6 +24,7 @@ const REFUSED = {
     { number: "9043", text: "For V3 submissions - Check that Box 435 agrees with the result of the computation of marginal relief." },
   ],
 };
+const HMRC_WORDS = [...REFUSED.errors, ...REFUSED.businessErrors].map(({ text }) => text);
 const ACCEPTED = {
   name: "2026-11-26T09:00:00.000Z-9B1F4C6D8A104A399A552F1F4C6D8A10.json",
   timestamp: "2026-11-26T09:00:00.000Z",
@@ -96,6 +97,7 @@ for (const language of ["en", "cy"])
         const row = page.locator("#receiptsTable tbody tr");
         await expect(row).toContainText(words.tag);
         await expect(row).toContainText(words.reason);
+        await expect(row.locator('li [lang="en"]')).toHaveText(HMRC_WORDS);
         await fitsAndPasses(page, "#receiptsTable tbody", picture("receipts"));
 
         const filing = `${site}companies-house/filings.html?filing=${CORRELATION_ID}&kind=ct600`;
@@ -103,6 +105,7 @@ for (const language of ["en", "cy"])
         const panel = page.locator("#filingStatus");
         await expect(panel).toContainText(words.sendAgain);
         await expect(panel).toContainText(words.reason);
+        await expect(panel.locator('li [lang="en"]')).toHaveText(HMRC_WORDS);
         await expect(panel).toContainText(words.until);
         await fitsAndPasses(page, "#filingStatus", picture("filing"));
 

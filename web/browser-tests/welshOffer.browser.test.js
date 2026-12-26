@@ -9,6 +9,7 @@
 import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
+import { recordScreenshotPath } from "./submissionRecordAssets.js";
 
 const PUBLIC_ROOT = path.join(process.cwd(), "web/public");
 
@@ -76,6 +77,14 @@ test.describe("The list of the site's Welsh services", () => {
       const box = await list.boundingBox();
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width).toBeLessThanOrEqual(width);
+
+      const card = await page.locator("aside.proof-note:visible").last().boundingBox();
+      const heading = await list.getByRole("heading", { level: 2 }).boundingBox();
+      expect(heading.y - (card.y + card.height)).toBeGreaterThanOrEqual(16);
+      for (const colorScheme of ["light", "dark"]) {
+        await page.emulateMedia({ colorScheme });
+        await page.screenshot({ path: recordScreenshotPath(`welsh-services-${colorScheme}`, width), fullPage: true });
+      }
     });
 
     test(`shows on the About page in English at ${width}px`, async ({ page }) => {

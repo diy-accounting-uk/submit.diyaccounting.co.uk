@@ -17,7 +17,7 @@ function siteText(id, english, values) {
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const PENCE_BOXES = new Set(["vatDueSales", "vatDueAcquisitions", "vatReclaimedCurrPeriod"]);
+const WHOLE_POUND_BOXES = ["totalValueSalesExVAT", "totalValuePurchasesExVAT", "totalValueGoodsSuppliedExVAT", "totalAcquisitionsExVAT"];
 
 const daysIn = (ranges) => ranges.reduce((total, { from, to }) => total + (Date.parse(to) - Date.parse(from)) / DAY_MS + 1, 0);
 
@@ -67,16 +67,36 @@ function whyNotTogether(first, second, fileName) {
   return "";
 }
 
+// The sum of two amounts of money is settled to a millionth, so that 0.1 and 0.4 of a pound make a half.
+const settled = (amount) => Number(amount.toFixed(6));
+
+// To the pound, with a half away from zero, as the engine rounds one file.
+function toThePound(amount) {
+  const size = Math.round(Math.abs(settled(amount)));
+  return amount < 0 && size > 0 ? -size : size;
+}
+
+function exactFigure(whole, field) {
+  const figure = whole.hmrcExact?.[field];
+  if (!Number.isFinite(figure)) throw new Error(`The VAT return of one file has no exact figure for ${field}`);
+  return figure;
+}
+
+// Boxes 6 to 9 are whole pounds, so the exact figures add up and the sum is rounded: two rounded figures can be a pound out.
 function together(first, second) {
+  const hmrcExact = Object.fromEntries(
+    WHOLE_POUND_BOXES.map((field) => [field, settled(exactFigure(first, field) + exactFigure(second, field))]),
+  );
   const hmrc = Object.fromEntries(
-    Object.entries(first.hmrc).map(([field, value]) => {
-      const total = value + second.hmrc[field];
-      return [field, PENCE_BOXES.has(field) ? Math.round(total * 100) / 100 : total];
-    }),
+    Object.entries(first.hmrc).map(([field, value]) => [
+      field,
+      WHOLE_POUND_BOXES.includes(field) ? toThePound(hmrcExact[field]) : Math.round((value + second.hmrc[field]) * 100) / 100,
+    ]),
   );
   return {
     ...first,
     hmrc,
+    hmrcExact,
     notCovered: [],
     sideUnclear: [...first.sideUnclear, ...second.sideUnclear],
     sideUnclearCount: first.sideUnclearCount + second.sideUnclearCount,
@@ -88,9 +108,10 @@ function together(first, second) {
 
 /** A return that the engine worked out from a book's lines, in the form that wholeReturn takes. */
 export function returnOfDerived(derived, vatNumber) {
-  const { hmrc, periodStart, periodEnd, notCovered, sideUnclear, leftOut, scheme, lines } = derived;
+  const { hmrc, hmrcExact, periodStart, periodEnd, notCovered, sideUnclear, leftOut, scheme, lines } = derived;
   return {
     hmrc,
+    hmrcExact,
     periodStart,
     periodEnd,
     notCovered,

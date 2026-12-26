@@ -60,14 +60,6 @@
           "keyWord": "simulator"
         },
         {
-          "action": "caption",
-          "text": "See the full sign-in walkthrough in our sign-in video.",
-          "holdMs": 1200,
-          "headline": "Sign in, faster",
-          "keyWord": "faster",
-          "fastForward": true
-        },
-        {
           "action": "point",
           "target": "#dynamicActivities",
           "dwellMs": 300,
@@ -83,28 +75,17 @@
     {
       "id": "sign-in",
       "chapter": "Sign in",
-      "still": true,
-      "fastForward": true,
+      "offCamera": true,
       "steps": [
         {
           "action": "click",
-          "target": "a.login-link",
-          "caption": "Sign in with the account you already use.",
-          "headline": "Sign in first",
-          "keyWord": "Sign"
+          "target": "a.login-link"
         },
         {
-          "action": "login",
-          "caption": "Your account keeps your filings in one place.",
-          "headline": "Confirm your identity",
-          "keyWord": "identity"
+          "action": "login"
         },
         {
           "action": "consent"
-        },
-        {
-          "action": "hold",
-          "ms": 600
         }
       ]
     },
@@ -120,7 +101,7 @@
             "role": "link",
             "name": "Bundles"
           },
-          "caption": "Bundles decide which activities you can run.",
+          "caption": "Signed in, as our sign-in video shows. Bundles decide which activities you can run.",
           "headline": "Open your bundles",
           "keyWord": "bundles"
         },
@@ -223,6 +204,24 @@
         {
           "action": "hold",
           "ms": 700
+        }
+      ]
+    },
+    {
+      "id": "period-dates",
+      "chapter": "A 15 month period",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "fill",
+          "target": "#periodStart",
+          "value": "{{register:00000001:periodStart:-3}}",
+          "note": "The page checks the two dates together when either one changes, so a start with no end shows a message. Both are set before the camera returns."
+        },
+        {
+          "action": "fill",
+          "target": "#periodEnd",
+          "value": "{{register:00000001:periodEnd}}"
         }
       ]
     },
@@ -344,12 +343,24 @@
         {
           "action": "fill",
           "target": "#currentTax",
-          "value": "24962"
+          "value": "30025",
+          "note": "19,273.46 of return 1 and 5,688.68 of return 2, and 5,062.50 on the loan of return 2."
+        },
+        {
+          "action": "fill",
+          "target": "#currentFixedAssets",
+          "value": "16000"
         },
         {
           "action": "fill",
           "target": "#currentDebtors",
-          "value": "10000"
+          "value": "25000"
+        },
+        {
+          "action": "fill",
+          "target": "#currentAmountsOwedByDirectors",
+          "value": "15000",
+          "note": "The loan of return 2 is still owed at the end of the period, so the debtors hold it."
         },
         {
           "action": "fill",
@@ -358,7 +369,7 @@
             "role": "heading",
             "name": "Balance sheet"
           },
-          "value": "116100"
+          "value": "95100"
         },
         {
           "action": "fill",
@@ -368,7 +379,7 @@
         {
           "action": "fill",
           "target": "#currentCorporationTax",
-          "value": "24962"
+          "value": "30025"
         },
         {
           "action": "fill",
@@ -383,7 +394,7 @@
         {
           "action": "fill",
           "target": "#currentProfitAndLossAccount",
-          "value": "95038"
+          "value": "99975"
         },
         {
           "action": "point",
@@ -421,6 +432,11 @@
         },
         {
           "action": "fill",
+          "target": "#priorFixedAssets",
+          "value": "10000"
+        },
+        {
+          "action": "fill",
           "target": "#priorCashAtBank",
           "value": "100"
         },
@@ -432,11 +448,62 @@
         {
           "action": "fill",
           "target": "#priorProfitAndLossAccount",
-          "value": "0"
+          "value": "10000"
         },
         {
           "action": "hold",
           "ms": 700
+        }
+      ]
+    },
+    {
+      "id": "notes",
+      "chapter": "The notes",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "fill",
+          "target": "#directorsAdvanceName",
+          "value": "Eleanor Bramwell"
+        },
+        {
+          "action": "fill",
+          "target": "#directorsAdvanceTerms",
+          "value": "Interest-free and repayable on demand."
+        },
+        {
+          "action": "fill",
+          "target": "#directorsAdvanceMade",
+          "value": "15000"
+        },
+        {
+          "action": "click",
+          "target": "#includeFixedAssetNote",
+          "note": "Equipment of 14,000 less 4,000 at the start, 12,000 bought and claimed as annual investment allowance, 6,000 of depreciation: 16,000 at the end."
+        },
+        {
+          "action": "click",
+          "target": "#foldAssetClassplantMachinery > summary"
+        },
+        {
+          "action": "fill",
+          "target": "#notePlantMachineryCostAtStart",
+          "value": "14000"
+        },
+        {
+          "action": "fill",
+          "target": "#notePlantMachineryAdditions",
+          "value": "12000"
+        },
+        {
+          "action": "fill",
+          "target": "#notePlantMachineryDepreciationAtStart",
+          "value": "4000"
+        },
+        {
+          "action": "fill",
+          "target": "#notePlantMachineryDepreciationCharge",
+          "value": "6000"
         }
       ]
     },
@@ -448,7 +515,7 @@
         {
           "action": "type",
           "target": "#principalActivity",
-          "text": "Software consultancy",
+          "text": "Joinery",
           "clear": true
         },
         {
@@ -684,6 +751,7 @@
           "dwellMs": 700,
           "caption": "The review shows return 1 first, with its own boxes and due date.",
           "headline": "Review return 1",
+          "headlineBeside": true,
           "keyWord": "1",
           "instruction": "Read return 1 with its boxes and due date."
         },
@@ -694,6 +762,7 @@
           "dwellMs": 700,
           "caption": "Then return 2, for the last three months.",
           "headline": "Review return 2",
+          "headlineBeside": true,
           "keyWord": "2",
           "instruction": "Read return 2 with its boxes and due date."
         },
@@ -749,7 +818,7 @@
           "caption": "The two returns cost one token.",
           "headline": "Two returns, one token",
           "keyWord": "token",
-          "instruction": "Check the cost under Submit to HMRC: both returns cost one token."
+          "instruction": "Check the cost above the button: both returns cost one token."
         },
         {
           "action": "click",
@@ -758,7 +827,7 @@
           "caption": "Send return 1 and then return 2 to the simulator.",
           "headline": "Send two returns",
           "keyWord": "two",
-          "instruction": "Choose Submit to HMRC to send return 1 and then return 2."
+          "instruction": "Choose Submit return 1 of 2, then return 2 of 2."
         },
         {
           "action": "await",
@@ -782,8 +851,8 @@
           "label": "Waiting for HMRC",
           "timeoutMs": 120000,
           "scrollTo": "#hmrcHeading",
-          "caption": "HMRC accepts return 1.",
-          "headline": "HMRC accepts return 1",
+          "caption": "The simulator accepts return 1.",
+          "headline": "The simulator accepts return 1",
           "keyWord": "1",
           "instruction": "Read the result to check that HMRC accepted return 1."
         },
@@ -794,8 +863,8 @@
           "label": "Waiting for HMRC",
           "timeoutMs": 120000,
           "scrollTo": "#hmrcHeading",
-          "caption": "Then HMRC accepts return 2.",
-          "headline": "HMRC accepts return 2",
+          "caption": "Then the simulator accepts return 2.",
+          "headline": "The simulator accepts return 2",
           "keyWord": "2",
           "instruction": "Read the result to check that HMRC accepted return 2."
         },

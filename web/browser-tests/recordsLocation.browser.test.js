@@ -10,7 +10,7 @@
 import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
-import { PEOPLE, registerCompany, REGISTER_COMPANY_NUMBERS } from "@app/http-simulator/fixtures/register.js";
+import { PEOPLE, registerCompany } from "@app/http-simulator/fixtures/register.js";
 
 const PUBLIC_ROOT = path.join(process.cwd(), "web/public");
 const SITE = "http://localhost:3000";
@@ -29,10 +29,10 @@ const CONTENT_TYPES = {
 };
 
 // A company of the register in each jurisdiction: England and Wales, Scotland, Wales, Northern Ireland.
-const JOINERY = registerCompany(REGISTER_COMPANY_NUMBERS[0]);
-const GLENMORE = registerCompany(REGISTER_COMPANY_NUMBERS[10]);
-const TEIFI = registerCompany(REGISTER_COMPANY_NUMBERS[5]);
-const LOUGH_ERNE = registerCompany(REGISTER_COMPANY_NUMBERS[11]);
+const JOINERY = registerCompany("00000001");
+const GLENMORE = registerCompany("SC000001");
+const TEIFI = registerCompany("00000006");
+const LOUGH_ERNE = registerCompany("NI000001");
 const COMPANIES = Object.fromEntries(
   [JOINERY, GLENMORE, TEIFI, LOUGH_ERNE].map((company) => [
     company.number,

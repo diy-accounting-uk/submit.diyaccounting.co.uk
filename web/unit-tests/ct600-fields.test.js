@@ -18,8 +18,6 @@ import { MICRO_PROFIT_AND_LOSS_LINES } from "@app/services/microEntityAccountsIx
 import { buildMicroCtReturnBodyFromBook } from "@app/test-helpers/ctReturnFixture.js";
 import { labelWithReference } from "../public/lib/field-detail.js";
 import {
-  MICRO_PROFIT_AND_LOSS_FIELDS,
-  MICRO_STATEMENT_FIELD,
   changeTargetFor,
   BOX_SOURCE_FIELD,
   COMPUTATION_SOURCE_FIELD,
@@ -33,21 +31,12 @@ import {
   longPeriodOf,
   loanId,
   periodFieldId,
-  ACCOUNTS_REGIMES,
-  ACCOUNTS_TEXT_FIELDS,
-  BALANCE_SHEET_FIELDS,
   CT600_BOX_ROWS,
   CT600_FORM_FIELDS,
-  FIXED_ASSET_CLASSES,
-  FIXED_ASSET_FIELDS,
   LOAN_ROW_FIELDS,
-  MICRO_BALANCE_SHEET_FIELDS,
   PAGE_QUESTION_FIELDS,
-  PROFIT_AND_LOSS_FIELDS,
   REPAYMENT_ROW_FIELDS,
-  STATEMENT_FIELDS,
   boxRow,
-  noteSheetCell,
   accountsFromValues,
   ct600RequestFromValues,
   figuresFromValues,
@@ -60,6 +49,19 @@ import {
   reviewAnswers,
   targetOfModelProblem,
 } from "../public/lib/ct600-fields.js";
+import {
+  MICRO_PROFIT_AND_LOSS_FIELDS,
+  MICRO_STATEMENT_FIELD,
+  ACCOUNTS_REGIMES,
+  ACCOUNTS_TEXT_FIELDS,
+  BALANCE_SHEET_FIELDS,
+  FIXED_ASSET_CLASSES,
+  FIXED_ASSET_FIELDS,
+  MICRO_BALANCE_SHEET_FIELDS,
+  PROFIT_AND_LOSS_FIELDS,
+  STATEMENT_FIELDS,
+  noteSheetCell,
+} from "../public/lib/company-accounts-fields.js";
 import { parsePounds } from "../public/lib/pounds.js";
 import { microProfitAndLossFromSmall } from "../public/lib/micro-profit-and-loss.js";
 

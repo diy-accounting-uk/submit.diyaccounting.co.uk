@@ -147,7 +147,7 @@
 
 .harness-turn pre {
   margin: var(--space-1) 0 0;
-  max-height: 14rem;
+  max-height: 26rem;
   overflow: auto;
 }
 
@@ -169,8 +169,9 @@
   background: var(--c-canvas);
   padding: var(--space-2);
   border-radius: var(--radius-control);
-  white-space: pre;
   overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .harness-copy {

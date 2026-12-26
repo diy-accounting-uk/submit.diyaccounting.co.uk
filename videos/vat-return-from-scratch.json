@@ -81,7 +81,8 @@
           "caption": "Start a new book. A DIYA-GL book holds one business's sales, purchases and bank lines.",
           "headline": "Start a new book",
           "keyWord": "new",
-          "instruction": "Start a new book. A DIYA-GL book holds one business's sales, purchases and bank lines."
+          "instruction": "Start a new book. A DIYA-GL book holds one business's sales, purchases and bank lines.",
+          "headlineBeside": true
         },
         {
           "action": "type",
@@ -146,7 +147,9 @@
         {
           "action": "point",
           "target": "tr.year-row[data-month=\"2026-07\"]",
-          "scrollTo": ".month-summary-item:first-child .value",
+          "scrollTo": {
+            "text": "Find a line"
+          },
           "dwellMs": 300,
           "caption": "This return covers July, August and September. Open July.",
           "headline": "Open the first month",
@@ -172,7 +175,9 @@
             "name": "Date for the new sales entry"
           },
           "value": "10 Jul 2026",
-          "scrollTo": ".month-summary-item:first-child .value",
+          "scrollTo": {
+            "text": "Find a line"
+          },
           "caption": "The first sale. Enter the date on the invoice.",
           "headline": "The date of the sale",
           "keyWord": "date",
@@ -227,7 +232,8 @@
           "caption": "Add the sale.",
           "headline": "Add the sale",
           "keyWord": "Add",
-          "instruction": "Choose Add."
+          "instruction": "Choose Add.",
+          "label": "Adding the entry"
         },
         {
           "action": "hold",
@@ -240,7 +246,9 @@
             "name": "Date for the new sales entry"
           },
           "value": "14 Aug 2026",
-          "scrollTo": ".month-summary-item:first-child .value",
+          "scrollTo": {
+            "text": "Find a line"
+          },
           "caption": "Next, a sale in August. The book files it under its own month.",
           "headline": "A sale in August",
           "keyWord": "August",
@@ -275,7 +283,8 @@
         },
         {
           "action": "click",
-          "target": "[data-add-entry=\"sales\"]"
+          "target": "[data-add-entry=\"sales\"]",
+          "label": "Adding the entry"
         },
         {
           "action": "hold",
@@ -288,7 +297,9 @@
             "name": "Date for the new sales entry"
           },
           "value": "18 Sep 2026",
-          "scrollTo": ".month-summary-item:first-child .value",
+          "scrollTo": {
+            "text": "Find a line"
+          },
           "caption": "And one in September, for £800 before VAT.",
           "headline": "A sale in September",
           "keyWord": "September",
@@ -323,13 +334,18 @@
         },
         {
           "action": "click",
-          "target": "[data-add-entry=\"sales\"]"
+          "target": "[data-add-entry=\"sales\"]",
+          "label": "Adding the entry"
         },
         {
           "action": "hold",
           "ms": 700
         }
-      ]
+      ],
+      "viewport": {
+        "width": 1440,
+        "height": 810
+      }
     },
     {
       "id": "purchases",
@@ -342,7 +358,9 @@
             "role": "button",
             "name": "Purchases"
           },
-          "scrollTo": ".month-summary-item:first-child .value",
+          "scrollTo": {
+            "text": "Find a line"
+          },
           "dwellMs": 300,
           "caption": "Purchases go in the same way. VAT you paid comes off what you owe.",
           "headline": "Then the purchases",
@@ -397,7 +415,8 @@
         },
         {
           "action": "click",
-          "target": "[data-add-entry=\"purchases\"]"
+          "target": "[data-add-entry=\"purchases\"]",
+          "label": "Adding the entry"
         },
         {
           "action": "hold",
@@ -410,7 +429,9 @@
             "name": "Date for the new purchases entry"
           },
           "value": "3 Sep 2026",
-          "scrollTo": ".month-summary-item:first-child .value",
+          "scrollTo": {
+            "text": "Find a line"
+          },
           "caption": "Then posters for the craft fair, £150 before VAT.",
           "headline": "Posters: £150",
           "keyWord": "150",
@@ -457,13 +478,18 @@
         },
         {
           "action": "click",
-          "target": "[data-add-entry=\"purchases\"]"
+          "target": "[data-add-entry=\"purchases\"]",
+          "label": "Adding the entry"
         },
         {
           "action": "hold",
           "ms": 700
         }
-      ]
+      ],
+      "viewport": {
+        "width": 1440,
+        "height": 810
+      }
     },
     {
       "id": "vat-figures",
@@ -471,11 +497,12 @@
       "framePerCaption": true,
       "steps": [
         {
-          "action": "click",
+          "action": "point",
           "target": {
             "role": "button",
             "name": "Tax and filing"
           },
+          "dwellMs": 400,
           "caption": "The book has worked the return out already. Open Tax and filing.",
           "headline": "Open Tax and filing",
           "keyWord": "filing",
@@ -484,13 +511,28 @@
         {
           "action": "click",
           "target": {
+            "role": "button",
+            "name": "Tax and filing"
+          }
+        },
+        {
+          "action": "point",
+          "target": {
             "role": "link",
             "name": "VAT returns"
           },
+          "dwellMs": 400,
           "caption": "Then VAT returns.",
           "headline": "Choose VAT returns",
           "keyWord": "VAT",
           "instruction": "Then VAT returns."
+        },
+        {
+          "action": "click",
+          "target": {
+            "role": "link",
+            "name": "VAT returns"
+          }
         },
         {
           "action": "point",
@@ -500,7 +542,8 @@
           "caption": "Box 1 is the VAT on your sales: £370.",
           "headline": "Box 1: £370",
           "keyWord": "370",
-          "instruction": "Check box 1, the VAT on your sales."
+          "instruction": "Check box 1, the VAT on your sales.",
+          "headlineBeside": true
         },
         {
           "action": "point",
@@ -509,16 +552,18 @@
           "caption": "Box 4 is the VAT you paid on purchases: £70.",
           "headline": "Box 4: £70",
           "keyWord": "70",
-          "instruction": "Check box 4, the VAT on your purchases."
+          "instruction": "Check box 4, the VAT on your purchases.",
+          "headlineBeside": true
         },
         {
           "action": "point",
           "target": ".form-render:has([data-filing-period-end=\"2026-09-30\"]) .form-row:has-text(\"Net VAT to pay to HMRC or reclaim\")",
           "dwellMs": 900,
           "caption": "Box 5 is the difference, and what you pay HMRC: £300.",
-          "headline": "Box 5: £300 to pay",
+          "headline": "Box 5: £300",
           "keyWord": "300",
-          "instruction": "Check box 5, what you pay HMRC or HMRC repays."
+          "instruction": "Check box 5, what you pay HMRC or HMRC repays.",
+          "headlineBeside": true
         },
         {
           "action": "hold",
@@ -536,7 +581,11 @@
           "keyWord": "File",
           "instruction": "Choose File this VAT return."
         }
-      ]
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      }
     },
     {
       "id": "handoff",
@@ -563,14 +612,19 @@
           "ms": 900
         },
         {
-          "action": "click",
+          "action": "point",
           "target": "#submit-handoff-go",
-          "opensTab": true,
-          "staysOnTab": true,
+          "dwellMs": 400,
           "caption": "DIY Accounting Submit opens in a new tab, with the figures from the book.",
           "headline": "Open Submit",
           "keyWord": "Submit",
           "instruction": "Choose Open Submit in a new tab."
+        },
+        {
+          "action": "click",
+          "target": "#submit-handoff-go",
+          "opensTab": true,
+          "staysOnTab": true
         },
         {
           "action": "await",
@@ -580,9 +634,7 @@
         },
         {
           "action": "point",
-          "target": {
-            "text": "VAT return for 1 July to 30 September 2026"
-          },
+          "target": "#handoffArrival",
           "dwellMs": 700,
           "caption": "The return is here: July to September, £300 to pay. It waits in this tab while you sign in.",
           "headline": "Your return, waiting",
@@ -600,15 +652,17 @@
       "chapter": "Sign in",
       "steps": [
         {
-          "action": "click",
+          "action": "point",
           "target": "#signedOutPanel a",
+          "dwellMs": 400,
           "caption": "Choose Sign in. Your first sign-in makes your account.",
           "headline": "Sign in to file",
           "keyWord": "Sign",
-          "instruction": "Choose Sign in.",
-          "frame": {
-            "step": 1
-          }
+          "instruction": "Choose Sign in."
+        },
+        {
+          "action": "click",
+          "target": "#signedOutPanel a"
         },
         {
           "action": "await",
@@ -620,14 +674,16 @@
           "ms": 700
         },
         {
-          "action": "login",
+          "action": "point",
+          "target": ".auth-panel",
+          "dwellMs": 600,
           "caption": "On the live site, use a Google or Microsoft account. The simulator has its own sign-in.",
           "headline": "Google or Microsoft",
           "keyWord": "Google",
-          "instruction": "Sign in with your Google or Microsoft account.",
-          "frame": {
-            "step": 1
-          }
+          "instruction": "Sign in with your Google or Microsoft account."
+        },
+        {
+          "action": "login"
         },
         {
           "action": "consent"
@@ -659,15 +715,18 @@
           "instruction": "Read the next step that the page names."
         },
         {
-          "action": "click",
+          "action": "point",
           "target": "#handoffArrivalPass",
+          "dwellMs": 400,
           "caption": "Get a pass opens the Bundles page.",
           "headline": "Get a pass",
           "keyWord": "pass",
-          "instruction": "Choose Get a pass.",
-          "frame": {
-            "step": 3
-          }
+          "instruction": "Choose Get a pass."
+        },
+        {
+          "action": "click",
+          "target": "#handoffArrivalPass",
+          "waitFor": "#catalogBundles .service-item"
         },
         {
           "action": "await",
@@ -678,10 +737,8 @@
           "action": "ensureBundle",
           "bundle": "Day pass",
           "testPass": true,
-          "caption": "The day pass is free and lasts a day. It files up to three VAT returns.",
-          "headline": "The free day pass",
-          "keyWord": "pass",
-          "instruction": "Request the day pass. It lasts a day and files up to three VAT returns."
+          "label": "Adding the day pass",
+          "waitFor": "#catalogBundles .service-item"
         },
         {
           "action": "await",
@@ -689,15 +746,21 @@
           "label": "Adding the day pass"
         },
         {
+          "action": "point",
+          "target": "#currentBundles",
+          "dwellMs": 600,
+          "caption": "The day pass is free and lasts a day. It files up to three VAT returns.",
+          "headline": "The free day pass",
+          "keyWord": "pass",
+          "instruction": "Request the day pass. It lasts a day and files up to three VAT returns."
+        },
+        {
           "action": "hold",
           "ms": 800
         },
         {
           "action": "point",
-          "target": {
-            "role": "button",
-            "name": "Resident VAT"
-          },
+          "target": ".service-item:has(button[data-bundle-id='resident-vat'])",
           "scrollTo": {
             "text": "Each filing uses one token."
           },
@@ -712,15 +775,17 @@
           "ms": 600
         },
         {
-          "action": "click",
+          "action": "point",
           "target": "#continueToFormLink",
+          "dwellMs": 400,
           "caption": "Then go back to the return.",
           "headline": "Back to the return",
           "keyWord": "return",
-          "instruction": "Go back to the form.",
-          "frame": {
-            "step": 10
-          }
+          "instruction": "Go back to the form."
+        },
+        {
+          "action": "click",
+          "target": "#continueToFormLink"
         },
         {
           "action": "await",
@@ -935,15 +1000,27 @@
           "ms": 1500
         },
         {
-          "action": "caption",
-          "text": "Pay HMRC by the due date. Next quarter, add to the same book and file again.",
-          "headline": "Same book next quarter",
-          "keyWord": "Same",
-          "holdMs": 2000
-        },
-        {
           "action": "still",
           "name": "vat-from-scratch-receipt"
+        },
+        {
+          "action": "point",
+          "target": {
+            "role": "heading",
+            "name": "Due date and help"
+          },
+          "scrollTo": {
+            "role": "heading",
+            "name": "Pay by Direct Debit"
+          },
+          "dwellMs": 600,
+          "caption": "Pay HMRC by the due date. Next quarter, add to the same book and file again.",
+          "headline": "Same book next quarter",
+          "keyWord": "Same"
+        },
+        {
+          "action": "hold",
+          "ms": 800
         },
         {
           "action": "subscribeAsk"

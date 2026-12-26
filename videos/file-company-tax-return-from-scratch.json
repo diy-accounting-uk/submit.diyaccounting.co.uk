@@ -73,7 +73,8 @@
           "caption": "It is kept in your browser, and it needs no account.",
           "headline": "Start a new book",
           "keyWord": "new",
-          "instruction": "Choose Start a new book."
+          "instruction": "Choose Start a new book.",
+          "headlineBeside": true
         },
         {
           "action": "click",
@@ -95,7 +96,7 @@
         {
           "action": "type",
           "target": "#new-book-name",
-          "text": "Bramwell Tennant Trading Limited",
+          "text": "Wharf Lane Hampers Limited",
           "caption": "Type the company's name as Companies House has it.",
           "headline": "The company's name",
           "keyWord": "name",
@@ -158,7 +159,7 @@
         {
           "action": "type",
           "target": "#book-field-companyNumber",
-          "text": "00000010",
+          "text": "00000013",
           "caption": "Type the company number. The tax return needs it.",
           "headline": "The company number",
           "keyWord": "number",
@@ -420,6 +421,15 @@
           "caption": "Three purchases, and the book adds them up as you go.",
           "headline": "Three purchases",
           "keyWord": "Three"
+        },
+        {
+          "action": "point",
+          "target": "tr.year-row[data-month=\"2025-05\"]",
+          "dwellMs": 700,
+          "caption": "The £10 each month is depreciation: the printer's cost, spread over its years of use.",
+          "headline": "Depreciation: £10 a month",
+          "keyWord": "Depreciation",
+          "instruction": "Read the depreciation that the book adds to each month for the printer."
         },
         {
           "action": "hold",
@@ -700,7 +710,8 @@
           "caption": "The Annual Investment Allowance takes all £1,200 of the printer off the profit.",
           "headline": "The printer's tax relief",
           "keyWord": "relief",
-          "instruction": "Open Tax and filing, then Corporation tax."
+          "instruction": "Open Tax and filing, then Corporation tax.",
+          "headlineBeside": true
         },
         {
           "action": "scroll",
@@ -777,7 +788,7 @@
         {
           "action": "click",
           "target": "a.login-link",
-          "caption": "Now sign in, with Google or an email address.",
+          "caption": "Now sign in, with a Google or Microsoft account.",
           "headline": "Sign in",
           "keyWord": "Sign",
           "instruction": "Choose Sign in."
@@ -877,7 +888,8 @@
           "scrollTo": "main",
           "frame": {
             "step": 2
-          }
+          },
+          "waitFor": "#catalogBundles .service-item"
         },
         {
           "action": "await",
@@ -897,7 +909,9 @@
         {
           "action": "ensureBundle",
           "bundle": "Resident Ltd",
-          "testPass": true
+          "testPass": true,
+          "label": "Adding the bundle",
+          "waitFor": "#catalogBundles .service-item"
         },
         {
           "action": "click",
@@ -1048,7 +1062,7 @@
         {
           "action": "type",
           "target": "#directorName",
-          "text": "Eleanor Bramwell",
+          "text": "Priya Haldane",
           "caption": "A director approves the accounts. Type the name and the date.",
           "headline": "The approving director",
           "keyWord": "director",
@@ -1070,7 +1084,7 @@
         {
           "action": "type",
           "target": "#declarantName",
-          "text": "Eleanor Bramwell",
+          "text": "Priya Haldane",
           "caption": "The person who signs the return can be the same director.",
           "headline": "Who signs the return",
           "keyWord": "signs",
@@ -1138,13 +1152,14 @@
         },
         {
           "action": "point",
-          "target": "#review-row-microCurrentCalledUpShareCapital",
+          "target": "tr:has(#review-row-microCurrentCalledUpShareCapital)",
           "dwellMs": 800,
           "caption": "The review lists every answer. The £2 of share capital is in the balance sheet.",
           "headline": "£2 in the balance sheet",
           "keyWord": "balance",
           "instruction": "Check the answers against your records.",
-          "scrollTo": "table:has(#review-row-microCurrentCalledUpShareCapital)"
+          "scrollTo": "table:has(#review-row-microCurrentCalledUpShareCapital)",
+          "headlineBeside": true
         },
         {
           "action": "hold",
@@ -1244,10 +1259,16 @@
           "action": "await",
           "until": "#returnOutcome.outcome--ok #returnResult",
           "label": "Waiting for the answer",
-          "timeoutMs": 120000,
+          "timeoutMs": 120000
+        },
+        {
+          "action": "point",
+          "target": "#returnOutcome",
+          "dwellMs": 500,
           "caption": "The simulator answers as HMRC does, and accepts the return.",
           "headline": "The return is accepted",
-          "keyWord": "accepted"
+          "keyWord": "accepted",
+          "headlineBeside": true
         },
         {
           "action": "nextVideo"
@@ -1276,7 +1297,8 @@
           "headline": "Your copy of the filing",
           "keyWord": "copy",
           "instruction": "Open Receipts and choose the filing.",
-          "expectsNavigation": true
+          "expectsNavigation": true,
+          "waitFor": "#filingContent iframe.filed-document"
         },
         {
           "action": "await",
@@ -1297,7 +1319,8 @@
           "dwellMs": 900,
           "caption": "The accounts that went with the return show the £2 of share capital.",
           "headline": "The filed accounts",
-          "keyWord": "accounts"
+          "keyWord": "accounts",
+          "headlineBeside": true
         },
         {
           "action": "hold",

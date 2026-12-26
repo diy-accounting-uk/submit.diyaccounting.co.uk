@@ -57,6 +57,8 @@ on:
           - 'mcp-docker'
           - 'mcp-hosted'
           - 'assistant-vat-handoff'
+          - 'assistant-vat-claude'
+          - 'assistant-vat-chatgpt'
           - 'accounting-diya-gl-profit'
           - 'accounting-spreadsheet-profit'
           - 'vat-from-excel-self-employed'
@@ -286,9 +288,10 @@ jobs:
     # hold-native-auth action keeps the toggle from racing deploy.yml or probe-test.yml. GitHub
     # keeps one pending run per group and drops an older pending one, so a caller that dispatches
     # several captures waits for each to finish before dispatching the next
-    # (video-capture-on-deploy.yml does).
+    # (video-capture-on-deploy.yml does). A simulator capture uses no Cognito user and no
+    # deployment, so each has a group of its own and several record at once.
     concurrency:
-      group: behaviour-test-user-${{ needs.names.outputs.environment-name || needs.params.outputs.environment-name }}-videoCapture
+      group: behaviour-test-user-${{ needs.names.outputs.environment-name || needs.params.outputs.environment-name }}-videoCapture${{ needs.params.outputs.environment-name == 'simulator' && format('-{0}', github.run_id) || '' }}
       cancel-in-progress: false
     steps:
       - name: Checkout

@@ -696,7 +696,7 @@ test.describe("Company lookup drill-down past the newest filings", () => {
     await serveSite(page, { bundles: ["resident-ltd"], pscs: { ...PSCS, pscs: [{ ...PSCS.pscs[0], naturesOfControl: natures }] } });
     await page.goto(`${BASE}/cy/companies-house/company/00000001/psc`, { waitUntil: "networkidle" });
     await expect(page.locator("#drillView table")).toContainText(
-      "Perchnogaeth cyfranddaliadau 50 i 75 y cant; Hawliau pleidleisio 25 i 50 y cant drwy ymddiriedolaeth; Yr hawl i benodi a diswyddo cyfarwyddwyr drwy ffyrm; Dylanwad neu reolaeth arwyddocaol",
+      "Perchnogaeth ar gyfrannau: mwy na 50% ond llai na 75%; Perchnogaeth dros hawliau pleidleisio: mwy na 25% ond dim mwy na 50% drwy ymddiriedolaeth; Yr hawl i benodi neu ddiswyddo cyfarwyddwyr drwy fusnes; Dylanwad neu reolaeth arwyddocaol",
       { timeout: 15000 },
     );
     await expect(page.locator("#drillView table")).not.toContainText("Ownership of shares");

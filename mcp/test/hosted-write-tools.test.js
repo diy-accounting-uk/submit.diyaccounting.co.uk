@@ -797,6 +797,16 @@ describe("the hosted write tools", () => {
     },
   );
 
+  it("roll_forward keeps the flat rate percentage of the open book's VAT table, so the next year gives the scheme's return too", async () => {
+    const session = await openSavedBook(store);
+    const { book: open } = session;
+    session.book = { ...open, tax: { ...open.tax, vat: { ...open.tax?.vat, flatRateScheme: true, flatRatePercentage: 0.125 } } };
+    await HOSTED_WRITE_OVERRIDES.roll_forward.handler(session, {});
+    const put = store.calls.find((call) => call.method === "PUT");
+    const { book } = await readBookSource(Buffer.from(put.body.zipBase64, "base64"), "next.zip", { products: PRODUCTS });
+    expect(book.tax.vat).toMatchObject({ flatRateScheme: true, flatRatePercentage: 0.125 });
+  });
+
   it("undo_book_change saves the version before the latest as the next version, with the latest etag", async () => {
     const session = await openSavedBook(store);
     const original = session.lines.length;

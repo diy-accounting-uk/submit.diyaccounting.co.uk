@@ -32,6 +32,11 @@
   margin-top: var(--space-4);
 }
 
+/* The earlier filing's result stands clear of what is above and below it on the preview. */
+#heldFiling {
+  margin-block: var(--space-4);
+}
+
 .outcome--ok {
   border-left-color: var(--c-ok);
   background: var(--c-ok-tint);

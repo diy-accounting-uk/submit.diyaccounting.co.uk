@@ -25,7 +25,7 @@ import { buildSmallCompanyAccounts } from "@app/services/smallCompanyAccountsIxb
 import { buildAccountsIxbrl, extractAndValidateAccountsParameters } from "@app/functions/companies-house/companiesHouseAccountsPost.js";
 import { screenshotAtBothWidths } from "./revisedAccountsScreenshots.js";
 import { pageScrollsSideways } from "./submissionRecordAssets.js";
-import { registerCompany, REGISTER_COMPANY_NUMBERS } from "@app/http-simulator/fixtures/register.js";
+import { registerCompany } from "@app/http-simulator/fixtures/register.js";
 import { createSession, openBook } from "../../mcp/lib/book-tools.js";
 import { prepareCompanyTaxReturn, prepareMicroEntityAccounts, prepareSmallCompanyAccounts } from "../../mcp/lib/handoff-tools.js";
 import {
@@ -50,7 +50,7 @@ import {
 dotenvConfigIfNotBlank({ path: ".env.test" });
 
 // A second company of the register, which a file of PRECISION does not match.
-const JOINERY = registerCompany(REGISTER_COMPANY_NUMBERS[0]);
+const JOINERY = registerCompany("00000001");
 
 // The next year of a fixture book, as roll_forward starts it: its previous year is the fixture's year.
 async function zippedRolledBook(directory) {
@@ -230,8 +230,8 @@ test.describe("books import on the micro-entity accounts page", () => {
     await expect(page.locator("#periodEnd")).toHaveValue("2026-03-31");
     await expect(page.locator("#currentFixedAssets")).toHaveValue("208990");
     await expect(page.locator("#currentCurrentAssets")).toHaveValue("206175");
-    await expect(page.locator("#currentCreditorsWithinOneYear")).toHaveValue("64432");
-    await expect(page.locator("#currentCreditorsAfterOneYear")).toHaveValue("46650");
+    await expect(page.locator("#currentCreditorsWithinOneYear")).toHaveValue("77432");
+    await expect(page.locator("#currentCreditorsAfterOneYear")).toHaveValue("33650");
     await expect(page.locator("#currentCalledUpShareCapital")).toHaveValue("100");
     await expect(page.locator("#currentProfitAndLossAccount")).toHaveValue("303983");
     await expect(page.locator("#currentCapitalAndReserves")).toHaveValue("304083");

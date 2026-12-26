@@ -463,7 +463,8 @@ details.field-source summary {
 
 .field-source__cells {
   display: grid;
-  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  /* A long name wraps, so on a phone the value beside it keeps its width. */
+  grid-template-columns: minmax(0, auto) minmax(40%, 1fr);
   gap: var(--space-1) var(--space-3);
   margin: var(--space-2) 0;
 }

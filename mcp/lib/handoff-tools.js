@@ -23,7 +23,7 @@ import { SAMPLE_FIELD } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-sa
 import { deriveCompanyTaxReturn, deriveMicroEntityAccounts, deriveSmallCompanyAccounts } from "./accounts-tools.js";
 import { businessOf } from "./book-tools.js";
 import { bookSourceName, sampleMarkerOf } from "./submit-tools.js";
-import { deriveVatReturn } from "./vat-tools.js";
+import { deriveVatReturn, vatReturnOfSession } from "./vat-tools.js";
 import { questionFields, refuseUnanswered } from "./vat-questions.js";
 import { HMRC_VAT_BANK_DETAILS, VAT_PAYMENT_LINKS } from "./vat-payment-links.js";
 
@@ -112,7 +112,7 @@ function linesOnLink(name, lines) {
  * @param {{periodEnd: string, periodStart?: string, periodKey?: string, nothingOnDaysNotCovered?: boolean, noneIsARefund?: boolean}} params
  */
 export async function prepareVatReturn(session, { nothingOnDaysNotCovered, noneIsARefund, ...params } = {}) {
-  const derived = await deriveVatReturn(session, params);
+  const derived = await vatReturnOfSession(session, params);
   const figures = {};
   for (const name of VAT_FIGURE_NAMES) {
     const value = derived.hmrc?.[name];
@@ -134,7 +134,8 @@ export async function prepareVatReturn(session, { nothingOnDaysNotCovered, noneI
       period,
       figures,
       scheme: derived.scheme,
-      ...(notCovered.length > 0 ? { notCovered } : {}),
+      // The person can add the file that holds these days on the form, which adds the figures before they are rounded.
+      ...(notCovered.length > 0 ? { notCovered, hmrcExact: derived.hmrcExact } : {}),
       ...linesOnLink("leftOut", leftOut),
       ...linesOnLink("sideUnclear", sideUnclear),
     }),

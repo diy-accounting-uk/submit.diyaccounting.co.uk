@@ -384,6 +384,7 @@ async function submitPeriod(periodData, testScenario, runFraudPreventionHeaderVa
 // The stage the submission shows while it sends, and the failure panel's first two lines.
 function periodFilingWords() {
   return {
+    isSentOnce: true,
     sending: siteText("itsa.uk-narrate-sending-period", "Sending the UK property update to HMRC..."),
     notSent: siteText("itsa.uk-failure-not-sent-period", "HMRC has not got the UK property update."),
     answers: siteText("itsa.uk-failure-answers-form", "Your figures are still in the form."),
@@ -412,6 +413,8 @@ async function continuePeriodSubmission() {
     showLoading();
     hideStatus();
 
+    // Sent once: a reload from here on says that HMRC may have it, and does not send it again.
+    sessionStorage.removeItem("pendingUkPropertyPeriodRequest");
     const result = await window.fileWithHmrc(periodFilingWords(), () =>
       submitPeriod(pendingRequest.periodData, pendingRequest.testScenario, pendingRequest.runFraudPreventionHeaderValidation, hmrcGrantId),
     );
@@ -422,7 +425,6 @@ async function continuePeriodSubmission() {
     window.dispatchEvent(new CustomEvent("bundle-changed"));
 
     sessionStorage.removeItem("currentActivity");
-    sessionStorage.removeItem("pendingUkPropertyPeriodRequest");
     sessionStorage.removeItem("oauth_state");
     console.log("Quarterly update filed successfully");
   } catch (error) {

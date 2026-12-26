@@ -9,23 +9,25 @@ import { describe, test, expect } from "vitest";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import {
-  ACCOUNTS_TEXT_FIELDS,
-  BALANCE_SHEET_FIELDS,
   CT600_FORM_FIELDS,
   DONATIONS_PAID_FIELD,
   CT600_BOX_ROWS,
+  LOAN_ROW_FIELDS,
+  PAGE_QUESTION_FIELDS,
+  REPAYMENT_ROW_FIELDS,
+} from "../public/lib/ct600-fields.js";
+import {
+  ACCOUNTS_TEXT_FIELDS,
+  BALANCE_SHEET_FIELDS,
   FIXED_ASSET_CLASSES,
   FIXED_ASSET_FIELDS,
-  LOAN_ROW_FIELDS,
   MICRO_BALANCE_SHEET_FIELDS,
   MICRO_PROFIT_AND_LOSS_FIELDS,
   MICRO_STATEMENT_FIELD,
-  PAGE_QUESTION_FIELDS,
   PROFIT_AND_LOSS_FIELDS,
-  REPAYMENT_ROW_FIELDS,
   STATEMENT_FIELDS,
   noteSheetCell,
-} from "../public/lib/ct600-fields.js";
+} from "../public/lib/company-accounts-fields.js";
 import {
   labelWithReference,
   noteOf,
@@ -77,6 +79,7 @@ describe("the reference, the note and the spreadsheet disclosure of a field", ()
     expect(referenceText(line(LOAN_ROW_FIELDS, "Amount"))).toBe("CT600A A10");
     expect(referenceText(line(ACCOUNTS_TEXT_FIELDS, "averageEmployees"))).toBe("Companies Act section 411");
     expect(referenceText(line(CT600_FORM_FIELDS, "lossCarriedBack"))).toBe("Boxes 275 and 280");
+    expect(referenceText({ id: "tradeOutsideUk", reference: "Box 780 or 790" })).toBe("Box 780 or 790");
     expect(labelWithReference(line(CT600_FORM_FIELDS, "tradeName"))).toBe("Trade name");
     expect(referenceText({ id: "turnover", box: 145 })).toBe("Box 145");
     expect(() => referenceText({ id: "unknown", reference: "Somewhere else" })).toThrow("unknown");

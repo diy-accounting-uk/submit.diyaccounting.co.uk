@@ -225,12 +225,15 @@
     return chosenLanguage === "cy" && window.WELSH_TEXT ? "cy" : "en";
   }
 
+  const englishOfWelsh = new Map();
+
   // siteText("<id>", "<English>", { name: value }) gives the text in the chrome's language. The id
   // and the English are literals, so the Welsh build finds each call and checks its entry in
   // i18n/cy.toml; "{name}" in either text takes values.name.
   function siteText(id, english, values) {
     const welsh = chromeLanguage() === "cy" ? window.WELSH_TEXT[id] : undefined;
     const text = welsh === undefined ? english : welsh;
+    if (welsh !== undefined) englishOfWelsh.set(welsh, english);
     if (!values) return text;
     return text.replace(/\{([a-z]+)\}/g, function (whole, name) {
       return Object.prototype.hasOwnProperty.call(values, name) ? String(values[name]) : whole;
@@ -238,6 +241,10 @@
   }
 
   window.siteText = siteText;
+  // The English of a Welsh text that siteText gave, before its values went in; undefined for any other text.
+  window.siteTextEnglish = function (welsh) {
+    return englishOfWelsh.get(welsh);
+  };
   window.siteLanguage = {
     current: function () {
       return readStoredLanguage() || pageLanguage;

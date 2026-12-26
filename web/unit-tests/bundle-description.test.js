@@ -8,6 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { parse } from "smol-toml";
 import { bundleDescription } from "../public/lib/bundle-description.js";
+import { filingFeeText } from "../public/lib/services/catalog-service.js";
 
 const catalogue = parse(fs.readFileSync(path.join(process.cwd(), "web/public/submit.catalogue.toml"), "utf8"));
 const sold = catalogue.bundles.filter(({ allocation }) => allocation === "on-subscription");
@@ -27,6 +28,12 @@ describe("what a bundle's card says", () => {
   test.each(sold.map((bundle) => [bundle.id, bundle]))("%s: the catalogue's own words, which have a translation", (id, bundle) => {
     expect(bundleDescription(bundle)).toBe(bundle.description);
     expect(asked).toHaveBeenCalledWith(`bundles.description-${id}`);
+  });
+
+  test("Resident Ltd names the confirmation statement's fee, as the catalogue charges it", () => {
+    const statement = catalogue.activities.find(({ id }) => id === "file-confirmation-statement");
+    const residentLtd = sold.find(({ id }) => id === "resident-ltd");
+    expect(bundleDescription(residentLtd)).toContain(`A confirmation statement has its own fee of up to ${filingFeeText(statement)}.`);
   });
 
   test("the price is the one it sells at, in a description with no translation too", () => {

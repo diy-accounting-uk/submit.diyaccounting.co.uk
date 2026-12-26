@@ -504,7 +504,8 @@ describe("a blank still", () => {
     const draw = (...output) =>
       expect(spawnSync(ffmpeg, ["-v", "error", "-f", "lavfi", "-i", "color=c=0xf5f7fa:s=360x640:d=1", ...output]).status).toBe(0);
     draw(path.join(dir, `${id}.mp4`));
-    const firstScene = scenes.find((scene) => !scene.fastForward && !scene.offCamera && scene.steps.some((s) => s.caption));
+    const isShown = (scene) => !scene.fastForward && !scene.offCamera && scene.walkthrough !== false;
+    const firstScene = scenes.find((scene) => isShown(scene) && scene.steps.some((s) => s.caption));
     const stillStep = firstScene.steps.findLastIndex((s) => s.caption);
     draw("-frames:v", "1", path.join(dir, "stills", `step-${firstScene.id}-${stillStep}.png`));
     const steps = scenes.flatMap((scene) => scene.steps.map((_, index) => step(scene.id, index, 0, 500)));

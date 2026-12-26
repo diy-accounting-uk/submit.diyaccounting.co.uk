@@ -14,7 +14,7 @@ import {
   runLocalOAuth2Server,
 } from "./helpers/behaviour-helpers.js";
 import { consentToDataCollection, goToHomePageExpectNotLoggedIn } from "./steps/behaviour-steps.js";
-import { REGISTER_COMPANY_NUMBERS, TEST_EMAIL_DOMAIN } from "@app/http-simulator/fixtures/register.js";
+import { TEST_EMAIL_DOMAIN } from "@app/http-simulator/fixtures/register.js";
 import { NO_REGISTERED_EMAIL_COMPANY_NUMBER } from "@app/http-simulator/scenarios/filings.js";
 import {
   clickLogIn,
@@ -59,7 +59,7 @@ const receiptsTableName = getEnvVarAndLog("receiptsTableName", "RECEIPTS_DYNAMOD
 
 // The first company of the simulator's register (app/http-simulator/fixtures/register.js). Outside
 // the simulator lane, beforeAll below replaces this with a freshly created sandbox company.
-let existingCompanyNumber = REGISTER_COMPANY_NUMBERS[0];
+let existingCompanyNumber = "00000001";
 const noRegisteredEmailCompanyNumber = NO_REGISTERED_EMAIL_COMPANY_NUMBER;
 const newEmailAddress = `accounts@${TEST_EMAIL_DOMAIN}`;
 

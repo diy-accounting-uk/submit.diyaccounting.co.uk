@@ -72,26 +72,56 @@ export function hmrcOutcomeText(error, failedText) {
   return error?.mayBeWithHmrc ? siteText("itsa.outcome-not-known-status", "Submit does not know yet whether HMRC has this.") : failedText;
 }
 
+// The write on its way from this page, for a page that keeps nothing to send again. An answer of any kind
+// removes it, so what a page finds when it opens is a write that a reload cut off: HMRC can have it.
+const ON_ITS_WAY_KEY = "hmrcWriteOnItsWay";
+
+// Notes the write until it has an answer. A page that is left or reloaded drops its request, which is not an
+// answer, so the note then waits for the page that comes back. A person who stays reads the failure when the wait ends.
+async function noteUntilAnswered(noReceipt, send) {
+  let isLeavingPage = false;
+  const leave = () => (isLeavingPage = true);
+  window.addEventListener("beforeunload", leave);
+  sessionStorage.setItem(ON_ITS_WAY_KEY, JSON.stringify({ page: window.location.pathname, noReceipt }));
+  try {
+    return await send();
+  } catch (error) {
+    if (isLeavingPage) await new Promise((resolve) => setTimeout(resolve, 5000));
+    throw error;
+  } finally {
+    window.removeEventListener("beforeunload", leave);
+    sessionStorage.removeItem(ON_ITS_WAY_KEY);
+  }
+}
+
+function showWriteCutOff() {
+  const write = JSON.parse(sessionStorage.getItem(ON_ITS_WAY_KEY) || "null");
+  if (!write || write.page !== window.location.pathname) return;
+  sessionStorage.removeItem(ON_ITS_WAY_KEY);
+  window.showStatus(outcomeNotKnownText(write.noReceipt), "warning");
+}
+
 /**
  * One write to HMRC from an Income Tax page: the sending stage, then HMRC's waiting stage while
  * the request polls, and on a failure the panel that says what happened. The stage ends however
  * the write ends.
  * @template T
- * @param {{sending: string, notSent: string, answers: string, noReceipt?: string}} words - the sending stage, e.g.
+ * @param {{sending: string, notSent: string, answers: string, noReceipt?: string, isSentOnce?: boolean}} words - the sending stage, e.g.
  *   "Sending the quarterly update to HMRC..."; what a failure leaves HMRC without, e.g. "HMRC has
  *   not got the quarterly update."; and where the answers are, e.g. "Your figures are still in the form."; for a write that keeps no
- *   receipt, noReceipt says where the person finds what became of it
+ *   receipt, noReceipt says where the person finds what became of it; isSentOnce for a page
+ *   that holds no copy of the request once it sends it, so that the page a reload brings back says that HMRC may have it
  * @param {() => Promise<T>} send - the write: a function of this module, or authorizedFetch with
  *   hmrcWritePollOptions() whose failure is thrown as hmrcRequestFailure
  * @returns {Promise<T>} what send returns; a failure is shown and thrown on
  */
-export async function fileWithHmrc({ sending, notSent, answers, noReceipt }, send) {
+export async function fileWithHmrc({ sending, notSent, answers, noReceipt, isSentOnce = false }, send) {
   // A panel from an earlier try would read as this try's answer.
   document.getElementById("failureDetail")?.remove();
   window.narrateStage?.(sending);
   hmrcWritesInFlight += 1;
   try {
-    return await send();
+    return await (isSentOnce ? noteUntilAnswered(noReceipt, send) : send());
   } catch (error) {
     error.mayBeWithHmrc = !isKnownNotFiled(error);
     error.noReceipt = noReceipt;
@@ -131,4 +161,5 @@ if (typeof window !== "undefined") {
   window.hmrcRequestFailure = hmrcRequestFailure;
   window.showHmrcFailure = showHmrcFailure;
   window.hmrcWaitingMessage = hmrcWaitingMessage;
+  globalThis.document?.addEventListener("submit-ready", showWriteCutOff, { once: true });
 }

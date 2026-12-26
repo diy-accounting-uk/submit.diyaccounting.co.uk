@@ -227,6 +227,7 @@ async function runRequest(request, hmrcGrantId) {
     if (request.action === "save") {
       await window.fileWithHmrc(
         {
+          isSentOnce: true,
           sending: siteText("itsa-fp-details.narrate-sending", "Sending the property to HMRC..."),
           notSent: siteText("itsa-fp-details.failure-not-sent", "HMRC has not got the property."),
           answers: siteText("ct.failure-answers-in-form", "Your answers are still in this form."),
