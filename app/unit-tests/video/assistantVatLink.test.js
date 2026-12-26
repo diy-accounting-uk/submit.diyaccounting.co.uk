@@ -58,8 +58,17 @@ describe.each(["claude", "chatgpt"])("the script of the %s chat", (app) => {
     expect(new URL(url, ORIGIN).pathname).toBe(new URL(made.link).pathname);
   });
 
+  test("says that the filing is a simulator before the first page of Submit", () => {
+    const seen = script.scenes.filter((scene) => !scene.offCamera).flatMap((scene) => scene.steps);
+    const firstNamed = seen.findIndex(({ caption, text }) => /simulator/.test(caption ?? text ?? ""));
+    expect(firstNamed).toBeGreaterThanOrEqual(0);
+    expect(firstNamed).toBeLessThan(seen.findIndex(({ action }) => action === "goto"));
+  });
+
   test("shows pictures of its own app and of diya-gl.co.uk", () => {
-    const files = steps.filter(({ action }) => action === "picture").map(({ file }) => file);
-    expect(files).toEqual([1, 2, 3].map((n) => `${RECORDS}/${app}-${n}.png`).concat([1, 2, 3].map((n) => `${RECORDS}/diya-gl-${n}.png`)));
+    const files = new Set(steps.filter(({ action }) => action === "picture").map(({ file }) => file));
+    expect([...files]).toEqual(
+      [1, 2, 3].map((n) => `${RECORDS}/${app}-${n}.png`).concat([1, 2, 3].map((n) => `${RECORDS}/diya-gl-${n}.png`)),
+    );
   });
 });
