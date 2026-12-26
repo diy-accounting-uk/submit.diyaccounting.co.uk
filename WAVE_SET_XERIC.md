@@ -141,7 +141,7 @@ UKF72 is not a wrong cell yet: `Profit & Loss Account!C44:N44` read the year's f
 | pages | UKF74, UKF50 | Sonnet | `web/diya-gl.co.uk/public/` (`shell.js` and `edits.js` in series) |
 | course | UKF48 | Sonnet | `web/spreadsheets.diyaccounting.co.uk/public/courses/` and its sample |
 
-State: landed 2026-12-26 14:44Z: UKF73 (a6f4458ec), UKF70 (75356ae8b), UKF74 (fdd5a81be), UKF50 (45699d36f), UKF43 (03557978e), UKF71 (52460477b), UKF48 (45bafc44a), LIC1's names (ad54452ab). The gate of ad54452ab ran on 11 workers: calc 1,653 and browser 1,664 passed, unit 18,383 passed and 2 failed; 7d21a01a6 corrects the two. After it: iota's `writes-order`, mistral's `lic1-welsh-comment`, pinnacle's `compose-speed` (DLD2). The study of UKF72 is done; its cells are with the operator.
+State: landed 2026-12-26 14:44Z: UKF73 (a6f4458ec), UKF70 (75356ae8b), UKF74 (fdd5a81be), UKF50 (45699d36f), UKF43 (03557978e), UKF71 (52460477b), UKF48 (45bafc44a), LIC1's names (ad54452ab). The gate of ad54452ab ran on 11 workers: calc 1,653 and browser 1,664 passed, unit 18,383 passed and 2 failed; 7d21a01a6 corrects the two. After it landed: iota's `writes-order` (cb0b1b72a), mistral's follow-up (764916e27), pinnacle's `compose-speed` for DLD2 (678705a1d) and the look at the pages (106f9673c). The final gate runs on 678705a1d since 16:22Z, on the same 11 workers. The study of UKF72 is done; its cells are with the operator.
 
 **W2 (look wave)**: `visual-review` of the changed diya-gl.co.uk pages at 1440, 390 and 320 wide. State: pending.
 
