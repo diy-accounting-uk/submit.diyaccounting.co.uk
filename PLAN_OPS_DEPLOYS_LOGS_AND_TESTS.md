@@ -9,13 +9,13 @@
 
 ## Status
 
-What no customer sees: the logs that prod keeps, the deploy, and the tests. Opened 2026-12-26 with 9 tasks from `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_PRODUCT_UKULELE_FOLLOW_UPS.md`, most valuable to a customer first. A task goes on `NEXT.md` when it is dispatched. The text of each task is the note as its wave set wrote it: read the code again before a task starts. A file under `target/venture/` is on the operator's Mac.
+What no customer sees: the logs that prod keeps, the deploy, and the tests. Opened 2026-12-26 with 9 tasks from `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_PRODUCT_UKULELE_FOLLOW_UPS.md`, most valuable to a customer first. Wave set `xeric` (`WAVE_SET_XERIC.md`, defined 2026-12-26) names the tasks that it takes. A task goes on `NEXT.md` when it is dispatched. The text of each task is the note as its wave set wrote it: read the code again before a task starts. A file under `target/venture/` is on the operator's Mac.
 
 ## Tasks
 
 ### Logs
 
-- [ ] **UKF26. The CloudTrail audit logs on prod are never deleted.** Nothing deletes the CloudTrail audit logs on prod; the privacy page says so.
+- [ ] **UKF26. The CloudTrail audit logs on prod are never deleted.** Nothing deletes the CloudTrail audit logs on prod; the privacy page says so. Keep them for three months (operator, 2026-12-26).
 - [ ] **UKF16. The edge access log keeps the path of a sealed book link.** The edge access log keeps the path of a sealed book link, which ends after 15 minutes (`CloudFrontAccessLogs.java:81`).
 
 ### Deploys and the build

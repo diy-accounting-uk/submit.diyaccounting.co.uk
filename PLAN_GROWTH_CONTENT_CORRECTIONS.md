@@ -9,13 +9,13 @@
 
 ## Status
 
-Words and pictures that say something that is wrong or unclear. Opened 2026-12-26 with 12 tasks from `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_PRODUCT_UKULELE_FOLLOW_UPS.md`, most valuable to a customer first. A task goes on `NEXT.md` when it is dispatched. The text of each task is the note as its wave set wrote it: read the code again before a task starts. A file under `target/venture/` is on the operator's Mac.
+Words and pictures that say something that is wrong or unclear. Opened 2026-12-26 with 12 tasks from `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_PRODUCT_UKULELE_FOLLOW_UPS.md`, most valuable to a customer first. Wave set `xeric` (`WAVE_SET_XERIC.md`, defined 2026-12-26) names the tasks that it takes. A task goes on `NEXT.md` when it is dispatched. The text of each task is the note as its wave set wrote it: read the code again before a task starts. A file under `target/venture/` is on the operator's Mac.
 
 ## Tasks
 
 ### Pages and the course
 
-- [ ] **UKF57. The marketing page says that an affiliate is paid in cash.** The marketing page says that an affiliate is paid in cash, and `referrals.toml` has `payCash = false`: no job on prod moves cash.
+- [ ] **UKF57. The marketing page says that an affiliate is paid in cash.** The marketing page says that an affiliate is paid in cash, and `referrals.toml` has `payCash = false`: no job on prod moves cash. Correct the page: credit today, and cash is not open yet (operator, 2026-12-26).
 - [ ] **UKF48. Lesson 9 of the course R 618 3580 puts the shop's insurance where its video does.** The page and the sample say "shop contents and public liability insurance: £420.00 to Other expenses (5002)". The video, corrected on 2026-12-26, uses the premises code, because HMRC has contents insurance with rent, rates and power (`https://www.gov.uk/expenses-if-youre-self-employed/office-property`) and public liability with legal and financial costs (`https://www.gov.uk/expenses-if-youre-self-employed/legal-financial`). No profit moves. Change the page and the sample together. **Source**: jasper's report, 2026-12-26. **Owner**: Claude Code. **Model**: Sonnet. **Repository**: spreadsheets.
 
 ### Videos, when each is next recorded

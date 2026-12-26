@@ -9,11 +9,13 @@
 
 ## Status
 
-A figure, a box number or a date that a customer reads and that is wrong or unclear. Opened 2026-12-26 with 8 tasks from `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_PRODUCT_UKULELE_FOLLOW_UPS.md`, most valuable to a customer first. A task goes on `NEXT.md` when it is dispatched. The text of each task is the note as its wave set wrote it: read the code again before a task starts. A file under `target/venture/` is on the operator's Mac.
+A figure, a box number or a date that a customer reads and that is wrong or unclear. Opened 2026-12-26 with 8 tasks from `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_PRODUCT_UKULELE_FOLLOW_UPS.md`, most valuable to a customer first. Wave set `xeric` (`WAVE_SET_XERIC.md`, defined 2026-12-26) names the tasks that it takes. A task goes on `NEXT.md` when it is dispatched. The text of each task is the note as its wave set wrote it: read the code again before a task starts. A file under `target/venture/` is on the operator's Mac.
 
 ## Tasks
 
 ### Workbook changes: each needs the operator's yes to the exact cells
+
+The exact cells of UKF39, UKF40, UKF46 and UKF54, and what the code says of UKF72 and UKF75, are in "Workbook cells" of `WAVE_SET_XERIC.md`.
 
 - [ ] **UKF46. The Basic Sole Trader workbook claims 18% on a car over 50g/km.** A workbook change. The rate is 6%, so a £10,000 car claims £1,800 in place of £600. The workbook has no special rate row; the Self Employed one has. From walrus's CAR1 the page says so when such a car is typed, and names the Self Employed book. **Waits on**: the operator's yes to the exact cells. **Source**: fusion's report, 2026-12-26. **Owner**: Claude Code. **Model**: Opus. **Repository**: spreadsheets.
 - [ ] **UKF72. The Self Employed workbook shows two tax figures for one year.** Found by linden, on se-latest. `Profit & Loss Account!B44` "Income Tax & NI Liability" is 41,708.80 and `Income Tax!E18` is 46,165.42. B44 reads `Profit Forecast!C46`, whose taxable profit is 117,774.52 for 122,252.94, and the forecast has no line for the transition profit. A change of a workbook, so it needs the operator's yes. Two headings beside it: the Basic Sole Trader's short pages say "below £90000" at a turnover of 409,180, and "PAYMENTS ON ACCOUNT" is cut on the Taxi Driver's draft tax calculation.
