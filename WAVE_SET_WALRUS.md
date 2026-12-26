@@ -17,17 +17,19 @@ defined 2026-12-26. Held until the operator starts it with `/collab-loop walrus`
 
 Build and test in the cloud workers and on the laptop, then pay for one ci deployment and one prod deployment in each repository. Only a set branch is pushed. Spreadsheets goes first, because Submit pins the diya-gl release that it makes. **No workbook template and no package changes.**
 
-Live in about 8 hours from the start. The basis is `venture` on 2026-12-25: about an hour for each task of a chain; in spreadsheets 27 minutes for the pull request's tests, 14 for the prod deploy and 5 for the npm publish; in submit 56 minutes for the ci deploy with its suites and 54 for prod.
+**The Excel sweep waits for the operator** (operator, 2026-12-26 02:30Z: the Mac is not free about 4 hours after the start; it is in about 8 hours, at about 10:30Z). Only the npm publish needs the sweep, and only submit needs npm. So the spreadsheets site goes live first, submit is built and gated on a packed build of the engine, and its push follows the sweep. Submit is on prod about 2½ hours after the sweep.
 
-| Hours from the start | Work |
+The basis is `venture` on 2026-12-25: about an hour for each task of a chain; in spreadsheets 27 minutes for the pull request's tests, 14 for the prod deploy and 5 for the npm publish; in submit 56 minutes for the ci deploy with its suites and 54 for prod.
+
+| When | Work |
 |---|---|
-| 0 to 3 | W1 of both repositories, then spreadsheets W2. Submit's W2 starts on a packed build of the engine |
-| 3 to 4½ | review, gate, spreadsheets' pull request, prod, npm |
-| 4½ to 5½ | the npm version in submit, the gate of the set branch, split across the workers |
-| 5½ to 7½ | submit's pull request, ci proofs, merge, prod |
-| 7½ to 8 | prod proofs |
+| hours 0 to 3 from the start | W1 of both repositories, then spreadsheets W2. Submit's W2 starts on a packed build of the engine |
+| hours 3 to 5 | review, gate, spreadsheets' pull request, prod with its proofs |
+| hours 4 to 7 | submit's W2 and W3, and its whole gate, on the packed build of spreadsheets `main` |
+| about 10:30Z, the operator back | the Excel sweep (5 minutes), the npm publish, the pin on npm's version |
+| the next 2½ hours | submit's push, ci proofs, merge, prod, prod proofs |
 
-One failed round of tests uses the 30 minutes of slack. When the build is late at hour 3, UKF1 and then UKF10 leave the set and go back to their plan.
+When submit is not gated at the sweep, UKF1 and then UKF10 leave the set and go back to their plan.
 
 ## The set
 
@@ -118,7 +120,7 @@ State: pending
 
 ## Gates
 
-- The gates run split across the idle workers, one part to a worker, on the integrator's newest head: 8 hours has no room for a serial gate.
+- The gates run split across the idle workers, one part to a worker, on the integrator's newest head, so that both repositories are ready before the sweep.
 - spreadsheets: `npm test` with a `PASS` verdict, split by tier, and the browser tier by `--shard`; `diya-gl/parity.sh`. **No file of `app/templates/` and no package differs from `main`.** A task that would change one stops and leaves the set.
 - submit, each wave branch: `scripts/batch-check.sh` without the docker build, the Welsh proof, and the simulator suites that the wave reaches: VAT, the company suites, `diyaGlBehaviour`, `mcpPrepareVatReturnBehaviour`, and the Income Tax suites of the pages that UKF7 changes.
 - The submit set branch, on the laptop: the docker build, then the proxy suites `submitVatBehaviour` and `fileMicroEntityAccountsBehaviour`, one at a time.
@@ -126,8 +128,8 @@ State: pending
 ## The push
 
 1. **spreadsheets.** One pull request. ci proofs: a browser that visited ci.diya-gl.co.uk before the push opens a `#book=` link first time after it; a first VAT period of four months opens in the filing view with its lines; `/assets/templates/ltd/Financialaccounts.xlsx` gives 404 and `/assets/2/` gives 200. `/auto-merge`. Prod proofs: the same.
-2. **The Excel sweep** opens the 37 workbooks that the engine writes, because no package changed. It needs the operator's Mac unlocked for about five minutes and closes every open workbook, so the operator hears of it at the start of the push. Its `excel-sweep` mark publishes diya-gl 1.2.125. Wait until npm serves the version.
-3. **submit**, with the pin on npm's 1.2.125. ci proofs: `mcpHostedBehaviour-ci`, `submitVatBehaviour-ci`, `mcpPrepareVatReturnBehaviour-ci`, and one company filing on the test service with a reload while it waits.
+2. **The Excel sweep** opens the 37 workbooks that the engine writes, because no package changed. It needs the operator's Mac unlocked for about five minutes and closes every open workbook, so it runs when the operator says that the Mac is free, at about 10:30Z. The 37 workbooks are written and ready before that. Its `excel-sweep` mark publishes diya-gl 1.2.125. Wait until npm serves the version.
+3. **submit**, gated before the sweep on the packed build of the same commit, then with the pin on npm's 1.2.125: the package's files are compared with the packed build, and `npm test` runs once more before the push. ci proofs: `mcpHostedBehaviour-ci`, `submitVatBehaviour-ci`, `mcpPrepareVatReturnBehaviour-ci`, and one company filing on the test service with a reload while it waits.
 4. `/auto-merge`. Prod proofs: a director's loan in a book fills the micro-entity form within one year, with nothing filed; the filing view opens from an assistant's link; a page opened with `googsrc=ai-uk` and consent stores `google` and `ai-answer`; Submit's prod download of a Company book as a package works (JNL15).
 
 ## After the deploy
