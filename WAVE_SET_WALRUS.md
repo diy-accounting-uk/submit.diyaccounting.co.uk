@@ -87,7 +87,7 @@ Not in the set:
 | tax | UKF2, UKF1 | Opus | `app/lib/derivations/company-tax.js` |
 | source | UKF41 | Sonnet | the spreadsheets site's `lib/analytics.js`, `company-lookup.js`, `company-register.js` |
 
-State: building since 2026-12-26 03:00Z: links iota, car fusion, vat mistral, loan linden, tax apex, source blizzard. Integrator: everest. Landed: UKF41 (e5863830c), UKF2 (7512001a1), UKF29 (1f240c031), UKF18 (b0d32654a), UKF1. Left: CAR1, AFJ8, JNL15, and mistral's `ukf29-scheme-kept` (the scheme through a roll forward, the long period on the summary page). ETA on prod 08:00Z.
+State: building since 2026-12-26 03:00Z: links iota, car fusion, vat mistral, loan linden, tax apex, source blizzard. Integrator: everest. Landed: all nine tasks but UKF3: UKF41 (e5863830c), UKF2 (7512001a1), UKF29 (1f240c031), UKF18 (b0d32654a), UKF1 (264653e3a), AFJ8 (02874e12f), JNL15 (0b8559427), CAR1 (d442d7683). Left: mistral's `ukf29-scheme-kept` (the scheme and the stagger group through a roll forward, the long period on the summary page). The builders ran the files that they changed; the whole router runs once on the joined head, split. The old template address answers 403, not 404, as the site does for any missing file. ETA on prod 08:00Z.
 
 **W2**
 
@@ -95,7 +95,7 @@ State: building since 2026-12-26 03:00Z: links iota, car fusion, vat mistral, lo
 |---|---|---|---|
 | view | UKF3, then `visual-review` of the filing view with a first period and of the forms that CAR1 changes, at 1440, 390 and 320, light and dark | Sonnet | `web/diya-gl.co.uk/public/shell.js`, `filing-view.js` |
 
-State: pending
+State: building since 2026-12-26 04:38Z: husky UKF3. Then the scheme fields of `shell.js` and `book-checks.js` that mistral names, and the look.
 
 ### submit
 
@@ -118,7 +118,7 @@ State: building since 2026-12-26 03:00Z: filing flint, receipts garnet, wording 
 | accounts | the pin, UKF31 with UKF18's half, UKF1's half | Opus | `package.json`, `mcp/package.json`, `mcp/server.json`, `microEntityAccountsFromResults.js`, `companyBookResults.js`, `company-books-fill.js`, `companyFormEntries.browser.test.js` |
 | vat-link | UKF29's half, UKF3's half, UKF4, CAR1's half | Sonnet | `mcp/lib/hosted-filing-link.js`, `mcp/lib/hosted-write-tools.js`, `web/public/lib/vat-whole-return.js`, `mcpPrepareVatReturn.behaviour.test.js` |
 
-State: building since 2026-12-26 04:00Z on the packed engine of b0d32654a: pebble UKF18's half and UKF31, garnet UKF29's half. UKF1's half, UKF3's half, UKF4 and CAR1's half follow the engine.
+State: building since 2026-12-26 04:00Z on the packed engine of b0d32654a: pebble UKF18's half and UKF31, garnet UKF29's half. Queued on newer builds: pebble UKF1's half, garnet CAR1's half. Anvil prepares the pin (`pin-prep`: released-files.js under /accounting/). UKF3's half and UKF4 follow husky.
 
 **W3 (look wave)**: `visual-review` of the receipts, home, bundles and confirmation statement pages, English and Welsh, at 1440, 390 and 320, light and dark; the guide's pictures that show a changed page. State: pending
 

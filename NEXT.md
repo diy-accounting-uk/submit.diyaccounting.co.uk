@@ -68,6 +68,8 @@ The diya-gl.co.uk tasks (the DGU tasks of `../private.diyaccounting.co.uk/engine
 - [ ] **UKF13. Bundles page: three faults of its words and one small target.** **In flight**: lantern builds it (`ukf12-13-10`, since 2026-12-26 03:00Z). **Source**: `PLAN_PRODUCT_UKULELE_FOLLOW_UPS.md` UKF13 and `WAVE_SET_WALRUS.md`, "Briefs". **Owner**: Claude Code. **Model**: Sonnet. **Repository**: submit. **Wave set**: walrus W1 wording.
 - [ ] **UKF10. The 70 `differenceNote` texts in Welsh.** **In flight**: lantern builds it (`ukf12-13-10`, since 2026-12-26 03:00Z). **Source**: `PLAN_PRODUCT_UKULELE_FOLLOW_UPS.md` UKF10 and `WAVE_SET_WALRUS.md`, "Briefs". **Owner**: Claude Code. **Model**: Sonnet. **Repository**: submit. **Wave set**: walrus W1 wording.
 - [ ] **AFJ7. `book_format` answers one whole small VAT book.** **In flight**: epoch builds it (`afj7`, since 2026-12-26 03:00Z). **Source**: `PLAN_GROWTH_ASSISTANT_JOURNEYS.md` AFJ7 and `WAVE_SET_WALRUS.md`, "Briefs". **Owner**: Claude Code. **Model**: Sonnet. **Repository**: submit. **Wave set**: walrus W1 assistant.
+- [ ] **UKF3. The filing view takes a start date.** **In flight**: husky builds it (`ukf3`, since 2026-12-26 04:38Z). **Source**: `PLAN_PRODUCT_UKULELE_FOLLOW_UPS.md` UKF3 and `WAVE_SET_WALRUS.md`, "Briefs". **Owner**: Claude Code. **Model**: Sonnet. **Repository**: spreadsheets, then submit. **Wave set**: walrus W2 view.
+- [ ] **UKF31. A director's loan within one year: the two `fixme` tests.** **In flight**: pebble builds it with UKF18's half (`ukf18-ukf31`, since 2026-12-26 04:00Z). **Source**: `PLAN_PRODUCT_UKULELE_FOLLOW_UPS.md` UKF31 and `WAVE_SET_WALRUS.md`, "Briefs". **Owner**: Claude Code. **Model**: Opus. **Repository**: submit. **Wave set**: walrus W2 accounts.
 
 ## Machine-only
 
