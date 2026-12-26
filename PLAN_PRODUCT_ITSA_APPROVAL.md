@@ -12,8 +12,8 @@ API (ISA1 to ISA8).
 
 Held off the board by the operator (2026-12-15): no task of this plan is on `NEXT.md`, and none returns there until the operator says so.
 
-Status (2026-12-24): IA5 to IA10, UH1 to UH3 and AFJ6 are open, and each waits on HMRC's early-2027
-update on 2027-28 production access. ISA1 to ISA7 landed with cairn (PR #919, 0f481d0ff) and ISA8 with cinder (3afd15f04). The ISA pages reach prod with UH3. IA5 to IA10, UH1 to UH3 and AFJ6 stay here until HMRC's update.
+Status (2026-12-26): IA5 to IA10, UH1 to UH3, AFJ6 and YT23 are open, and each waits on HMRC's early-2027
+update on 2027-28 production access. ISA1 to ISA7 landed with cairn (PR #919, 0f481d0ff) and ISA8 with cinder (3afd15f04). The ISA pages reach prod with UH3. IA5 to IA10, UH1 to UH3, AFJ6 and YT23 stay here until HMRC's update.
 
 ## Operator assertions (verbatim)
 
@@ -197,13 +197,21 @@ operator's approval to enable it for live users on prod.
   (wave set `ukulele`). **Owner**: Claude Code. **Model**: Opus. **Size**: ~12 files. **Repository**:
   submit, spreadsheets.
 
+- [ ] **YT23. The video "How to do a Self Assessment in the UK, from scratch".** The last of the
+  from-scratch videos (operator, 2026-12-14); the other four are recorded. The records are typed into a
+  DIYA-GL book in the browser with no account, then filed in Submit with the bundle that it needs. It has
+  chapters and a Short of its own. **Blocked on**: UH3, because a viewer cannot act on a sandbox.
+  **Source**: `../private.diyaccounting.co.uk/strategy/PLAN_GROWTH_YOUTUBE.md`; here since 2026-12-26
+  (operator). **Owner**: Claude Code. **Model**: Opus. **Size**: ~2 scene scripts. **Repository**: submit.
+
 ### Dependency graph
 
 ```
 HMRC's early-2027 update ──► IA5 ──► IA6 ──► IA7 ──► IA8 ──► IA10
                                                └──► IA9
 IA7 ──► UH3 ──► UH2 ──► UH1
-         └──► AFJ6 (also after NMK11 and AFJ2 of wave set ukulele)
+         ├──► AFJ6 (also after NMK11 and AFJ2 of wave set ukulele)
+         └──► YT23
 ```
 
 Backlog row 11 (ITSA phase 2 and the recognition application) closes with IA7.
