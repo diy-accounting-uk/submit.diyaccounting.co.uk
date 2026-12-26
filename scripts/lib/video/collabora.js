@@ -134,16 +134,19 @@ export async function waitForWorkbook(page, { timeoutMs = 120000 } = {}) {
 }
 
 // Off camera, once per load: hides the "what's new" panel CODE shows on a first visit and the
-// "links to external content" toast a linked workbook raises, its "send us your feedback" toast, recalculates every formula
+// "links to external content" toast a linked workbook raises, its "send us your feedback" toast, the prompt
+// a cell's data validation opens beside the cursor and a note's pop-up, recalculates every formula
 // (LibreOffice keeps an xlsx's cached values on load, so the package's month headers and tax
 // year label read the template's year until a hard recalculation), and turns off the spelling
 // underline. The toast's Allow cannot load a linked workbook, because Collabora opens each one
 // alone in its own jail; the sheet host writes the linked figures into the workbook's link cache
-// instead, so the workbook opens showing them.
+// instead, so the workbook opens showing them. A crop sends the cursor to its corner cells and back
+// while the recording runs, so a prompt on a corner (the check total in A1) would flash over the sheet.
+// The observer hides each box in the turn that adds it, before the page is painted.
 export async function prepareWorkbook(page) {
   await page.evaluate(() => {
     const hide = () => {
-      document.querySelectorAll(".iframe-welcome-wrap").forEach((panel) => {
+      document.querySelectorAll(".iframe-welcome-wrap, .input-help, .cool-annotation").forEach((panel) => {
         if (panel.style.display !== "none") panel.style.display = "none";
       });
       document.querySelectorAll("#snackbar").forEach((toast) => {
