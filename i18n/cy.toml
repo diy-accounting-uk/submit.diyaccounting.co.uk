@@ -15550,7 +15550,7 @@ cy = '''Cymraeg'''
 hash = "fb7099ad8e81"
 cy = '''Gwirio eto'''
 
-# ids ch.ct600.*: web/public/lib/ct600-fields.js, the CT600 form, its checks and the review (LANG11a).
+# ids ch.ct600.*: web/public/lib/ct600-fields.js and company-accounts-fields.js, the CT600 form, its checks and the review (LANG11a).
 # HMRC's Welsh CT600: https://www.gov.uk/government/publications/corporation-tax-company-tax-return-ct600-2015-version-3.cy
 #   (form PDF https://assets.publishing.service.gov.uk/media/69c54374cdfd19de13d0f708/ct600_welsh.pdf, CT600(2026) Fersiwn 3, CThEF 04/26)
 # HMRC's Welsh Company Tax Return guide: https://www.gov.uk/guidance/the-company-tax-return-guide.cy (updated 2 Mehefin 2026)

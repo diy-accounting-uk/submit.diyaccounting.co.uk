@@ -9,23 +9,25 @@ import { describe, test, expect } from "vitest";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import {
-  ACCOUNTS_TEXT_FIELDS,
-  BALANCE_SHEET_FIELDS,
   CT600_FORM_FIELDS,
   DONATIONS_PAID_FIELD,
   CT600_BOX_ROWS,
+  LOAN_ROW_FIELDS,
+  PAGE_QUESTION_FIELDS,
+  REPAYMENT_ROW_FIELDS,
+} from "../public/lib/ct600-fields.js";
+import {
+  ACCOUNTS_TEXT_FIELDS,
+  BALANCE_SHEET_FIELDS,
   FIXED_ASSET_CLASSES,
   FIXED_ASSET_FIELDS,
-  LOAN_ROW_FIELDS,
   MICRO_BALANCE_SHEET_FIELDS,
   MICRO_PROFIT_AND_LOSS_FIELDS,
   MICRO_STATEMENT_FIELD,
-  PAGE_QUESTION_FIELDS,
   PROFIT_AND_LOSS_FIELDS,
-  REPAYMENT_ROW_FIELDS,
   STATEMENT_FIELDS,
   noteSheetCell,
-} from "../public/lib/ct600-fields.js";
+} from "../public/lib/company-accounts-fields.js";
 import {
   labelWithReference,
   noteOf,

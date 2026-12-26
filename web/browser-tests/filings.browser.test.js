@@ -64,6 +64,7 @@ const LIBRARIES = [
   "review-links.js",
   "filing-record.js",
   "ct600-fields.js",
+  "company-accounts-fields.js",
   "balance-sheet-headings.js",
   "micro-profit-and-loss.js",
   "company-size.js",

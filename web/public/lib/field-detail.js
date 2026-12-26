@@ -5,7 +5,7 @@
 // What a form field says about itself: its label led by its reference ("Box 155", "Balance sheet
 // item C"), its note with a link to the source of its term, and the "In DIY Accounting's
 // spreadsheets" disclosure, which names the workbook cells that hold the figure and shows a picture
-// of each. The fields come from ct600-fields.js, where each carries its register entry.
+// of each. The fields come from ct600-fields.js and company-accounts-fields.js, where each carries its register entry.
 
 import { boxRow, guideUrl } from "./ct600-fields.js";
 import { namedCells, sourceImageUrl } from "./ct600-source-cells.js";

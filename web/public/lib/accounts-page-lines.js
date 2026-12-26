@@ -3,12 +3,18 @@
 
 // web/public/lib/accounts-page-lines.js
 // The lines of the micro-entity and small company accounts pages, each with its register entry. A
-// line the CT600 also has takes its entry from ct600-fields.js; the lines only these pages have are
+// line the CT600 also has takes its entry from company-accounts-fields.js; the lines only these pages have are
 // defined here from the formats of Schedule 1 to the Small Companies Regulations. It imports nothing
-// but ct600-fields.js, so ct600-source-cells.js can read the lines' cells and accounts-line-detail.js
+// but company-accounts-fields.js, so ct600-source-cells.js can read the lines' cells and accounts-line-detail.js
 // can render them without either importing the other.
 
-import { BALANCE_SHEET_FIELDS, MICRO_BALANCE_SHEET_FIELDS, PROFIT_AND_LOSS_FIELDS, REGULATIONS_URL, sheetCell } from "./ct600-fields.js";
+import {
+  BALANCE_SHEET_FIELDS,
+  MICRO_BALANCE_SHEET_FIELDS,
+  PROFIT_AND_LOSS_FIELDS,
+  REGULATIONS_URL,
+  sheetCell,
+} from "./company-accounts-fields.js";
 
 function siteText(id, english, values) {
   if (globalThis.siteText) return globalThis.siteText(id, english, values);
