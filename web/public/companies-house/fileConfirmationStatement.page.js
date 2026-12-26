@@ -929,7 +929,7 @@ async function handleReviewFormSubmit(event) {
     const submitFee = feeDue && !ownPresenter;
     const fee = submitFee ? await confirmationStatementFee() : "";
     const previewFeeMessage = document.getElementById("previewFeeMessage");
-    previewFeeMessage.style.display = feeDue ? "block" : "none";
+    previewFeeMessage.style.display = "block";
     previewFeeMessage.textContent = submitFee
       ? window.siteText("ch.cs.fee-charged", "{fee} will be charged before this is submitted to Companies House.", { fee })
       : feeMessageText(!feeDue);

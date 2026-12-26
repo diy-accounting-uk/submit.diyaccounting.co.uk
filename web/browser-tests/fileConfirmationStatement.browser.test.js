@@ -705,7 +705,9 @@ test.describe("File Confirmation Statement page", () => {
       .toBeGreaterThan(0);
   });
 
-  test("shows no fee message and the normal submit label on the preview when the payment period is already paid", async ({ page }) => {
+  test("says on the preview that no fee is due, with the normal submit label, when the payment period is already paid", async ({
+    page,
+  }) => {
     setupPage(page);
     await setupRoutes(page, { filingData: { ...FILING_DATA, paymentPeriodPaid: true } });
     await loadPage(page);
@@ -718,7 +720,8 @@ test.describe("File Confirmation Statement page", () => {
     await page.click("#previewBtn");
     await delay(200);
 
-    await expect(page.locator("#previewFeeMessage")).toBeHidden();
+    await expect(page.locator("#previewFeeMessage")).toBeVisible();
+    await expect(page.locator("#previewFeeMessage")).toHaveText("No fee: this payment period is already paid.");
     await expect(page.locator("#submitFilingBtn")).toHaveText("Submit to Companies House");
   });
 
