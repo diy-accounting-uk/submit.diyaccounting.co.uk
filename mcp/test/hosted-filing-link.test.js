@@ -119,15 +119,19 @@ describe("prepare_vat_return on the hosted connector", () => {
       expect(store.linked).toEqual([`/api/v1/books/${BOOK_ID}/versions/latest/link`]);
     });
 
-    it("answers the VAT form's link for a first VAT period, whose start the filing view does not take", async () => {
+    it.each([
+      ["shorter", "2025-05-06", "2025-06-30", 3660],
+      ["longer", "2025-04-01", "2025-08-31", 9300],
+    ])("answers the VAT form's link for a first VAT period %s than a quarter", async (_size, periodStart, periodEnd, vatDueSales) => {
       storage();
       await saveVersion();
       const session = newSession();
       await openBook(session, { cloud: true, bookId: BOOK_ID });
-      const answer = await HOSTED_OVERRIDES.prepare_vat_return.handler(session, { periodStart: "2025-05-06", periodEnd: "2025-06-30" });
+      const answer = await HOSTED_OVERRIDES.prepare_vat_return.handler(session, { periodStart, periodEnd });
       expect(new URL(answer.link).pathname).toBe("/hmrc/vat/submitVat.html");
-      expect(answer.period).toEqual({ periodStart: "2025-05-06", periodEnd: "2025-06-30" });
-      expect(answer.instruction).toContain("which starts inside the quarter");
+      expect(answer.period).toEqual({ periodStart, periodEnd });
+      expect(answer.figures.vatDueSales).toBe(vatDueSales);
+      expect(answer.instruction).toContain("which is not the three months to its last day");
       expect(answer).not.toHaveProperty("expiresAt");
     });
 
@@ -183,6 +187,8 @@ describe("prepare_vat_return on the hosted connector", () => {
       expect(answered).not.toHaveProperty("askFirst");
       const form = handoffOf(answered._meta[FORM_LINK_META]);
       expect(form.notCovered).toEqual([{ from: "2026-04-01", to: "2026-04-30", lines: 0 }]);
+      for (const [field, exact] of Object.entries(form.hmrcExact)) expect(Math.round(exact), field).toBe(form.figures[field]);
+      expect(Object.keys(form.hmrcExact)).toHaveLength(4);
       expect(JSON.stringify(form)).not.toContain("confirmed");
     });
 

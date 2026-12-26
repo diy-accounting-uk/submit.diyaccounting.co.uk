@@ -5463,10 +5463,6 @@ cy = '''Nid oes cyfnod TAW yn y llyfr DIYA-GL hwn sy’n dod i ben ar {end}. Mae
 hash = "c0a110fc6b7c"
 cy = '''Mae DIYA-GL yn cyfrifo cyfnodau TAW sy’n dod i ben ar ddiwrnod olaf mis, ac nid yw {end} yn un. Mae’r misoedd bob ochr iddo yn dod i ben ar {before} a {after}'''
 
-[strings."vat.books-not-a-quarter"]
-hash = "5b6a94d55a55"
-cy = '''Mae DIYA-GL yn cyfrifo cyfnodau TAW o dri mis cyfan, ac nid yw {start} hyd at {end} yn un. Mae’r chwarter sy’n dod i ben ar {end} yn dechrau ar {quarter}'''
-
 [strings."vat.books-not-registered"]
 hash = "8869b0fc906e"
 cy = '''Nid yw’r llyfr yn dweud bod y busnes wedi’i gofrestru ar gyfer TAW, felly nid oes ffurflen TAW ynddo'''
@@ -41064,3 +41060,19 @@ cy = '''Gwasanaeth safonol: ffi Tŷ’r Cwmnïau £{fee}. Rydych wedi talu {pric
 [strings."ch.name.send-again"]
 hash = "d8b8392e2c54"
 cy = '''Rhowch gynnig arall arni'''
+
+[strings."vat.books-starts-after-end"]
+hash = "9422636ef4e1"
+cy = '''Mae cyfnod TAW yn dechrau ar y diwrnod y daw i ben neu cyn hynny, ac nid yw {start} hyd at {end} yn un. Mae’r chwarter sy’n dod i ben ar {end} yn dechrau ar {quarter}'''
+
+[strings."vat.books-starts-before-book"]
+hash = "7d165fdc49a8"
+cy = '''Mae misoedd y llyfr DIYA-GL hwn yn dechrau ar {opens}, felly nid yw’r cyfnod TAW o {start} hyd at {end} yn un y gall ei ateb. Mae’r chwarter sy’n dod i ben ar {end} yn dechrau ar {quarter}'''
+
+[strings."vat.books-no-flat-rate"]
+hash = "382fea973a8b"
+cy = '''Mae’r llyfr yn dweud bod y busnes ar Gynllun Cyfradd Unffurf TAW ac nid yw’n rhoi canran cyfradd unffurf, felly ni ellir cyfrifo ei Ffurflen TAW'''
+
+[strings."vat.books-named-no-flat-rate"]
+hash = "224c6a3193ab"
+cy = '''Mae’r llyfr yn dweud bod {business} ar Gynllun Cyfradd Unffurf TAW ac nid yw’n rhoi canran cyfradd unffurf, felly ni ellir cyfrifo ei Ffurflen TAW'''

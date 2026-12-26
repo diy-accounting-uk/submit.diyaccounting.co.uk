@@ -184,6 +184,38 @@ test.describe("a period that the DIYA-GL book does not hold whole", () => {
     expect(sent[0].fillSource).not.toHaveProperty("nothingOn");
   });
 
+  test("adds the exact pounds of both files before it rounds them, from two files and from a link's figures with a file", async ({
+    page,
+  }) => {
+    // The sales are 100.40 and 200.40 without VAT.
+    const [old, next] = [oldYear([sale("TXN-0001", "2026-02-10", 120.48)]), newYear([sale("TXN-0002", "2026-04-10", 240.48)])];
+    const addNewYear = async () => {
+      const chooser = page.waitForEvent("filechooser");
+      await answer(page, /another DIYA-GL book or spreadsheet/);
+      await (await chooser).setFiles(await next);
+      await expect(page.locator("#vatDueSales")).toHaveValue("60.16");
+      await expect(page.locator("#totalValueSalesExVAT")).toHaveValue("301");
+    };
+    await openVatForm(page);
+    await enterPeriod(page, OVER_THE_YEAR_END);
+    await load(page, old);
+    await expectAsked(page);
+    await addNewYear();
+
+    const link = figuresLink({ notCovered: [{ ...APRIL[0], lines: 0 }] });
+    const hmrcExact = {
+      totalValueSalesExVAT: 100.4,
+      totalValuePurchasesExVAT: 0,
+      totalValueGoodsSuppliedExVAT: 0,
+      totalAcquisitionsExVAT: 0,
+    };
+    const figures = { ...link.figures, vatDueSales: 20.08, totalValueSalesExVAT: 100 };
+    await page.goto("about:blank");
+    await openVatForm(page, linkOf({ ...link, figures, hmrcExact }));
+    await expectAsked(page);
+    await addNewYear();
+  });
+
   test("takes no second file that has the same days, is another business's, or cannot be read, and asks again", async ({ page }) => {
     await openVatForm(page);
     await enterPeriod(page, OVER_THE_YEAR_END);

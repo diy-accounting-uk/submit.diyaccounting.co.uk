@@ -46,8 +46,9 @@ const CHAT_BOOK_SENTENCE =
   `If no card shows, open this link: it fills the VAT form with the figures, without the lines. ${LINES_FROM_A_FILE_SENTENCE}`;
 const LARGE_CHAT_BOOK_SENTENCE = `Open this link: it fills the VAT form with the figures, without the lines. ${LINES_FROM_A_FILE_SENTENCE}`;
 
-const FIRST_PERIOD_SENTENCE =
-  "Open this link: it fills the VAT form with the figures of this VAT period, which starts inside the quarter. Nothing has been filed.";
+const OTHER_PERIOD_SENTENCE =
+  "Open this link: it fills the VAT form with the figures of this VAT period, which is not the three months to its last day. " +
+  "Nothing has been filed.";
 
 // How often a link is asked for again when the stored book changes between the link and the read.
 const STORED_VERSION_ATTEMPTS = 3;
@@ -76,9 +77,9 @@ function boxesOf(figures) {
     .join(",");
 }
 
-// The filing view takes the period's last day alone and works out the whole quarter, so the figures of a period that
-// starts inside one, as a first VAT period does, go to the VAT form.
-function startsInsideQuarter({ periodStart, periodEnd }) {
+// The filing view takes the period's last day alone and works out the whole quarter, so the figures of a period that is
+// shorter or longer, as a first VAT period can be, go to the VAT form.
+function isNotTheQuarter({ periodStart, periodEnd }) {
   const [year, month] = periodEnd.split("-").map(Number);
   return periodStart !== new Date(Date.UTC(year, month - 3, 1)).toISOString().slice(0, 10);
 }
@@ -105,8 +106,8 @@ async function linkSavedBook(session, params, openBookLink) {
   const prepared = await prepareVatReturn(session, params);
   if (!prepared.link)
     return { ...prepared, instruction: [takeNewerVersionNotice(session), prepared.instruction].filter(Boolean).join(" ") };
-  if (startsInsideQuarter(prepared.period)) {
-    const words = [takeNewerVersionNotice(session), FIRST_PERIOD_SENTENCE].filter(Boolean).join(" ");
+  if (isNotTheQuarter(prepared.period)) {
+    const words = [takeNewerVersionNotice(session), OTHER_PERIOD_SENTENCE].filter(Boolean).join(" ");
     return { ...prepared, instruction: instructionFor(session, words) };
   }
   const page = new URL(sealed.openUrl);
@@ -139,7 +140,7 @@ function wholeBookLink(session, { period, figures }) {
 async function linkChatBook(session, params) {
   const prepared = await prepareVatReturn(session, params);
   if (!prepared.link) return prepared;
-  if (startsInsideQuarter(prepared.period)) return { ...prepared, instruction: instructionFor(session, FIRST_PERIOD_SENTENCE) };
+  if (isNotTheQuarter(prepared.period)) return { ...prepared, instruction: instructionFor(session, OTHER_PERIOD_SENTENCE) };
   const filingLink = wholeBookLink(session, prepared);
   if (filingLink.length > CARD_LINK_MAX_CHARACTERS) {
     return {

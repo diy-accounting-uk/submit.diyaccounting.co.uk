@@ -76,6 +76,8 @@ function dayOfWords(words) {
 
 const PERIODS_OF_BOOK = /Its VAT periods end on a month end from (\d+ \w+ \d+) to (\d+ \w+ \d+)\.$/;
 
+const FLAT_RATE_WITHOUT_PERCENTAGE = /^The book declares (.+) on the VAT Flat Rate Scheme but states no flat rate percentage \(/;
+
 // The engine refuses in English, so the page says each refusal again in the reader's language.
 const ENGINE_REFUSALS = [
   [
@@ -106,13 +108,36 @@ const ENGINE_REFUSALS = [
       ),
   ],
   [
-    /^DIYA-GL works out VAT periods of three whole months, and (\d+ \w+ \d+) to (\d+ \w+ \d+) is not one\. The quarter that ends on \d+ \w+ \d+ starts on (\d+ \w+ \d+)\.$/,
+    /^A VAT period starts on or before the day it ends, and (\d+ \w+ \d+) to (\d+ \w+ \d+) is not one\. The quarter that ends on \d+ \w+ \d+ starts on (\d+ \w+ \d+)\.$/,
     (start, end, quarterStart) =>
       siteText(
-        "vat.books-not-a-quarter",
-        "DIYA-GL works out VAT periods of three whole months, and {start} to {end} is not one. The quarter that ends on {end} starts on {quarter}",
+        "vat.books-starts-after-end",
+        "A VAT period starts on or before the day it ends, and {start} to {end} is not one. The quarter that ends on {end} starts on {quarter}",
         { start: dayOfWords(start), end: dayOfWords(end), quarter: dayOfWords(quarterStart) },
       ),
+  ],
+  [
+    /^This DIYA-GL book's months start on (\d+ \w+ \d+), so the VAT period from (\d+ \w+ \d+) to (\d+ \w+ \d+) is not one that it can answer\. The quarter that ends on \d+ \w+ \d+ starts on (\d+ \w+ \d+)\.$/,
+    (opens, start, end, quarterStart) =>
+      siteText(
+        "vat.books-starts-before-book",
+        "This DIYA-GL book's months start on {opens}, so the VAT period from {start} to {end} is not one that it can answer. The quarter that ends on {end} starts on {quarter}",
+        { opens: dayOfWords(opens), start: dayOfWords(start), end: dayOfWords(end), quarter: dayOfWords(quarterStart) },
+      ),
+  ],
+  [
+    FLAT_RATE_WITHOUT_PERCENTAGE,
+    (business) =>
+      business === "the business"
+        ? siteText(
+            "vat.books-no-flat-rate",
+            "The book says that the business is on the VAT Flat Rate Scheme and gives no flat rate percentage, so its VAT return cannot be worked out",
+          )
+        : siteText(
+            "vat.books-named-no-flat-rate",
+            "The book says that {business} is on the VAT Flat Rate Scheme and gives no flat rate percentage, so its VAT return cannot be worked out",
+            { business },
+          ),
   ],
   [
     /^The book does not declare (.+) VAT registered \(/,
@@ -167,7 +192,7 @@ function filledMessage(file, start, end) {
   });
 }
 
-// The entries of the quarter dated before a VAT period that starts inside it, as a first one does. They are in no box, and a
+// The entries of the quarter dated before a VAT period that starts inside it, as a first one can. They are in no box, and a
 // start typed wrong would leave them out unseen.
 async function beforeStartText(bundle, { book, lines }, { periodStart, periodEnd, ...derived }) {
   const [year, month] = periodEnd.split("-").map(Number);
@@ -188,10 +213,6 @@ async function beforeStartText(bundle, { book, lines }, { periodStart, periodEnd
         "{count} entries dated before {start} are in no box, because the VAT period starts then. If HMRC's period starts earlier, change the start date and the boxes fill again.",
         { count, start },
       );
-}
-
-function flatRateRecordsOf(bundle, book) {
-  return bundle.declaresFlatRateScheme(book) ? bundle.flatRateRecordsOfBook(book) : null;
 }
 
 /**
@@ -265,7 +286,7 @@ export async function keepHandedBook(carried) {
 export async function fillVat({ bundle, source, fileName, fileSha256, bookId, nilDeclaredFor, answers }, page) {
   const periodEnd = page.fieldValue("periodEnd");
   const periodStart = page.fieldValue("periodStart");
-  const flatRate = source.flatRate ?? flatRateRecordsOf(bundle, source.book);
+  const { flatRate } = source;
   const spreadsheetProduct = spreadsheetProductOf(source);
   // The page shows the picture of the spreadsheet that the message is about.
   const refusal = (message) => Object.assign(page.refusal(message), { spreadsheetProduct });
@@ -329,8 +350,7 @@ const SAME_FIGURE = 0.005;
  * @param {{periodStart: string, periodEnd: string}} period - the return's
  */
 export async function otherFileAnswer({ bundle, source, fileName, fileSha256 }, period, page) {
-  const flatRate = source.flatRate ?? flatRateRecordsOf(bundle, source.book);
-  if (flatRate) throw page.refusal(bundle.flatRateRefusal(flatRate, period.periodEnd));
+  if (source.flatRate) throw page.refusal(bundle.flatRateRefusal(source.flatRate, period.periodEnd));
   try {
     const derived = await bundle.deriveVatReturn(source.book, source.lines, period);
     return { fileName, fileSha256, derived: returnOfDerived(derived, vatNumberOf(source.book)) };
@@ -339,13 +359,17 @@ export async function otherFileAnswer({ bundle, source, fileName, fileSha256 }, 
   }
 }
 
-// The return that the DIYA-GL book of a link gives for the link's period, or null when the book gives none for it.
-async function returnOfCarriedBook(bundle, document, { periodStart, periodEnd }) {
+// The return that the DIYA-GL book of a link gives for the link's period, or null when the book gives none for it. Figures at
+// the standard rates are wrong for a book on the VAT Flat Rate Scheme, so a book with no percentage for it refuses the link.
+async function returnOfCarriedBook(bundle, document, { periodStart, periodEnd }, page) {
   try {
     const bytes = new TextEncoder().encode(JSON.stringify(document));
     const { book, lines } = await bundle.readBookSource(bytes, "book.json");
     return returnOfDerived(await bundle.deriveVatReturn(book, lines, { periodStart, periodEnd }), vatNumberOf(book));
   } catch (error) {
+    if (FLAT_RATE_WITHOUT_PERCENTAGE.test(error.message)) {
+      throw page.refusal(`${refusalText(error.message)}. ${siteText("widget.books-nothing-filled", "Nothing filled.")}`);
+    }
     console.warn("The link's figures could not be checked against its DIYA-GL book:", error);
     return null;
   }
@@ -361,14 +385,12 @@ async function returnOfCarriedBook(bundle, document, { periodStart, periodEnd })
  */
 export async function applyVatHandoff(handoff, page, answers) {
   const { bookId, product, book } = await validBookFields(handoff.carried);
-  const { period, notCovered, sideUnclear, sideUnclearCount, leftOut, leftOutCount, scheme } = handoff;
-  let sent = { hmrc: handoff.figures, ...period, notCovered, sideUnclear, sideUnclearCount, leftOut, leftOutCount, scheme };
+  const { period, hmrcExact, notCovered, sideUnclear, sideUnclearCount, leftOut, leftOutCount, scheme } = handoff;
+  let sent = { hmrc: handoff.figures, hmrcExact, ...period, notCovered, sideUnclear, sideUnclearCount, leftOut, leftOutCount, scheme };
   let linkCheck;
   if (book) {
     const bundle = await page.loadBundle();
-    const flatRate = flatRateRecordsOf(bundle, book.book);
-    if (flatRate) throw page.refusal(bundle.flatRateRefusal(flatRate, handoff.period.periodEnd));
-    const worked = await returnOfCarriedBook(bundle, book, handoff.period);
+    const worked = await returnOfCarriedBook(bundle, book, handoff.period, page);
     if (holdsAnotherFile(notCovered)) {
       // The book lacks the other file's lines, so the link's figures stand, and the book says only what is unclear in itself.
       if (worked && sideUnclearCount === 0) sent = { ...sent, sideUnclear: worked.sideUnclear, sideUnclearCount: worked.sideUnclearCount };

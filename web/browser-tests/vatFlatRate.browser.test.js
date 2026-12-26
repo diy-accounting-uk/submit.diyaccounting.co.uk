@@ -320,12 +320,20 @@ test.describe("records on the VAT Flat Rate Scheme", () => {
   });
 
   for (const [language, words, nothing] of [
-    ["en", "These records use the VAT Flat Rate Scheme", "The figures sent to this form filled nothing."],
-    ["cy", "Mae’r cofnodion hyn yn defnyddio Cynllun Cyfradd Unffurf TAW", "Ni lenwodd y ffigurau a anfonwyd i’r ffurflen hon ddim."],
+    [
+      "en",
+      "is on the VAT Flat Rate Scheme and gives no flat rate percentage, so its VAT return cannot be worked out",
+      "The figures sent to this form filled nothing.",
+    ],
+    [
+      "cy",
+      "ar Gynllun Cyfradd Unffurf TAW ac nid yw’n rhoi canran cyfradd unffurf",
+      "Ni lenwodd y ffigurau a anfonwyd i’r ffurflen hon ddim.",
+    ],
   ]) {
-    test(`a link that carries a DIYA-GL book on the scheme fills nothing (${language})`, async ({ page }) => {
+    test(`a link that carries a DIYA-GL book on the scheme with no percentage fills nothing (${language})`, async ({ page }) => {
       const { book, lines } = loadDiyaGlData(BOOK_DIR);
-      const carried = { format: "diya-gl", version: 1, product: "ltd", book: withFlatRateScheme(book), lines: lines.slice(0, 3) };
+      const carried = { format: "diya-gl", version: 1, product: "ltd", book: withFlatRateScheme(book), lines };
       const handoff = {
         kind: "vat",
         sourceFileName: "harbour.diya-gl.zip",

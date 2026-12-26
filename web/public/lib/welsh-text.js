@@ -5814,14 +5814,16 @@ window.WELSH_TEXT = {
   "vat.books-answer-question": "Atebwch y cwestiwn am {file} a bydd y blychau’n cael eu llenwi. Ni lenwyd dim eto.",
   "vat.books-choose-period": "Dewiswch y cyfnod TAW yn gyntaf a bydd y blychau’n cael eu llenwi o {file}.",
   "vat.books-filled": "Llenwyd y naw blwch o {file} ar gyfer y cyfnod {start} hyd at {end}. Gwiriwch nhw, yna cyflwynwch.",
+  "vat.books-named-no-flat-rate":
+    "Mae’r llyfr yn dweud bod {business} ar Gynllun Cyfradd Unffurf TAW ac nid yw’n rhoi canran cyfradd unffurf, felly ni ellir cyfrifo ei Ffurflen TAW",
   "vat.books-named-not-registered":
     "Nid yw’r llyfr yn dweud bod {business} wedi’i gofrestru ar gyfer TAW, felly nid oes ffurflen TAW ynddo",
+  "vat.books-no-flat-rate":
+    "Mae’r llyfr yn dweud bod y busnes ar Gynllun Cyfradd Unffurf TAW ac nid yw’n rhoi canran cyfradd unffurf, felly ni ellir cyfrifo ei Ffurflen TAW",
   "vat.books-no-such-period":
     "Nid oes cyfnod TAW yn y llyfr DIYA-GL hwn sy’n dod i ben ar {end}. Mae ei gyfnodau TAW yn dod i ben ar ddiwedd mis, o {first} hyd at {last}",
   "vat.books-not-a-month-end":
     "Mae DIYA-GL yn cyfrifo cyfnodau TAW sy’n dod i ben ar ddiwrnod olaf mis, ac nid yw {end} yn un. Mae’r misoedd bob ochr iddo yn dod i ben ar {before} a {after}",
-  "vat.books-not-a-quarter":
-    "Mae DIYA-GL yn cyfrifo cyfnodau TAW o dri mis cyfan, ac nid yw {start} hyd at {end} yn un. Mae’r chwarter sy’n dod i ben ar {end} yn dechrau ar {quarter}",
   "vat.books-not-registered": "Nid yw’r llyfr yn dweud bod y busnes wedi’i gofrestru ar gyfer TAW, felly nid oes ffurflen TAW ynddo",
   "vat.books-nothing-in-period":
     "Nid oes gan {file} unrhyw werthiannau na phryniannau ar gyfer y cyfnod {start} i {end}. Ni lenwyd dim. Os nad y rhain yw eich cofnodion ar gyfer y cyfnod hwnnw, llwythwch y rhai cywir. Os nad oedd gennych ddim i’w ddatgan, dywedwch hynny isod a bydd y naw blwch yn llenwi â dim.",
@@ -5829,6 +5831,10 @@ window.WELSH_TEXT = {
   "vat.books-period-too-early":
     "Mae’r cyfnod sy’n dod i ben ar {end} cyn blwyddyn gyfrifyddu’r llyfr; mae’r chwarter cynharaf y mae’r llyfr hwn yn ei ateb yn dod i ben ar {earliest}",
   "vat.books-periods-ending": "cyfnodau TAW sy’n dod i ben ar ddiwedd mis, o {first} hyd at {last}",
+  "vat.books-starts-after-end":
+    "Mae cyfnod TAW yn dechrau ar y diwrnod y daw i ben neu cyn hynny, ac nid yw {start} hyd at {end} yn un. Mae’r chwarter sy’n dod i ben ar {end} yn dechrau ar {quarter}",
+  "vat.books-starts-before-book":
+    "Mae misoedd y llyfr DIYA-GL hwn yn dechrau ar {opens}, felly nid yw’r cyfnod TAW o {start} hyd at {end} yn un y gall ei ateb. Mae’r chwarter sy’n dod i ben ar {end} yn dechrau ar {quarter}",
   "vat.books-wrong-product": "Dim ond o lyfr Hunangyflogedig neu lyfr Cwmni y daw ffurflen TAW, ac nid yw’r llyfr hwn yn un o’r rheini",
   "vat.box-1": "TAW sy’n ddyledus yn y cyfnod ar werthiannau ac allbynnau eraill",
   "vat.box-1-definition":

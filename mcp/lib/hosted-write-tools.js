@@ -718,11 +718,18 @@ export async function newBook(session, { product, businessName, yearEnd, vatRegi
   return saveNewBook(session, started.book, started.lines, { clientId, change: { tool: "new_book" } });
 }
 
+// The library's next year has the tax tables of its own year and drops what the book's VAT table says of the scheme.
+function onSchemeOf(book, nextBook) {
+  const next = withFlatRateScheme(nextBook);
+  const { flatRatePercentage } = book.tax.vat;
+  if (flatRatePercentage === undefined) return next;
+  return { ...next, tax: { ...next.tax, vat: { ...next.tax.vat, flatRatePercentage } } };
+}
+
 async function rollForward(session) {
   const { bookId: priorBookId, clientId } = requireCloudBook(session);
   const rolled = await DIYA_GL_TOOLS.roll_forward.handler({ book: null, lines: null }, { book: session.book, lines: session.lines });
-  // The library's next year has the tax tables of its own year and drops what the book says of the VAT scheme.
-  const book = declaresFlatRateScheme(session.book) ? withFlatRateScheme(rolled.book) : rolled.book;
+  const book = declaresFlatRateScheme(session.book) ? onSchemeOf(session.book, rolled.book) : rolled.book;
   return {
     ...(await saveNewBook(session, book, rolled.lines, { clientId, change: { tool: "roll_forward" } })),
     priorBookId,

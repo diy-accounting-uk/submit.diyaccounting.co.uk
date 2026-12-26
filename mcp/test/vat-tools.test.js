@@ -133,11 +133,13 @@ describe("derive_vat_return", () => {
         );
       });
 
-      it("refuses a period end the book does not carry, and a start before the quarter", async () => {
+      it("refuses a period end the book does not carry, and a start before the book's months", async () => {
         await expect(deriveVatReturn(session, { periodEnd: "2025-09-15" })).rejects.toThrow(/15 September 2025 is not one/);
-        await expect(deriveVatReturn(session, { periodEnd: "2025-09-30", periodStart: "2025-06-01" })).rejects.toThrow(
-          /The quarter that ends on 30 September 2025 starts on 1 July 2025/,
+        await expect(deriveVatReturn(session, { periodEnd: "2025-09-30", periodStart: "2025-03-01" })).rejects.toThrow(
+          /months start on 1 April 2025.*The quarter that ends on 30 September 2025 starts on 1 July 2025/,
         );
+        const { periodStart } = await deriveVatReturn(session, { periodEnd: "2025-09-30", periodStart: "2025-06-01" });
+        expect(periodStart).toBe("2025-06-01");
         await expect(deriveVatReturn(session, { periodEnd: "2025-03-31" })).rejects.toThrow(
           /earliest quarter this book answers ends 2025-04-30/,
         );

@@ -20,13 +20,7 @@ import { deriveVatReturn as deriveVatReturnFromBook } from "@diy-accounting-uk/d
 
 import { businessOf } from "./book-tools.js";
 import { questionFields } from "./vat-questions.js";
-import {
-  declaresFlatRateScheme,
-  flatRateRecordsOfBook,
-  flatRateRefusal,
-  vatPaymentDatesNote,
-  vatRatesNote,
-} from "../../app/services/vatFlatRate.js";
+import { vatPaymentDatesNote, vatRatesNote } from "../../app/services/vatFlatRate.js";
 
 // The fields of a journal line behind a box. The engine also answers the line's entry and line
 // numbers, which are the book's own keys (a bank or Stripe transaction id among them), so the
@@ -48,17 +42,15 @@ function lineForPerson(line) {
 const isPaymentDatesNote = (note) => note.includes("VAT Cash Accounting Scheme");
 
 /**
- * derive_vat_return: the nine boxes for the quarter ending on periodEnd, or for its days from periodStart,
- * from the session's loaded book, with the business it belongs to: a person
- * can have the books of several businesses open in several chats.
+ * The VAT return of the session's loaded book, with the business it belongs to: a person can have the books of several
+ * businesses open in several chats. It covers the quarter ending on periodEnd, or the days from periodStart to it.
  * @param {Object} session
  * @param {{periodEnd: string, periodStart?: string, periodKey?: string}} params
  */
-export async function deriveVatReturn(session, params = {}) {
+export async function vatReturnOfSession(session, params = {}) {
   if (!session.book || !session.lines) {
     throw new Error("No book is loaded. Call open_book first.");
   }
-  if (declaresFlatRateScheme(session.book)) throw new Error(flatRateRefusal(flatRateRecordsOfBook(session.book), params.periodEnd));
   // The workbook's due date is a month after the period ends, not HMRC's deadline, so the answer leaves it out.
   const derived = await deriveVatReturnFromBook(session.book, session.lines, params);
   delete derived.dueDate;
@@ -76,4 +68,10 @@ export async function deriveVatReturn(session, params = {}) {
     paymentDatesNote: vatPaymentDatesNote(),
     notes: derived.notes.filter((note) => !isPaymentDatesNote(note)),
   };
+}
+
+/** derive_vat_return: vatReturnOfSession without the exact pounds, which are for adding returns and are not the boxes. */
+export async function deriveVatReturn(session, params) {
+  const { hmrcExact: _forAdding, ...answer } = await vatReturnOfSession(session, params);
+  return answer;
 }
