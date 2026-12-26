@@ -270,6 +270,7 @@
           "dwellMs": 700,
           "caption": "A Company Tax Return covers at most 12 months, so HMRC takes this period as two returns.",
           "headline": "Two returns, not one",
+          "headlineBeside": true,
           "keyWord": "two",
           "instruction": "Read the notice under the period that says HMRC takes it as two returns."
         },
@@ -893,6 +894,7 @@
           "target": ".receipt-label",
           "caption": "Your receipts page lists both returns as one filing.",
           "headline": "One filing, two receipts",
+          "headlineBeside": true,
           "keyWord": "two",
           "instruction": "Choose Receipts to find both returns listed as one filing.",
           "dwellMs": 500
