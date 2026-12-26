@@ -19,7 +19,7 @@ The operator then ran `/wave-set` with the session's answer as its text (2026-12
 
 ## Status
 
-approved 2026-12-25 (the operator's `/collab-loop venture`). Spreadsheets: every wave is on prod (PR #273), on npm (1.2.124) and in the packages. Submit: every wave is on `main` (PR #1018) and on prod since 2026-12-26 01:10Z (prod-2bf96dc), with every prod suite and the prod proofs passed. Left: the recordings and JNL14.
+approved 2026-12-25 (the operator's `/collab-loop venture`). Spreadsheets: every wave is on prod (PR #273), on npm (1.2.124) and in the packages. Submit: every wave is on `main` (PR #1018) and on prod since 2026-12-26 01:10Z (prod-2bf96dc), with every prod suite and the prod proofs passed. JNL14 is done (private 778307c). Left: the recordings.
 
 ## The goal
 
@@ -188,7 +188,6 @@ State: landed on `claude/venture-w01`. MKS5's post is a draft until the catalogu
 
 - **28 recordings**: CAP1's 15, and `accounts-and-tax-from-excel-company` and `mcp-harness`, whose captions named a test service too, VMF1's `manual-basic-sole-trader`, `short-file-small-company-accounts` and `vat-return-due-date`, VMF2's `file-dormant-accounts`, YT23's four and JNL13's `manual-company`. The course videos `course-k-618-3584` and `course-r-618-3580` are recorded again too, so 28: they show the old Journals sheet and L7's old Corporation Tax (£12,116.18, now £12,646.28). They run one after another. Before the set's push, `PIPELINE_VERSION` in `scripts/lib/video/pipelineVersion.js` goes from 11 to 12, because the recorder draws a headline in another place; `video:stale` then lists the older recordings, and records nothing by itself. Then `visual-review`, the publish and the guide's pictures.
 - **YouTube takes at most 19 uploads with captions in a day** (500 of the day's 10,000 units each), so the uploads take two days.
-- **JNL14** in the private repository.
 - The sitting with the operator, on the day that they choose.
 
 ## When the set branch fails
