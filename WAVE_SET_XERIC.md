@@ -17,7 +17,7 @@
 
 ## Status
 
-defined 2026-12-26, refined the same day against submit f6cfbb14a and spreadsheets 3f062d9ad. Held until the operator starts it.
+defined 2026-12-26, refined the same day against submit f6cfbb14a and spreadsheets 3f062d9ad. Approved 2026-12-26 (the operator's `/collab-loop xeric`). It builds since 13:50Z on `claude/xeric-w01` of both repositories. The task files are `target/xeric/tasks/`, the helpers `target/xeric/`.
 
 ## The goal
 
@@ -139,7 +139,7 @@ UKF72 is not a wrong cell yet: `Profit & Loss Account!C44:N44` read the year's f
 | pages | UKF74, UKF50 | Sonnet | `web/diya-gl.co.uk/public/` (`shell.js` and `edits.js` in series) |
 | course | UKF48 | Sonnet | `web/spreadsheets.diyaccounting.co.uk/public/courses/` and its sample |
 
-State: pending.
+State: building since 2026-12-26 13:50Z: figures iota, accounts linden, books pinnacle, pages husky, course jetty; beside, the studies of UKF72 granite and of UKF75 mistral. Integrator: apex.
 
 **W2 (look wave)**: `visual-review` of the changed diya-gl.co.uk pages at 1440, 390 and 320 wide. State: pending.
 
@@ -159,7 +159,7 @@ State: pending.
 | pipeline | UKF6, UKF68, UKF76, UKF23 | Sonnet | `test.yml`, `test-unit.yml`, `.env.proxy`, `environment-setup.sh`, `scripts/browser-test-times.json` |
 | journeys | UKF5, UKF61 | Sonnet | a new behaviour test of `diyaGlBehaviour`, `playwright.config.js`, `scripts/lib/video/overlay-runtime.js` |
 
-State: pending.
+State: building since 2026-12-26 13:50Z: tax-return flint, income-tax kestrel (UKF56 epoch), bundles garnet (UKF55, UKF57) and lantern (UKF58, UKF59), filing-pages pebble, vat indigo, logs jasper, licences cyclone, pipeline bugle (UKF68 nimbus), journeys dusk (UKF5) and harbour (UKF61). Integrator: anvil.
 
 **W2**
 
@@ -168,9 +168,9 @@ State: pending.
 | rejections | UKF51, UKF42 | Sonnet | the four filing pages, `lib/companies-house-held-filing.js`, `lib/companies-house-form-page.js`, `lib/filing-failure.js`, `lib/accounts-filing-failure.js`, `hmrc/itsa/taxCalculation.page.js` |
 | pin | the new diya-gl from spreadsheets | Sonnet | `package.json`, `mcp/package.json`, `mcp/server.json`, both lockfiles |
 
-It follows `tax-return` and `income-tax`, whose pages `rejections` changes. The pin is built on `npm pack` of spreadsheets W1 and moves to npm's version before the push. State: pending.
+It follows `tax-return` and `income-tax`, whose pages `rejections` changes. The pin is built on `npm pack` of spreadsheets W1 and moves to npm's version before the push. State: rejections is in flint's queue behind tax-return; pin pending.
 
-**W3**: UKF60, with the Welsh of every text that W1 and W2 changed (Sonnet; `i18n/cy.toml`, `npm run build:welsh`). A batch of W1 or W2 adds its own Welsh entries, and the integrator joins them. State: pending.
+**W3**: UKF60, with the Welsh of every text that W1 and W2 changed (Sonnet; `i18n/cy.toml`, `npm run build:welsh`). A batch of W1 or W2 adds its own Welsh entries, and the integrator joins them. State: UKF60 is in indigo's queue behind UKF47.
 
 **W4 (look wave)**: `visual-review` of the changed pages in English and Welsh, at 1440, 390 and 320 wide, light and dark; the guide's pictures that show one; then `videos`: UKF53, UKF52 and UKF67 (Sonnet; `videos/*.json`). `videos` starts after VID2's pull request is on `main`, because both change the scripts and `videos/publish.json`. State: pending.
 
