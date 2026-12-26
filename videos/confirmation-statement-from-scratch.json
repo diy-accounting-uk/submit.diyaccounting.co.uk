@@ -796,9 +796,9 @@
           "action": "point",
           "target": "#filingResult",
           "dwellMs": 600,
-          "caption": "The statement is accepted.",
-          "headline": "Accepted",
-          "keyWord": "accepted",
+          "caption": "The simulator accepts the statement.",
+          "headline": "The simulator accepts it",
+          "keyWord": "accepts",
           "instruction": "Read the answer from Companies House."
         },
         {
@@ -806,10 +806,10 @@
           "target": "#pscFollowUp",
           "scrollTo": "#pscFollowUp",
           "dwellMs": 800,
-          "caption": "After this, the people with significant control verify their identity too, here.",
-          "headline": "The verification that follows",
-          "keyWord": "follows",
-          "instruction": "Read what the people with significant control do next: each files a verification with their own personal code."
+          "caption": "After this, each person with significant control files a verification statement here.",
+          "headline": "The statements that follow",
+          "keyWord": "follow",
+          "instruction": "Read what the people with significant control do next: each files a verification statement with their own personal code."
         },
         {
           "action": "point",
