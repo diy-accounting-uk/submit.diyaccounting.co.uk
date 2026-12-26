@@ -39813,6 +39813,14 @@ cy = '''Na, peidiwch â llenwi dim'''
 hash = "af6b7e5a9070"
 cy = '''Yn y llyfr DIYA-GL'''
 
+[strings."widget.books-company-spreadsheet"]
+hash = "ddce98658943"
+cy = '''Yn y daenlen'''
+
+[strings."widget.books-company-package"]
+hash = "27aaed23ea82"
+cy = '''Yn y zip pecyn'''
+
 [strings."widget.books-company-form"]
 hash = "ad3a6b03b5ad"
 cy = '''Ar y ffurflen hon'''
@@ -39826,8 +39834,8 @@ hash = "0f099e840e2a"
 cy = '''Nid yw {file} yn rhoi rhif cwmni. Ai ar gyfer y cwmni ar y ffurflen hon y mae?'''
 
 [strings."widget.books-company-not-this"]
-hash = "c202e5ffe502"
-cy = '''Nid llyfr y cwmni ar y ffurflen hon yw {file}. Ni lenwyd dim.'''
+hash = "b808522c9b14"
+cy = '''Nid yw {file} ar gyfer y cwmni ar y ffurflen hon. Ni lenwyd dim.'''
 
 [strings."ch.books-empty"]
 hash = "48a15c444849"
