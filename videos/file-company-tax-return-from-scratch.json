@@ -408,6 +408,15 @@
           "text": "1200"
         },
         {
+          "action": "select",
+          "target": "#entry-add-assetKind",
+          "option": "Other equipment",
+          "caption": "It asks what you bought, because a car has its own tax rules. This is equipment.",
+          "headline": "What did you buy?",
+          "keyWord": "buy",
+          "instruction": "Choose Other equipment for a printer, a machine or furniture."
+        },
+        {
           "action": "click",
           "target": "[data-add-entry=\"purchases\"]"
         },
