@@ -84,8 +84,9 @@ describe("derive_micro_entity_accounts", () => {
         expect(year.fixedAssets).toBe(Math.round(sheet.F6));
         // A line with pence can stand on its other pound, so that the reserve is the one the profit and loss account leads to.
         expect(Math.abs(year.currentAssets - sheet.E13)).toBeLessThan(1);
-        expect(Math.abs(year.creditorsWithinOneYear - sheet.E20)).toBeLessThan(1);
-        expect(year.creditorsAfterOneYear).toBe(Math.round(sheet.F31) || 0);
+        // The sheet shows the directors' loan (E29) as due after more than one year. It has no term, so it is due within one.
+        expect(Math.abs(year.creditorsWithinOneYear - (sheet.E20 + sheet.E29))).toBeLessThan(1);
+        expect(year.creditorsAfterOneYear).toBe(Math.round(sheet.F31 - sheet.E29) || 0);
         expect(year.calledUpShareCapital).toBe(Math.round(sheet.F36));
         expect(Math.abs(year.capitalAndReserves - sheet.F39)).toBeLessThan(2.5);
         expect(Math.abs(year.profitAndLossAccount - (sheet.F39 - sheet.F36))).toBeLessThan(2.5);
@@ -105,9 +106,9 @@ describe("derive_micro_entity_accounts", () => {
         expect(year.fixedAssets).toBe(Math.round(open.E13));
         expect(year.currentAssets).toBe(Math.round(open.E15 + open.E16 + open.E18 + at("long_term_debtors")));
         expect(year.creditorsWithinOneYear).toBe(
-          Math.round(open.E20 + open.E24 + open.E26 + at("net_wages_due") + at("wage_deductions_due") + at("dividends_due")),
+          Math.round(open.E20 + open.E24 + open.E26 + open.E30 + at("net_wages_due") + at("wage_deductions_due") + at("dividends_due")),
         );
-        expect(year.creditorsAfterOneYear).toBe(Math.round(open.E30 + at("long_term_creditors")));
+        expect(year.creditorsAfterOneYear).toBe(Math.round(at("long_term_creditors")));
         expect(year.calledUpShareCapital).toBe(Math.round(open.E33));
         expect(year.profitAndLossAccount).toBe(Math.round(open.E34 + at("capital_reserves")));
         expect(year.capitalAndReserves).toBe(Math.round(open.E33 + open.E34 + at("capital_reserves")));
@@ -194,8 +195,8 @@ describe("derive_micro_entity_accounts", () => {
       fixedAssets: 750,
       currentAssets: 600,
       amountsOwedByDirectors: 0,
-      creditorsWithinOneYear: 200,
-      creditorsAfterOneYear: 400,
+      creditorsWithinOneYear: 600,
+      creditorsAfterOneYear: 0,
       calledUpShareCapital: 1,
       profitAndLossAccount: 749,
       capitalAndReserves: 750,

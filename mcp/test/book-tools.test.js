@@ -362,10 +362,10 @@ describe("the check counts open_book and checks answer", () => {
   // holds property accounts and no trade, so the checks of a trade's categories and VAT do not run on
   // it, and its total is the engine's own.
   const APP_TOTALS = {
-    "precision-code-ltd-full": { pass: 1203, attention: 8 },
-    "brickwork-pro-ltd-vat": { pass: 1124, attention: 0 },
-    "brickwork-pro-se-vat": { pass: 904, attention: 0 },
-    "landlord-uk-property": { pass: 666, attention: 0 },
+    "precision-code-ltd-full": { pass: 1205, attention: 8 },
+    "brickwork-pro-ltd-vat": { pass: 1126, attention: 0 },
+    "brickwork-pro-se-vat": { pass: 906, attention: 0 },
+    "landlord-uk-property": { pass: 668, attention: 0 },
   };
 
   it.each(Object.entries(APP_TOTALS))("answers the totals the DIYA-GL app shows for %s", async (dir, appTotals) => {
