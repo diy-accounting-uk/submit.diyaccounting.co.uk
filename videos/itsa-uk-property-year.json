@@ -690,7 +690,7 @@
         },
         {
           "action": "testScenario",
-          "value": "NOT_FOUND"
+          "value": ""
         },
         {
           "action": "click",
