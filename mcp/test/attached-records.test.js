@@ -12,6 +12,7 @@ import { PRODUCTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
 
 import { readRecordTexts } from "../lib/attached-records.js";
 import { createSession } from "../lib/book-tools.js";
+import { bookFormat } from "../lib/help-tools.js";
 import { FILING_LINK_META } from "../lib/hosted-filing-link.js";
 import { HOSTED_OVERRIDES } from "../lib/hosted-tools.js";
 
@@ -42,6 +43,24 @@ describe("the records that a call carries", () => {
     expect(message).toMatch(/^These records are not a DIYA-GL book that DIY Accounting Submit or diya-gl\.co\.uk can open\./);
     expect(message).toContain('- book.toml, entityInformation, diya-gl:basisOfAccounting: "accruals" must be one of "cash", "accrual"');
     expect(message).toContain("Correct each one in the records and attach them again");
+  });
+
+  it("are refused with the faults first, then the example of book_format to copy", async () => {
+    const rows = (
+      await refusalOf({ linesJsonl: `${lineWith({ taxCode: "QQ" })}\n${lineWith({ entryNumber: "TXN-0002", colour: "red" })}` })
+    ).split("\n");
+    expect(rows.slice(1, -1)).toEqual([
+      '- lines.jsonl, line 1 (TXN-0001), taxCode: "QQ" must be one of "S", "R", "Z", "E", "OS", "RC", "NA"',
+      '- lines.jsonl, line 2 (TXN-0002): "colour" is not a field that a DIYA-GL book has here. Take it out.',
+    ]);
+    expect(rows.at(-1)).toContain("Call book_format and copy its example");
+  });
+
+  it("are read when they are the example of book_format", async () => {
+    const { bookToml, linesJsonl } = bookFormat(createSession(), {}).example;
+    const { book, lines } = await readRecordTexts({ bookToml, linesJsonl });
+    expect(book.entityInformation["diya-gl:vatRegistered"]).toBe(true);
+    expect(lines.map((line) => line.sourceJournalID)).toEqual(["sales", "purchases"]);
   });
 
   it("are refused with the line's place and entry number", async () => {
