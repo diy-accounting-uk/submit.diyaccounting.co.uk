@@ -95,6 +95,12 @@
         {
           "action": "picture",
           "file": "videos/assets/assistant-vat/claude-1.png",
+          "zoom": {
+            "x": 500,
+            "y": 44,
+            "width": 620,
+            "height": 160
+          },
           "instruction": "In Claude, connected to DIY Accounting, give your sales and purchases for the quarter and ask for the VAT return.",
           "caption": "This is Claude. A builder asks for a VAT return from six sales and purchases.",
           "headline": "Ask Claude",
@@ -104,10 +110,10 @@
           "action": "picture",
           "file": "videos/assets/assistant-vat/claude-2.png",
           "zoom": {
-            "x": 334,
-            "y": 56,
-            "width": 900,
-            "height": 540
+            "x": 456,
+            "y": 150,
+            "width": 656,
+            "height": 430
           },
           "instruction": "Read the nine boxes in the chat.",
           "caption": "The nine boxes show in the chat. Box 5 is £1,980.00 to pay.",
@@ -118,10 +124,10 @@
           "action": "picture",
           "file": "videos/assets/assistant-vat/claude-3.png",
           "zoom": {
-            "x": 434,
-            "y": 380,
-            "width": 700,
-            "height": 200
+            "x": 456,
+            "y": 158,
+            "width": 656,
+            "height": 178
           },
           "instruction": "Press See your records and file on the card.",
           "caption": "Claude files nothing. Press “See your records and file”.",
