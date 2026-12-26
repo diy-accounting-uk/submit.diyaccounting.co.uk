@@ -235,7 +235,7 @@
           "action": "point",
           "target": "#businessPickerList",
           "dwellMs": 500,
-          "caption": "Your own businesses show here, each with its ID and its year so far.",
+          "caption": "Your businesses show here, with their year so far. These are sample figures.",
           "headline": "Your businesses show here",
           "keyWord": "businesses",
           "instruction": "Note the business ID beside each business.",
@@ -642,7 +642,7 @@
           "until": "#ukPropertyPeriodResults",
           "label": "Waiting for HMRC",
           "timeoutMs": 60000,
-          "caption": "The self-employment and the UK property now have this quarter on file.",
+          "caption": "The sandbox now has this quarter for the self-employment and for the UK property.",
           "headline": "Both updates now filed",
           "keyWord": "filed",
           "instruction": "Read the result to check that HMRC accepted the property update as well."
