@@ -31,6 +31,7 @@ import {
   createBook,
   deleteBookFromAccount,
   deleteEveryAccountBook,
+  downloadSavedBook,
   goToAccountingPage,
   openBookFromAccounting,
   saveBookToAccount,
@@ -122,6 +123,13 @@ test("a signed-in person saves, lists, opens and deletes a DIYA-GL book under Ac
     await expect(row).toContainText("In your account");
     await expect(row).toContainText("Basic Sole Trader");
     await expect(row.getByRole("button", { name: `Delete: ${businessName}` })).toBeVisible();
+
+    // The server writes both from its own copy of the workbook templates.
+    for (const format of ["xlsx", "zip"]) {
+      const { filename, bytes } = await downloadSavedBook(page, format);
+      expect(filename).toMatch(new RegExp(`[.]${format}$`));
+      expect([...bytes.subarray(0, 2)]).toEqual([0x50, 0x4b]);
+    }
 
     await openBookFromAccounting(page, businessName, screenshotPath);
     await deleteBookFromAccount(page, businessName, screenshotPath);
