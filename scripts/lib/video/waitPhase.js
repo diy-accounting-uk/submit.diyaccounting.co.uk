@@ -39,9 +39,15 @@ export function timerLabelFor(step) {
   return step.label || step.caption || WAITS_FOR[step.action] || null;
 }
 
+// Whether a wait of this step past the threshold draws the timer pill. The recorder and the acceptance
+// check both ask here, so the check expects a marker only where the recorder draws one.
+export function drawsTimer(step) {
+  return WAIT_CAPABLE_ACTIONS.has(step.action) && timerLabelFor(step) !== null;
+}
+
 export function createWaitPhase(page, step, unscaledPacing, capture, supportsTimer) {
   let shown = false;
-  const label = timerLabelFor(step);
+  const label = drawsTimer(step) ? timerLabelFor(step) : null;
 
   async function run(fn) {
     if (!supportsTimer) return fn();
