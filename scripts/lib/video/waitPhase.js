@@ -29,10 +29,14 @@ export const WAIT_CAPABLE_ACTIONS = new Set([
   "sheetSave",
 ]);
 
-// The words on the timer pill: the step's own label, else its caption. A step with neither shows
-// no pill, since an action name such as "click" means nothing to a viewer.
+// What an action always waits for, whatever its step says.
+const WAITS_FOR = { sheetSave: "Saving the workbook" };
+
+// The words on the timer pill: the step's own label, else its caption, else what its action always
+// waits for. A step with none of them shows no pill, since an action name such as "click" means
+// nothing to a viewer.
 export function timerLabelFor(step) {
-  return step.label || step.caption || null;
+  return step.label || step.caption || WAITS_FOR[step.action] || null;
 }
 
 export function createWaitPhase(page, step, unscaledPacing, capture, supportsTimer) {
