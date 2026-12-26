@@ -100,7 +100,7 @@
             "role": "link",
             "name": "Bundles"
           },
-          "caption": "Bundles decide which activities you can run.",
+          "caption": "Bundles unlock activities.",
           "headline": "Open your bundles",
           "keyWord": "bundles"
         },
@@ -122,7 +122,7 @@
             "role": "link",
             "name": "Activities"
           },
-          "caption": "Every activity starts from the home page.",
+          "caption": "Back to the activities.",
           "headline": "Go to activities",
           "keyWord": "activities"
         },

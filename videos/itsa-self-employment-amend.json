@@ -104,7 +104,7 @@
             "role": "link",
             "name": "Bundles"
           },
-          "caption": "Bundles decide which activities you can run.",
+          "caption": "Bundles unlock activities.",
           "headline": "Open your bundles",
           "keyWord": "bundles"
         },
@@ -485,15 +485,15 @@
           "action": "await",
           "until": "#periodAmendResults",
           "label": "Waiting for HMRC",
-          "timeoutMs": 60000,
+          "timeoutMs": 60000
+        },
+        {
+          "action": "scroll",
+          "target": "#periodAmendResults",
           "caption": "The simulator accepts the amendment.",
           "headline": "The simulator accepts it",
           "keyWord": "accepts",
           "instruction": "Read the result to check that HMRC accepted the amendment."
-        },
-        {
-          "action": "scroll",
-          "target": "#periodAmendResults"
         },
         {
           "action": "hold",
