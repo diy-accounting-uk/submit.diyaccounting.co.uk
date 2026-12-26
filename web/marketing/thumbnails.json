@@ -317,6 +317,15 @@
     "course-y-618-3581": {
       "words": "Tax Processes for Businesses course",
       "image": "web/marketing/images/thumbnails/course-y-618-3581.jpg"
+    },
+    "vat-return-from-scratch": {
+      "words": "VAT return from scratch",
+      "image": "web/marketing/images/thumbnails/vat-return-from-scratch.jpg",
+      "framePosition": "left top"
+    },
+    "assistant-vat-chatgpt": {
+      "words": "VAT return in ChatGPT",
+      "image": "web/marketing/images/thumbnails/assistant-vat-chatgpt.jpg"
     }
   }
 }
