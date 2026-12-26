@@ -99,6 +99,7 @@ async function fetchReceipts() {
     }),
     ...filingsInProgress.map((filing) => ({
       timestamp: filing.submittedAt,
+      periodEnd: filing.periodEnd,
       kindTitle: FILING_IN_PROGRESS_TITLES[filing.kind],
       entries: [filingInProgressEntry(filing)],
       inProgress: filing,
@@ -171,6 +172,14 @@ function filingStatusHref(filing) {
   return `../../companies-house/filings.html?${query}`;
 }
 
+// The tag of a status parts it from the reference on screen; the comma parts them for a screen reader.
+function unseenComma() {
+  const comma = document.createElement("span");
+  comma.className = "visually-hidden";
+  comma.textContent = ",";
+  return comma;
+}
+
 function filingInProgressEntry(filing) {
   const entry = document.createElement("div");
   entry.className = "receipt-entry filing-in-progress";
@@ -190,12 +199,14 @@ function filingInProgressEntry(filing) {
   link.className = "submission-number";
   link.href = filingStatusHref(filing);
   link.textContent = siteText("receipts.submission-number", "submission number {number}", { number: filing.submissionNumber });
-  entry.append(title, status, ", ", link);
+  entry.append(title, status, unseenComma(), " ", link);
   if (filing.status === "rejected" && filing.rejections?.length) {
     const reasons = document.createElement("ul");
     for (const rejection of filing.rejections) {
       const reason = document.createElement("li");
       reason.textContent = window.companiesHouseRejections.rejectionDescription(rejection);
+      // Our own sentence for a filing that never arrived follows the reader's language.
+      if (!window.companiesHouseRejections.notReceived([rejection])) reason.lang = "en";
       reasons.appendChild(reason);
     }
     entry.appendChild(reasons);
@@ -231,13 +242,17 @@ function ctReturnInProgressEntry(ctReturn) {
   link.className = "submission-number";
   link.href = ctReturnStatusHref(ctReturn);
   link.textContent = siteText("receipts.correlation-id", "correlation ID {id}", { id: ctReturn.correlationId });
-  entry.append(title, status, ", ", link);
+  entry.append(title, status, unseenComma(), " ", link);
   const errors = [...(ctReturn.errors ?? []), ...(ctReturn.businessErrors ?? [])];
   if (ctReturn.status === "rejected" && errors.length) {
     const reasons = document.createElement("ul");
     for (const { number, text } of errors) {
       const reason = document.createElement("li");
-      reason.textContent = siteText("ch.ct.error-line", "Error {number}: {text}", { number, text });
+      const words = document.createElement("span");
+      words.lang = "en";
+      words.textContent = text;
+      const [before, after] = siteText("ch.ct.error-line", "Error {number}: {text}", { number, text: "{text}" }).split("{text}");
+      reason.append(before, words, after);
       reasons.appendChild(reason);
     }
     entry.appendChild(reasons);
