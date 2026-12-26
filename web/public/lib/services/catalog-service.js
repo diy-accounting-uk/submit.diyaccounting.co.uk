@@ -231,8 +231,12 @@ export function bundlePassSummary(bundle, language) {
  */
 export function tokenCostLabel({ tokenCost, maxTokenCost = tokenCost, maxTokenCostWhen, maxTokenCostWhenCy }, language) {
   const costsMore = maxTokenCost > tokenCost;
-  if (language === "cy") return ` (credyd: ${tokenCost}${costsMore ? `, neu ${maxTokenCost} ${maxTokenCostWhenCy}` : ""})`;
-  return ` (${tokenCost} token${tokenCost !== 1 ? "s" : ""}${costsMore ? `, or ${maxTokenCost} ${maxTokenCostWhen}` : ""})`;
+  if (language === "cy") {
+    const higherCost = costsMore ? `, neu ${maxTokenCost} ${maxTokenCostWhenCy}` : "";
+    return ` (credyd: ${tokenCost}${higherCost})`;
+  }
+  const higherCost = costsMore ? `, or ${maxTokenCost} ${maxTokenCostWhen}` : "";
+  return ` (${tokenCost} token${tokenCost !== 1 ? "s" : ""}${higherCost})`;
 }
 
 /** The most an activity's `[[activities.prices]]` rows charge for one filing, e.g. "£61.35"; "" when it charges no fee. */

@@ -72,6 +72,7 @@ export async function vatReturnOfSession(session, params = {}) {
 
 /** derive_vat_return: vatReturnOfSession without the exact pounds, which are for adding returns and are not the boxes. */
 export async function deriveVatReturn(session, params) {
-  const { hmrcExact: _forAdding, ...answer } = await vatReturnOfSession(session, params);
+  const answer = { ...(await vatReturnOfSession(session, params)) };
+  delete answer.hmrcExact;
   return answer;
 }

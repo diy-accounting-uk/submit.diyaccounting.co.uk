@@ -225,7 +225,7 @@ function noteText(note) {
   const english = globalThis.siteTextEnglish?.(note);
   if (!english) return [note];
   return note
-    .split(/(“[^”]*”)/)
+    .split(/(“[^“”]*”)/)
     .map((part) => (part.startsWith("“") && english.includes(part) ? create("span", { lang: "en" }, part.slice(1, -1)) : part))
     .flatMap((part) => (typeof part === "string" ? [part] : ["“", part, "”"]));
 }

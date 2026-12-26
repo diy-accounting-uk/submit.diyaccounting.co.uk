@@ -189,11 +189,13 @@ export function withRegisterInStep(before, after) {
   const fixedAssets = registerOf(after.book)
     .filter(({ assetID }) => !gone.has(assetID))
     .map((asset) => (was.has(asset.assetID) ? followingEntry(asset, was.get(asset.assetID), is.get(asset.assetID)) : asset));
-  const { fixedAssets: _register, ...rest } = after.book;
+  const book = { ...after.book };
+  delete book.fixedAssets;
   const lines = after.lines.map((line) => {
     if (!gone.has(line[ASSET_ID])) return line;
-    const { [ASSET_ID]: _named, ...unnamed } = line;
+    const unnamed = { ...line };
+    delete unnamed[ASSET_ID];
     return unnamed;
   });
-  return { book: fixedAssets.length > 0 ? { ...rest, fixedAssets } : rest, lines };
+  return { book: fixedAssets.length > 0 ? { ...book, fixedAssets } : book, lines };
 }

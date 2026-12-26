@@ -174,7 +174,8 @@ export function priorYearOfBook(book) {
  * @returns {string[]} the note for the person who files, or nothing when the company owes the directors nothing
  */
 export function directorsLoanNotes(owed, line) {
-  if (!(owed > 0)) return [];
+  const isOwed = owed > 0;
+  if (!isOwed) return [];
   return [
     `The company owes its directors ${pence(owed)} on their loan account. The book states no term for it, so it is repayable on demand and is in ${line}. If its terms give the company more than 12 months to pay, move the amount to the creditors due after more than one year.`,
   ];
